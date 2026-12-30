@@ -186,7 +186,7 @@ h2.screenTitle{margin:0;font-size:clamp(28px,7vmin,46px);font-weight:900;letter-
     </div>
     <button class="bigBtn" id="btnStart">開始冒險</button>
     <p class="ctrlNote">手機：左下搖桿移動、右下攻擊與閃身<br>電腦：WASD 移動、按住滑鼠攻擊（自動瞄準）、空白鍵閃身、E 撿武器、Q 切換武器</p>
-    <div class="ver">v2026.12.30b</div>
+    <div class="ver">v2026.12.30c</div>
   </div>
 
   <div class="screen" id="scrPause">
@@ -203,7 +203,8 @@ h2.screenTitle{margin:0;font-size:clamp(28px,7vmin,46px);font-weight:900;letter-
       <b>武器</b>　可同時帶兩把，切換鈕／Q／滾輪換手；撿第三把才會放下手上這把。初始星火手銃不耗能量<br>
       <b>能量</b>　霰彈與法杖耗能量，打倒敵人掉藍晶（靠近自動飛過來）、清房有能量藥水；能量不足會自動切回手銃<br>
       <b>護盾</b>　護盾先擋傷害，幾秒沒受傷會自己回復；愛心回血<br>
-      <b>房間</b>　清完一間房門才開，走進門進下一間，最後打 Boss
+      <b>房間</b>　清完一間房門才開，走進門進下一間，最後打 Boss<br>
+      <b>掩體</b>　木箱可打壞、有掉落；灰色石塊打不壞，躲在後面可擋子彈
     </div>
   </div>
 
@@ -377,7 +378,7 @@ function costText(w){return w.cost===0?'不耗能':'每發耗能 '+w.cost}
 /* ================= 狀態 ================= */
 const ROOM_NAMES=['起始房','霧廊','墨池房','星屑房','君主之間'];
 let state='start'; // start | play | pause | end
-let player,room,enemies,bullets,eBullets,parts,floats,drops,pickups,warnings,shake=0,roomIdx=0,timeNow=0,roomRewardGiven=false;
+let player,room,roomObs=[],enemies,bullets,eBullets,parts,floats,drops,pickups,warnings,shake=0,roomIdx=0,timeNow=0,roomRewardGiven=false;
 let keys={},mouse={x:W/2,y:H/2,down:false,seen:false};
 let joyVec={x:0,y:0},atkHeld=false;
 let toastTimer=null;
@@ -391,16 +392,17 @@ function newPlayer(){
     dashT:0,dashDx:1,dashDy:0,invuln:0,walkT:0,moving:false,recoil:0,muzzle:0,
     target:null,moveDx:1,moveDy:0,lastHurtT:-99,shieldRegenT:0,meleeT:0,meleeAng:0};
 }
-/* 房間定義：障礙物 [x,y,w,h]，敵人編成，掉落武器 */
+/* 房間定義：障礙物 [x,y,w,h,種類]，只放少量掩體（靠邊/對稱兩側，中央與門口淨空）
+   crate=木箱可打壞有掉落，rock=石塊不可破壞、擋子彈當掩體 */
 const ROOMS=[
-  {obs:[[430,150,54,54],[430,396,54,54]],foes:[],floor:'#26315e',rug:'#31407a'},
-  {obs:[[300,120,54,54],[300,426,54,54],[610,270,54,54]],
+  {obs:[[748,92,48,48,'crate']],foes:[],floor:'#26315e',rug:'#31407a'},
+  {obs:[[372,104,50,50,'rock'],[372,446,50,50,'rock'],[664,104,48,48,'crate']],
    foes:['chaser','chaser','chaser','spitter'],floor:'#2a2a52',rug:'#3a3468'},
-  {obs:[[250,270,120,40],[590,120,54,54],[590,426,54,54]],
+  {obs:[[300,446,50,50,'rock'],[664,446,50,50,'rock'],[664,104,48,48,'crate']],
    foes:['chaser','chaser','spitter','spitter','dasher'],floor:'#233a4a',rug:'#2e4d5e',chest:'staff'},
-  {obs:[[220,130,54,54],[220,416,54,54],[470,270,54,54],[700,130,54,54],[700,416,54,54]],
+  {obs:[[316,100,50,50,'rock'],[316,450,50,50,'rock'],[648,100,48,48,'crate'],[648,452,48,48,'crate']],
    foes:['dasher','dasher','chaser','chaser','spitter','spitter'],floor:'#33264f',rug:'#453263'},
-  {obs:[[300,110,54,54],[300,436,54,54]],foes:['boss'],floor:'#2b2145',rug:'#4a2c5e'},
+  {obs:[[238,92,50,50,'rock'],[238,458,50,50,'rock']],foes:['boss'],floor:'#2b2145',rug:'#4a2c5e'},
 ];
 const WALL=46,DOOR={x:W-WALL,y:H/2-52,w:WALL,h:104};
 function startGame(){
@@ -414,6 +416,7 @@ function startGame(){
 }
 function enterRoom(idx,first){
   roomIdx=idx;room=ROOMS[idx];roomRewardGiven=false;
+  roomObs=room.obs.map(o=>({x:o[0],y:o[1],w:o[2],h:o[3],type:o[4]||'rock',hp:o[4]==='crate'?6:Infinity,dead:false,flash:0}));
   enemies=[];bullets=[];eBullets=[];parts=[];floats=[];drops=[];pickups=[];warnings=[];
   player.x=140;player.y=H/2;player.invuln=Math.max(player.invuln,.6);
   if(idx===0)pickups.push({x:560,y:H/2,weapon:'shotgun',bob:0});
@@ -429,11 +432,71 @@ function enterRoom(idx,first){
   else if(!first)toast(ROOM_NAMES[idx]+'　'+(idx+1)+' / 5');
 }
 function doorOpen(){return enemies.length===0&&warnings.length===0}
-function hitObs(x,y,r){
-  for(const o of room.obs){
-    if(x+r>o[0]&&x-r<o[0]+o[2]&&y+r>o[1]&&y-r<o[1]+o[3])return true;
+function hitObs(x,y,r){return !!obsAt(x,y,r)}
+function obsAt(x,y,r){
+  for(const o of roomObs){
+    if(o.dead)continue;
+    if(x+r>o.x&&x-r<o.x+o.w&&y+r>o.y&&y-r<o.y+o.h)return o;
   }
-  return false;
+  return null;
+}
+/* 視線是否被掩體擋住（線段 vs 矩形） */
+function blockingObs(x1,y1,x2,y2){
+  for(const o of roomObs){
+    if(o.dead)continue;
+    let tmin=0,tmax=1;const dx=x2-x1,dy=y2-y1;let ok=true;
+    for(const [p0,d,lo,hi] of [[x1,dx,o.x,o.x+o.w],[y1,dy,o.y,o.y+o.h]]){
+      if(Math.abs(d)<1e-6){if(p0<lo||p0>hi){ok=false;break}}
+      else{let ta=(lo-p0)/d,tb=(hi-p0)/d;if(ta>tb)[ta,tb]=[tb,ta];
+        tmin=Math.max(tmin,ta);tmax=Math.min(tmax,tb);if(tmin>tmax){ok=false;break}}
+    }
+    if(ok&&tmax>0.02&&tmin<0.98)return o;
+  }
+  return null;
+}
+function losBlocked(x1,y1,x2,y2){return !!blockingObs(x1,y1,x2,y2)}
+/* 怪物繞掩體：視線被擋時先往最近的掩體角落走，不卡牆 */
+function steerDir(e,ux,uy){
+  const o=blockingObs(e.x,e.y,player.x,player.y);
+  if(!o)return[ux,uy];
+  const m=e.r+10;let best=null,bd=1e18;
+  for(const [cx,cy] of [[o.x-m,o.y-m],[o.x+o.w+m,o.y-m],[o.x-m,o.y+o.h+m],[o.x+o.w+m,o.y+o.h+m]]){
+    const d=Math.hypot(cx-e.x,cy-e.y)+Math.hypot(player.x-cx,player.y-cy);
+    if(d<bd){bd=d;best=[cx,cy]}
+  }
+  const dx=best[0]-e.x,dy=best[1]-e.y,d=Math.hypot(dx,dy)||1;
+  return[dx/d,dy/d];
+}
+/* 圓形實體被掩體推出（沿最近邊滑開，不卡死） */
+function resolveObs(e,r){
+  for(const o of roomObs){
+    if(o.dead)continue;
+    const nx=clamp(e.x,o.x,o.x+o.w),ny=clamp(e.y,o.y,o.y+o.h);
+    const dx=e.x-nx,dy=e.y-ny,d=Math.hypot(dx,dy);
+    if(d>0&&d<r){e.x=nx+dx/d*r;e.y=ny+dy/d*r}
+    else if(d===0){
+      const dl=e.x-o.x,dr=o.x+o.w-e.x,dt2=e.y-o.y,db=o.y+o.h-e.y;
+      const m=Math.min(dl,dr,dt2,db);
+      if(m===dl)e.x=o.x-r;else if(m===dr)e.x=o.x+o.w+r;
+      else if(m===dt2)e.y=o.y-r;else e.y=o.y+o.h+r;
+    }
+  }
+}
+function damageObs(o,dmg,bx,by){
+  if(o.type==='crate'){
+    o.hp-=dmg;o.flash=.12;
+    burst(bx,by,'#c98d4e',5,130);beep(240,120,.07,'square',.05);
+    if(o.hp<=0&&!o.dead){
+      o.dead=true;burst(o.x+o.w/2,o.y+o.h/2,'#c98d4e',26,220);
+      burst(o.x+o.w/2,o.y+o.h/2,'#8a5a2b',14,150);beep(160,60,.2,'triangle',.1);
+      const roll=Math.random();
+      if(roll<.55)drops.push({x:o.x+o.w/2,y:o.y+o.h/2,kind:'crystal',bob:0,vx:0,vy:0});
+      else if(roll<.8)drops.push({x:o.x+o.w/2,y:o.y+o.h/2,kind:'heart',bob:0});
+      floatText(o.x+o.w/2,o.y-8,'木箱碎了','#ffd9a0');
+    }
+  }else{
+    burst(bx,by,'#aebfee',4,110);beep(700,500,.05,'square',.03);
+  }
 }
 /* ================= 敵人 ================= */
 const FOE={
@@ -499,20 +562,23 @@ function updateFoes(dt){
     const dx=player.x-e.x,dy=player.y-e.y,d=Math.hypot(dx,dy)||1;
     const ux=dx/d,uy=dy/d;
     if(e.type==='chaser'){
+      const [sx,sy]=steerDir(e,ux,uy);
       const wob=Math.sin(e.t*5)*.35;
-      e.x+=(ux-uy*wob)*e.speed*dt;e.y+=(uy+ux*wob)*e.speed*dt;
+      e.x+=(sx-sy*wob)*e.speed*dt;e.y+=(sy+sx*wob)*e.speed*dt;
     }else if(e.type==='spitter'){
-      if(d>300){e.x+=ux*e.speed*dt;e.y+=uy*e.speed*dt}
+      const blocked=losBlocked(e.x,e.y,player.x,player.y);
+      if(d>300||blocked){const [sx,sy]=steerDir(e,ux,uy);e.x+=sx*e.speed*dt;e.y+=sy*e.speed*dt}
       else if(d<210){e.x-=ux*e.speed*dt;e.y-=uy*e.speed*dt}
       e.shootCd-=dt;
-      if(e.shootCd<=0&&d<560){e.shootCd=rand(1.9,2.6);
+      if(e.shootCd<=0&&d<560&&!blocked){e.shootCd=rand(1.9,2.6);
         eBullets.push({x:e.x,y:e.y,vx:ux*235,vy:uy*235,r:7,dmg:1,t:3.2,color:'#7fe8c9'});
         beep(620,300,.12,'sine',.04);}
     }else if(e.type==='dasher'){
       e.stateT-=dt;
       if(e.state==='chase'){
-        e.x+=ux*e.speed*dt;e.y+=uy*e.speed*dt;
-        if(d<300&&e.stateT<=0){e.state='aim';e.stateT=.55}
+        const [sx,sy]=steerDir(e,ux,uy);
+        e.x+=sx*e.speed*dt;e.y+=sy*e.speed*dt;
+        if(d<300&&e.stateT<=0&&!losBlocked(e.x,e.y,player.x,player.y)){e.state='aim';e.stateT=.55}
       }else if(e.state==='aim'){
         e.vx=ux;e.vy=uy;
         if(e.stateT<=0){e.state='dash';e.stateT=.42;beep(300,900,.16,'sawtooth',.05)}
@@ -525,7 +591,7 @@ function updateFoes(dt){
     }
     // 邊界與障礙
     e.x=clamp(e.x,WALL+e.r,W-WALL-e.r);e.y=clamp(e.y,WALL+e.r,H-WALL-e.r);
-    if(hitObs(e.x,e.y,e.r*.8)){e.x-=ux*90*dt;e.y-=uy*90*dt}
+    resolveObs(e,e.r*.8);
     // 接觸傷害
     if(e.harmless<=0&&d<e.r+player.r-4)hurtPlayer(1,e.x,e.y);
   }
@@ -536,7 +602,7 @@ function updateBoss(e,dt,ux,uy,d){
   const spd=e.speed*(enraged?1.45:1);
   e.stateT-=dt;e.atkCd-=dt;
   if(e.state==='chase'){
-    if(d>150){e.x+=ux*spd*dt;e.y+=uy*spd*dt}
+    if(d>150){const [sx,sy]=steerDir(e,ux,uy);e.x+=sx*spd*dt;e.y+=sy*spd*dt}
     if(e.atkCd<=0){
       e.atkCd=enraged?rand(1.7,2.3):rand(2.4,3.1);
       if(Math.random()<.55){ // 環形彈幕
@@ -562,7 +628,7 @@ function updateBoss(e,dt,ux,uy,d){
     for(let i=0;i<2;i++){
       let x,y,tries=0;
       do{x=clamp(e.x+rand(-220,220),110,W-110);y=clamp(e.y+rand(-180,180),110,H-110);tries++}
-      while(tries<30&&Math.hypot(x-player.x,y-player.y)<240);
+      while(tries<30&&(Math.hypot(x-player.x,y-player.y)<240||hitObs(x,y,34)));
       warnings.push({x,y,type:i?'spitter':'chaser',t:1});
     }
   }
@@ -571,9 +637,14 @@ function updateBoss(e,dt,ux,uy,d){
 
 /* ================= 玩家 ================= */
 function nearestFoe(maxD){
-  let best=null,bd=maxD||1e9;
-  for(const e of enemies){const d=dist(player,e);if(d<bd){bd=d;best=e}}
-  return best;
+  /* 優先鎖定看得見的敵人，不對著掩體後的敵人一直射牆 */
+  let best=null,bd=maxD||1e9,any=null,ad=maxD||1e9;
+  for(const e of enemies){
+    const d=dist(player,e);
+    if(d<ad){ad=d;any=e}
+    if(d<bd&&!losBlocked(player.x,player.y,e.x,e.y)){bd=d;best=e}
+  }
+  return best||any;
 }
 function updateAim(){
   player.target=nearestFoe(1050);
@@ -607,6 +678,13 @@ function meleeSwing(ang){
       damageFoe(e,3,ang);
       if(e.type!=='boss'){e.x+=Math.cos(ang)*34;e.y+=Math.sin(ang)*34}
     }
+  }
+  for(const o of roomObs){
+    if(o.dead||o.type!=='crate')continue;
+    const cx=o.x+o.w/2,cy=o.y+o.h/2,d=Math.hypot(cx-player.x,cy-player.y);
+    let da=Math.atan2(cy-player.y,cx-player.x)-ang;
+    while(da>Math.PI)da-=TAU;while(da<-Math.PI)da+=TAU;
+    if(d<110&&Math.abs(da)<1.15)damageObs(o,3,cx,cy);
   }
   burst(player.x+Math.cos(ang)*44,player.y+Math.sin(ang)*44,'#ffd97a',hitAny?12:6,170);
 }
@@ -712,12 +790,7 @@ function updatePlayer(dt){
   const maxX=(doorOpen()&&inDoorY)?W-14:W-WALL-player.r;
   player.x=clamp(player.x,WALL+player.r,maxX);
   player.y=clamp(player.y,WALL+player.r,H-WALL-player.r);
-  for(const o of room.obs){
-    const nx=clamp(player.x,o[0],o[0]+o[2]),ny=clamp(player.y,o[1],o[1]+o[3]);
-    const d=Math.hypot(player.x-nx,player.y-ny);
-    if(d<player.r&&d>0){player.x=nx+(player.x-nx)/d*player.r;player.y=ny+(player.y-ny)/d*player.r}
-    else if(d===0)player.y=o[1]-player.r;
-  }
+  resolveObs(player,player.r);
   player.meleeT=Math.max(0,player.meleeT-dt);
   if(player.shield<player.maxShield&&timeNow-player.lastHurtT>4){
     player.shieldRegenT+=dt;
@@ -760,8 +833,14 @@ function updatePlayer(dt){
 /* ================= 子彈與主迴圈 ================= */
 function updateBullets(dt){
   for(const b of bullets){
-    b.x+=b.vx*dt;b.y+=b.vy*dt;b.t-=dt;
-    if(b.x<WALL||b.x>W-WALL||b.y<WALL||b.y>H-WALL||hitObs(b.x,b.y,3))b.t=0;
+    const steps=Math.max(1,Math.ceil(Math.hypot(b.vx,b.vy)*dt/14));
+    for(let si=0;si<steps&&b.t>0;si++){
+      b.x+=b.vx*dt/steps;b.y+=b.vy*dt/steps;
+      const o=obsAt(b.x,b.y,3);
+      if(o){damageObs(o,b.dmg,b.x,b.y);if(b.pierce>0)b.pierce--;else b.t=0}
+    }
+    b.t-=dt;
+    if(b.x<WALL||b.x>W-WALL||b.y<WALL||b.y>H-WALL)b.t=0;
     for(const e of enemies){
       if(b.t<=0)break;
       if(b.hitSet.has(e))continue;
@@ -774,8 +853,14 @@ function updateBullets(dt){
   }
   bullets=bullets.filter(b=>b.t>0);
   for(const b of eBullets){
-    b.x+=b.vx*dt;b.y+=b.vy*dt;b.t-=dt;
-    if(b.x<WALL||b.x>W-WALL||b.y<WALL||b.y>H-WALL||hitObs(b.x,b.y,3))b.t=0;
+    const steps=Math.max(1,Math.ceil(Math.hypot(b.vx,b.vy)*dt/14));
+    for(let si=0;si<steps&&b.t>0;si++){
+      b.x+=b.vx*dt/steps;b.y+=b.vy*dt/steps;
+      const o=obsAt(b.x,b.y,3);
+      if(o){damageObs(o,b.dmg,b.x,b.y);b.t=0}
+    }
+    b.t-=dt;
+    if(b.x<WALL||b.x>W-WALL||b.y<WALL||b.y>H-WALL)b.t=0;
     if(b.t>0&&Math.hypot(b.x-player.x,b.y-player.y)<player.r+b.r-3){
       b.t=0;hurtPlayer(b.dmg,b.x-b.vx*.05,b.y-b.vy*.05);
     }
@@ -807,6 +892,7 @@ function update(dt){
   for(const f of floats){f.y-=44*dt;f.t-=dt}
   floats=floats.filter(f=>f.t>0);
   shake=Math.max(0,shake-dt*36);
+  for(const o of roomObs)o.flash=Math.max(0,o.flash-dt);
   // 技能冷卻顯示
   const sk=$('btnSkill');
   if(player.skillCd>0){sk.classList.add('cooling');$('skillCd').textContent=player.skillCd.toFixed(1)}
@@ -859,15 +945,31 @@ function drawRoom(){
     ctx.fillStyle='#f2c14e';ctx.font='900 22px sans-serif';ctx.textAlign='center';
     ctx.fillText('🔒',DOOR.x+23,DOOR.y+DOOR.h/2+8);
   }
-  // 障礙物（石柱/木箱）
-  for(const o of room.obs){
+  // 掩體：木箱（棕色、可打壞）／石塊（灰色、擋子彈）
+  for(const o of roomObs){
+    if(o.dead)continue;
     ctx.fillStyle='rgba(0,0,0,.3)';
-    ctx.beginPath();ctx.roundRect(o[0]+4,o[1]+o[3]-8,o[2],14,7);ctx.fill();
-    ctx.fillStyle='#3d4a86';ctx.fillRect(o[0],o[1],o[2],o[3]);
-    ctx.fillStyle='#54639f';ctx.fillRect(o[0],o[1],o[2],10);
-    ctx.fillStyle='#2b3766';ctx.fillRect(o[0],o[1]+o[3]-9,o[2],9);
-    ctx.strokeStyle='rgba(160,185,255,.35)';ctx.lineWidth=2;
-    ctx.strokeRect(o[0]+5,o[1]+5,o[2]-10,o[3]-10);
+    ctx.beginPath();ctx.roundRect(o.x+4,o.y+o.h-8,o.w,14,7);ctx.fill();
+    if(o.type==='crate'){
+      ctx.fillStyle=o.flash>0?'#e0aa62':'#a8743c';ctx.fillRect(o.x,o.y,o.w,o.h);
+      ctx.fillStyle='#c98d4e';ctx.fillRect(o.x,o.y,o.w,9);
+      ctx.strokeStyle='#6e4a22';ctx.lineWidth=4;ctx.strokeRect(o.x+2,o.y+2,o.w-4,o.h-4);
+      ctx.lineWidth=5;ctx.beginPath();
+      ctx.moveTo(o.x+4,o.y+4);ctx.lineTo(o.x+o.w-4,o.y+o.h-4);
+      ctx.moveTo(o.x+o.w-4,o.y+4);ctx.lineTo(o.x+4,o.y+o.h-4);ctx.stroke();
+      if(o.hp<=3){ctx.strokeStyle='rgba(60,35,10,.8)';ctx.lineWidth=2;
+        ctx.beginPath();ctx.moveTo(o.x+o.w*.3,o.y+6);ctx.lineTo(o.x+o.w*.45,o.y+o.h*.5);
+        ctx.lineTo(o.x+o.w*.35,o.y+o.h-6);ctx.stroke()}
+    }else{
+      ctx.fillStyle='#5d6884';ctx.fillRect(o.x,o.y,o.w,o.h);
+      ctx.fillStyle='#7e8aa8';ctx.fillRect(o.x,o.y,o.w,10);
+      ctx.fillStyle='#454f68';ctx.fillRect(o.x,o.y+o.h-9,o.w,9);
+      ctx.strokeStyle='rgba(200,214,240,.4)';ctx.lineWidth=2;
+      ctx.strokeRect(o.x+5,o.y+5,o.w-10,o.h-10);
+      ctx.fillStyle='rgba(255,255,255,.14)';
+      ctx.beginPath();ctx.arc(o.x+o.w*.32,o.y+o.h*.38,5,0,TAU);ctx.fill();
+      ctx.beginPath();ctx.arc(o.x+o.w*.68,o.y+o.h*.62,4,0,TAU);ctx.fill();
+    }
   }
   if(roomIdx===0){
     ctx.fillStyle='rgba(219,231,255,.85)';ctx.font='700 19px sans-serif';ctx.textAlign='center';
