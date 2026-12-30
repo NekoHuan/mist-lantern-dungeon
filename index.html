@@ -245,7 +245,7 @@ body.rotated h2.screenTitle{font-size:28px}
 <script>
 /* 自動更新：比對 version.txt（不吃快取），有新版就帶版號參數重新載入；
    已帶該版號參數就不再跳，避免無限重整。之後每批版號三處同步：此處 CUR、開始畫面小字、version.txt */
-(function(){var CUR='v2026.12.31w';try{
+(function(){var CUR='v2026.12.31x';try{
   fetch('version.txt?t='+Date.now(),{cache:'no-store'})
     .then(function(r){return r.ok?r.text():null})
     .then(function(t){if(!t)return;var v=t.trim();if(!v||v===CUR)return;
@@ -295,7 +295,7 @@ body.rotated h2.screenTitle{font-size:28px}
     </div>
     <p class="ctrlNote">左下拖動移動、右下攻擊，靠近門點「！」互動</p>
     <p class="iosHint" id="iosHint" hidden>📱 iPhone：點分享 → 加入主畫面，可全螢幕橫式玩</p>
-    <div class="ver">v2026.12.31w</div>
+    <div class="ver">v2026.12.31x</div>
   </div>
 
   <div class="screen" id="scrDiff">
@@ -358,12 +358,12 @@ body.rotated h2.screenTitle{font-size:28px}
   </div>
 </div></div>
 <!-- 模組（角色/武器/技能/天賦/敵人定義）：主程式前載入，版號與遊戲同步，改版必同步 ?v= -->
-<script src="js/effects.js?v=v2026.12.31w"></script>
-<script src="js/characters.js?v=v2026.12.31w"></script>
-<script src="js/weapons.js?v=v2026.12.31w"></script>
-<script src="js/skills.js?v=v2026.12.31w"></script>
-<script src="js/talents.js?v=v2026.12.31w"></script>
-<script src="js/enemies.js?v=v2026.12.31w"></script>
+<script src="js/effects.js?v=v2026.12.31x"></script>
+<script src="js/characters.js?v=v2026.12.31x"></script>
+<script src="js/weapons.js?v=v2026.12.31x"></script>
+<script src="js/skills.js?v=v2026.12.31x"></script>
+<script src="js/talents.js?v=v2026.12.31x"></script>
+<script src="js/enemies.js?v=v2026.12.31x"></script>
 <script>
 "use strict";
 /* ================= 基本 ================= */
@@ -1363,11 +1363,18 @@ function damageObs(o,dmg,bx,by,wid){
   }
 }
 /* ================= 敵人（數值表在 js/enemies.js） ================= */
+function foeVisual(e){const b=FOE[e.type],spr=SPR[b.spr],k=e.elite?ELITE_SCALE:1;
+  return{w:spr.width*b.sc*(b.ws||1)*k,h:spr.height*b.sc*k,k}}
+function foeHalf(e){const v=foeVisual(e);
+  /* Boss/精英靠牆夾限留玩家通道：中心離牆至少判定+玩家半徑+通道餘裕，玩家能從牆邊繞到背後 */
+  const pass=e.type.startsWith('boss')?e.r+player.r+28:e.elite?e.r+player.r+22:e.r;
+  return{x:Math.max(pass,v.w/2-10),y:Math.max(pass,v.h/2-4)}}
+function clampFoe(e){const h=foeHalf(e);e.x=clamp(e.x,WALL+h.x,W-WALL-h.x);e.y=clamp(e.y,WALL+h.y,H-WALL-h.y)}
 function spawnFoe(type,x,y,elite){
   const b=FOE[type];
   const isBoss=type.startsWith('boss');
   const hpMul=(isBoss?(isHard()?2.1:1.25)*(mode==='bossrush'?1+rushIdx*.3:1):(act===2?1.22:act===3?1.45:1)*(elite?1.8:1)*(isHard()?1.55:1))*(hasFactor('foeHp')?1.3:1); /* 挑戰敵血/Boss血明顯提升，普通只微升Boss（2026-12-31 挑戰一次通關太快） */
-  const e={type,x,y,r:b.r*(elite?1.15:1),hp:Math.round(b.hp*hpMul),maxHp:Math.round(b.hp*hpMul),
+  const e={type,x,y,r:b.r*(elite?1.22:1),hp:Math.round(b.hp*hpMul),maxHp:Math.round(b.hp*hpMul),
     speed:b.speed*(act===2?1.08:act===3?1.14:1)*(isHard()?1.16:1),flash:0,harmless:.55,elite:!!elite,
     t:rand(0,9),shootCd:rand(1.2,2)*(isHard()?.68:1),state:type==='sniper'?'move':'chase',
     stateT:rand(1.2,2)*(isHard()?.82:1),vx:0,vy:0,touchCd:0,faceAng:Math.atan2(player.y-y,player.x-x),
@@ -1376,7 +1383,7 @@ function spawnFoe(type,x,y,elite){
     eliteTrait:(elite&&!isBoss)?ELITE_TRAITS[Math.floor(Math.random()*ELITE_TRAITS.length)]:null,eliteCd:rand(2.2,3.2)};
   if(e.eliteTrait&&e.eliteTrait.id==='swift')e.speed*=1.45;
   enemies.push(e);burst(x,y,elite?'#ffd97a':'#8a6fd8',elite?18:10,120);
-  if(elite)floatText(x,y-52,'精英！','#ffd97a');
+  if(elite)floatText(x,y-foeVisual(e).h/2-50,'精英！','#ffd97a');
   return e;
 }
 function killFoe(e){
@@ -1447,7 +1454,7 @@ function updateFoes(dt){
   for(const e of enemies)if(e.slowT>0)e.slowT-=dt;
   for(const e of enemies){
     e.t+=dt;e.flash=Math.max(0,e.flash-dt);e.harmless=Math.max(0,e.harmless-dt);e.touchCd=Math.max(0,(e.touchCd||0)-dt);
-    if(e.stunT>0){e.stunT-=dt;e.x=clamp(e.x,WALL+e.r,W-WALL-e.r);e.y=clamp(e.y,WALL+e.r,H-WALL-e.r);continue} /* 連鎖閃電暈眩：不移動不攻擊 */
+    if(e.stunT>0){e.stunT-=dt;clampFoe(e);continue} /* 連鎖閃電暈眩：不移動不攻擊 */
     if(e.eliteTrait&&e.harmless<=0){ /* 精英詞綴攻擊模式 */
       e.eliteCd-=dt;
       if(e.eliteCd<=0){
@@ -1537,9 +1544,8 @@ function updateFoes(dt){
     }else if(e.type==='boss3b'){
       updateBoss3b(e,dt,ux,uy,d);
     }
-    // 邊界與障礙
-    e.x=clamp(e.x,WALL+e.r,W-WALL-e.r);e.y=clamp(e.y,WALL+e.r,H-WALL-e.r);
-    resolveObs(e,e.r*.8);
+    // 邊界與障礙（以圖面半寬/半高夾限，放大後Boss不穿牆）
+    clampFoe(e);resolveObs(e,e.r*.8);clampFoe(e);
     // 接觸傷害
     if(e.harmless<=0&&e.touchCd<=0&&d<e.r+player.r-4){e.touchCd=.8;hurtPlayer((isHard()&&e.type.startsWith('boss'))?2:1,e.x,e.y)}
   }
@@ -1550,6 +1556,7 @@ function updateFoes(dt){
     if(d>0&&d<min){dx/=d;dy/=d;const push=(min-d)/2;
       a.x-=dx*push;a.y-=dy*push;b.x+=dx*push;b.y+=dy*push;}
   }
+  for(const e of enemies)clampFoe(e);
   enemies=enemies.filter(e=>!e.dead);
 }
 /* ===== Boss 招式輪替（照元氣騎士：多招輪替不重複、走位不站樁、半血狂暴加速加招）=====
@@ -1615,7 +1622,7 @@ function bossOrbit(e,dt,ux,uy,d,ideal,spd){ /* 走位：保持距離＋橫移繞
 function bossTeleport(e,color){
   burst(e.x,e.y,color,26,240);SFX.dash();
   let x,y,tries=0;
-  do{x=rand(150,W-150);y=rand(130,H-130);tries++}
+  const fh=foeHalf(e);do{x=rand(WALL+fh.x,W-WALL-fh.x);y=rand(WALL+fh.y,H-WALL-fh.y);tries++}
   while(tries<30&&(Math.hypot(x-player.x,y-player.y)<300||hitObs(x,y,56)));
   e.x=x;e.y=y;burst(e.x,e.y,color,26,240);
 }
@@ -1633,7 +1640,7 @@ function updateBoss(e,dt,ux,uy,d){ /* 霧團君主：環形/衝撞/瞄準連彈/
     if(e.stateT<=0){e.state='chase';shake=Math.max(shake,5)}
     return;
   }
-  bossOrbit(e,dt,ux,uy,d,215,spd);
+  bossOrbit(e,dt,ux,uy,d,265,spd);
   if(e.atkCd>0)return;
   const m=bossPickMove(e);
   if(m==='ring')bossRing(e,enraged?18:14,265,'#ffb84d');
@@ -1645,7 +1652,7 @@ function updateBoss(e,dt,ux,uy,d){ /* 霧團君主：環形/衝撞/瞄準連彈/
 function updateBoss2(e,dt,ux,uy,d){ /* 燼心守衛：扇形火彈/餘燼圈/瞄準火球/召喚，狂暴火 nova */
   const enraged=e.hp<e.maxHp/2;
   e.atkCd-=dt;
-  bossOrbit(e,dt,ux,uy,d,235,e.speed*(enraged?1.45:1.1));
+  bossOrbit(e,dt,ux,uy,d,330,e.speed*(enraged?1.45:1.1));
   if(e.atkCd>0)return;
   const m=bossPickMove(e);
   if(m==='fan')bossFan(e,enraged?11:9,1.05,340,'#ff8a3c');
@@ -1657,7 +1664,7 @@ function updateBoss2(e,dt,ux,uy,d){ /* 燼心守衛：扇形火彈/餘燼圈/瞄
 function updateBoss3(e,dt,ux,uy,d){ /* 星核巨像：冰扇/冰環/冰圈/瞄準冰錐/召喚，狂暴螺旋 */
   const enraged=e.hp<e.maxHp/2;
   e.atkCd-=dt;
-  bossOrbit(e,dt,ux,uy,d,245,e.speed*(enraged?1.45:1.1));
+  bossOrbit(e,dt,ux,uy,d,295,e.speed*(enraged?1.45:1.1));
   if(e.atkCd>0)return;
   const m=bossPickMove(e);
   if(m==='fan')bossFan(e,enraged?13:11,1.15,330,'#8fe3ff');
@@ -1687,7 +1694,7 @@ function updateBoss1b(e,dt,ux,uy,d){ /* 苔蘚巨像：落石圈/震地環/巨�
     if(e.stateT<=0){e.state='chase';shake=Math.max(shake,7);bossRing(e,10,230,'#a8ffb0')}
     return;
   }
-  bossOrbit(e,dt,ux,uy,d,205,e.speed*(enraged?1.5:1.15));
+  bossOrbit(e,dt,ux,uy,d,255,e.speed*(enraged?1.5:1.15));
   if(e.atkCd>0)return;
   const m=bossPickMove(e);
   if(m==='rocks')bossCircles(enraged?4:3,68,'落石要砸下來了，快離開紅圈！');
@@ -1700,7 +1707,7 @@ function updateBoss1b(e,dt,ux,uy,d){ /* 苔蘚巨像：落石圈/震地環/巨�
 function updateBoss2b(e,dt,ux,uy,d){ /* 灰燼女巫：瞬移扇形/火扇/火圈/瞄準/召喚，狂暴火 nova */
   const enraged=e.hp<e.maxHp/2;
   e.atkCd-=dt;
-  bossOrbit(e,dt,ux,uy,d,285,e.speed*(enraged?1.35:1.05));
+  bossOrbit(e,dt,ux,uy,d,330,e.speed*(enraged?1.35:1.05));
   if(e.atkCd>0)return;
   const m=bossPickMove(e);
   if(m==='teleport'){bossTeleport(e,'#ff8a6b');bossFan(e,enraged?11:9,1.1,350,'#ff6b3c');toast('灰燼女巫瞬移了！')}
@@ -1731,7 +1738,7 @@ function updateBoss3b(e,dt,ux,uy,d){ /* 虛空眼魔：環形/激光/瞄準虛�
     }else if(e.laser.t<=-.32)e.laser=null;
     return;
   }
-  bossOrbit(e,dt,ux,uy,d,265,e.speed*(enraged?1.4:1.1));
+  bossOrbit(e,dt,ux,uy,d,315,e.speed*(enraged?1.4:1.1));
   if(e.atkCd>0)return;
   const m=bossPickMove(e);
   if(m==='ring')bossRing(e,enraged?22:18,260,'#e0a8ff');
@@ -3055,29 +3062,29 @@ function drawFoe(e){
     ctx.restore();
   }
   if((e.type==='dasher'||e.type==='boss'||e.type==='boss1b')&&e.state==='aim'){
-    ctx.save();ctx.strokeStyle='rgba(255,90,60,.55)';ctx.lineWidth=e.type==='boss'?84:42;
+    ctx.save();ctx.strokeStyle='rgba(255,90,60,.55)';ctx.lineWidth=e.type==='boss'?110:e.type==='boss1b'?110:42;
     ctx.setLineDash([16,14]);ctx.beginPath();ctx.moveTo(e.x,e.y);
     ctx.lineTo(e.x+e.vx*380,e.y+e.vy*380);ctx.stroke();ctx.restore();
   }
+  const vis=foeVisual(e),dw=vis.w,dh=vis.h,feetY=e.y+dh*.46;
   ctx.fillStyle='rgba(0,0,0,.32)';
-  ctx.beginPath();ctx.ellipse(e.x,e.y+e.r*.92,e.r*.95,e.r*.34,0,0,TAU);ctx.fill();
+  ctx.beginPath();ctx.ellipse(e.x,feetY,Math.max(e.r*.95,dw*.42),Math.max(9,dh*.13),0,0,TAU);ctx.fill();
   if(e.elite){
     const tc=e.eliteTrait?e.eliteTrait.color:'#ffd23c';
     ctx.strokeStyle=tc;ctx.globalAlpha=.65;ctx.lineWidth=3;
-    ctx.beginPath();ctx.ellipse(e.x,e.y+e.r*.92,(e.r+8)*(1+Math.sin(timeNow*6)*.05),(e.r+8)*.36,0,0,TAU);ctx.stroke();
+    ctx.beginPath();ctx.ellipse(e.x,feetY,(dw/2+8)*(1+Math.sin(timeNow*6)*.05),(dw/2+8)*.34,0,0,TAU);ctx.stroke();
     ctx.globalAlpha=1;ctx.fillStyle=tc;ctx.font='900 15px sans-serif';ctx.textAlign='center';
-    ctx.fillText('★ '+(e.eliteTrait?e.eliteTrait.name:'精英'),e.x,e.y-e.r-26);
+    ctx.fillText('★ '+(e.eliteTrait?e.eliteTrait.name:'精英'),e.x,e.y-dh/2-14);
   }
   ctx.save();ctx.globalAlpha=alpha;
   if(player.x<e.x){ctx.translate(e.x*2,0);ctx.scale(-1,1)}
-  const sc=FOE[e.type].sc;
-  ctx.drawImage(spr,e.x-spr.width*sc/2,e.y-spr.height*sc/2+bob,spr.width*sc,spr.height*sc);
+  ctx.drawImage(spr,e.x-dw/2,e.y-dh/2+bob,dw,dh);
   ctx.restore();
   if(e.type==='shield'){
     ctx.save();ctx.translate(e.x,e.y+bob*.5);ctx.rotate(e.faceAng);
-    ctx.fillStyle='#8a93b8';ctx.beginPath();ctx.roundRect(e.r-6,-34,17,68,8);ctx.fill();
-    ctx.fillStyle='#aebadd';ctx.beginPath();ctx.roundRect(e.r-3,-29,8,58,6);ctx.fill();
-    ctx.fillStyle='#f2c14e';ctx.beginPath();ctx.arc(e.r+3,0,8,0,TAU);ctx.fill();
+    const sk=vis.k;ctx.fillStyle='#8a93b8';ctx.beginPath();ctx.roundRect(e.r-6*sk,-34*sk,17*sk,68*sk,8*sk);ctx.fill();
+    ctx.fillStyle='#aebadd';ctx.beginPath();ctx.roundRect(e.r-3*sk,-29*sk,8*sk,58*sk,6*sk);ctx.fill();
+    ctx.fillStyle='#f2c14e';ctx.beginPath();ctx.arc(e.r+3*sk,0,8*sk,0,TAU);ctx.fill();
     ctx.restore();
   }
   if(e.type==='spitter'&&e.shootCd<.38&&e.shootCd>0&&e.harmless<=0){
@@ -3085,11 +3092,11 @@ function drawFoe(e){
   }
   if(e.flash>0){
     ctx.save();ctx.globalAlpha=e.flash*4.5;ctx.globalCompositeOperation='lighter';
-    ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(e.x,e.y,e.r,0,TAU);ctx.fill();ctx.restore();
+    ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(e.x,e.y,Math.max(e.r,dh*.42),0,TAU);ctx.fill();ctx.restore();
   }
   if(!e.type.startsWith('boss')&&e.hp<e.maxHp){
-    ctx.fillStyle='rgba(6,13,42,.7)';ctx.fillRect(e.x-32,e.y-e.r-20,64,8);
-    ctx.fillStyle='#ff5a6e';ctx.fillRect(e.x-31,e.y-e.r-19,62*clamp(e.hp/e.maxHp,0,1),6);
+    const bw=e.elite?80:64;ctx.fillStyle='rgba(6,13,42,.7)';ctx.fillRect(e.x-bw/2,e.y-dh/2-(e.elite?34:14),bw,8);
+    ctx.fillStyle='#ff5a6e';ctx.fillRect(e.x-bw/2+1,e.y-dh/2-(e.elite?33:13),(bw-2)*clamp(e.hp/e.maxHp,0,1),6);
   }
 }
 function drawPlayer(){
