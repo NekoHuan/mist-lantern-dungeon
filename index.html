@@ -76,7 +76,7 @@ body.touch #topRight{right:max(52px,calc(var(--sa-right) + 12px));
   font-size:clamp(17px,3.4vmin,23px);display:flex;align-items:center;justify-content:center;
   box-shadow:inset 0 0 0 2px rgba(160,190,255,.35)}
 .roundBtn:active{transform:scale(.93)}
-#bossBar{position:absolute;top:calc(max(10px,calc(var(--sa-top) + 6px)) + 44px);left:50%;transform:translateX(-50%);width:min(62%,560px);
+#bossBar{position:absolute;top:calc(max(10px,calc(var(--sa-top) + 6px)) + 78px);left:50%;transform:translateX(-50%);width:min(62%,560px);
   display:none;text-align:center}
 #bossBar.on{display:block}
 #bossName{font-weight:900;letter-spacing:4px;font-size:clamp(14px,2.8vmin,20px);
@@ -228,7 +228,7 @@ body.rotated h2.screenTitle{font-size:28px}
 <script>
 /* 自動更新：比對 version.txt（不吃快取），有新版就帶版號參數重新載入；
    已帶該版號參數就不再跳，避免無限重整。之後每批版號三處同步：此處 CUR、開始畫面小字、version.txt */
-(function(){var CUR='v2026.12.30q';try{
+(function(){var CUR='v2026.12.30r';try{
   fetch('version.txt?t='+Date.now(),{cache:'no-store'})
     .then(function(r){return r.ok?r.text():null})
     .then(function(t){if(!t)return;var v=t.trim();if(!v||v===CUR)return;
@@ -272,25 +272,31 @@ body.rotated h2.screenTitle{font-size:28px}
     <img class="icon" src="icon.svg" alt="">
     <h1 class="title">霧燈地牢</h1>
     <p class="subtitle">提著燈走進霧裡，清完一間房，門才會打開</p>
-    <div class="cards">
-      <div class="card"><div class="big">🏮</div><h3>移動＋攻擊</h3>
-        <p>按住攻擊就自動瞄準最近的敵人（腳下紅圈），不用自己瞄；沒敵人朝移動方向照樣能開槍，貼太近會自動揮擊</p></div>
-      <div class="card"><div class="big">✦</div><h3>撿武器換武器</h3>
-        <p>可同時帶兩把隨時切換：手銃不耗能、霰彈、法杖、月紋長劍、連星弩</p></div>
-      <div class="card"><div class="big">👑</div><h3>3 大關 × 5 小關</h3>
-        <p>霧藍→餘燼→星霜，每大關第 5 小關有 Boss；撿金幣逛商店、選天賦變強</p></div>
+    <div class="btnRow">
+      <button class="bigBtn" id="btnEnter">🏮 進入提燈小屋</button>
     </div>
+    <p class="ctrlNote">小屋裡走動：主線大門開始 3 大關 × 5 小關、紅門是 Boss 連戰、書櫃看說明<br>手機：左下任意位置按住拖動移動、右下攻擊（靠近門會變「！」互動）；直式開啟也會自動轉成橫式畫面<br>電腦：WASD 移動、按住滑鼠攻擊、空白鍵閃身、E 互動／撿武器、Q 切換武器</p>
+    <p class="iosHint" id="iosHint" hidden>📱 iPhone：點分享 → 加入主畫面，可全螢幕橫式玩</p>
+    <div class="ver">v2026.12.30r</div>
+  </div>
+
+  <div class="screen" id="scrDiff">
+    <h2 class="screenTitle">選擇難度</h2>
+    <p class="subtitle">主線冒險 3 大關 × 5 小關</p>
     <div class="diffRow" role="group" aria-label="難度選擇">
       <button class="diffBtn selected" id="diffNormal"><b>🌙 普通</b><span>推薦第一次玩：敵人標準、續航充足</span></button>
       <button class="diffBtn" id="diffHard"><b>🔥 挑戰</b><span>敵人更兇、獎勵更多，通關有挑戰徽記</span></button>
     </div>
     <div class="btnRow">
       <button class="bigBtn" id="btnStart">開始冒險（普通）</button>
-      <button class="ghostBtn" id="btnContinue" hidden>繼續冒險</button>
+      <button class="ghostBtn" id="btnDiffCancel">回小屋</button>
     </div>
-    <p class="ctrlNote">手機：左下任意位置按住拖動移動、右下按住攻擊（自動瞄準）；直式開啟也會自動轉成橫式畫面<br>電腦：WASD 移動、按住滑鼠攻擊（自動瞄準）、空白鍵閃身、E 撿武器、Q 切換武器</p>
-    <p class="iosHint" id="iosHint" hidden>📱 iPhone：點分享 → 加入主畫面，可全螢幕橫式玩</p>
-    <div class="ver">v2026.12.30q</div>
+  </div>
+
+  <div class="screen" id="scrHelp">
+    <h2 class="screenTitle">玩法說明</h2>
+    <div class="helpList" id="helpBody"></div>
+    <div class="btnRow"><button class="bigBtn" id="btnHelpClose">回小屋</button></div>
   </div>
 
   <div class="screen" id="scrPause">
@@ -298,7 +304,7 @@ body.rotated h2.screenTitle{font-size:28px}
     <div class="btnRow">
       <button class="bigBtn" id="btnResume">繼續戰鬥</button>
       <button class="ghostBtn" id="btnRestart">重新開始</button>
-      <button class="ghostBtn" id="btnHome">回主畫面</button>
+      <button class="ghostBtn" id="btnHome">回提燈小屋</button>
     </div>
     <div class="helpList">
       <b>移動</b>　左下任意位置按住拖動（搖桿出現在拇指下）／WASD，摸畫面中間不會動<br>
@@ -307,6 +313,7 @@ body.rotated h2.screenTitle{font-size:28px}
       <b>武器</b>　可同時帶兩把，切換鈕／Q／滾輪換手；撿第三把才會放下手上這把。初始星火手銃不耗能量<br>
       <b>能量</b>　霰彈與法杖耗能量，打倒敵人掉藍晶（靠近自動飛過來）、清房有能量藥水；能量不足會自動切回手銃<br>
       <b>護盾</b>　護盾先擋傷害，5 秒沒受傷後每秒回復 1 點；愛心回血<br>
+      <b>提燈小屋</b>　進遊戲先到小屋走動：主線大門選難度開始冒險、紅門 Boss 連戰（霧團君主→燼心守衛→星核巨像，場間補給房回血選天賦換武器）、難度牌切換普通／挑戰、繼續冒險門接主線存檔、書櫃看說明。靠近門攻擊鈕變「！」點它互動<br>
       <b>關卡</b>　3 大關 × 5 小關（1-1 到 3-5）：每小關依序是起點房→戰鬥房×2→寶箱或商店房→傳送門房；每大關第 5 小關是 Boss 房，打贏出現傳送門進下一大關並回復狀態<br>
       <b>金幣商店</b>　敵人與木箱掉金幣，靠近自動吸附；每小關特殊房是寶箱或商店二選一（商店約四成），販賣機可買回復藥水、能量藥水、隨機武器；靠近互動物攻擊鈕會變成「！」，點它購買／撿取（電腦按 E）<br>
       <b>難度</b>　開始畫面選普通或挑戰：挑戰敵人血更厚、出手更快、精英更早出現、Boss 更強，但金幣與掉落更多、Boss 後多選一次天賦，通關有挑戰徽記；關卡數量不變<br>
@@ -331,7 +338,7 @@ body.rotated h2.screenTitle{font-size:28px}
     <p class="subtitle" id="endText"></p>
     <div class="btnRow">
       <button class="bigBtn" id="btnAgain">再來一次</button>
-      <button class="ghostBtn" id="btnEndHome">回主畫面</button>
+      <button class="ghostBtn" id="btnEndHome">回提燈小屋</button>
     </div>
   </div>
 </div></div>
@@ -613,11 +620,12 @@ const ACTS=[
   {name:'餘燼地牢',wall:'#2a1214',trim:'#6e3428',floors:['#3a1d1c','#40201c','#361a20','#421e18'],rug:'#54291f',boss:'boss2',bossName:'燼心守衛'},
   {name:'星霜地牢',wall:'#1c1440',trim:'#4a3a8e',floors:['#241a4a','#1e2a52','#2a1a4e','#1a2e4a'],rug:'#34265e',boss:'boss3',bossName:'星核巨像'},
 ];
-const ROOM_TYPE_NAMES={start:'起點房',combat:'戰鬥房',special:'特殊房',portal:'傳送門房',boss:'Boss房',heart:'星核之心'};
+const ROOM_TYPE_NAMES={start:'起點房',combat:'戰鬥房',special:'特殊房',portal:'傳送門房',boss:'Boss房',heart:'星核之心',lobby:'提燈小屋',supply:'補給房'};
 let state='start'; // start | play | pause | talent | end
 let player,room,roomObs=[],enemies,bullets,eBullets,parts,floats,drops,pickups,warnings,shake=0,timeNow=0,roomRewardGiven=false;
 let floor=1,act=1,stage=1,seqIdx=0,roomType='start',kills=0,runTime=0;
-let difficulty='normal',selectedDiff='normal'; /* normal 普通 | hard 挑戰（關卡數量不變、敵人變強獎勵變多） */
+let difficulty='normal',selectedDiff='normal';
+let mode='main',rushIdx=0; /* main 主線 | bossrush Boss連戰（不寫主線存檔） */ /* normal 普通 | hard 挑戰（關卡數量不變、敵人變強獎勵變多） */
 function isHard(){return difficulty==='hard'}
 function diffName(d){return d==='hard'?'挑戰':'普通'}
 let portal=null,emberCircles=[],slowZones=[],shopItems=[],npc=null,portalCd=0,pendingAdvance=null,talentChoices=[];
@@ -706,6 +714,7 @@ function showGameUI(){
   state='play';
   $('scrStart').classList.remove('on');$('scrPause').classList.remove('on');
   $('scrEnd').classList.remove('on');$('scrTalent').classList.remove('on');
+  $('scrDiff').classList.remove('on');$('scrHelp').classList.remove('on');
   $('hud').classList.add('on');$('touchUI').classList.add('on');
 }
 function setSelectedDiff(d){
@@ -715,6 +724,7 @@ function setSelectedDiff(d){
   $('btnStart').textContent='開始冒險（'+diffName(selectedDiff)+'）';
 }
 function startGame(diff){
+  mode='main';
   difficulty=diff==='hard'?'hard':diff==='normal'?'normal':selectedDiff;
   setSelectedDiff(difficulty);
   player=newPlayer();timeNow=0;shake=0;act=1;stage=1;kills=0;runTime=0;
@@ -722,7 +732,8 @@ function startGame(diff){
   toast(diffName(difficulty)+'模式：清完房間，門就會打開');
 }
 function continueGame(){
-  const sv=loadSave();if(!sv){startGame();return}
+  const sv=loadSave();if(!sv){toast('還沒有主線存檔，先從主線大門開始吧');return}
+  mode='main';
   difficulty=sv.difficulty==='hard'?'hard':'normal';setSelectedDiff(difficulty);
   player=newPlayer();Object.assign(player,sv.player);
   player.target=null;player.invuln=.6;player.fireCd=0;player.dashT=0;
@@ -733,6 +744,7 @@ function continueGame(){
 /* ===== 中途存檔：每進新小關自動存 ===== */
 const SAVE_KEY='mistLanternSaveV1';
 function saveGame(){
+  if(mode!=='main')return; /* 連戰/小屋不覆蓋主線存檔 */
   try{localStorage.setItem(SAVE_KEY,JSON.stringify({act,stage,kills,runTime,difficulty,
     player:{hp:player.hp,maxHp:player.maxHp,shield:player.shield,maxShield:player.maxShield,
       energy:player.energy,maxEnergy:player.maxEnergy,weapons:player.weapons,wi:player.wi,
@@ -743,10 +755,7 @@ function saveGame(){
 }
 function loadSave(){try{const t=localStorage.getItem(SAVE_KEY);return t?JSON.parse(t):null}catch(e){return null}}
 function clearSave(){try{localStorage.removeItem(SAVE_KEY)}catch(e){}refreshContinueBtn()}
-function refreshContinueBtn(){
-  const sv=loadSave(),b=$('btnContinue');
-  if(sv){b.hidden=false;b.textContent='繼續冒險（'+diffName(sv.difficulty)+' '+sv.act+'-'+sv.stage+'）'}else b.hidden=true;
-}
+function refreshContinueBtn(){ /* 繼續冒險改小屋門，靠 loadSave 亮暗，不再有按鈕 */ }
 /* ===== 商店：販賣機三件商品（只在商店房），靠近後攻擊鈕變「！」購買 ===== */
 function makeShopItems(){
   const pool=['shotgun','staff','sword','crossbow'].filter(w=>!player.weapons.includes(w));
@@ -799,6 +808,14 @@ function chooseTalent(i){
 }
 function enterPortal(){
   if(roomType==='heart'){endGame(true);return}
+  if(mode==='bossrush'){
+    SFX.door();burst(portal.x,portal.y,'#8fe3ff',36,260);
+    if(roomType==='boss'){
+      if(rushIdx>=2){endGame(true);return}
+      buildSupply();return;
+    }
+    if(roomType==='supply'){showTalent(()=>buildRushBoss(rushIdx+1));return}
+  }
   SFX.door();burst(portal.x,portal.y,'#8fe3ff',36,260);
   if(stage===5){
     if(act<3){
@@ -820,7 +837,71 @@ function buildHeartRoom(){
   player.x=140;player.y=H/2;portal={x:W*.62,y:H/2,heart:true};
   updateHUD();toast('星核之心就在前方，走過去吧');
 }
-function doorOpen(){return !portal&&roomType!=='portal'&&roomType!=='heart'&&enemies.length===0&&warnings.length===0}
+
+/* ===== 提燈小屋大廳＋Boss連戰 ===== */
+function setupLobby(){
+  mode='main';roomType='lobby';act=1;stage=1;seqIdx=0;roomRewardGiven=true;
+  portal=null;emberCircles=[];slowZones=[];shopItems=[];npc=null;
+  room={floor:'#4a3220',rug:'#7a3b2e',wall:'#2e1f16',trim:'#8a5a34'};
+  roomObs=[];enemies=[];bullets=[];eBullets=[];warnings=[];drops=[];pickups=[];parts=[];floats=[];
+  if(!player)player=newPlayer();
+  player.x=W/2;player.y=H*.62;player.target=null;
+  updateHUD();updateAtkBtn._k=null;updateAtkBtn();
+}
+function enterLobby(){
+  player=newPlayer();timeNow=0;shake=0;kills=0;runTime=0;
+  showGameUI();setupLobby();
+  toast('提燈小屋：走近門，點「！」互動');
+}
+function lobbySpots(){
+  const sv=loadSave();
+  return [
+    {kind:'lobbyMain',x:W*.5,y:178,label:'主線大門：開始冒險'},
+    {kind:'lobbyBoss',x:W*.83,y:208,label:'Boss 連戰（'+diffName(selectedDiff)+'）'},
+    {kind:'lobbyContinue',x:W*.17,y:208,dim:!sv,
+     label:sv?('繼續冒險（'+diffName(sv.difficulty)+' '+sv.act+'-'+sv.stage+'）'):'繼續冒險（尚無存檔）'},
+    {kind:'lobbyDiff',x:W*.5,y:H-105,label:'難度：'+diffName(selectedDiff)+'（點切換）'},
+    {kind:'lobbyHelp',x:W*.15,y:H-115,label:'說明書櫃：玩法說明'},
+  ];
+}
+function startBossRush(diff){
+  mode='bossrush';difficulty=diff==='hard'?'hard':diff==='normal'?'normal':selectedDiff;
+  setSelectedDiff(difficulty);
+  player=newPlayer();timeNow=0;shake=0;kills=0;runTime=0;
+  const pool=['shotgun','staff','sword','crossbow'];
+  player.weapons=['pistol',pool[Math.floor(Math.random()*pool.length)]];
+  showGameUI();buildRushBoss(0);
+  toast('Boss 連戰（'+diffName(difficulty)+'）：連續打倒三隻 Boss！');
+}
+function buildRushBoss(i){
+  rushIdx=i;act=i+1;stage=5;seqIdx=3;roomType='boss';roomRewardGiven=true;
+  portal=null;emberCircles=[];slowZones=[];shopItems=[];npc=null;
+  const A=ACTS[i];
+  room={floor:A.floors[0],rug:A.rug,wall:A.wall,trim:A.trim};
+  const obs=OBS_TEMPLATES[i%OBS_TEMPLATES.length];
+  roomObs=obs.map(o=>({baseX:o[0],x:o[0]*W/960,y:o[1],w:o[2],h:o[3],type:o[4]||'rock',hp:o[4]==='crate'?6:Infinity,dead:false,flash:0}));
+  enemies=[];bullets=[];eBullets=[];warnings=[];drops=[];pickups=[];parts=[];floats=[];
+  player.x=170;player.y=H/2;player.invuln=Math.max(player.invuln,.8);
+  warnings.push({x:W*.68,y:H/2,type:A.boss,t:1.1});
+  SFX.boss();toast('連戰 '+(i+1)+'/3：'+A.bossName+'出現了！');
+  updateHUD();updateAtkBtn._k=null;updateAtkBtn();
+}
+function buildSupply(){
+  roomType='supply';roomRewardGiven=true;
+  portal={x:W*.8,y:H/2};emberCircles=[];slowZones=[];shopItems=[];npc=null;
+  const A=ACTS[rushIdx];
+  room={floor:'#2c3a2e',rug:'#3f5a3a',wall:'#1c2a1e',trim:'#5a8a5a'};
+  roomObs=[];enemies=[];bullets=[];eBullets=[];warnings=[];drops=[];pickups=[];parts=[];floats=[];
+  player.x=170;player.y=H/2;player.invuln=Math.max(player.invuln,.8);
+  player.hp=player.maxHp;player.shield=player.maxShield;player.energy=player.maxEnergy;
+  const pool=['shotgun','staff','sword','crossbow'].filter(w=>!player.weapons.includes(w));
+  if(pool.length)pickups.push({x:W*.45,y:H/2,weapon:pool[Math.floor(Math.random()*pool.length)],chest:true,bob:0,opened:false});
+  drops.push({x:W*.45,y:H/2+90,kind:'heart',bob:0});
+  drops.push({x:W*.45+60,y:H/2+90,kind:'potion',bob:0,vx:0,vy:0});
+  toast('補給房：狀態回復，拿寶箱後走傳送門選天賦');
+  updateHUD();updateAtkBtn._k=null;updateAtkBtn();
+}
+function doorOpen(){return mode==='main'&&!portal&&roomType!=='portal'&&roomType!=='heart'&&roomType!=='lobby'&&enemies.length===0&&warnings.length===0}
 function hitObs(x,y,r){return !!obsAt(x,y,r)}
 function obsAt(x,y,r){
   for(const o of roomObs){
@@ -955,7 +1036,7 @@ function killFoe(e){
     drops.push({x:e.x-40,y:e.y+50,kind:'potion',bob:0,vx:0,vy:0});
     drops.push({x:e.x+40,y:e.y+50,kind:'heart',bob:0});
     SFX.door();
-    toast(ACTS[act-1].bossName+'倒下了！走進傳送門'+(act<3?'前往下一大關':''));
+    toast(ACTS[act-1].bossName+'倒下了！走進傳送門'+(mode==='bossrush'?(rushIdx>=2?'連戰通關':'前往補給房'):(act<3?'前往下一大關':'')));
     return}
   if(e.type==='splitter'){
     for(const sgn of[-1,1]){const m=spawnFoe('mini',e.x+sgn*26,e.y+rand(-14,14));m.harmless=.35}
@@ -1304,6 +1385,14 @@ function nearPickup(){
 }
 /* 靠近互動：武器撿取 / 商店購買 / NPC 補給，共用撿取鍵 */
 function nearInteract(){
+  if(roomType==='lobby'){
+    let best=null,bd=120;
+    for(const sp of lobbySpots()){
+      const d=Math.hypot(player.x-sp.x,player.y-sp.y);
+      if(d<bd){bd=d;best=sp}
+    }
+    return best;
+  }
   const p=nearPickup();
   if(p)return{kind:'pickup',p,label:'撿 '+WEAPONS[p.weapon].name};
   let best=null,bd=105;
@@ -1353,6 +1442,18 @@ function grantWeapon(got){
 }
 function doPickup(){
   const act2=nearInteract();if(!act2)return;
+  if(act2.kind&&act2.kind.startsWith('lobby')){
+    audio();
+    if(act2.kind==='lobbyMain'){$('scrDiff').classList.add('on');state='pause'}
+    else if(act2.kind==='lobbyBoss'){goFullscreen();startBossRush(selectedDiff)}
+    else if(act2.kind==='lobbyContinue'){if(loadSave()){goFullscreen();continueGame()}else toast('還沒有主線存檔，先從主線大門開始吧')}
+    else if(act2.kind==='lobbyDiff'){setSelectedDiff(selectedDiff==='hard'?'normal':'hard');
+      difficulty=selectedDiff;toast('難度切換為'+diffName(selectedDiff));updateHUD();updateAtkBtn._k=null;updateAtkBtn()}
+    else if(act2.kind==='lobbyHelp'){
+      $('helpBody').innerHTML=document.querySelector('#scrPause .helpList').innerHTML;
+      $('scrHelp').classList.add('on');state='pause'}
+    return;
+  }
   if(act2.kind==='shop'){buyItem(act2.it);return}
   if(act2.kind==='npc'){
     npc.used=true;SFX.pickup();burst(npc.x,npc.y,'#ffd97a',20,180);
@@ -1526,7 +1627,91 @@ function update(dt){
 }
 
 /* ================= 繪圖 ================= */
+
+/* 提燈小屋：溫暖木屋，門與牌子都是可走近互動的點 */
+function drawLobby(){
+  ctx.fillStyle='#4a3220';ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle='rgba(0,0,0,.18)';ctx.lineWidth=2;
+  for(let y=WALL;y<H-WALL;y+=46){ctx.beginPath();ctx.moveTo(WALL,y);ctx.lineTo(W-WALL,y);ctx.stroke()}
+  for(let x=WALL;x<W-WALL;x+=92){ctx.beginPath();ctx.moveTo(x,WALL);ctx.lineTo(x,H-WALL);ctx.stroke()}
+  // 中央地毯
+  ctx.fillStyle='#7a3b2e';ctx.beginPath();ctx.roundRect(W/2-300,H/2-105,600,235,26);ctx.fill();
+  ctx.strokeStyle='rgba(242,193,78,.5)';ctx.lineWidth=3;
+  ctx.beginPath();ctx.roundRect(W/2-282,H/2-88,564,201,20);ctx.stroke();
+  // 牆
+  ctx.fillStyle='#2e1f16';
+  ctx.fillRect(0,0,W,WALL);ctx.fillRect(0,H-WALL,W,WALL);
+  ctx.fillRect(0,0,WALL,H);ctx.fillRect(W-WALL,0,WALL,H);
+  ctx.fillStyle='#8a5a34';
+  ctx.fillRect(0,WALL-8,W,8);ctx.fillRect(0,H-WALL,W,8);
+  ctx.fillRect(WALL-8,0,8,H);ctx.fillRect(W-WALL,0,8,H);
+  // 壁爐（右下角暖光）
+  const fx=W*.88,fy=H-118,fl=Math.sin(timeNow*9)*3;
+  const fg=ctx.createRadialGradient(fx,fy,8,fx,fy,150);
+  fg.addColorStop(0,'rgba(255,170,60,.5)');fg.addColorStop(1,'rgba(255,170,60,0)');
+  ctx.fillStyle=fg;ctx.beginPath();ctx.arc(fx,fy,150,0,TAU);ctx.fill();
+  ctx.fillStyle='#5a4632';ctx.fillRect(fx-44,fy-34,88,72);
+  ctx.fillStyle='#2a1a10';ctx.fillRect(fx-30,fy-18,60,52);
+  ctx.fillStyle='#ff8a3c';ctx.beginPath();ctx.ellipse(fx,fy+16,17,22+fl,0,0,TAU);ctx.fill();
+  ctx.fillStyle='#ffd23c';ctx.beginPath();ctx.ellipse(fx,fy+22,9,13+fl*.6,0,0,TAU);ctx.fill();
+  const spots=lobbySpots();
+  const near=state==='play'?nearInteract():null;
+  for(const sp of spots){
+    const isNear=near&&near.kind===sp.kind;
+    const dim=sp.dim;
+    ctx.save();if(dim)ctx.globalAlpha=.45;
+    if(sp.kind==='lobbyMain'||sp.kind==='lobbyBoss'||sp.kind==='lobbyContinue'){
+      const w=sp.kind==='lobbyMain'?150:118,h=sp.kind==='lobbyMain'?176:148;
+      const x=sp.x-w/2,y=sp.y-h/2;
+      // 門洞亮光
+      const g=ctx.createLinearGradient(x,0,x+w,0);
+      const c1=sp.kind==='lobbyBoss'?'#7a1e1e':sp.kind==='lobbyContinue'?'#1e4a5a':'#6b4d16';
+      const c2=sp.kind==='lobbyBoss'?'#ff9a7a':sp.kind==='lobbyContinue'?'#a8ecff':'#ffe9a8';
+      g.addColorStop(0,c1);g.addColorStop(.5,c2);g.addColorStop(1,c1);
+      ctx.fillStyle=g;ctx.beginPath();ctx.roundRect(x,y,w,h,14);ctx.fill();
+      ctx.strokeStyle=isNear?'#fff3c4':'#8a5a34';ctx.lineWidth=isNear?6:5;
+      ctx.beginPath();ctx.roundRect(x,y,w,h,14);ctx.stroke();
+      ctx.fillStyle='rgba(46,31,22,.85)';ctx.fillRect(sp.x-3,y+8,6,h-16);
+      ctx.fillStyle='#f2c14e';ctx.beginPath();ctx.arc(sp.x-14,sp.y,6,0,TAU);ctx.arc(sp.x+14,sp.y,6,0,TAU);ctx.fill();
+      ctx.font=(sp.kind==='lobbyMain'?'900 30px':'900 24px')+' sans-serif';ctx.textAlign='center';
+      ctx.fillStyle='#fff';
+      ctx.fillText(sp.kind==='lobbyMain'?'🏮':sp.kind==='lobbyBoss'?'👑':'▶',sp.x,y+42);
+    }else if(sp.kind==='lobbyDiff'){
+      ctx.fillStyle='#3a2a1a';ctx.fillRect(sp.x-5,sp.y,10,44);
+      ctx.fillStyle=selectedDiff==='hard'?'#7a2a1e':'#24406e';
+      ctx.beginPath();ctx.roundRect(sp.x-92,sp.y-44,184,58,12);ctx.fill();
+      ctx.strokeStyle=isNear?'#fff3c4':'#f2c14e';ctx.lineWidth=isNear?5:3;
+      ctx.beginPath();ctx.roundRect(sp.x-92,sp.y-44,184,58,12);ctx.stroke();
+      ctx.font='900 24px sans-serif';ctx.textAlign='center';ctx.fillStyle='#fff';
+      ctx.fillText((selectedDiff==='hard'?'🔥 挑戰':'🌙 普通'),sp.x,sp.y-6);
+    }else{ /* 書櫃 */
+      ctx.fillStyle='#4a3220';ctx.fillRect(sp.x-58,sp.y-72,116,132);
+      ctx.strokeStyle=isNear?'#fff3c4':'#8a5a34';ctx.lineWidth=isNear?5:4;
+      ctx.strokeRect(sp.x-58,sp.y-72,116,132);
+      const cols=['#c94f4f','#4f7ac9','#4fc97a','#c9a44f','#9a4fc9','#4fc9c0'];
+      for(let r=0;r<3;r++)for(let i=0;i<6;i++){
+        ctx.fillStyle=cols[(r*6+i)%6];
+        ctx.fillRect(sp.x-48+i*16,sp.y-60+r*42,12,32);
+      }
+      ctx.fillStyle='#8a5a34';
+      for(let r=0;r<3;r++)ctx.fillRect(sp.x-54,sp.y-26+r*42,108,5);
+    }
+    // 名牌
+    ctx.font='900 19px sans-serif';ctx.textAlign='center';
+    const label=sp.kind==='lobbyMain'?'主線大門':sp.kind==='lobbyBoss'?'Boss 連戰':
+      sp.kind==='lobbyContinue'?(sp.dim?'繼續冒險（無存檔）':'繼續冒險'):
+      sp.kind==='lobbyDiff'?'難度牌':'說明書櫃';
+    const ly=sp.kind==='lobbyDiff'?sp.y+66:sp.y+(sp.kind==='lobbyHelp'?88:sp.kind==='lobbyMain'?112:100);
+    const tw=ctx.measureText(label).width+26;
+    ctx.fillStyle='rgba(6,13,42,.68)';
+    ctx.beginPath();ctx.roundRect(sp.x-tw/2,ly-24,tw,32,99);ctx.fill();
+    ctx.fillStyle=isNear?'#fff3c4':'#ffe9a8';ctx.fillText(label,sp.x,ly);
+    ctx.restore();
+  }
+}
+
 function drawRoom(){
+  if(roomType==='lobby'){drawLobby();return}
   ctx.fillStyle=room.floor;ctx.fillRect(0,0,W,H);
   // 地磚格紋
   ctx.strokeStyle='rgba(255,255,255,.045)';ctx.lineWidth=2;
@@ -1671,7 +1856,7 @@ function drawPortal(){
   ctx.beginPath();ctx.arc(portal.x,portal.y-26,13+Math.sin(timeNow*5)*2,0,TAU);ctx.fill();
   ctx.font='900 21px sans-serif';ctx.textAlign='center';
   ctx.fillStyle=portal.heart?'#ffe9a8':'#cfeeff';
-  const label=roomType==='heart'?'星核之心':(stage===5?(act<3?'傳送門 ▼ 下一大關':'傳送門 ▼ 星核之心'):'傳送門 ▼ 下一小關');
+  const label=mode==='bossrush'?(roomType==='supply'?'傳送門 ▼ 選天賦打下一場':(rushIdx>=2?'傳送門 ▼ 連戰通關':'傳送門 ▼ 補給房')):(roomType==='heart'?'星核之心':(stage===5?(act<3?'傳送門 ▼ 下一大關':'傳送門 ▼ 星核之心'):'傳送門 ▼ 下一小關'));
   ctx.fillText(label,portal.x,portal.y-84+Math.sin(timeNow*4)*3);
 }
 function drawCoin(x,y,r){
@@ -2017,40 +2202,43 @@ function updateHUD(){
   const bs=$('btnSwap');
   bs.classList.toggle('disabled',!other);
   bs.setAttribute('aria-label',other?'換武器：'+WEAPONS[other].name:'換武器');
-  let prog='<span>'+act+'-'+stage+' '+ACTS[act-1].name+'・'+ROOM_TYPE_NAMES[roomType]+'</span><span class="diffTag'+(isHard()?' hard':'')+'">'+diffName(difficulty)+'</span>';
-  for(let i=1;i<=5;i++)
-    prog+='<span class="dot '+(i<stage?'done':i===stage?'now':'')+'"></span>';
+  let prog;
+  if(roomType==='lobby'){
+    prog='<span>🏮 提燈小屋</span><span class="diffTag'+(selectedDiff==='hard'?' hard':'')+'">'+diffName(selectedDiff)+'</span>';
+  }else if(mode==='bossrush'){
+    prog='<span>👑 Boss 連戰 '+(rushIdx+1)+'/3・'+ROOM_TYPE_NAMES[roomType]+'</span><span class="diffTag'+(isHard()?' hard':'')+'">'+diffName(difficulty)+'</span>';
+    for(let i=0;i<3;i++)prog+='<span class="dot '+(i<rushIdx?'done':i===rushIdx?'now':'')+'"></span>';
+  }else{
+    prog='<span>'+act+'-'+stage+' '+ACTS[act-1].name+'・'+ROOM_TYPE_NAMES[roomType]+'</span><span class="diffTag'+(isHard()?' hard':'')+'">'+diffName(difficulty)+'</span>';
+    for(let i=1;i<=5;i++)prog+='<span class="dot '+(i<stage?'done':i===stage?'now':'')+'</span>';
+  }
   $('roomProg').innerHTML=prog;
 }
 function endGame(win){
   if(state==='end')return;
-  state='end';clearSave();
+  state='end';if(mode==='main')clearSave(); /* 連戰不動主線存檔 */
   $('touchUI').classList.remove('on');
   $('bossBar').classList.remove('on');
   const mm=Math.floor(runTime/60),ss=String(Math.floor(runTime%60)).padStart(2,'0');
   if(win){SFX.win();burst(player.x,player.y,'#ffd97a',60,300);
     $('endEmoji').textContent=isHard()?'🏆':'🏮';
-    $('endTitle').textContent=isHard()?'挑戰通關！🏅':'地牢通關！';
-    $('endText').textContent='你拿到了星核之心，3 大關地牢重新亮了起來。難度：'+diffName(difficulty)+(isHard()?'・獲得挑戰徽記 🏅':'')+'・用時 '+mm+':'+ss+'・擊殺 '+kills+' 隻・金幣 '+player.coins;}
+    $('endTitle').textContent=mode==='bossrush'?'Boss 連戰通關！🏅':(isHard()?'挑戰通關！🏅':'地牢通關！');
+    $('endText').textContent=(mode==='bossrush'?'三隻 Boss 連續打倒，獲得連戰通關徽記 🏅。':'你拿到了星核之心，3 大關地牢重新亮了起來。')+'難度：'+diffName(difficulty)+(isHard()?'・獲得挑戰徽記 🏅':'')+'・用時 '+mm+':'+ss+'・擊殺 '+kills+' 隻・金幣 '+player.coins;}
   else{SFX.lose();$('endEmoji').textContent='🌫️';$('endTitle').textContent='燈滅了…';
-    $('endText').textContent='難度：'+diffName(difficulty)+'。你在 '+act+'-'+stage+'「'+ACTS[act-1].name+'・'+ROOM_TYPE_NAMES[roomType]+'」倒下了（擊殺 '+kills+' 隻），再試一次吧。';}
+    $('endText').textContent='難度：'+diffName(difficulty)+'。'+(mode==='bossrush'?('你在 Boss 連戰第 '+(rushIdx+1)+' 場「'+ACTS[rushIdx].bossName+'」倒下了'):('你在 '+act+'-'+stage+'「'+ACTS[act-1].name+'・'+ROOM_TYPE_NAMES[roomType]+'」倒下了'))+'（擊殺 '+kills+' 隻），回小屋再試一次吧。';}
   setTimeout(()=>$('scrEnd').classList.add('on'),win?900:650);
 }
 function setPause(on){
   if(on&&state==='play'){state='pause';$('scrPause').classList.add('on')}
   else if(!on&&state==='pause'){state='play';$('scrPause').classList.remove('on')}
 }
-function goHome(){
-  state='start';
-  $('scrPause').classList.remove('on');$('scrEnd').classList.remove('on');
-  $('scrTalent').classList.remove('on');
+function goHome(){enterLobby()}
+function showTitle(){
+  player=newPlayer();setupLobby();state='start';
   $('hud').classList.remove('on');$('touchUI').classList.remove('on');
   $('bossBar').classList.remove('on');
   $('scrStart').classList.add('on');
-  player=newPlayer();act=1;stage=1;seqIdx=0;setSelectedDiff(difficulty);
-  buildRoom(); /* 主畫面背景用 1-1 起點房（不存檔） */
-  player.x=W*.42;player.y=H*.56;
-  refreshContinueBtn();
+  player.x=W/2;player.y=H*.62;
 }
 /* ================= 輸入 ================= */
 addEventListener('keydown',e=>{
@@ -2180,11 +2368,13 @@ if(/iPhone|iPad|iPod/.test(navigator.userAgent)&&!navigator.standalone)
 $('diffNormal').addEventListener('click',()=>{audio();setSelectedDiff('normal')});
 $('diffHard').addEventListener('click',()=>{audio();setSelectedDiff('hard')});
 $('btnStart').addEventListener('click',()=>{audio();goFullscreen();startGame(selectedDiff)});
-$('btnContinue').addEventListener('click',()=>{audio();goFullscreen();continueGame()});
+$('btnEnter').addEventListener('click',()=>{audio();goFullscreen();enterLobby()});
+$('btnDiffCancel').addEventListener('click',()=>{audio();$('scrDiff').classList.remove('on');state='play'});
+$('btnHelpClose').addEventListener('click',()=>{audio();$('scrHelp').classList.remove('on');state='play'});
 $('btnResume').addEventListener('click',()=>setPause(false));
-$('btnRestart').addEventListener('click',()=>{audio();goFullscreen();startGame(difficulty)});
+$('btnRestart').addEventListener('click',()=>{audio();goFullscreen();if(roomType==='lobby')enterLobby();else if(mode==='bossrush')startBossRush(difficulty);else startGame(difficulty)});
 $('btnHome').addEventListener('click',goHome);
-$('btnAgain').addEventListener('click',()=>{audio();goFullscreen();startGame(difficulty)});
+$('btnAgain').addEventListener('click',()=>{audio();goFullscreen();if(mode==='bossrush')startBossRush(difficulty);else startGame(difficulty)});
 $('btnEndHome').addEventListener('click',goHome);
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden){joyRelease();atkHeld=false;
@@ -2207,7 +2397,7 @@ function loop(now){
   if(room)draw();
 }
 layoutReady=true;fit();
-goHome();
+showTitle();
 requestAnimationFrame(loop);
 /* 測試掛鉤（玩家看不到） */
 window.__game={get state(){return state},get player(){return player},
@@ -2220,7 +2410,7 @@ window.__game={get state(){return state},get player(){return player},
   get talentChoices(){return talentChoices},
   goto:(a,st,seq)=>{act=a;stage=st;seqIdx=seq||0;buildRoom()},
   gotoFloor:(f,idx)=>{act=f;stage=(idx||0)+1;seqIdx=0;buildRoom()},
-  start:startGame,continueGame,enterSeq,enterStage,enterPortal,chooseTalent,buyItem,endGame,dropCoins,
+  start:startGame,continueGame,enterLobby,startBossRush,buildSupply,buildRushBoss,get mode(){return mode},get rushIdx(){return rushIdx},lobbySpots,enterSeq,enterStage,enterPortal,chooseTalent,buyItem,endGame,dropCoins,
   damageFoe,trySkill,doPickup,setPause,swapWeapon,hurtPlayer,spawnFoe,saveGame,loadSave,
   setJoy:v=>joyVec=v,setAtk:v=>atkHeld=v,get joyVec(){return joyVec},get joyPointer(){return joyPointer}};
 </script>
