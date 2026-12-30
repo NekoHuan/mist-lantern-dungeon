@@ -946,7 +946,7 @@ function showGameUI(){
      真因（2026-12-31）：interactCdUntil 是用舊局 timeNow 算的絕對時間戳，
      回小屋/開新局 timeNow 歸零後，冷卻變成要等舊局秒數，主線門與繼續冒險門按了沒反應。 */
   interactCdUntil=0;interactNow=null;atkHeld=false;atkPrev=false;mouse.down=false;keys={};
-  portalCd=0;portalTrans=null;portalFade=0;pendingAdvance=null;shake=0;
+  portalCd=0;portalTrans=null;portalFade=0;pendingAdvance=null;shake=0;rollGhosts=[];
   if(typeof joyRelease==='function')joyRelease(); /* 搖桿手指被暫停畫面吃掉 pointerup 時不卡死 */
   document.querySelectorAll('.actBtn.pressed').forEach(b=>b.classList.remove('pressed'));
   $('bossBar').classList.remove('on','enraged');
@@ -1755,6 +1755,7 @@ const SKILLS={
 function normalizeSkill(k){return SKILLS[k]?k:'dual'}
 function skillBaseCd(){return SKILLS[normalizeSkill(player.skill)].cd}
 let chainFx=[]; /* 連鎖閃電羽化特效線段，計時在 updateTimers 遞減 */
+let rollGhosts=[]; /* 翻滾殘影，計時在 updateTimers 遞減，上限14 */
 function updateSkillIcon(){
   player.skill=normalizeSkill(player.skill);
   const paths={
@@ -1841,7 +1842,7 @@ function trySkill(){
   }
   if(Math.hypot(dx,dy)<.2){dx=player.moveDx;dy=player.moveDy}
   const m=Math.hypot(dx,dy)||1;player.dashDx=dx/m;player.dashDy=dy/m;
-  player.dashT=.35;player.invuln=Math.max(player.invuln,.35);
+  player.dashT=.32;player.invuln=Math.max(player.invuln,.35); /* 翻滾距離約179單位（舊252像瞬移） */
   player.rollCritPending=true;startSkillCd();SFX.dash();
   burst(player.x,player.y,'#ffd97a',12,150);
 }
@@ -1988,7 +1989,9 @@ function updatePlayer(dt){
     player.dashT-=dt;
     if(player.dashT<=0&&player.rollCritPending){player.rollCritPending=false;player.critBoostT=1;
       floatText(player.x,player.y-52,'暴擊提升！','#ffd23c')}
-    player.x+=player.dashDx*720*dt;player.y+=player.dashDy*720*dt;
+    player.x+=player.dashDx*560*dt;player.y+=player.dashDy*560*dt;
+    rollGhosts.push({x:player.x,y:player.y,face:player.face,char:player.char,t:.26});
+    if(rollGhosts.length>14)rollGhosts.splice(0,rollGhosts.length-14);
     parts.push({x:player.x,y:player.y+14,vx:-player.dashDx*60,vy:20,t:.35,max:.35,color:'#ffd97a',size:5});
   }else{
     player.x+=dx*speed*dt;player.y+=dy*speed*dt;
@@ -2879,10 +2882,24 @@ function drawPlayer(){
       ctx.beginPath();ctx.ellipse(p.x,p.y+30,34,12,0,-Math.PI/2,-Math.PI/2+pr*TAU);ctx.stroke();ctx.restore()}
   }
   if(p.critBoostT>0)softGlow(ctx,p.x,p.y,58,'255,210,60',.22);
+  /* 翻滾殘影：半透明舊影沿路徑淡出，看得出是翻過去不是瞬移 */
+  for(const g of rollGhosts){const spr=charSprite(g.char);
+    ctx.save();ctx.globalAlpha=.30*(g.t/.26);
+    if(g.face<0){ctx.translate(g.x*2,0);ctx.scale(-1,1)}
+    ctx.drawImage(spr,g.x-spr.width*.825,g.y-spr.height*.825,spr.width*1.65,spr.height*1.65);
+    ctx.restore()}
   const blink=p.invuln>0&&p.dashT<=0&&Math.floor(timeNow*14)%2===0;
   ctx.save();if(blink)ctx.globalAlpha=.35;
-  if(p.face<0){ctx.translate(p.x*2,0);ctx.scale(-1,1)}
-  {const spr=charSprite(p.char);ctx.drawImage(spr,p.x-spr.width*.825,p.y-spr.height*.825-bob,spr.width*1.65,spr.height*1.65)}
+  {const spr=charSprite(p.char);
+   if(p.dashT>0){ /* 翻滾中身體旋轉一圈 */
+     const prog=1-clamp(p.dashT/.32,0,1);
+     ctx.translate(p.x,p.y);ctx.rotate(prog*TAU*(p.dashDx>=0?1:-1));
+     if(p.face<0)ctx.scale(-1,1);
+     ctx.drawImage(spr,-spr.width*.825,-spr.height*.825,spr.width*1.65,spr.height*1.65);
+   }else{
+     if(p.face<0){ctx.translate(p.x*2,0);ctx.scale(-1,1)}
+     ctx.drawImage(spr,p.x-spr.width*.825,p.y-spr.height*.825-bob,spr.width*1.65,spr.height*1.65);
+   }}
   ctx.restore();
   // 提燈（在身側）
   const lx=p.x-p.face*35,ly=p.y+10-bob+Math.sin(timeNow*5)*2;
@@ -3303,6 +3320,7 @@ function updateTimers(dt){
   if(parts){for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.92;p.vy*=.92;p.t-=dt}
     parts=parts.filter(p=>p.t>0)}
   if(chainFx&&chainFx.length){for(const f of chainFx)f.t-=dt;chainFx=chainFx.filter(f=>f.t>0)}
+  if(rollGhosts&&rollGhosts.length){for(const g of rollGhosts)g.t-=dt;rollGhosts=rollGhosts.filter(g=>g.t>0)}
   if(portalTrans){portalTrans.t+=dt;
     if(portalTrans.phase==='out'){portalFade=Math.min(1,portalTrans.t/.28);
       if(portalFade>=1){portalTrans.phase='in';portalTrans.t=0;doEnterPortal()}}
