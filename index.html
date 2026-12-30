@@ -245,7 +245,7 @@ body.rotated h2.screenTitle{font-size:28px}
 <script>
 /* 自動更新：比對 version.txt（不吃快取），有新版就帶版號參數重新載入；
    已帶該版號參數就不再跳，避免無限重整。之後每批版號三處同步：此處 CUR、開始畫面小字、version.txt */
-(function(){var CUR='v2026.12.31o';try{
+(function(){var CUR='v2026.12.31p';try{
   fetch('version.txt?t='+Date.now(),{cache:'no-store'})
     .then(function(r){return r.ok?r.text():null})
     .then(function(t){if(!t)return;var v=t.trim();if(!v||v===CUR)return;
@@ -295,7 +295,7 @@ body.rotated h2.screenTitle{font-size:28px}
     </div>
     <p class="ctrlNote">左下拖動移動、右下攻擊，靠近門點「！」互動</p>
     <p class="iosHint" id="iosHint" hidden>📱 iPhone：點分享 → 加入主畫面，可全螢幕橫式玩</p>
-    <div class="ver">v2026.12.31o</div>
+    <div class="ver">v2026.12.31p</div>
   </div>
 
   <div class="screen" id="scrDiff">
@@ -357,6 +357,12 @@ body.rotated h2.screenTitle{font-size:28px}
     </div>
   </div>
 </div></div>
+<!-- 模組（角色/武器/技能/天賦/敵人定義）：主程式前載入，版號與遊戲同步，改版必同步 ?v= -->
+<script src="js/characters.js?v=v2026.12.31p"></script>
+<script src="js/weapons.js?v=v2026.12.31p"></script>
+<script src="js/skills.js?v=v2026.12.31p"></script>
+<script src="js/talents.js?v=v2026.12.31p"></script>
+<script src="js/enemies.js?v=v2026.12.31p"></script>
 <script>
 "use strict";
 /* ================= 基本 ================= */
@@ -742,27 +748,6 @@ SPR.crystal=sprite([
 "...cc...",
 ],{c:'#3fa9ff',w:'#cfeeff'},3);
 
-/* ================= 武器 ================= */
-/* 武器照元氣騎士：每把有射程/射速/散布/耗能，自動瞄準範圍=射程，
-   子彈壽命=射程/速度；射程內有敵人才鎖定，沒敵人朝移動方向照射、耗能照扣 */
-const WEAPONS={ /* 平衡原則（照元氣騎士）：初始手銃傷害最低只當應急（DPS 5.6）；
-  耗能武器 DPS 為手銃 1.9-2.4 倍；慢射速必高單發。數值表見 README */
-  pistol:{id:'pistol',name:'星火手銃',rate:.18,dmg:1,cost:0,speed:900,range:820,spread:.04,pellets:1,pierce:0,color:'#ffd97a',sfx:'shoot',kick:2},
-  shotgun:{id:'shotgun',name:'散星霰彈',rate:.85,dmg:2,cost:4,speed:780,range:520,spread:.32,pellets:5,pierce:0,color:'#ffb84d',sfx:'shotgun',kick:7},
-  staff:{id:'staff',name:'霜紋法杖',rate:.75,dmg:9,cost:6,speed:760,range:980,spread:.012,pellets:1,pierce:99,color:'#8fe3ff',sfx:'staff',kick:3},
-  sword:{id:'sword',name:'月紋長劍',melee:true,rate:.38,dmg:5,cost:0,speed:0,range:195,spread:0,pellets:0,pierce:0,color:'#bfe0ff',sfx:'shoot',kick:0},
-  crossbow:{id:'crossbow',name:'連星弩',rate:.16,dmg:2,cost:2,speed:980,range:900,spread:.03,pellets:1,pierce:0,color:'#c9ffb0',sfx:'shoot',kick:1},
-  cannon:{id:'cannon',name:'爆裂燈炮',rate:1.1,dmg:14,cost:8,speed:540,range:780,spread:.02,pellets:1,pierce:0,color:'#ff9a3c',sfx:'shotgun',kick:8,boom:98},
-  bow:{id:'bow',name:'冰晶短弓',rate:.28,dmg:3,cost:3,speed:920,range:880,spread:.025,pellets:1,pierce:0,color:'#a8ecff',sfx:'shoot',kick:1,slow:1.4},
-  blade:{id:'blade',name:'回旋飛刃',rate:.6,dmg:6,cost:4,speed:720,range:660,spread:0,pellets:1,pierce:99,color:'#ffe9a8',sfx:'staff',kick:2,ret:true},
-};
-const WEAPON_POOL=['shotgun','staff','sword','crossbow','cannon','bow','blade'];
-
-function costText(w){return w.cost===0?'不耗能':'每發耗能 '+w.cost}
-/* 傷害天賦是整局全域加成（player.dmgBonus，存檔保存、可疊加）：
-   所有武器（含之後撿到/買到的、雙欄兩把、近戰揮擊與長劍）都套用，顯示含加成後傷害 */
-function weaponDmg(w){return w.dmg+(player?player.dmgBonus||0:0)}
-function weaponInfo(w){return (w.melee?'每揮傷害 ':'每發傷害 ')+weaponDmg(w)+(w.pellets>1?'×'+w.pellets:'')+' · '+costText(w)+' · 射速 '+(1/w.rate).toFixed(1)+'/秒'}
 
 /* ================= 狀態 ================= */
 /* ===== 關卡結構：3 大關 × 5 小關（照元氣騎士骨架）=====
@@ -841,13 +826,6 @@ function toast(msg){
   const t=$('toast');t.textContent=msg;t.classList.add('on');
   clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('on'),1900);
 }
-/* ===== 三角色（小屋站台選角，技能綁角色） ===== */
-const CHARACTERS={
-  knight:{name:'提燈騎士',hp:7,shield:5,energy:100,speedMul:1,crit:0,skill:'dual',weapon:'pistol',spr:'player',desc:'生命7・雙持連射・星火手銃'},
-  ranger:{name:'霧原遊俠',hp:5,shield:4,energy:110,speedMul:1.12,crit:.10,skill:'roll',weapon:'crossbow',spr:'ranger',desc:'速度+12%暴擊+10%・翻滾暴擊・連星弩'},
-  mage:{name:'星紋法師',hp:4,shield:5,energy:160,speedMul:1,crit:0,skill:'chain',weapon:'staff',spr:'mage',desc:'能量160・連鎖閃電・霜紋法杖'},
-};
-function normalizeChar(k){return CHARACTERS[k]?k:'knight'}
 function charSprite(id){return SPR[CHARACTERS[normalizeChar(id)].spr]}
 function newPlayer(charId){
   const cid=normalizeChar(charId||localStorage.getItem('mistChar'));
@@ -1034,26 +1012,6 @@ function buyItem(it){
   else grantWeapon(it.weapon);
   toast('買了「'+it.name+'」');updateHUD();return true;
 }
-/* ===== 天賦三選一（每大關 x-1、x-3 小關結束）===== */
-const TALENTS=[
-  {id:'speed',icon:'💨',name:'疾風步',desc:'移動速度 +10%',apply:()=>player.speedMul*=1.1},
-  {id:'hp',icon:'❤️',name:'強健體魄',desc:'最大生命 +1 並回滿',apply:()=>{player.maxHp++;player.hp=player.maxHp}},
-  {id:'shield',icon:'🛡️',name:'厚重護盾',desc:'護盾上限 +2 並補滿',apply:()=>{player.maxShield+=2;player.shield=player.maxShield}},
-  {id:'energy',icon:'🔷',name:'星能擴充',desc:'能量上限 +30 並補滿',apply:()=>{player.maxEnergy+=30;player.energy=player.maxEnergy}},
-  {id:'crit',icon:'💥',name:'致命一擊',desc:'暴擊率 +10%（暴擊 2 倍傷害）',apply:()=>player.crit+=.1},
-  {id:'dmg',icon:'⚔️',name:'武器精通',desc:'整局所有武器傷害 +1（換武器也有效）',apply:()=>player.dmgBonus+=1},
-  {id:'dash',icon:'⚡',name:'技能精通',desc:'技能冷卻 -30%',apply:()=>{player.skillCdMul*=.7;player.skillCdMax=skillBaseCd()*player.skillCdMul}},
-  {id:'bspd',icon:'🚀',name:'疾風彈',desc:'子彈速度 +30%',apply:()=>player.bulletSpdMul*=1.3},
-  {id:'kenergy',icon:'🔋',name:'星能回收',desc:'擊殺敵人回復 4 能量',apply:()=>player.killEnergy+=4},
-  {id:'sregen',icon:'💠',name:'護盾再生',desc:'護盾更快開始回復、回復加倍',apply:()=>{player.shieldDelay=Math.max(2,player.shieldDelay-2.5);player.shieldRate*=2}},
-  {id:'discount',icon:'🏷️',name:'熟客折扣',desc:'商店全部打 8 折',apply:()=>player.discount=Math.min(.5,player.discount+.2)},
-  {id:'firerate',icon:'🔥',name:'連射精通',desc:'射速 +15%',apply:()=>player.fireRateMul*=1.15},
-  {id:'multishot',icon:'✨',name:'散射星塵',desc:'子彈數量 +1',apply:()=>player.extraPellets++},
-  {id:'pierce',icon:'🎯',name:'穿透箭心',desc:'子彈穿透 +1 名敵人',apply:()=>player.pierceBonus++},
-  {id:'bounce',icon:'🪃',name:'彈跳星軌',desc:'子彈撞牆反彈 1 次',apply:()=>player.bounce++},
-  {id:'vampire',icon:'🌹',name:'星露汲取',desc:'擊殺 8% 機率回復 1 顆心',apply:()=>player.lifesteal+=.08},
-  {id:'bigbullet',icon:'🔮',name:'巨星彈頭',desc:'子彈變大 35%，更容易命中',apply:()=>player.bulletSizeMul*=1.35},
-];
 function showTalent(next){
   pendingAdvance=next;
   /* 照元氣騎士天賦池：三選一保證至少一攻擊向，傷害天賦權重高、可疊加 */
@@ -1261,24 +1219,7 @@ function damageObs(o,dmg,bx,by){
     burst(bx,by,'#aebfee',4,110);beep(700,500,.05,'square',.03);
   }
 }
-/* ================= 敵人 ================= */
-/* 比例（邏輯高600，參考元氣騎士）：玩家圖高約69=11.5%畫面高；
-   小怪圖高53-60=9-10%（與玩家同級）；Boss圖高約143=24%。sc=繪圖放大倍率 */
-const FOE={
-  chaser:{hp:9,r:30,speed:140,dmg:1,spr:'chaser',sc:2.15},
-  spitter:{hp:8,r:29,speed:92,dmg:1,spr:'spitter',sc:2.0},
-  dasher:{hp:11,r:31,speed:120,dmg:1,spr:'dasher',sc:2.25},
-  boss:{hp:230,r:62,speed:82,dmg:1,spr:'boss',sc:1.9},
-  shield:{hp:20,r:34,speed:64,dmg:1,spr:'shield',sc:1.7},
-  splitter:{hp:14,r:32,speed:128,dmg:1,spr:'splitter',sc:2.0},
-  mini:{hp:4,r:20,speed:190,dmg:1,spr:'chaser',sc:1.35},
-  sniper:{hp:12,r:29,speed:98,dmg:1,spr:'sniper',sc:1.65},
-  boss2:{hp:340,r:62,speed:76,dmg:1,spr:'boss2',sc:1.9},
-  boss3:{hp:540,r:66,speed:66,dmg:1,spr:'boss3',sc:1.95},
-  boss1b:{hp:250,r:64,speed:58,dmg:1,spr:'boss1b',sc:1.9},
-  boss2b:{hp:320,r:56,speed:104,dmg:1,spr:'boss2b',sc:1.8},
-  boss3b:{hp:520,r:60,speed:72,dmg:1,spr:'boss3b',sc:1.9},
-};
+/* ================= 敵人（數值表在 js/enemies.js） ================= */
 function spawnFoe(type,x,y,elite){
   const b=FOE[type];
   const isBoss=type.startsWith('boss');
@@ -1789,13 +1730,6 @@ function tryShoot(dt){
   }
   updateHUD();
 }
-const SKILLS={
-  dual:{name:'雙持連射',icon:'🔫',cd:10,desc:'5 秒雙倍射速，擊殺延長 0.5 秒，冷卻 10 秒'},
-  chain:{name:'連鎖閃電',icon:'⚡',cd:6,desc:'閃電跳 4 隻敵人，高傷害＋暈眩 1 秒，冷卻 6 秒'},
-  roll:{name:'翻滾暴擊',icon:'🌀',cd:2.5,desc:'翻滾無敵 0.35 秒，之後 1 秒暴擊率大幅提升，冷卻 2.5 秒'},
-};
-/* 舊技能（閃身/星爆/治療）存檔遷移：預設雙持連射 */
-function normalizeSkill(k){return SKILLS[k]?k:'dual'}
 function skillBaseCd(){return SKILLS[normalizeSkill(player.skill)].cd}
 let chainFx=[]; /* 連鎖閃電羽化特效線段，計時在 updateTimers 遞減 */
 let rollGhosts=[]; /* 翻滾殘影，計時在 updateTimers 遞減，上限14 */
