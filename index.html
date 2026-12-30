@@ -245,7 +245,7 @@ body.rotated h2.screenTitle{font-size:28px}
 <script>
 /* 自動更新：比對 version.txt（不吃快取），有新版就帶版號參數重新載入；
    已帶該版號參數就不再跳，避免無限重整。之後每批版號三處同步：此處 CUR、開始畫面小字、version.txt */
-(function(){var CUR='v2026.12.31r';try{
+(function(){var CUR='v2026.12.31s';try{
   fetch('version.txt?t='+Date.now(),{cache:'no-store'})
     .then(function(r){return r.ok?r.text():null})
     .then(function(t){if(!t)return;var v=t.trim();if(!v||v===CUR)return;
@@ -295,7 +295,7 @@ body.rotated h2.screenTitle{font-size:28px}
     </div>
     <p class="ctrlNote">左下拖動移動、右下攻擊，靠近門點「！」互動</p>
     <p class="iosHint" id="iosHint" hidden>📱 iPhone：點分享 → 加入主畫面，可全螢幕橫式玩</p>
-    <div class="ver">v2026.12.31r</div>
+    <div class="ver">v2026.12.31s</div>
   </div>
 
   <div class="screen" id="scrDiff">
@@ -358,11 +358,11 @@ body.rotated h2.screenTitle{font-size:28px}
   </div>
 </div></div>
 <!-- 模組（角色/武器/技能/天賦/敵人定義）：主程式前載入，版號與遊戲同步，改版必同步 ?v= -->
-<script src="js/characters.js?v=v2026.12.31r"></script>
-<script src="js/weapons.js?v=v2026.12.31r"></script>
-<script src="js/skills.js?v=v2026.12.31r"></script>
-<script src="js/talents.js?v=v2026.12.31r"></script>
-<script src="js/enemies.js?v=v2026.12.31r"></script>
+<script src="js/characters.js?v=v2026.12.31s"></script>
+<script src="js/weapons.js?v=v2026.12.31s"></script>
+<script src="js/skills.js?v=v2026.12.31s"></script>
+<script src="js/talents.js?v=v2026.12.31s"></script>
+<script src="js/enemies.js?v=v2026.12.31s"></script>
 <script>
 "use strict";
 /* ================= 基本 ================= */
@@ -583,23 +583,25 @@ SPR.dasher=sprite([
 "..dddddddddddd..",
 "...dd.dd.dd.dd..",
 ],{d:'#333a52',r:'#ff5a3c',w:'#e8ecff'},3);
-SPR.boss=sprite([
-"......g..g..g......",
-"......ggggggg......",
-".....ppppppppp.....",
-"...ppppppppppppp...",
-"..ppppppppppppppp..",
-".ppwwpppppppppwwpp.",
-".ppwepppppppppwepp.",
-"ppppppppppppppppppp",
-"pppppppoooooopppppp",
-"pppppppoooooopppppp",
-"pppppppoooooopppppp",
-".ppppppooooooppppp.",
-".ppppppppppppppppp.",
-"..ppppppppppppppp..",
-"...pp..pp..pp..pp..",
-],{g:'#f2c14e',p:'#4a2c7a',w:'#fff',e:'#1c0f33',o:'#ffb84d'},5);
+SPR.boss=sprite([ /* 霧團君主：雲霧身體＋金王冠＋霧手＋燈芯核心 */
+"......g...g...g......",
+"......gg..g..gg......",
+"......ggggggggg......",
+".....ggggggggggg.....",
+"....ppppppppppppp....",
+"..ppppppppppppppppp..",
+".ppppwwpppppppwwpppp.",
+"pppppwepppppppweppppp",
+"ppppppppppppppppppppp",
+".pppppppoooooopppppp.",
+"pp.ppppooooooooppp.pp",
+"p..pppoooowwoooppp..p",
+"...ppppooooooopppp...",
+"..ppppppppppppppppp..",
+".pppp.ppppppppp.pppp.",
+"pp.....pp...pp.....pp",
+"p.......p...p.......p",
+],{g:'#f2c14e',p:'#5b3a8e',w:'#fff',e:'#1c0f33',o:'#ffb84d'},5);
 SPR.shield=sprite([
 "...ssssssss...",
 "..ssssssssss..",
@@ -640,88 +642,106 @@ SPR.sniper=sprite([
 "..ddd....ddd..",
 "..bb......bb..",
 ],{r:'#8e2f26',f:'#ffd9b3',e:'#ff3c3c',d:'#4a2430',b:'#2c1a12'},3);
-SPR.boss2=sprite([
-".h.............h.",
-".hh...........hh.",
-"..hh.rrrrrrr.hh..",
-"...rrrrrrrrrrr...",
-"..rrrrrrrrrrrrr..",
-".rrwwrrrrrrrwwrr.",
-".rrwererrrrwerer.",
-"rrrrrrrrrrrrrrrrr",
-"rrrrrrroooorrrrrr",
-"rrrrrroooooorrrrr",
-"rrrrrroowwoorrrrr",
-"rrrrrrroooorrrrrr",
-".rrrrrrrrrrrrrrr.",
-"..rrrrrrrrrrrrr..",
-"...rr..rr..rr....",
-],{h:'#3a2c20',r:'#93392b',w:'#fff',e:'#ffd97a',o:'#ffb84d'},5);
-SPR.boss3=sprite([
-"..i.....iii.....i..",
-"..ii...iiiii...ii..",
-"...ii.iicccii.ii...",
-"....icccccccci....",
-"..icccccccccccci..",
-".icwwcccccccccwwci.",
-".icwecccccccccweci.",
-"iccccccccccccccccci",
-"iccccccckkkccccccci",
-"icccccckkkkkcccccci",
-".icccccckkkcccccci.",
-".iccccccccccccccci.",
-"..icccccccccccci..",
-"..icc..iccci..cci..",
-"..ii....iii....ii..",
-],{i:'#8fe3ff',c:'#3a4a8e',w:'#fff',e:'#bffcff',k:'#ffe9a8'},5);
+SPR.boss2=sprite([ /* 燼心守衛：熔爐騎士，牛角盔＋肩甲＋爐門核心＋披風 */
+".h.................h.",
+".hh...............hh.",
+".hhh....rrrrr....hhh.",
+"..hhh..rrrrrrr..hhh..",
+"...hh.rrrrrrrrr.hh...",
+"....rrrrrrrrrrrrr....",
+"...rrreeerrreeerrr...",
+"...rrrrrrrrrrrrrrr...",
+".aaaaarrrrrrrrraaaaa.",
+"aaaaaaadddddaaaaaaaaa",
+"aa.aaaddoooooddaa.aa.",
+"aa..aadooooooodaa..aa",
+"....aadoowwoooodaa...",
+"....aadooooooodaa....",
+"....aadddddddddaa....",
+".....aaaaaaaaaaa.....",
+".....aaa.....aaa.....",
+"....bbbb.....bbbb....",
+],{h:'#d8c8a8',r:'#5a2c26',e:'#ffd97a',a:'#7a3a2e',d:'#2c1a16',o:'#ff8a3c',w:'#fff3c4',b:'#241612'},5);
+SPR.boss3=sprite([ /* 星霜女王：冰晶王冠＋長髮＋冰藍長裙人形 */
+"....i...i...i...i....",
+"....ii..i...i..ii....",
+".....iiiiiiiiiii.....",
+"......hhhhhhhhh......",
+".....hhfffffffhh.....",
+".....hffefffeffh.....",
+"....hhfffffffffhh....",
+"....hhhfffffffhhh....",
+"...hhhccckkkccchhh...",
+"..hhhcccckkkcccchhh..",
+"..hh.ccccccccccc.hh..",
+".hh..ccccccccccc..hh.",
+".h..ccccccccccccc..h.",
+"....ccccccccccccc....",
+"...ccccccccccccccc...",
+"..cccccccccccccccccc.",
+".ccccccccccccccccccc.",
+"iccccccccccccccccccci",
+],{i:'#bffcff',h:'#7ab8e8',f:'#ffe8dc',e:'#2c5a8e',c:'#3a6ab8',k:'#ffe9a8'},5);
 
-SPR.boss1b=sprite([ /* 苔蘚巨像：綠苔石身 */
-".....mmmmmmmmm.....",
-"...mmmmmmmmmmmmm...",
-"..mmgggggggggggmm..",
-".mggwwgggggggwwggm.",
-".mggwegggggggweggm.",
-"mgggggggggggggggggm",
-"mgggkkkkkkkkkkkkggm",
-"mgggkkgggggggkkgggm",
-".mgggggggggggggggm.",
-".mmgggggggggggggmm.",
-"..mmgggggggggggmm..",
-"..mmm..mmmmm..mmm..",
-".mmmm...mmm...mmmm.",
-],{m:'#2e6b3e',g:'#5a6b52',w:'#fff',e:'#d8ffb0',k:'#3a4a34'},5);
-SPR.boss2b=sprite([ /* 灰燼女巫：尖帽紅袍 */
-"........hh.........",
-".......hhhh........",
-"......hhhhhh.......",
-".....hhhhhhhh......",
-"...hhhhhhhhhhhh....",
-"..rrrrrrrrrrrrrr...",
-"..rrfffffffffrr....",
-"..rfwefffffewfr....",
-"..rfffffffffff r...",
-".rrrrrrrrrrrrrrr...",
-"rrrrrrooooorrrrrr..",
-"rrrrrooooooorrrrr..",
-".rrrrrrrrrrrrrrr...",
-"..rrr..rrrr..rrr...",
-],{h:'#3a2438',r:'#8e2f3a',f:'#e8d8c8',w:'#fff',e:'#ff5a3c',o:'#ffb84d'},5);
-SPR.boss3b=sprite([ /* 虛空眼魔：大眼紫身 */
-"...t....tt....t....",
-"..tt...tttt...tt...",
-"...tttttttttttt....",
-"..tttttttttttttt...",
-".ttttwwwwwwwwtttt..",
-"tttwwwwwwwwwwwwttt.",
-"ttwwwwkkkkkkwwwwtt.",
-"ttwwkkkkkkkkkkwwtt.",
-"ttwwkkkrrrrkkkwwtt.",
-"ttwwkkkkkkkkkkwwtt.",
-".ttwwwwkkkkwwwwtt..",
-"..ttttwwwwwwtttt...",
-"...tttttttttttt....",
-"..tt..tt..tt..tt...",
-],{t:'#4a1e6e',w:'#f2e8ff',k:'#8a3ffc',r:'#ff3c6e'},5);
+SPR.boss1b=sprite([ /* 苔蘚巨像：石頭人形，方頭＋寬肩長臂巨拳＋裂紋軀幹＋雙腿 */
+"......mmmmmmmm.......",
+"....mmmmmmmmmmmm.....",
+"...mmggggggggggmm....",
+"...gggwwggggwwggg....",
+"...gggweggggwgggg....",
+"...gggggggggggggg....",
+"..ggggggkkkkgggggg...",
+".gggggggggggggggggg..",
+"gggggmmmmmmmmmmggggg.",
+"gggg.gggkgggkggg.gggg",
+"gggg.ggggggggggg.gggg",
+"gggg.gggmmmmmggg.gggg",
+"gggg..ggggggggg..gggg",
+"kkkk..ggggggggg..kkkk",
+"kkkk...ggg.ggg...kkkk",
+"......gggg.gggg......",
+"......gggg.gggg......",
+".....kkkkk.kkkkk.....",
+],{m:'#3fae5a',g:'#6b7a62',w:'#fff',e:'#d8ffb0',k:'#3a4a34'},5);
+SPR.boss2b=sprite([ /* 灰燼女巫：彎尖帽＋長髮＋人形紅裙＋法杖 */
+".............hh......",
+"............hhhh.....",
+"...........hhhhhh....",
+"..........hhhh.......",
+".........hhhh........",
+"....hhhhhhhhhhhhhh...",
+"..hhhhhhhhhhhhhhhhh..",
+".....hhfffffffhh..s..",
+".....hffefffeffh..s..",
+"....hhfffffffffhh.s..",
+"....hhhfffffffhhhso..",
+"...hhhrrrrrrrrrhhso..",
+"..hh.rrrrroorrrr.s...",
+".....rrrrrrrrrr..s...",
+"....rrrrrrrrrrrr.s...",
+"...rrrrrrrrrrrrrr....",
+"..rrrrrrrrrrrrrrrr...",
+".rrrrrrrrrrrrrrrrrr..",
+],{h:'#3a2438',f:'#e8d8c8',e:'#ff5a3c',r:'#8e2f3a',o:'#ffb84d',s:'#7a4a21'},5);
+SPR.boss3b=sprite([ /* 虛空眼魔：巨眼＋上下左右觸手 */
+".tt......tt......tt..",
+"..tt....tttt....tt...",
+"...tt..tttttt..tt....",
+"....tttttttttttt.....",
+"..ttttwwwwwwwwtttt...",
+".tttwwwwwwwwwwwwttt..",
+"tt.wwwwkkkkkkwwww.tt.",
+"t..wwkkkkkkkkkkww..t.",
+"tt.wwkkkrrrrkkkww.tt.",
+"t..wwkkkkkkkkkkww..t.",
+"tt.wwwwkkkkkkwwww.tt.",
+".tttwwwwwwwwwwwwttt..",
+"..ttttwwwwwwwwtttt...",
+"....tttttttttttt.....",
+"...tt..tttttt..tt....",
+"..tt....tttt....tt...",
+".tt......tt......tt..",
+],{t:'#5b2a8e',w:'#f2e8ff',k:'#8a3ffc',r:'#ff3c6e'},5);
 SPR.chest=sprite([
 ".bbbbbbbbbb.",
 "bbbbbbbbbbbb",
@@ -762,7 +782,7 @@ const ACTS=[
    scenes:[
     {name:'餘燼熔窟',wall:'#2a1214',trim:'#6e3428',floors:['#3a1d1c','#40201c','#361a20','#421e18'],rug:'#54291f',decor:'#ffab6b',pool:['chaser','spitter','dasher','splitter','shield','sniper']},
     {name:'灰燼墓園',wall:'#1e1c26',trim:'#4a4458',floors:['#2c2836','#322e3a','#282430','#36303e'],rug:'#443e52',decor:'#c9c2d8',pool:['dasher','splitter','splitter','shield','sniper','chaser']}]},
-  {name:'星霜地牢',bosses:[{type:'boss3',name:'星核巨像'},{type:'boss3b',name:'虛空眼魔'}],
+  {name:'星霜地牢',bosses:[{type:'boss3',name:'星霜女王'},{type:'boss3b',name:'虛空眼魔'}],
    scenes:[
     {name:'星霜深淵',wall:'#1c1440',trim:'#4a3a8e',floors:['#241a4a','#1e2a52','#2a1a4e','#1a2e4a'],rug:'#34265e',decor:'#bffcff',pool:['chaser','spitter','dasher','shield','sniper','splitter','splitter','dasher']},
     {name:'虛空裂隙',wall:'#160a24',trim:'#5a2a7a',floors:['#22103a','#2a1444','#1c0e36','#30184e'],rug:'#3c1e5e',decor:'#e0a8ff',pool:['dasher','sniper','sniper','shield','splitter','spitter','chaser']}]},
@@ -880,9 +900,9 @@ function buildRoom(entryDir){
       npc={x:W*.62,y:H/2-90,used:mr?!!mr.npcUsed:false,bob:0};
   }else if((roomType==='combat'||roomType==='elite')&&!alreadyCleared){
     const pool=foePool();
-    let n=3+act+(stage>=3?1:0)+(seqIdx===2?1:0);n=Math.min(n,8);
-    const eliteChance=isHard()?(act===2?.18:act===3?.3:0):(act===3?.12:0);
-    const eliteGuarantee=(roomType==='elite'||(isHard()&&act>=2))?Math.floor(Math.random()*n):-1; /* 挑戰：第2大關起每間戰鬥房至少1隻精英 */
+    let n=3+act+(stage>=3?1:0)+(seqIdx===2?1:0)+(isHard()?2:0)+(hasFactor('moreFoes')?2:0);n=Math.min(n,isHard()||hasFactor('moreFoes')?10:8); /* 挑戰/每日因子怪變多 */
+    const eliteChance=isHard()?(act===1?.1:act===2?.25:.4):(act===3?.12:0);
+    const eliteGuarantee=(roomType==='elite'||isHard())?Math.floor(Math.random()*n):-1; /* 挑戰：每間戰鬥房至少1隻精英 */
     let shieldCount=0;
     for(let i=0;i<n;i++){
       let type=pool[Math.floor(Math.random()*pool.length)];
@@ -947,7 +967,7 @@ function setSelectedDiff(d){
   $('btnStart').textContent='開始冒險（'+diffName(selectedDiff)+'）';
 }
 function startGame(diff){
-  mode='main';rollRun();
+  isDailyRun=false;mode='main';rollRun();
   difficulty=diff==='hard'?'hard':diff==='normal'?'normal':selectedDiff;
   setSelectedDiff(difficulty);
   player=newPlayer();timeNow=0;shake=0;act=1;stage=1;kills=0;runTime=0;
@@ -955,7 +975,7 @@ function startGame(diff){
   toast(diffName(difficulty)+'模式：清完房間門打開，跟著金色箭頭找傳送門房');
 }
 function continueGame(){
-  const sv=loadSave();if(!sv){toast('還沒有主線存檔，先從主線大門開始吧');return}
+  isDailyRun=false;const sv=loadSave();if(!sv){toast('還沒有主線存檔，先從主線大門開始吧');return}
   mode='main';
   difficulty=sv.difficulty==='hard'?'hard':'normal';setSelectedDiff(difficulty);
   player=newPlayer();Object.assign(player,sv.player);
@@ -971,7 +991,7 @@ function continueGame(){
 /* ===== 中途存檔：每進新小關自動存 ===== */
 const SAVE_KEY='mistLanternSaveV1';
 function saveGame(){
-  if(mode!=='main')return; /* 連戰/小屋不覆蓋主線存檔 */
+  if(mode!=='main'||isDailyRun)return; /* 連戰/小屋不覆蓋主線存檔 */
   try{localStorage.setItem(SAVE_KEY,JSON.stringify({act,stage,kills,runTime,difficulty,sceneIdx,bossPick,mapRooms,curRoom,
     player:{hp:player.hp,maxHp:player.maxHp,shield:player.shield,maxShield:player.maxShield,
       energy:player.energy,maxEnergy:player.maxEnergy,weapons:player.weapons,wi:player.wi,
@@ -1107,6 +1127,9 @@ function lobbySpots(){
     {kind:'lobbyBoss',x:W*.83,y:208,label:'Boss 連戰（'+diffName(selectedDiff)+'）'},
     {kind:'lobbyContinue',x:W*.17,y:208,dim:!sv,
      label:sv?('繼續冒險（'+diffName(sv.difficulty)+' '+sv.act+'-'+sv.stage+'）'):'繼續冒險（尚無存檔）'},
+    {kind:'lobbyDaily',x:W*.70,y:H-105,
+     label:'每日挑戰 '+dailyDateStr()+'：'+factorText(dailyFactorsFor(dailyDateStr()))+((dailyBadge()&&dailyBadge().date===dailyDateStr())?'（今日徽記已拿 🏅）':'')},
+    {kind:'lobbyEndless',x:W*.30,y:H-105,label:'無盡模式：一波比一波強（'+diffName(selectedDiff)+'）'},
     {kind:'lobbyDiff',x:W*.5,y:H-105,label:'難度：'+diffName(selectedDiff)+'（點切換）'},
     {kind:'lobbyHelp',x:W*.13,y:H-115,label:'說明書櫃：玩法說明'},
     ...Object.keys(CHARACTERS).map((cid,i)=>({kind:'lobbyChar',char:cid,
@@ -1114,8 +1137,83 @@ function lobbySpots(){
       label:CHARACTERS[cid].name+'：'+CHARACTERS[cid].desc+(player.char===cid?'（目前）':'（點選角）')})),
   ];
 }
+
+/* ===== 每日挑戰因子（照元氣騎士挑戰因子骨架：日期種子、每天固定 2-3 個正負組合）===== */
+const FACTORS=[
+  {id:'ebulletFast',icon:'💨',name:'敵彈加速',desc:'敵人子彈速度 +25%',neg:true},
+  {id:'moreFoes',icon:'👾',name:'怪潮洶湧',desc:'每間戰鬥房怪 +2',neg:true},
+  {id:'noShieldRegen',icon:'🛡️',name:'護盾沉寂',desc:'護盾不會自動回復',neg:true},
+  {id:'foeHp',icon:'❤️',name:'敵人強健',desc:'敵人生命 +30%',neg:true},
+  {id:'coinDouble',icon:'🪙',name:'金幣雙倍',desc:'金幣掉落 x2',neg:false},
+  {id:'skillCdHalf',icon:'⚡',name:'技能充盈',desc:'技能冷卻減半',neg:false},
+  {id:'weaponCostHalf',icon:'🔷',name:'星能節約',desc:'武器耗能減半',neg:false},
+  {id:'heartDrop',icon:'💗',name:'愛心豐收',desc:'愛心掉落率提升',neg:false},
+  {id:'playerSpeed',icon:'🏃',name:'疾風之靴',desc:'移動速度 +15%',neg:false},
+];
+let isDailyRun=false,dailyFactors=[],endlessWave=0;
+function dailyDateStr(d){d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function dailyFactorsFor(dateStr){
+  let h=2166136261;for(const ch of dateStr){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}
+  const rng=seededRand(h>>>0||1);
+  const neg=FACTORS.filter(f=>f.neg),pos=FACTORS.filter(f=>!f.neg);
+  const pick=arr=>arr.splice(Math.floor(rng()*arr.length),1)[0];
+  const chosen=[pick(neg),pick(pos)]; /* 至少一負一正 */
+  if(rng()<.65){const rest=neg.concat(pos);chosen.push(pick(rest))} /* 2-3 個 */
+  return chosen.map(f=>f.id);
+}
+function hasFactor(id){return isDailyRun&&dailyFactors.includes(id)}
+function factorText(ids){return (ids||dailyFactors).map(id=>{const f=FACTORS.find(x=>x.id===id);return f?f.icon+f.name:''}).join('・')}
+function dailyBadge(){try{return JSON.parse(localStorage.getItem('mistDailyBadge')||'null')}catch(e){return null}}
+function startDaily(){
+  isDailyRun=true;dailyFactors=dailyFactorsFor(dailyDateStr());
+  mode='main'; /* 沿用主線地圖流程，但 saveGame/clearSave 以 isDailyRun 擋下，不覆蓋主線存檔 */
+  difficulty=selectedDiff;setSelectedDiff(difficulty);
+  let h=0;for(const ch of dailyDateStr())h=(h*31+ch.charCodeAt(0))>>>0;
+  const rng=seededRand(h||7);
+  sceneIdx=[0,1,2].map(()=>rng()<.5?0:1);bossPick=[0,1,2].map(()=>rng()<.5?0:1); /* 每日場景/Boss 日期種子固定 */
+  player=newPlayer();timeNow=0;shake=0;act=1;stage=1;kills=0;runTime=0;
+  if(hasFactor('skillCdHalf')){player.skillCdMul*=.5;player.skillCdMax=skillBaseCd()*player.skillCdMul}
+  if(hasFactor('playerSpeed'))player.speedMul*=1.15;
+  showGameUI();enterStage();
+  toast('📅 每日挑戰 '+dailyDateStr()+'：'+factorText()+'。通關拿徽記！');
+}
+function startEndless(){
+  isDailyRun=false;mode='endless';difficulty=selectedDiff;setSelectedDiff(difficulty);
+  rollRun();player=newPlayer();timeNow=0;shake=0;kills=0;runTime=0;endlessWave=0;
+  showGameUI();buildEndlessWave();
+  toast('♾️ 無盡模式（'+diffName(difficulty)+'）：一波比一波強，撐越久越好！');
+}
+function buildEndlessWave(){
+  endlessWave++;act=Math.min(3,1+Math.floor((endlessWave-1)/5));stage=5;seqIdx=3;
+  roomType='combat';roomRewardGiven=true;portal=null;emberCircles=[];slowZones=[];shopItems=[];npc=null;
+  const A=sceneOf(act);
+  room={floor:A.floors[endlessWave%A.floors.length],rug:A.rug,wall:A.wall,trim:A.trim,decor:A.decor};
+  const obs=OBS_TEMPLATES[endlessWave%OBS_TEMPLATES.length];
+  roomObs=obs.map(o=>({baseX:o[0],x:o[0]*W/960,y:o[1],w:o[2],h:o[3],type:o[4]||'rock',hp:o[4]==='crate'?6:Infinity,dead:false,flash:0}));
+  enemies=[];bullets=[];eBullets=[];warnings=[];drops=[];pickups=[];parts=[];floats=[];
+  player.x=170;player.y=H/2;player.invuln=Math.max(player.invuln,.8);
+  if(endlessWave%10===0){ /* 每 10 波 Boss */
+    warnings.push({x:W*.68,y:H/2,type:bossOf(act).type,t:1.1});SFX.boss();
+    toast('♾️ 第 '+endlessWave+' 波：'+bossOf(act).name+'出現了！');
+  }else{
+    const pool=foePool(),n=Math.min(4+endlessWave,12);
+    let shieldCount=0;
+    for(let i=0;i<n;i++){
+      let type=pool[Math.floor(Math.random()*pool.length)];
+      if(type==='shield'&&shieldCount>=1)type='chaser';
+      if(type==='shield')shieldCount++;
+      let x,y,tries=0;
+      do{x=rand(W*.45,W-150);y=rand(120,H-120);tries++}
+      while(tries<40&&(Math.hypot(x-player.x,y-player.y)<340||hitObs(x,y,48)));
+      warnings.push({x,y,type,t:.95+i*.22,elite:endlessWave>=5&&Math.random()<.18});
+    }
+    toast('♾️ 無盡模式 第 '+endlessWave+' 波');
+  }
+  updateHUD();updateAtkBtn._k=null;updateAtkBtn();
+}
+
 function startBossRush(diff){
-  mode='bossrush';rollRun();difficulty=diff==='hard'?'hard':diff==='normal'?'normal':selectedDiff;
+  isDailyRun=false;mode='bossrush';rollRun();difficulty=diff==='hard'?'hard':diff==='normal'?'normal':selectedDiff;
   setSelectedDiff(difficulty);
   player=newPlayer();timeNow=0;shake=0;kills=0;runTime=0;
   const pool=WEAPON_POOL.filter(w=>w!==player.weapon);
@@ -1223,13 +1321,13 @@ function damageObs(o,dmg,bx,by,wid){
 function spawnFoe(type,x,y,elite){
   const b=FOE[type];
   const isBoss=type.startsWith('boss');
-  const hpMul=(isBoss?(isHard()?1.3:1):(act===2?1.22:act===3?1.45:1)*(elite?1.8:1)*(isHard()?1.35:1)); /* 後期血量成長放緩（照元氣騎士） */
+  const hpMul=(isBoss?(isHard()?2.1:1.25):(act===2?1.22:act===3?1.45:1)*(elite?1.8:1)*(isHard()?1.55:1))*(hasFactor('foeHp')?1.3:1); /* 挑戰敵血/Boss血明顯提升，普通只微升Boss（2026-12-31 挑戰一次通關太快） */
   const e={type,x,y,r:b.r*(elite?1.15:1),hp:Math.round(b.hp*hpMul),maxHp:Math.round(b.hp*hpMul),
-    speed:b.speed*(act===2?1.08:act===3?1.14:1)*(isHard()?1.12:1),flash:0,harmless:.55,elite:!!elite,
-    t:rand(0,9),shootCd:rand(1.2,2)*(isHard()?.78:1),state:type==='sniper'?'move':'chase',
+    speed:b.speed*(act===2?1.08:act===3?1.14:1)*(isHard()?1.16:1),flash:0,harmless:.55,elite:!!elite,
+    t:rand(0,9),shootCd:rand(1.2,2)*(isHard()?.68:1),state:type==='sniper'?'move':'chase',
     stateT:rand(1.2,2)*(isHard()?.82:1),vx:0,vy:0,touchCd:0,faceAng:Math.atan2(player.y-y,player.x-x),
     aimAng:0,summonedHalf:false,
-    atkCd:rand(2.2,3)*(isHard()?.78:1),summoned66:false,summoned33:false};
+    atkCd:rand(2.2,3)*(isHard()?.65:1),summoned66:false,summoned33:false,lastMove:'',moveLog:[],enragedShown:false};
   enemies.push(e);burst(x,y,elite?'#ffd97a':'#8a6fd8',elite?18:10,120);
   if(elite)floatText(x,y-52,'精英！','#ffd97a');
   return e;
@@ -1268,7 +1366,7 @@ function hurtPlayer(dmg,fromX,fromY){
   if(player.hp<=0)endGame(false);
 }
 function dropCoins(x,y,total){
-  let left=Math.round(total*(isHard()?1.5:1)); /* 挑戰金幣×1.5 */
+  let left=Math.round(total*(isHard()?1.5:1)*(hasFactor('coinDouble')?2:1)); /* 挑戰金幣×1.5，每日因子金幣雙倍 */
   while(left>0){const v=Math.min(left,Math.round(rand(2,5)));left-=v;
     drops.push({x:x+rand(-26,26),y:y+rand(-20,20),kind:'coin',val:v,bob:rand(0,6),vx:0,vy:0});}
 }
@@ -1295,7 +1393,7 @@ function killFoe(e){
   if(e.type==='splitter'){
     for(const sgn of[-1,1]){const m=spawnFoe('mini',e.x+sgn*26,e.y+rand(-14,14));m.harmless=.35}
     floatText(e.x,e.y-40,'分裂了！','#d9b8ff');}
-  if(Math.random()<(isHard()?.22:.15))drops.push({x:e.x-14,y:e.y,kind:'heart',bob:0});
+  if(Math.random()<((isHard()?.22:.15)+(hasFactor('heartDrop')?.25:0)))drops.push({x:e.x-14,y:e.y,kind:'heart',bob:0});
   drops.push({x:e.x+10,y:e.y,kind:'crystal',bob:0,vx:0,vy:0});
   if(Math.random()<(isHard()?.55:.4))drops.push({x:e.x-6,y:e.y+16,kind:'crystal',bob:0,vx:0,vy:0});
   /* 小怪/精英/Boss召喚物不掉武器（照元氣騎士）：只金幣/能量/愛心，武器只來自寶箱/商店/Boss金箱/特殊房 */
@@ -1350,8 +1448,8 @@ function updateFoes(dt){
       if(d>345||blocked){const [sx,sy]=steerDir(e,ux,uy);e.x+=sx*e.speed*(e.slowT>0?.55:1)*dt;e.y+=sy*e.speed*(e.slowT>0?.55:1)*dt}
       else if(d<245){e.x-=ux*e.speed*dt;e.y-=uy*e.speed*dt}
       e.shootCd-=dt;
-      if(e.shootCd<=0&&d<650&&!blocked){e.shootCd=rand(1.9,2.6)*(isHard()?.75:1);
-        const bs=305*(isHard()?1.15:1);eBullets.push({x:e.x,y:e.y,vx:ux*bs,vy:uy*bs,r:8,dmg:1,t:3.2,color:'#7fe8c9'});
+      if(e.shootCd<=0&&d<650&&!blocked){e.shootCd=rand(1.9,2.6)*(isHard()?.68:1);
+        const bs=305*(isHard()?1.18:1)*(hasFactor('ebulletFast')?1.25:1);eBullets.push({x:e.x,y:e.y,vx:ux*bs,vy:uy*bs,r:8,dmg:(isHard()&&e.elite)?2:1,t:3.2,color:'#7fe8c9'});
         beep(620,300,.12,'sine',.04);}
     }else if(e.type==='dasher'){
       e.stateT-=dt;
@@ -1390,7 +1488,7 @@ function updateFoes(dt){
         while(da>Math.PI)da-=TAU;while(da<-Math.PI)da+=TAU;
         e.aimAng+=clamp(da,-2.0*dt,2.0*dt);
         if(e.stateT<=0){
-          eBullets.push({x:e.x,y:e.y,vx:Math.cos(e.aimAng)*640*(isHard()?1.15:1),vy:Math.sin(e.aimAng)*640*(isHard()?1.15:1),
+          eBullets.push({x:e.x,y:e.y,vx:Math.cos(e.aimAng)*640*(isHard()?1.18:1)*(hasFactor('ebulletFast')?1.25:1),vy:Math.sin(e.aimAng)*640*(isHard()?1.18:1)*(hasFactor('ebulletFast')?1.25:1),
             r:7,dmg:1,t:2.2,color:'#ff7a4d'});
           beep(1500,500,.14,'sawtooth',.07);
           e.state='recover';e.stateT=.8;
@@ -1418,7 +1516,7 @@ function updateFoes(dt){
     e.x=clamp(e.x,WALL+e.r,W-WALL-e.r);e.y=clamp(e.y,WALL+e.r,H-WALL-e.r);
     resolveObs(e,e.r*.8);
     // 接觸傷害
-    if(e.harmless<=0&&e.touchCd<=0&&d<e.r+player.r-4){e.touchCd=.8;hurtPlayer(1,e.x,e.y)}
+    if(e.harmless<=0&&e.touchCd<=0&&d<e.r+player.r-4){e.touchCd=.8;hurtPlayer((isHard()&&e.type.startsWith('boss'))?2:1,e.x,e.y)}
   }
   // 敵人彼此推開，不擠成一團
   for(let i=0;i<enemies.length;i++)for(let j=i+1;j<enemies.length;j++){
@@ -1429,166 +1527,168 @@ function updateFoes(dt){
   }
   enemies=enemies.filter(e=>!e.dead);
 }
-function updateBoss(e,dt,ux,uy,d){
+/* ===== Boss 招式輪替（照元氣騎士：多招輪替不重複、走位不站樁、半血狂暴加速加招）=====
+   招式表在 js/enemies.js BOSS_MOVES；每隻至少 4 招，狂暴多 1 招新招 */
+function bossPickMove(e){
+  const def=BOSS_MOVES[e.type]||{moves:['ring'],enrage:[]};
   const enraged=e.hp<e.maxHp/2;
-  const spd=e.speed*(enraged?1.45:1);
+  if(enraged&&!e.enragedShown){e.enragedShown=true;toast('Boss 狂暴了！招式變快、出現新招！');SFX.boss();shake=Math.max(shake,6)}
+  let pool=def.moves.concat(enraged?def.enrage:[]);
+  pool=pool.filter(m=>m!==e.lastMove); /* 不連續重複同一招 */
+  let m;
+  if(enraged&&def.enrage.length&&!e.enrageMoveUsed){e.enrageMoveUsed=true;m=def.enrage[0]} /* 半血第一招必出狂暴新招 */
+  else m=pool[Math.floor(Math.random()*pool.length)];
+  e.lastMove=m;e.moveLog=e.moveLog||[];e.moveLog.push(m);
+  e.atkCd=(enraged?rand(1.5,2.0):rand(2.0,2.7))*(isHard()?.62:1); /* 挑戰招式密度提升 */
+  return m;
+}
+function bossBullet(e,ang,speed,color,r){
+  const sp=speed*(isHard()?1.18:1)*(hasFactor('ebulletFast')?1.25:1);
+  eBullets.push({x:e.x,y:e.y,vx:Math.cos(ang)*sp,vy:Math.sin(ang)*sp,r:r||9,
+    dmg:isHard()?2:1,t:4,color}); /* 挑戰 Boss 彈傷害 2 */
+}
+function bossRing(e,n,speed,color){
+  n+=isHard()?4:0;const off=rand(0,TAU);
+  for(let i=0;i<n;i++)bossBullet(e,off+i/n*TAU,speed,color,9);
+  beep(200,90,.3,'sawtooth',.1);shake=Math.max(shake,4);
+}
+function bossFan(e,n,spread,speed,color){
+  n+=isHard()?2:0;const base=Math.atan2(player.y-e.y,player.x-e.x);
+  for(let i=0;i<n;i++)bossBullet(e,base+(i/(n-1)-.5)*spread,speed,color,9);
+  beep(240,90,.3,'sawtooth',.1);shake=Math.max(shake,4);
+}
+function bossAimed(e,n,speed,color,r){ /* 連續瞄準彈：小角度散布追玩家位置 */
+  const base=Math.atan2(player.y-e.y,player.x-e.x);
+  for(let i=0;i<n;i++)bossBullet(e,base+(i-(n-1)/2)*.13,speed+i*22,color,r||9);
+  beep(500,200,.22,'square',.08);
+}
+function bossCircles(n,r,msg){
+  emberCircles.push({x:player.x,y:player.y,r,t:.95,boom:0});
+  for(let i=1;i<n;i++)
+    emberCircles.push({x:clamp(player.x+rand(-280,280),110,W-110),
+      y:clamp(player.y+rand(-200,200),110,H-110),r,t:1.05+i*.14,boom:0});
+  beep(300,700,.25,'sine',.08);if(msg)toast(msg);
+}
+function bossSummon(e,types,msg){
+  const minions=enemies.filter(x=>!x.type.startsWith('boss')&&!x.dead).length;
+  if(minions>=5){bossAimed(e,5,360,'#e0a8ff');return} /* 場上小怪太多改瞄準彈，不無限召喚 */
+  if(msg)toast(msg);SFX.boss();
+  for(const ty of types){
+    let x,y,tries=0;
+    do{x=clamp(e.x+rand(-240,240),110,W-110);y=clamp(e.y+rand(-180,180),110,H-110);tries++}
+    while(tries<30&&(Math.hypot(x-player.x,y-player.y)<280||hitObs(x,y,48)));
+    warnings.push({x,y,type:ty,t:1});
+  }
+}
+function bossOrbit(e,dt,ux,uy,d,ideal,spd){ /* 走位：保持距離＋橫移繞行，不站樁 */
+  e.strafeT=(e.strafeT||0)-dt;
+  if(e.strafeT<=0){e.strafeT=rand(1.6,2.8);e.strafeDir=Math.random()<.5?-1:1}
+  const radial=d>ideal+50?1:d<ideal-50?-.75:0;
+  const px=-uy*(e.strafeDir||1),py=ux*(e.strafeDir||1);
+  e.x+=(ux*radial+px*.55)*spd*dt;e.y+=(uy*radial+py*.55)*spd*dt;
+}
+function bossTeleport(e,color){
+  burst(e.x,e.y,color,26,240);SFX.dash();
+  let x,y,tries=0;
+  do{x=rand(150,W-150);y=rand(130,H-130);tries++}
+  while(tries<30&&(Math.hypot(x-player.x,y-player.y)<300||hitObs(x,y,56)));
+  e.x=x;e.y=y;burst(e.x,e.y,color,26,240);
+}
+function updateBoss(e,dt,ux,uy,d){ /* 霧團君主：環形/衝撞/瞄準連彈/召喚，狂暴螺旋雙環 */
+  const enraged=e.hp<e.maxHp/2,spd=e.speed*(enraged?1.5:1.15);
   e.stateT-=dt;e.atkCd-=dt;
-  if(e.state==='chase'){
-    if(d>195){const [sx,sy]=steerDir(e,ux,uy);e.x+=sx*spd*dt;e.y+=sy*spd*dt}
-    if(e.atkCd<=0){
-      e.atkCd=(enraged?rand(1.7,2.3):rand(2.4,3.1))*(isHard()?.78:1);
-      if(Math.random()<.55){ // 環形彈幕
-        const n=enraged?18:14,off=rand(0,TAU);
-        for(let i=0;i<n;i++){const a=off+i/n*TAU;
-          eBullets.push({x:e.x,y:e.y,vx:Math.cos(a)*265*(isHard()?1.12:1),vy:Math.sin(a)*265*(isHard()?1.12:1),r:9,dmg:1,t:4,color:'#ffb84d'});}
-        beep(180,90,.35,'sawtooth',.1);shake=Math.max(shake,4);
-      }else{e.state='aim';e.stateT=.7} // 衝撞前搖
-    }
-  }else if(e.state==='aim'){
+  if(e.state==='aim'){
     e.vx=ux;e.vy=uy;
     if(e.stateT<=0){e.state='dash';e.stateT=.62;beep(140,420,.3,'sawtooth',.1)}
-  }else if(e.state==='dash'){
-    e.x+=e.vx*(enraged?740:630)*dt;e.y+=e.vy*(enraged?740:630)*dt;
+    return;
+  }
+  if(e.state==='dash'){
+    e.x+=e.vx*(enraged?760:650)*dt;e.y+=e.vy*(enraged?760:650)*dt;
     if(Math.random()<.7)parts.push({x:e.x+rand(-30,30),y:e.y+rand(10,44),vx:0,vy:-30,t:.4,max:.4,color:'#8a6fd8',size:5});
     if(e.stateT<=0){e.state='chase';shake=Math.max(shake,5)}
+    return;
   }
-  // 半血與三分之一血召喚小怪（各一次）
-  const frac=e.hp/e.maxHp;
-  if((frac<.66&&!e.summoned66)||(frac<.33&&!e.summoned33)){
-    if(frac<.66)e.summoned66=true;if(frac<.33)e.summoned33=true;
-    toast('霧團君主喚來了小墨影！');SFX.boss();
-    for(let i=0;i<2;i++){
-      let x,y,tries=0;
-      do{x=clamp(e.x+rand(-220,220),110,W-110);y=clamp(e.y+rand(-180,180),110,H-110);tries++}
-      while(tries<30&&(Math.hypot(x-player.x,y-player.y)<280||hitObs(x,y,48)));
-      warnings.push({x,y,type:i?'spitter':'chaser',t:1});
-    }
-  }
+  bossOrbit(e,dt,ux,uy,d,215,spd);
+  if(e.atkCd>0)return;
+  const m=bossPickMove(e);
+  if(m==='ring')bossRing(e,enraged?18:14,265,'#ffb84d');
+  else if(m==='dash'){e.state='aim';e.stateT=.65}
+  else if(m==='aimed')bossAimed(e,enraged?7:5,380,'#ffd97a');
+  else if(m==='summon')bossSummon(e,['chaser','spitter'],'霧團君主喚來了小墨影！');
+  else if(m==='spiral'){bossRing(e,16,250,'#ffb84d');bossRing(e,16,320,'#ff8a6b');bossAimed(e,3,400,'#ffd97a')}
 }
-
-function updateBoss2(e,dt,ux,uy,d){
+function updateBoss2(e,dt,ux,uy,d){ /* 燼心守衛：扇形火彈/餘燼圈/瞄準火球/召喚，狂暴火 nova */
   const enraged=e.hp<e.maxHp/2;
   e.atkCd-=dt;
-  if(d>190){const [sx,sy]=steerDir(e,ux,uy);
-    e.x+=sx*e.speed*(enraged?1.3:1)*dt;e.y+=sy*e.speed*(enraged?1.3:1)*dt}
-  if(e.atkCd<=0){
-    e.atkCd=(enraged?rand(1.8,2.4):rand(2.4,3.1))*(isHard()?.78:1);
-    if(Math.random()<.5){ /* 扇形火彈 */
-      const base=Math.atan2(player.y-e.y,player.x-e.x),n=enraged?11:9;
-      for(let i=0;i<n;i++){const a=base+(i/(n-1)-.5)*1.05;
-        eBullets.push({x:e.x,y:e.y,vx:Math.cos(a)*340*(isHard()?1.12:1),vy:Math.sin(a)*340*(isHard()?1.12:1),r:9,dmg:1,t:3.4,color:'#ff8a3c'});}
-      beep(220,90,.3,'sawtooth',.1);shake=Math.max(shake,4);
-    }else{ /* 地面餘燼圈：預警後爆發，站圈內受傷要走位 */
-      emberCircles.push({x:player.x,y:player.y,r:66,t:.95,boom:0});
-      for(let i=0;i<2;i++)
-        emberCircles.push({x:clamp(player.x+rand(-260,260),110,W-110),
-          y:clamp(player.y+rand(-190,190),110,H-110),r:66,t:1.1+i*.15,boom:0});
-      beep(300,700,.25,'sine',.08);toast('餘燼圈要爆了，快離開紅圈！');
-    }
-  }
-  if(enraged&&!e.summonedHalf){
-    e.summonedHalf=true;toast('燼心守衛喚來了盾面石傀！');SFX.boss();
-    warnings.push({x:clamp(e.x-170,110,W-110),y:clamp(e.y-120,110,H-110),type:'shield',t:1});
-  }
+  bossOrbit(e,dt,ux,uy,d,235,e.speed*(enraged?1.45:1.1));
+  if(e.atkCd>0)return;
+  const m=bossPickMove(e);
+  if(m==='fan')bossFan(e,enraged?11:9,1.05,340,'#ff8a3c');
+  else if(m==='ember')bossCircles(enraged?4:3,66,'餘燼圈要爆了，快離開紅圈！');
+  else if(m==='aimed')bossAimed(e,enraged?7:5,400,'#ffb84d',10);
+  else if(m==='summon')bossSummon(e,['shield'],'燼心守衛喚來了盾面石傀！');
+  else if(m==='nova'){bossRing(e,20,280,'#ff6b3c');bossCircles(3,66,'火 nova！離開紅圈！')}
 }
-function updateBoss3(e,dt,ux,uy,d){
+function updateBoss3(e,dt,ux,uy,d){ /* 星核巨像：冰扇/冰環/冰圈/瞄準冰錐/召喚，狂暴螺旋 */
   const enraged=e.hp<e.maxHp/2;
   e.atkCd-=dt;
-  if(d>200){const [sx,sy]=steerDir(e,ux,uy);
-    e.x+=sx*e.speed*(enraged?1.3:1)*dt;e.y+=sy*e.speed*(enraged?1.3:1)*dt}
-  if(e.atkCd<=0){
-    e.atkCd=(enraged?rand(1.9,2.5):rand(2.5,3.2))*(isHard()?.78:1);
-    const roll=Math.random();
-    if(roll<.42){ /* 冰晶扇形彈幕 */
-      const base=Math.atan2(player.y-e.y,player.x-e.x),n=enraged?13:11;
-      for(let i=0;i<n;i++){const a=base+(i/(n-1)-.5)*1.15;
-        eBullets.push({x:e.x,y:e.y,vx:Math.cos(a)*330*(isHard()?1.12:1),vy:Math.sin(a)*330*(isHard()?1.12:1),r:9,dmg:1,t:3.4,color:'#8fe3ff'});}
-      beep(1300,600,.25,'sine',.09);shake=Math.max(shake,4);
-    }else if(roll<.72){ /* 冰晶環形彈幕 */
-      const n=enraged?20:16,off=rand(0,TAU);
-      for(let i=0;i<n;i++){const a=off+i/n*TAU;
-        eBullets.push({x:e.x,y:e.y,vx:Math.cos(a)*255*(isHard()?1.12:1),vy:Math.sin(a)*255*(isHard()?1.12:1),r:9,dmg:1,t:4,color:'#bffcff'});}
-      beep(1100,500,.3,'sine',.09);shake=Math.max(shake,4);
-    }else{ /* 地面冰圈：預警後變減速區 */
-      slowZones.push({x:player.x,y:player.y,r:76,t:5,warn:.85});
-      for(let i=0;i<2;i++)
-        slowZones.push({x:clamp(player.x+rand(-280,280),120,W-120),
-          y:clamp(player.y+rand(-200,200),120,H-120),r:76,t:5,warn:1+i*.15});
-      beep(900,1400,.25,'sine',.08);toast('地面結冰了，站在冰圈裡會變慢！');
-    }
-  }
-  const frac=e.hp/e.maxHp;
-  if((frac<.66&&!e.summoned66)||(frac<.33&&!e.summoned33)){
-    if(frac<.66)e.summoned66=true;if(frac<.33)e.summoned33=true;
-    toast('星核巨像喚來了裂霧團！');SFX.boss();
+  bossOrbit(e,dt,ux,uy,d,245,e.speed*(enraged?1.45:1.1));
+  if(e.atkCd>0)return;
+  const m=bossPickMove(e);
+  if(m==='fan')bossFan(e,enraged?13:11,1.15,330,'#8fe3ff');
+  else if(m==='ring')bossRing(e,enraged?20:16,255,'#bffcff');
+  else if(m==='ice'){
+    slowZones.push({x:player.x,y:player.y,r:76,t:5,warn:.85});
     for(let i=0;i<2;i++)
-      warnings.push({x:clamp(e.x+rand(-240,240),110,W-110),
-        y:clamp(e.y+rand(-180,180),110,H-110),type:'splitter',t:1});
+      slowZones.push({x:clamp(player.x+rand(-280,280),120,W-120),
+        y:clamp(player.y+rand(-200,200),120,H-120),r:76,t:5,warn:1+i*.15});
+    beep(900,1400,.25,'sine',.08);toast('地面結冰了，站在冰圈裡會變慢！');
   }
+  else if(m==='aimed')bossAimed(e,enraged?7:5,420,'#8fe3ff');
+  else if(m==='summon')bossSummon(e,['splitter','splitter'],'星核巨像喚來了裂霧團！');
+  else if(m==='spiral'){bossRing(e,18,240,'#bffcff');bossRing(e,18,310,'#8fe3ff');bossFan(e,7,.8,360,'#ffffff')}
 }
-
-function updateBoss1b(e,dt,ux,uy,d){ /* 苔蘚巨像：慢速逼近、落石圈、召喚小怪 */
+function updateBoss1b(e,dt,ux,uy,d){ /* 苔蘚巨像：落石圈/震地環/巨石瞄準/衝撞/召喚，狂暴落石雨 */
+  const enraged=e.hp<e.maxHp/2;
+  e.stateT-=dt;e.atkCd-=dt;
+  if(e.state==='aim'){
+    e.vx=ux;e.vy=uy;
+    if(e.stateT<=0){e.state='dash';e.stateT=.55;beep(120,300,.3,'sawtooth',.1)}
+    return;
+  }
+  if(e.state==='dash'){
+    e.x+=e.vx*(enraged?640:540)*dt;e.y+=e.vy*(enraged?640:540)*dt;
+    if(Math.random()<.8)parts.push({x:e.x+rand(-34,34),y:e.y+rand(14,48),vx:0,vy:-24,t:.4,max:.4,color:'#a8ffb0',size:6});
+    if(e.stateT<=0){e.state='chase';shake=Math.max(shake,7);bossRing(e,10,230,'#a8ffb0')}
+    return;
+  }
+  bossOrbit(e,dt,ux,uy,d,205,e.speed*(enraged?1.5:1.15));
+  if(e.atkCd>0)return;
+  const m=bossPickMove(e);
+  if(m==='rocks')bossCircles(enraged?4:3,68,'落石要砸下來了，快離開紅圈！');
+  else if(m==='ring')bossRing(e,enraged?16:12,240,'#a8ffb0');
+  else if(m==='boulders')bossAimed(e,3,300,'#c9ffb0',14);
+  else if(m==='slam'){e.state='aim';e.stateT=.7}
+  else if(m==='summon')bossSummon(e,['chaser','spitter'],'苔蘚巨像喚來了小墨影！');
+  else if(m==='rockrain'){bossCircles(6,62,'落石雨！一直移動不要停！');bossRing(e,12,250,'#a8ffb0')}
+}
+function updateBoss2b(e,dt,ux,uy,d){ /* 灰燼女巫：瞬移扇形/火扇/火圈/瞄準/召喚，狂暴火 nova */
   const enraged=e.hp<e.maxHp/2;
   e.atkCd-=dt;
-  if(d>170){const [sx,sy]=steerDir(e,ux,uy);
-    e.x+=sx*e.speed*(enraged?1.35:1)*dt;e.y+=sy*e.speed*(enraged?1.35:1)*dt}
-  if(e.atkCd<=0){
-    e.atkCd=(enraged?rand(2.0,2.6):rand(2.6,3.3))*(isHard()?.78:1);
-    if(Math.random()<.55){ /* 落石圈 */
-      emberCircles.push({x:player.x,y:player.y,r:68,t:.95,boom:0});
-      for(let i=0;i<(enraged?3:2);i++)
-        emberCircles.push({x:clamp(player.x+rand(-280,280),110,W-110),
-          y:clamp(player.y+rand(-200,200),110,H-110),r:68,t:1.1+i*.15,boom:0});
-      beep(160,70,.3,'sawtooth',.1);toast('落石要砸下來了，快離開紅圈！');
-    }else{ /* 震地環形石彈 */
-      const n=enraged?16:12,off=rand(0,TAU);
-      for(let i=0;i<n;i++){const a=off+i/n*TAU;
-        eBullets.push({x:e.x,y:e.y,vx:Math.cos(a)*240*(isHard()?1.12:1),vy:Math.sin(a)*240*(isHard()?1.12:1),r:10,dmg:1,t:4,color:'#a8ffb0'});}
-      beep(140,80,.35,'sawtooth',.1);shake=Math.max(shake,5);
-    }
-  }
-  const frac=e.hp/e.maxHp;
-  if((frac<.66&&!e.summoned66)||(frac<.33&&!e.summoned33)){
-    if(frac<.66)e.summoned66=true;if(frac<.33)e.summoned33=true;
-    toast('苔蘚巨像喚來了小墨影！');SFX.boss();
-    for(let i=0;i<2;i++)
-      warnings.push({x:clamp(e.x+rand(-240,240),110,W-110),
-        y:clamp(e.y+rand(-180,180),110,H-110),type:i?'spitter':'chaser',t:1});
-  }
+  bossOrbit(e,dt,ux,uy,d,285,e.speed*(enraged?1.35:1.05));
+  if(e.atkCd>0)return;
+  const m=bossPickMove(e);
+  if(m==='teleport'){bossTeleport(e,'#ff8a6b');bossFan(e,enraged?11:9,1.1,350,'#ff6b3c');toast('灰燼女巫瞬移了！')}
+  else if(m==='fan')bossFan(e,enraged?13:11,1.2,350,'#ff6b3c');
+  else if(m==='circles')bossCircles(enraged?4:3,68,'火圈要爆了，快離開紅圈！');
+  else if(m==='aimed')bossAimed(e,enraged?7:5,430,'#ffb84d');
+  else if(m==='summon')bossSummon(e,['mini','mini','dasher'],'灰燼女巫喚來了小怪！');
+  else if(m==='nova'){bossTeleport(e,'#ff6b3c');bossRing(e,20,285,'#ff6b3c');bossCircles(3,66,null)}
 }
-function updateBoss2b(e,dt,ux,uy,d){ /* 灰燼女巫：瞬移、扇形火彈、火圈 */
+function updateBoss3b(e,dt,ux,uy,d){ /* 虛空眼魔：環形/激光/瞄準虛空彈/召喚/瞬移環，狂暴雙激光 */
   const enraged=e.hp<e.maxHp/2;
   e.atkCd-=dt;
-  if(d>260){const [sx,sy]=steerDir(e,ux,uy);e.x+=sx*e.speed*dt;e.y+=sy*e.speed*dt}
-  else if(d<170){e.x-=ux*e.speed*.8*dt;e.y-=uy*e.speed*.8*dt}
-  if(e.atkCd<=0){
-    e.atkCd=(enraged?rand(1.7,2.2):rand(2.2,2.9))*(isHard()?.78:1);
-    const roll=Math.random();
-    if(roll<.38){ /* 瞬移換位 */
-      burst(e.x,e.y,'#ff8a6b',26,240);SFX.dash();
-      let x,y,tries=0;
-      do{x=rand(150,W-150);y=rand(130,H-130);tries++}
-      while(tries<30&&(Math.hypot(x-player.x,y-player.y)<300||hitObs(x,y,56)));
-      e.x=x;e.y=y;burst(e.x,e.y,'#ffb84d',26,240);
-      toast('灰燼女巫瞬移了！');
-    }else if(roll<.75){ /* 扇形火彈 */
-      const base=Math.atan2(player.y-e.y,player.x-e.x),n=enraged?13:11;
-      for(let i=0;i<n;i++){const a=base+(i/(n-1)-.5)*1.2;
-        eBullets.push({x:e.x,y:e.y,vx:Math.cos(a)*350*(isHard()?1.12:1),vy:Math.sin(a)*350*(isHard()?1.12:1),r:9,dmg:1,t:3.4,color:'#ff6b3c'});}
-      beep(260,90,.3,'sawtooth',.1);shake=Math.max(shake,4);
-    }else{ /* 火圈 */
-      emberCircles.push({x:player.x,y:player.y,r:68,t:.9,boom:0});
-      for(let i=0;i<2;i++)
-        emberCircles.push({x:clamp(player.x+rand(-260,260),110,W-110),
-          y:clamp(player.y+rand(-190,190),110,H-110),r:68,t:1.05+i*.15,boom:0});
-      beep(300,700,.25,'sine',.08);toast('火圈要爆了，快離開紅圈！');
-    }
-  }
-}
-function updateBoss3b(e,dt,ux,uy,d){ /* 虛空眼魔：環形彈幕、激光掃射預警 */
-  const enraged=e.hp<e.maxHp/2;
-  e.atkCd-=dt;
-  if(e.laser){ /* 激光：預警線轉向追蹤，之後發射 */
+  if(e.laser){ /* 激光：預警線轉向追蹤，之後發射；狂暴雙束交叉 */
     e.laser.t-=dt;
     if(e.laser.t>0){
       const want=Math.atan2(player.y-e.y,player.x-e.x);
@@ -1596,27 +1696,29 @@ function updateBoss3b(e,dt,ux,uy,d){ /* 虛空眼魔：環形彈幕、激光掃�
       e.laser.ang+=clamp(diff,-.55*dt,.55*dt);
     }else if(!e.laser.fired){
       e.laser.fired=true;e.laser.t=.32;beep(1600,300,.3,'sawtooth',.12);shake=Math.max(shake,6);
-      const dx=player.x-e.x,dy=player.y-e.y,dist=Math.hypot(dx,dy);
-      const perp=Math.abs(dx*Math.sin(e.laser.ang)-dy*Math.cos(e.laser.ang));
-      const along=dx*Math.cos(e.laser.ang)+dy*Math.sin(e.laser.ang);
-      if(along>0&&perp<34)hurtPlayer(1,e.x,e.y);
+      const angs=e.laser.dual?[e.laser.ang,e.laser.ang+2.35]:[e.laser.ang];
+      for(const a of angs){
+        const dx=player.x-e.x,dy=player.y-e.y;
+        const perp=Math.abs(dx*Math.sin(a)-dy*Math.cos(a));
+        const along=dx*Math.cos(a)+dy*Math.sin(a);
+        if(along>0&&perp<34)hurtPlayer(isHard()?2:1,e.x,e.y);
+      }
     }else if(e.laser.t<=-.32)e.laser=null;
     return;
   }
-  if(d>220){const [sx,sy]=steerDir(e,ux,uy);e.x+=sx*e.speed*dt;e.y+=sy*e.speed*dt}
-  if(e.atkCd<=0){
-    e.atkCd=(enraged?rand(2.0,2.6):rand(2.6,3.3))*(isHard()?.78:1);
-    if(Math.random()<.5){ /* 環形彈幕 */
-      const n=enraged?22:18,off=rand(0,TAU);
-      for(let i=0;i<n;i++){const a=off+i/n*TAU;
-        eBullets.push({x:e.x,y:e.y,vx:Math.cos(a)*260*(isHard()?1.12:1),vy:Math.sin(a)*260*(isHard()?1.12:1),r:9,dmg:1,t:4,color:'#e0a8ff'});}
-      beep(900,400,.3,'sawtooth',.1);shake=Math.max(shake,4);
-    }else{ /* 激光預警 */
-      e.laser={ang:Math.atan2(player.y-e.y,player.x-e.x),t:1.0,fired:false};
-      beep(1400,1400,.12,'square',.06);toast('虛空眼魔的激光要來了，離開紅線！');
-    }
-  }
+  bossOrbit(e,dt,ux,uy,d,265,e.speed*(enraged?1.4:1.1));
+  if(e.atkCd>0)return;
+  const m=bossPickMove(e);
+  if(m==='ring')bossRing(e,enraged?22:18,260,'#e0a8ff');
+  else if(m==='laser'){e.laser={ang:Math.atan2(player.y-e.y,player.x-e.x),t:1.0,fired:false};
+    beep(1400,1400,.12,'square',.06);toast('虛空眼魔的激光要來了，離開紅線！')}
+  else if(m==='aimed')bossAimed(e,enraged?8:6,400,'#e0a8ff',10);
+  else if(m==='summon')bossSummon(e,['mini','mini','sniper'],'虛空眼魔喚來了小怪！');
+  else if(m==='teleport'){bossTeleport(e,'#e0a8ff');bossRing(e,14,270,'#e0a8ff');toast('虛空眼魔瞬移了！')}
+  else if(m==='duallaser'){e.laser={ang:Math.atan2(player.y-e.y,player.x-e.x),t:1.05,fired:false,dual:true};
+    beep(1400,1400,.12,'square',.06);toast('雙激光！兩條紅線都要躲！')}
 }
+
 /* ================= 玩家 ================= */
 function nearestFoe(maxD){
   /* 優先鎖定看得見的敵人，不對著掩體後的敵人一直射牆 */
@@ -1700,7 +1802,8 @@ function tryShoot(dt){
   }
   // 射程內沒敵人也照射（照元氣騎士）：朝移動／面對方向開槍，耗能照常扣，
   // 玩家自己決定浪不浪費；有敵人進射程 updateAim 會自動切回鎖定
-  if(player.energy<w.cost){
+  const wcost=hasFactor('weaponCostHalf')?Math.ceil(w.cost/2):w.cost;
+  if(player.energy<wcost){
     const pi=player.weapons.findIndex(id=>id&&WEAPONS[id].cost===0);
     if(pi>=0&&pi!==player.wi){
       player.wi=pi;player.weapon=player.weapons[pi];player.fireCd=.15;
@@ -1712,7 +1815,7 @@ function tryShoot(dt){
     }else player.fireCd=.18;
     return;
   }
-  player.energy-=w.cost;player.fireCd=w.rate/((player.dualT>0?2:1)*(player.fireRateMul||1)); /* 雙持雙倍射速，耗能照扣 */
+  player.energy-=wcost;player.fireCd=w.rate/((player.dualT>0?2:1)*(player.fireRateMul||1)); /* 雙持雙倍射速，耗能照扣 */
   player.recoil=w.kick;player.muzzle=.07; /* 普通射擊不震屏 */
   if(w.kick>=7){player.x-=Math.cos(ang)*3;player.y-=Math.sin(ang)*3} /* 重武器後座推人 */
   if(parts.length<=220)parts.push({x:player.x,y:player.y+4,vx:-Math.sin(ang)*rand(60,110)-Math.cos(ang)*30,
@@ -1915,6 +2018,8 @@ function doPickup(){
     audio();
     if(act2.kind==='lobbyMain'){$('scrDiff').classList.add('on');state='pause'}
     else if(act2.kind==='lobbyBoss'){goFullscreen();startBossRush(selectedDiff)}
+    else if(act2.kind==='lobbyDaily'){goFullscreen();startDaily()}
+    else if(act2.kind==='lobbyEndless'){goFullscreen();startEndless()}
     else if(act2.kind==='lobbyContinue'){if(loadSave()){goFullscreen();continueGame()}else toast('還沒有主線存檔，先從主線大門開始吧')}
     else if(act2.kind==='lobbyDiff'){setSelectedDiff(selectedDiff==='hard'?'normal':'hard');
       difficulty=selectedDiff;toast('難度切換為'+diffName(selectedDiff));updateHUD();updateAtkBtn._k=null;updateAtkBtn()}
@@ -1987,7 +2092,7 @@ function updatePlayer(dt){
   player.y=clamp(player.y,minY,maxY);
   resolveObs(player,player.r);
   player.meleeT=Math.max(0,player.meleeT-dt);
-  if(player.shield<player.maxShield&&timeNow-player.lastHurtT>(player.shieldDelay||5)){
+  if(!hasFactor('noShieldRegen')&&player.shield<player.maxShield&&timeNow-player.lastHurtT>(player.shieldDelay||5)){
     player.shieldRegenT+=dt*(player.shieldRate||1);
     if(player.shieldRegenT>=1){player.shieldRegenT=0;player.shield++;
       floatText(player.x,player.y-40,'護盾回復','#9ff5e4');updateHUD();}
@@ -2123,6 +2228,11 @@ function update(dt){
     drops.push({x:W/2+46,y:H/2+30,kind:'crystal',bob:0,vx:0,vy:0});
     toast('清房獎勵：能量藥水出現了');
   }
+  if(mode==='endless'&&enemies.length===0&&warnings.length===0&&state==='play'){
+    if(endlessWave%5===0){player.hp=clamp(player.hp+2,0,player.maxHp);player.energy=player.maxEnergy;
+      showTalent(()=>buildEndlessWave());toast('撐過 '+endlessWave+' 波！回復並選天賦')}
+    else buildEndlessWave();
+  }
   updateFoes(dt);
   updateBullets(dt);
   /* 餘燼/落石/火圈：預警倒數→爆發（圈內受傷、短震）→淡出移除 */
@@ -2130,7 +2240,7 @@ function update(dt){
     if(c.boom>0)c.boom-=dt;
     else{c.t-=dt;
       if(c.t<=0){c.boom=.38;
-        if(Math.hypot(player.x-c.x,player.y-c.y)<c.r)hurtPlayer(1,c.x,c.y);
+        if(Math.hypot(player.x-c.x,player.y-c.y)<c.r)hurtPlayer(isHard()?2:1,c.x,c.y);
         shake=Math.max(shake,4);beep(150,60,.25,'sawtooth',.1)}}
   }
   emberCircles=emberCircles.filter(c=>c.boom>0||c.t>0);
@@ -2165,7 +2275,7 @@ function updateHUD(){
   if(roomType==='lobby'){
     prog='<span>🏮 提燈小屋</span><span class="diffTag'+(selectedDiff==='hard'?' hard':'')+'">'+diffName(selectedDiff)+'</span>';
   }else if(mode==='bossrush'){
-    prog='<span>👑 Boss 連戰 '+(rushIdx+1)+'/3・'+ROOM_TYPE_NAMES[roomType]+'</span><span class="diffTag'+(isHard()?' hard':'')+'">'+diffName(difficulty)+'</span>';
+    prog=isDailyRun?'<span>📅 每日挑戰 '+act+'-'+stage+'・'+factorText()+'</span>':mode==='endless'?'<span>♾️ 無盡模式 第 '+endlessWave+' 波</span>':'<span>👑 Boss 連戰 '+(rushIdx+1)+'/3・'+ROOM_TYPE_NAMES[roomType]+'</span>'+'<span class="diffTag'+(isHard()?' hard':'')+'">'+diffName(difficulty)+'</span>';
     for(let i=0;i<3;i++)prog+='<span class="dot '+(i<rushIdx?'done':i===rushIdx?'now':'')+'"></span>';
   }else{
     prog='<span>'+act+'-'+stage+' '+sceneOf(act).name+'・'+ROOM_TYPE_NAMES[roomType]+'</span><span class="diffTag'+(isHard()?' hard':'')+'">'+diffName(difficulty)+'</span>';
@@ -2175,16 +2285,17 @@ function updateHUD(){
 }
 function endGame(win){
   if(state==='end')return;
-  state='end';if(mode==='main')clearSave(); /* 連戰不動主線存檔 */
+  state='end';if(mode==='main'&&!isDailyRun)clearSave(); /* 連戰/每日不動主線存檔 */
+  if(win&&isDailyRun){try{const b=dailyBadge()||{count:0};localStorage.setItem('mistDailyBadge',JSON.stringify({date:dailyDateStr(),factors:dailyFactors,count:(b.date===dailyDateStr()?b.count:(b.count||0)+1)}))}catch(e){}}
   $('touchUI').classList.remove('on');
   $('bossBar').classList.remove('on');
   const mm=Math.floor(runTime/60),ss=String(Math.floor(runTime%60)).padStart(2,'0');
   if(win){SFX.win();burst(player.x,player.y,'#ffd97a',60,300);
     $('endEmoji').textContent=isHard()?'🏆':'🏮';
-    $('endTitle').textContent=mode==='bossrush'?'Boss 連戰通關！🏅':(isHard()?'挑戰通關！🏅':'地牢通關！');
-    $('endText').textContent=(mode==='bossrush'?'三隻 Boss 連續打倒，獲得連戰通關徽記 🏅。':'你拿到了星核之心，3 大關地牢重新亮了起來。')+'難度：'+diffName(difficulty)+(isHard()?'・獲得挑戰徽記 🏅':'')+'・用時 '+mm+':'+ss+'・擊殺 '+kills+' 隻・金幣 '+player.coins;}
+    $('endTitle').textContent=isDailyRun?'每日挑戰通關！🏅':mode==='bossrush'?'Boss 連戰通關！🏅':(isHard()?'挑戰通關！🏅':'地牢通關！');
+    $('endText').textContent=(isDailyRun?('今日因子：'+factorText()+'，每日徽記已存檔 🏅。'):mode==='bossrush'?'三隻 Boss 連續打倒，獲得連戰通關徽記 🏅。':'你拿到了星核之心，3 大關地牢重新亮了起來。')+'難度：'+diffName(difficulty)+(isHard()?'・獲得挑戰徽記 🏅':'')+'・用時 '+mm+':'+ss+'・擊殺 '+kills+' 隻・金幣 '+player.coins;}
   else{SFX.lose();$('endEmoji').textContent='🌫️';$('endTitle').textContent='燈滅了…';
-    $('endText').textContent='難度：'+diffName(difficulty)+'。'+(mode==='bossrush'?('你在 Boss 連戰第 '+(rushIdx+1)+' 場「'+bossOf(rushIdx+1).name+'」倒下了'):('你在 '+act+'-'+stage+'「'+sceneOf(act).name+'・'+ROOM_TYPE_NAMES[roomType]+'」倒下了'))+'（擊殺 '+kills+' 隻），回小屋再試一次吧。';}
+    $('endText').textContent='難度：'+diffName(difficulty)+'。'+(mode==='endless'?('無盡模式撐到第 '+endlessWave+' 波'):mode==='bossrush'?('你在 Boss 連戰第 '+(rushIdx+1)+' 場「'+bossOf(rushIdx+1).name+'」倒下了'):('你在 '+act+'-'+stage+'「'+sceneOf(act).name+'・'+ROOM_TYPE_NAMES[roomType]+'」倒下了'))+'（擊殺 '+kills+' 隻），回小屋再試一次吧。';}
   setTimeout(()=>$('scrEnd').classList.add('on'),win?900:650);
 }
 function setPause(on){
@@ -2281,14 +2392,14 @@ function drawLobby(){
       ctx.font=(sp.kind==='lobbyMain'?'900 30px':'900 24px')+' sans-serif';ctx.textAlign='center';
       ctx.fillStyle='#fff';
       ctx.fillText(sp.kind==='lobbyMain'?'🏮':sp.kind==='lobbyBoss'?'👑':'▶',sp.x,y+42);
-    }else if(sp.kind==='lobbyDiff'){
+    }else if(sp.kind==='lobbyDiff'||sp.kind==='lobbyDaily'||sp.kind==='lobbyEndless'){
       ctx.fillStyle='#3a2a1a';ctx.fillRect(sp.x-5,sp.y,10,44);
-      ctx.fillStyle=selectedDiff==='hard'?'#7a2a1e':'#24406e';
+      ctx.fillStyle=sp.kind==='lobbyDaily'?'#3a2a6e':sp.kind==='lobbyEndless'?'#1e4a3a':selectedDiff==='hard'?'#7a2a1e':'#24406e';
       ctx.beginPath();ctx.roundRect(sp.x-92,sp.y-44,184,58,12);ctx.fill();
       if(isNear){ctx.strokeStyle='rgba(255,243,196,'+STYLE.borderHiA+')';ctx.lineWidth=STYLE.borderW;
       ctx.beginPath();ctx.roundRect(sp.x-92,sp.y-44,184,58,12);ctx.stroke()}
       ctx.font='900 24px sans-serif';ctx.textAlign='center';ctx.fillStyle='#fff';
-      ctx.fillText((selectedDiff==='hard'?'🔥 挑戰':'🌙 普通'),sp.x,sp.y-6);
+      ctx.fillText(sp.kind==='lobbyDaily'?'📅 每日挑戰':sp.kind==='lobbyEndless'?'♾️ 無盡模式':(selectedDiff==='hard'?'🔥 挑戰':'🌙 普通'),sp.x,sp.y-6);
     }else if(sp.kind==='lobbyChar'){
       const c=CHARACTERS[sp.char],cur=player.char===sp.char,spr=charSprite(sp.char);
       softGlow(ctx,sp.x,sp.y+34,72,cur?'255,217,122':'180,200,255',cur?.38:isNear?.30:.16);
@@ -2317,8 +2428,8 @@ function drawLobby(){
     ctx.font='900 19px sans-serif';ctx.textAlign='center';
     const label=sp.kind==='lobbyMain'?'主線大門':sp.kind==='lobbyBoss'?'Boss 連戰':
       sp.kind==='lobbyContinue'?(sp.dim?'繼續冒險（無存檔）':'繼續冒險'):
-      sp.kind==='lobbyDiff'?'難度牌':sp.kind==='lobbyChar'?CHARACTERS[sp.char].name:'說明書櫃';
-    const ly=sp.kind==='lobbyDiff'?sp.y+66:sp.y+(sp.kind==='lobbyHelp'?88:sp.kind==='lobbyMain'?112:sp.kind==='lobbyChar'?76:100);
+      sp.kind==='lobbyDiff'?'難度牌':sp.kind==='lobbyDaily'?factorText(dailyFactorsFor(dailyDateStr())):sp.kind==='lobbyEndless'?'撐越久越好':sp.kind==='lobbyChar'?CHARACTERS[sp.char].name:'說明書櫃';
+    const ly=(sp.kind==='lobbyDiff'||sp.kind==='lobbyDaily'||sp.kind==='lobbyEndless')?sp.y+66:sp.y+(sp.kind==='lobbyHelp'?88:sp.kind==='lobbyMain'?112:sp.kind==='lobbyChar'?76:100);
     const tw=ctx.measureText(label).width+26;
     softCapsule(ctx,sp.x,ly-8,tw,32);
     ctx.fillStyle=isNear?'#fff3c4':'#ffe9a8';ctx.fillText(label,sp.x,ly);
@@ -2809,11 +2920,12 @@ function drawFoe(e){
     const fired=e.laser.fired;
     ctx.strokeStyle=fired?'rgba(255,60,110,.95)':'rgba(255,60,110,.45)';
     ctx.lineWidth=fired?30:5;if(!fired)ctx.setLineDash([14,12]);
-    ctx.beginPath();ctx.moveTo(e.x,e.y);
-    ctx.lineTo(e.x+Math.cos(e.laser.ang)*1100,e.y+Math.sin(e.laser.ang)*1100);
-    ctx.stroke();ctx.restore();
+    const angs=e.laser.dual?[e.laser.ang,e.laser.ang+2.35]:[e.laser.ang];
+    for(const a of angs){ctx.beginPath();ctx.moveTo(e.x,e.y);
+      ctx.lineTo(e.x+Math.cos(a)*1100,e.y+Math.sin(a)*1100);ctx.stroke()}
+    ctx.restore();
   }
-  if((e.type==='dasher'||e.type==='boss')&&e.state==='aim'){
+  if((e.type==='dasher'||e.type==='boss'||e.type==='boss1b')&&e.state==='aim'){
     ctx.save();ctx.strokeStyle='rgba(255,90,60,.55)';ctx.lineWidth=e.type==='boss'?84:42;
     ctx.setLineDash([16,14]);ctx.beginPath();ctx.moveTo(e.x,e.y);
     ctx.lineTo(e.x+e.vx*380,e.y+e.vy*380);ctx.stroke();ctx.restore();
@@ -3119,7 +3231,7 @@ function updateHUD(){
   if(roomType==='lobby'){
     prog='<span>🏮 提燈小屋</span><span class="diffTag'+(selectedDiff==='hard'?' hard':'')+'">'+diffName(selectedDiff)+'</span>';
   }else if(mode==='bossrush'){
-    prog='<span>👑 Boss 連戰 '+(rushIdx+1)+'/3・'+ROOM_TYPE_NAMES[roomType]+'</span><span class="diffTag'+(isHard()?' hard':'')+'">'+diffName(difficulty)+'</span>';
+    prog=isDailyRun?'<span>📅 每日挑戰 '+act+'-'+stage+'・'+factorText()+'</span>':mode==='endless'?'<span>♾️ 無盡模式 第 '+endlessWave+' 波</span>':'<span>👑 Boss 連戰 '+(rushIdx+1)+'/3・'+ROOM_TYPE_NAMES[roomType]+'</span>'+'<span class="diffTag'+(isHard()?' hard':'')+'">'+diffName(difficulty)+'</span>';
     for(let i=0;i<3;i++)prog+='<span class="dot '+(i<rushIdx?'done':i===rushIdx?'now':'')+'"></span>';
   }else{
     prog='<span>'+act+'-'+stage+' '+sceneOf(act).name+'・'+ROOM_TYPE_NAMES[roomType]+'</span><span class="diffTag'+(isHard()?' hard':'')+'">'+diffName(difficulty)+'</span>';
@@ -3129,16 +3241,17 @@ function updateHUD(){
 }
 function endGame(win){
   if(state==='end')return;
-  state='end';if(mode==='main')clearSave(); /* 連戰不動主線存檔 */
+  state='end';if(mode==='main'&&!isDailyRun)clearSave(); /* 連戰/每日不動主線存檔 */
+  if(win&&isDailyRun){try{const b=dailyBadge()||{count:0};localStorage.setItem('mistDailyBadge',JSON.stringify({date:dailyDateStr(),factors:dailyFactors,count:(b.date===dailyDateStr()?b.count:(b.count||0)+1)}))}catch(e){}}
   $('touchUI').classList.remove('on');
   $('bossBar').classList.remove('on');
   const mm=Math.floor(runTime/60),ss=String(Math.floor(runTime%60)).padStart(2,'0');
   if(win){SFX.win();burst(player.x,player.y,'#ffd97a',60,300);
     $('endEmoji').textContent=isHard()?'🏆':'🏮';
-    $('endTitle').textContent=mode==='bossrush'?'Boss 連戰通關！🏅':(isHard()?'挑戰通關！🏅':'地牢通關！');
-    $('endText').textContent=(mode==='bossrush'?'三隻 Boss 連續打倒，獲得連戰通關徽記 🏅。':'你拿到了星核之心，3 大關地牢重新亮了起來。')+'難度：'+diffName(difficulty)+(isHard()?'・獲得挑戰徽記 🏅':'')+'・用時 '+mm+':'+ss+'・擊殺 '+kills+' 隻・金幣 '+player.coins;}
+    $('endTitle').textContent=isDailyRun?'每日挑戰通關！🏅':mode==='bossrush'?'Boss 連戰通關！🏅':(isHard()?'挑戰通關！🏅':'地牢通關！');
+    $('endText').textContent=(isDailyRun?('今日因子：'+factorText()+'，每日徽記已存檔 🏅。'):mode==='bossrush'?'三隻 Boss 連續打倒，獲得連戰通關徽記 🏅。':'你拿到了星核之心，3 大關地牢重新亮了起來。')+'難度：'+diffName(difficulty)+(isHard()?'・獲得挑戰徽記 🏅':'')+'・用時 '+mm+':'+ss+'・擊殺 '+kills+' 隻・金幣 '+player.coins;}
   else{SFX.lose();$('endEmoji').textContent='🌫️';$('endTitle').textContent='燈滅了…';
-    $('endText').textContent='難度：'+diffName(difficulty)+'。'+(mode==='bossrush'?('你在 Boss 連戰第 '+(rushIdx+1)+' 場「'+bossOf(rushIdx+1).name+'」倒下了'):('你在 '+act+'-'+stage+'「'+sceneOf(act).name+'・'+ROOM_TYPE_NAMES[roomType]+'」倒下了'))+'（擊殺 '+kills+' 隻），回小屋再試一次吧。';}
+    $('endText').textContent='難度：'+diffName(difficulty)+'。'+(mode==='endless'?('無盡模式撐到第 '+endlessWave+' 波'):mode==='bossrush'?('你在 Boss 連戰第 '+(rushIdx+1)+' 場「'+bossOf(rushIdx+1).name+'」倒下了'):('你在 '+act+'-'+stage+'「'+sceneOf(act).name+'・'+ROOM_TYPE_NAMES[roomType]+'」倒下了'))+'（擊殺 '+kills+' 隻），回小屋再試一次吧。';}
   setTimeout(()=>$('scrEnd').classList.add('on'),win?900:650);
 }
 function setPause(on){
@@ -3291,7 +3404,7 @@ $('btnDiffCancel').addEventListener('click',()=>{audio();$('scrDiff').classList.
 $('btnHelpClose').addEventListener('click',()=>{audio();$('scrHelp').classList.remove('on');state='play'});
 $('btnSkillCancel').addEventListener('click',()=>{audio();$('scrSkill').classList.remove('on');state='play'});
 $('btnResume').addEventListener('click',()=>setPause(false));
-$('btnRestart').addEventListener('click',()=>{audio();goFullscreen();if(roomType==='lobby')enterLobby();else if(mode==='bossrush')startBossRush(difficulty);else startGame(difficulty)});
+$('btnRestart').addEventListener('click',()=>{audio();goFullscreen();if(roomType==='lobby')enterLobby();else if(isDailyRun)startDaily();else if(mode==='endless')startEndless();else if(isDailyRun)startDaily();else if(mode==='endless')startEndless();else if(mode==='bossrush')startBossRush(difficulty);else startGame(difficulty)});
 $('btnHome').addEventListener('click',goHome);
 $('btnAgain').addEventListener('click',()=>{audio();goFullscreen();if(mode==='bossrush')startBossRush(difficulty);else startGame(difficulty)});
 $('btnEndHome').addEventListener('click',goHome);
@@ -3371,7 +3484,7 @@ window.__game={get state(){return state},get player(){return player},
   get talentChoices(){return talentChoices},CHARACTERS,normalizeChar,
   goto:(a,st,seq)=>{act=a;stage=st;seqIdx=seq||0;buildRoom()},
   gotoFloor:(f,idx)=>{act=f;stage=(idx||0)+1;seqIdx=0;buildRoom()},
-  start:startGame,continueGame,enterLobby,startBossRush,buildSupply,buildRushBoss,get mode(){return mode},get rushIdx(){return rushIdx},lobbySpots,rollRun,sceneOf,bossOf,SKILLS,showSkillPick,get sceneIdx(){return sceneIdx},get mapRooms(){return mapRooms},get curRoom(){return curRoom},genMap,neighborsOf,doorsUnlocked,buildRoom,get bossPick(){return bossPick},setScene:(a,i)=>{sceneIdx[a-1]=i},setBossPick:(a,i)=>{bossPick[a-1]=i},enterSeq,enterStage,enterPortal,chooseTalent,showTalent,TALENTS,buyItem,endGame,dropCoins,
+  start:startGame,continueGame,enterLobby,startBossRush,startDaily,startEndless,dailyFactorsFor,dailyDateStr,hasFactor,FACTORS,BOSS_MOVES,get isDailyRun(){return isDailyRun},get dailyFactors(){return dailyFactors},get endlessWave(){return endlessWave},buildSupply,buildRushBoss,get mode(){return mode},get rushIdx(){return rushIdx},lobbySpots,rollRun,sceneOf,bossOf,SKILLS,showSkillPick,get sceneIdx(){return sceneIdx},get mapRooms(){return mapRooms},get curRoom(){return curRoom},genMap,neighborsOf,doorsUnlocked,buildRoom,get bossPick(){return bossPick},setScene:(a,i)=>{sceneIdx[a-1]=i},setBossPick:(a,i)=>{bossPick[a-1]=i},enterSeq,enterStage,enterPortal,chooseTalent,showTalent,TALENTS,buyItem,endGame,dropCoins,
   damageFoe,trySkill,doPickup,normalizeSkill,get chainFx(){return chainFx},setPause,swapWeapon,hurtPlayer,spawnFoe,saveGame,loadSave,
   setJoy:v=>joyVec=v,setAtk:v=>atkHeld=v,get joyVec(){return joyVec},get joyPointer(){return joyPointer}};
 </script>

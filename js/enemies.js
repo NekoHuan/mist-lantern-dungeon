@@ -16,3 +16,13 @@ const FOE={
   boss2b:{hp:320,r:56,speed:104,dmg:1,spr:'boss2b',sc:1.8},
   boss3b:{hp:520,r:60,speed:72,dmg:1,spr:'boss3b',sc:1.9},
 };
+
+/* Boss 招式表（照元氣騎士：每隻至少 4 招輪替不重複，半血狂暴加速＋新招；實作在 index updateBoss*） */
+const BOSS_MOVES={
+  boss:{moves:['ring','dash','aimed','summon'],enrage:['spiral']},       /* 霧團君主 */
+  boss1b:{moves:['rocks','ring','boulders','slam','summon'],enrage:['rockrain']}, /* 苔蘚巨像 */
+  boss2:{moves:['fan','ember','aimed','summon'],enrage:['nova']},        /* 燼心守衛 */
+  boss2b:{moves:['teleport','fan','circles','aimed','summon'],enrage:['nova']}, /* 灰燼女巫 */
+  boss3:{moves:['fan','ring','ice','aimed','summon'],enrage:['spiral']}, /* 星霜女王 */
+  boss3b:{moves:['ring','laser','aimed','summon','teleport'],enrage:['duallaser']}, /* 虛空眼魔 */
+};
