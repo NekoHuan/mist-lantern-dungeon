@@ -245,7 +245,7 @@ body.rotated h2.screenTitle{font-size:28px}
 <script>
 /* 自動更新：比對 version.txt（不吃快取），有新版就帶版號參數重新載入；
    已帶該版號參數就不再跳，避免無限重整。之後每批版號三處同步：此處 CUR、開始畫面小字、version.txt */
-(function(){var CUR='v2026.12.31m';try{
+(function(){var CUR='v2026.12.31n';try{
   fetch('version.txt?t='+Date.now(),{cache:'no-store'})
     .then(function(r){return r.ok?r.text():null})
     .then(function(t){if(!t)return;var v=t.trim();if(!v||v===CUR)return;
@@ -295,7 +295,7 @@ body.rotated h2.screenTitle{font-size:28px}
     </div>
     <p class="ctrlNote">左下拖動移動、右下攻擊，靠近門點「！」互動</p>
     <p class="iosHint" id="iosHint" hidden>📱 iPhone：點分享 → 加入主畫面，可全螢幕橫式玩</p>
-    <div class="ver">v2026.12.31m</div>
+    <div class="ver">v2026.12.31n</div>
   </div>
 
   <div class="screen" id="scrDiff">
@@ -466,7 +466,8 @@ const SFX={
   shotgun:()=>beep(300,70,.18,'sawtooth',.1),
   staff:()=>beep(1200,1800,.16,'sine',.07),
   hit:()=>beep(500,240,.06,'square',.045),
-  die:()=>beep(420,60,.25,'triangle',.09),
+  die:()=>{beep(420,60,.25,'triangle',.09);beep(180,50,.3,'sawtooth',.06)},
+  crit:()=>{beep(1200,500,.1,'square',.07);beep(1800,900,.08,'sine',.05)},
   hurt:()=>beep(220,90,.2,'sawtooth',.11),
   pickup:()=>{beep(660,990,.12,'sine',.08);setTimeout(()=>beep(990,1320,.12,'sine',.07),70)},
   heart:()=>beep(740,1180,.18,'sine',.08),
@@ -946,7 +947,7 @@ function showGameUI(){
      真因（2026-12-31）：interactCdUntil 是用舊局 timeNow 算的絕對時間戳，
      回小屋/開新局 timeNow 歸零後，冷卻變成要等舊局秒數，主線門與繼續冒險門按了沒反應。 */
   interactCdUntil=0;interactNow=null;atkHeld=false;atkPrev=false;mouse.down=false;keys={};
-  portalCd=0;portalTrans=null;portalFade=0;pendingAdvance=null;shake=0;rollGhosts=[];
+  portalCd=0;portalTrans=null;portalFade=0;pendingAdvance=null;shake=0;rollGhosts=[];hitstopT=0;hurtFlashT=0;rings=[];
   if(typeof joyRelease==='function')joyRelease(); /* 搖桿手指被暫停畫面吃掉 pointerup 時不卡死 */
   document.querySelectorAll('.actBtn.pressed').forEach(b=>b.classList.remove('pressed'));
   $('bossBar').classList.remove('on','enraged');
@@ -1272,6 +1273,11 @@ function burst(x,y,color,n,spd){
   for(let i=0;i<n;i++){const a=rand(0,TAU),s=rand(spd*.3,spd);
     parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,t:rand(.3,.7),max:.7,color,size:rand(2,5)});}
 }
+function sparks(x,y,ang,color,n){ /* 命中火花：沿彈道方向噴濺 */
+  if(parts.length>220)return;
+  for(let i=0;i<n;i++){const a=ang+rand(-.9,.9),sp=rand(140,340);
+    parts.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,t:rand(.12,.3),max:.3,color,size:rand(2,4)})}
+}
 function floatText(x,y,txt,color){
   /* 浮字節流：同文字已在畫面上只刷新位置/時間，不疊字（護盾擋下/打掉子彈/撿取等同類） */
   const exist=floats.find(f=>f.txt===txt&&f.t>.15);
@@ -1289,7 +1295,7 @@ function hurtPlayer(dmg,fromX,fromY){
   }else{
     player.hp-=dmg;burst(player.x,player.y,'#ff5a6e',14,170);
   }
-  player.invuln=.95;shake=Math.max(shake,7);SFX.hurt();
+  player.invuln=.95;shake=Math.max(shake,7);SFX.hurt();hurtFlashT=.45;hitstopT=Math.max(hitstopT,.05);
   const a=Math.atan2(player.y-fromY,player.x-fromX);
   player.x+=Math.cos(a)*26;player.y+=Math.sin(a)*26;
   updateHUD();
@@ -1305,7 +1311,9 @@ function killFoe(e){
   if(player.dualT>0)player.dualT=Math.min(8,player.dualT+.5); /* 雙持擊殺延長，上限剩餘8秒 */
   if(player.killEnergy)player.energy=Math.min(player.maxEnergy,player.energy+player.killEnergy);
   const isBoss=e.type.startsWith('boss');
-  SFX.die();burst(e.x,e.y,isBoss?'#ffb84d':'#9a7fe0',isBoss?70:22,isBoss?320:200);
+  SFX.die();burst(e.x,e.y,isBoss?'#ffb84d':'#9a7fe0',isBoss?70:26,isBoss?340:230);
+  rings.push({x:e.x,y:e.y,r:e.r*.6,t:.32,max:.32,color:isBoss?'255,184,77':'190,160,255',w:isBoss?7:4});
+  hitstopT=Math.max(hitstopT,isBoss?.12:.045);if(isBoss)shake=Math.max(shake,9);
   dropCoins(e.x,e.y,isBoss?40:e.elite?Math.round(rand(15,25)):Math.round(rand(3,7)));
   if(isBoss){ /* Boss 打贏：傳送門出現（3-5 進星核之心房） */
     portal={x:W/2,y:H/2};
@@ -1341,19 +1349,21 @@ function damageFoe(e,dmg,ang,opts){
   let total=dmg+(player.dmgBonus||0);
   const crit=Math.random()<((player.crit||0)+(player.critBoostT>0?.5:0));
   if(crit)total*=2;
-  e.hp-=total;e.flash=.12;SFX.hit();
+  e.hp-=total;e.flash=.12;SFX.hit();if(crit)SFX.crit();
+  hitstopT=Math.max(hitstopT,crit?.04:(e.type.startsWith('boss')?.015:0));
+  sparks(e.x,e.y,ang,crit?'#ffd23c':'#fff3c4',crit?10:5);
   if(e._dmgFloat&&e._dmgFloat.t>.45&&!crit){ /* 同目標連射合併數字 */
     e._dmgAcc=(e._dmgAcc||0)+total;e._dmgFloat.txt='-'+e._dmgAcc;
-    e._dmgFloat.x=e.x;e._dmgFloat.y=e.y-e.r-6;e._dmgFloat.t=.7;
+    e._dmgFloat.x=e.x;e._dmgFloat.y=e.y-e.r-6;e._dmgFloat.t=.7;e._dmgFloat.pop=.7;
   }else{
     if(floats.length>24)floats.splice(0,floats.length-24);
     e._dmgAcc=total;
     e._dmgFloat={x:e.x+rand(-10,10),y:e.y-e.r-6,txt:(crit?'暴擊 -':'-')+total,
-      color:crit?'#ffd23c':'#ffe9a8',t:.75,big:crit};
+      color:crit?'#ffd23c':'#ffe9a8',t:.75,big:crit,pop:1};
     floats.push(e._dmgFloat);
   }
-  if(!e.type.startsWith('boss')){e.x+=Math.cos(ang)*7;e.y+=Math.sin(ang)*7}
-  burst(e.x,e.y,'#c9b3ff',4,120);
+  if(!e.type.startsWith('boss')){const kb=e.elite?4:(crit?15:8);e.x+=Math.cos(ang)*kb;e.y+=Math.sin(ang)*kb}
+  burst(e.x,e.y,'#c9b3ff',crit?8:4,crit?190:120);
   if(e.hp<=0&&!e.dead){e.dead=true;killFoe(e)}
 }
 function updateFoes(dt){
@@ -1735,7 +1745,10 @@ function tryShoot(dt){
     return;
   }
   player.energy-=w.cost;player.fireCd=w.rate/(player.dualT>0?2:1); /* 雙持雙倍射速，耗能照扣（每秒耗能自然加倍） */
-  player.recoil=w.kick;player.muzzle=.06; /* 普通射擊不震屏 */
+  player.recoil=w.kick;player.muzzle=.07; /* 普通射擊不震屏 */
+  if(w.kick>=7){player.x-=Math.cos(ang)*3;player.y-=Math.sin(ang)*3} /* 重武器後座推人 */
+  if(parts.length<=220)parts.push({x:player.x,y:player.y+4,vx:-Math.sin(ang)*rand(60,110)-Math.cos(ang)*30,
+    vy:-rand(90,150),t:.55,max:.55,color:'#e8b64c',size:3,g:1}); /* 彈殼拋出 */
   SFX[w.sfx]();
   for(let i=0;i<w.pellets;i++){
     const a=ang+rand(-w.spread,w.spread)+(w.pellets>1?(i/(w.pellets-1)-.5)*w.spread*1.5:0);
@@ -1758,6 +1771,7 @@ function normalizeSkill(k){return SKILLS[k]?k:'dual'}
 function skillBaseCd(){return SKILLS[normalizeSkill(player.skill)].cd}
 let chainFx=[]; /* 連鎖閃電羽化特效線段，計時在 updateTimers 遞減 */
 let rollGhosts=[]; /* 翻滾殘影，計時在 updateTimers 遞減，上限14 */
+let hitstopT=0,hurtFlashT=0,rings=[]; /* 打擊感：命中停頓/受擊紅暈/擊殺衝擊圈，計時在 updateTimers */
 function updateSkillIcon(){
   player.skill=normalizeSkill(player.skill);
   const paths={
@@ -2858,6 +2872,9 @@ function drawFoe(e){
     ctx.fillStyle='#f2c14e';ctx.beginPath();ctx.arc(e.r+3,0,8,0,TAU);ctx.fill();
     ctx.restore();
   }
+  if(e.type==='spitter'&&e.shootCd<.38&&e.shootCd>0&&e.harmless<=0){
+    softGlow(ctx,e.x,e.y-6,44,'127,232,201',.55*(1-e.shootCd/.38)); /* 噴吐前搖蓄光 */
+  }
   if(e.flash>0){
     ctx.save();ctx.globalAlpha=e.flash*4.5;ctx.globalCompositeOperation='lighter';
     ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(e.x,e.y,e.r,0,TAU);ctx.fill();ctx.restore();
@@ -2932,10 +2949,16 @@ function drawPlayer(){
     softGlow(ctx,p.x,p.y,66,'255,217,122',.16);
   }
   if(p.muzzle>0){
-    const mx=p.x+Math.cos(p.aim)*68,my=p.y+8+Math.sin(p.aim)*68;
-    ctx.fillStyle='rgba(255,233,168,.95)';
-    ctx.beginPath();ctx.arc(mx,my,11,0,TAU);ctx.fill();
-    ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(mx,my,5.5,0,TAU);ctx.fill();
+    const guns=p.dualT>0?[0,1]:[0];
+    for(const gi of guns){
+      const ox=gi?-Math.sin(p.aim)*30:0,oy=gi?Math.cos(p.aim)*30:0;
+      const mx=p.x+ox+Math.cos(p.aim)*70,my=p.y+8+oy+Math.sin(p.aim)*70;
+      softGlow(ctx,mx,my,34,'255,205,110',.55);
+      ctx.save();ctx.translate(mx,my);ctx.rotate(p.aim);
+      ctx.fillStyle='rgba(255,233,168,.95)';
+      ctx.beginPath();ctx.moveTo(20,0);ctx.lineTo(2,-8);ctx.lineTo(6,0);ctx.lineTo(2,8);ctx.closePath();ctx.fill();
+      ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(4,0,5.5,0,TAU);ctx.fill();ctx.restore();
+    }
   }
 }
 function draw(){
@@ -3055,7 +3078,10 @@ function draw(){
     ctx.restore();
   }
   for(const b of eBullets){
+    softGlow(ctx,b.x,b.y,b.r*2.6,'255,120,140',.35);
     ctx.fillStyle=b.color;ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,TAU);ctx.fill();
+    ctx.strokeStyle='rgba(255,255,255,.75)';ctx.lineWidth=1.6;
+    ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,TAU);ctx.stroke();
     ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(b.x-2,b.y-2,2.6,0,TAU);ctx.fill();
   }
   for(const p of parts){
@@ -3065,7 +3091,7 @@ function draw(){
   ctx.globalAlpha=1;
   ctx.textAlign='center';
   for(const f of floats){
-    ctx.font=f.big?'900 27px sans-serif':'900 19px sans-serif';
+    const fs=Math.round((f.big?30:19)*(1+(f.pop||0)*.55));ctx.font='900 '+fs+'px sans-serif';
     ctx.globalAlpha=clamp(f.t,0,1);
     ctx.fillStyle='rgba(6,13,42,.65)';ctx.fillText(f.txt,f.x+1.5,f.y+1.5);
     ctx.fillStyle=f.color;ctx.fillText(f.txt,f.x,f.y);
@@ -3091,6 +3117,12 @@ function draw(){
   const vg=ctx.createRadialGradient(W/2,H/2,H*.42,W/2,H/2,H*.95);
   vg.addColorStop(0,'rgba(10,16,48,0)');vg.addColorStop(1,'rgba(10,16,48,.5)');
   ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
+  for(const r of rings){ctx.save();ctx.globalAlpha=.65*(r.t/r.max);
+    ctx.strokeStyle='rgba('+r.color+',1)';ctx.lineWidth=r.w;ctx.lineCap='round';
+    ctx.beginPath();ctx.ellipse(r.x,r.y,r.r,r.r*.72,0,0,TAU);ctx.stroke();ctx.restore()}
+  if(hurtFlashT>0){const hg=ctx.createRadialGradient(W/2,H/2,H*.3,W/2,H/2,H*.85);
+    hg.addColorStop(0,'rgba(255,40,60,0)');hg.addColorStop(1,'rgba(255,40,60,'+(.42*hurtFlashT/.45)+')');
+    ctx.fillStyle=hg;ctx.fillRect(0,0,W,H)}
   if(portalFade>0){ctx.fillStyle='rgba(6,10,32,'+portalFade+')';ctx.fillRect(-40,-40,W+80,H+80)}
   ctx.restore();
 }
@@ -3318,12 +3350,14 @@ function updateTimers(dt){
   dt=clampDt(dt);
   if(roomType==='lobby')shake=0;
   else if(shake>0)shake=Math.max(0,shake-dt*30);
-  if(floats){for(const f of floats){f.t-=dt;f.y-=46*dt}
+  if(floats){for(const f of floats){f.t-=dt;f.y-=46*dt;if(f.pop)f.pop=Math.max(0,f.pop-dt*3.2)}
     floats=floats.filter(f=>f.t>0)}
-  if(parts){for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.92;p.vy*=.92;p.t-=dt}
+  if(parts){for(const p of parts){if(p.g)p.vy+=760*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(!p.g){p.vx*=.92;p.vy*=.92}p.t-=dt}
     parts=parts.filter(p=>p.t>0)}
   if(chainFx&&chainFx.length){for(const f of chainFx)f.t-=dt;chainFx=chainFx.filter(f=>f.t>0)}
   if(rollGhosts&&rollGhosts.length){for(const g of rollGhosts)g.t-=dt;rollGhosts=rollGhosts.filter(g=>g.t>0)}
+  if(rings&&rings.length){for(const r of rings){r.t-=dt;r.r+=340*dt}rings=rings.filter(r=>r.t>0)}
+  if(hurtFlashT>0)hurtFlashT=Math.max(0,hurtFlashT-dt);
   if(portalTrans){portalTrans.t+=dt;
     if(portalTrans.phase==='out'){portalFade=Math.min(1,portalTrans.t/.28);
       if(portalFade>=1){portalTrans.phase='in';portalTrans.t=0;doEnterPortal()}}
@@ -3351,6 +3385,7 @@ function loop(now){
   let dt=(now-lastT)/1000;lastT=now;
   dt=clampDt(dt);
   updateTimers(dt); /* 計時/震屏/浮字/粒子單一更新入口（見上方架構約束） */
+  if(hitstopT>0){hitstopT-=dt;dt*=.14} /* 命中停頓：世界慢下來一瞬，計時照常 */
   if(state==='play')update(dt);
   else if(state==='start'||state==='end')timeNow+=dt;
   updateBossBar();
