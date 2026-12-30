@@ -245,7 +245,7 @@ body.rotated h2.screenTitle{font-size:28px}
 <script>
 /* 自動更新：比對 version.txt（不吃快取），有新版就帶版號參數重新載入；
    已帶該版號參數就不再跳，避免無限重整。之後每批版號三處同步：此處 CUR、開始畫面小字、version.txt */
-(function(){var CUR='v2026.12.31x';try{
+(function(){var CUR='v2026.12.31y';try{
   fetch('version.txt?t='+Date.now(),{cache:'no-store'})
     .then(function(r){return r.ok?r.text():null})
     .then(function(t){if(!t)return;var v=t.trim();if(!v||v===CUR)return;
@@ -295,7 +295,7 @@ body.rotated h2.screenTitle{font-size:28px}
     </div>
     <p class="ctrlNote">左下拖動移動、右下攻擊，靠近門點「！」互動</p>
     <p class="iosHint" id="iosHint" hidden>📱 iPhone：點分享 → 加入主畫面，可全螢幕橫式玩</p>
-    <div class="ver">v2026.12.31x</div>
+    <div class="ver">v2026.12.31y</div>
   </div>
 
   <div class="screen" id="scrDiff">
@@ -358,12 +358,12 @@ body.rotated h2.screenTitle{font-size:28px}
   </div>
 </div></div>
 <!-- 模組（角色/武器/技能/天賦/敵人定義）：主程式前載入，版號與遊戲同步，改版必同步 ?v= -->
-<script src="js/effects.js?v=v2026.12.31x"></script>
-<script src="js/characters.js?v=v2026.12.31x"></script>
-<script src="js/weapons.js?v=v2026.12.31x"></script>
-<script src="js/skills.js?v=v2026.12.31x"></script>
-<script src="js/talents.js?v=v2026.12.31x"></script>
-<script src="js/enemies.js?v=v2026.12.31x"></script>
+<script src="js/effects.js?v=v2026.12.31y"></script>
+<script src="js/characters.js?v=v2026.12.31y"></script>
+<script src="js/weapons.js?v=v2026.12.31y"></script>
+<script src="js/skills.js?v=v2026.12.31y"></script>
+<script src="js/talents.js?v=v2026.12.31y"></script>
+<script src="js/enemies.js?v=v2026.12.31y"></script>
 <script>
 "use strict";
 /* ================= 基本 ================= */
@@ -747,6 +747,129 @@ SPR.boss3b=sprite([ /* 虛空眼魔：巨眼＋上下左右觸手 */
 "..tt....tttt....tt...",
 ".tt......tt......tt..",
 ],{t:'#5b2a8e',w:'#f2e8ff',k:'#8a3ffc',r:'#ff3c6e'},5);
+
+SPR.moth=sprite([ /* 燈翼蛾：大翅膀＋燈芯腹 */
+"ww..........ww",
+"wwww......wwww",
+".wwwwggggwwww.",
+"..wwggggggww..",
+"...ggffffgg...",
+"...gfeffefg...",
+"....gggggg....",
+"...ggoooogg...",
+"..ggoowwoogg..",
+"...ggoooogg...",
+"....gg..gg....",
+],{w:'#8fb8ff',g:'#3a4a8e',f:'#ffe9c4',e:'#182238',o:'#ffb84d'},3);
+SPR.moss=sprite([ /* 苔蘚射手：石身長苔＋頭頂芽炮 */
+".....gg.......",
+"....gggg..g...",
+"...gggggggg...",
+"..ssssssssss..",
+".sswwsssswwss.",
+".sswesssswess.",
+"ssssggggggssss",
+"sssggssssggsss",
+".ssssssssssss.",
+"..ssssssssss..",
+".sss......sss.",
+"gggg......gggg",
+],{g:'#3fae5a',s:'#5a6b62',w:'#fff',e:'#12332b'},3);
+SPR.sprout=sprite([ /* 霧芽傀儡：木偶身＋芽葉頭 */
+"....g....g....",
+"...ggg..ggg...",
+"....gggggg....",
+"...tttttttt...",
+"..twwttttwwt..",
+"..twettttwet..",
+"...tttttttt...",
+".ttttggggtttt.",
+"tttttttttttttt",
+".ttt.tttt.ttt.",
+"....tt..tt....",
+"...bb....bb...",
+],{g:'#7ae08a',t:'#8a6a42',w:'#fff',e:'#2c1c10',b:'#4a3420'},3);
+SPR.emberbomb=sprite([ /* 熔核爆蟲：黑殼＋熔核＋引信火花 */
+"......o.......",
+".....ooo......",
+"....ddddd.....",
+"..ddddddddd...",
+".ddwwdddwwdd..",
+".ddwedddewdd..",
+"ddddoooooodddd",
+"dddoowwooodddd",
+".ddooooooddd..",
+"..ddddddddd...",
+"...dd.dd.dd...",
+],{o:'#ff8a3c',d:'#33202a',w:'#fff3c4',e:'#ff3c3c'},3);
+SPR.ashmage=sprite([ /* 灰燼法師：灰袍尖帽＋火杖 */
+"......hh......",
+".....hhhh.....",
+"....hhhhhh....",
+"...hhhhhhhh...",
+"..hhffffffhh.s",
+"..hfeffffefh.s",
+"...hhffffhh..o",
+"..rrrrrrrrrr.s",
+".rrrrrrrrrrrr.",
+".rrrroooorrrr.",
+"..rrrrrrrrrr..",
+"..rrr....rrr..",
+],{h:'#4a3a42',f:'#e8d8c8',e:'#ff8a3c',r:'#6e3a3a',o:'#ffb84d',s:'#7a4a21'},3);
+SPR.cinder=sprite([ /* 炭火騎士：黑甲＋炭火紋＋角盔 */
+".h..........h.",
+".hh..dddd..hh.",
+"..dddddddddd..",
+"..dwwddddwwd..",
+"..dweddddewd..",
+"...dddddddd...",
+".ddddooooooddd",
+"dddddooooodddd",
+"dd.ddoooo.dd.d",
+".dddddddddddd.",
+"..ddd....ddd..",
+"..bb......bb..",
+],{h:'#c9b8a8',d:'#3a2c34',w:'#fff',e:'#ff6b3c',o:'#ff8a3c',b:'#241612'},3);
+SPR.iceturret=sprite([ /* 冰晶炮台：冰晶簇＋核心眼 */
+"......i.......",
+".....iii..i...",
+"..i..iii.iii..",
+".iii.iiiiiii..",
+"..iiiiiiiiii..",
+".iiwwiiiiwwii.",
+".iiweiiiiewii.",
+"..iiiiiiiiii..",
+".iiicccccciii.",
+"..iiccccccii..",
+"...ii....ii...",
+],{i:'#8fe3ff',w:'#fff',e:'#1c4a6e',c:'#3a6ab8'},3);
+SPR.tentacle=sprite([ /* 虛空觸手：紫觸手＋吸盤＋眼 */
+".....pppp.....",
+"....pppppp....",
+"....pwwppp....",
+"....pweppp....",
+"...ppppppp....",
+"..pppkpppp....",
+"..pppkppppp...",
+".ppppkpppppp..",
+".ppppppppppp..",
+"pppppppppppppp",
+"pp.ppp..ppp.pp",
+".pp........pp.",
+],{p:'#6a3a9e',w:'#fff',e:'#ff3c6e',k:'#e0a8ff'},3);
+SPR.wraith=sprite([ /* 星霜幽靈：飄浮白袍＋星冠 */
+"....s..s..s...",
+"...ssssssss...",
+"..wwwwwwwwww..",
+".wwwwwwwwwwww.",
+".wwkkwwwwkkww.",
+".wwwwwwwwwwww.",
+"..wwwkwwkwww..",
+"..wwwwwwwwww..",
+".wwwwwwwwwwww.",
+".ww.wwwwww.ww.",
+"..w..w..w..w..",
+],{s:'#ffe9a8',w:'#e8ecff',k:'#5a6ab8'},3);
 SPR.chest=sprite([
 ".bbbbbbbbbb.",
 "bbbbbbbbbbbb",
@@ -781,16 +904,16 @@ SPR.crystal=sprite([
 const ACTS=[
   {name:'霧藍地牢',bosses:[{type:'boss',name:'霧團君主'},{type:'boss1b',name:'苔蘚巨像'}],
    scenes:[
-    {name:'霧藍地牢',wall:'#141d42',trim:'#2b3a75',floors:['#26315e','#2a2a52','#233a4a','#33264f'],rug:'#31407a',decor:'#8fb8ff',pool:['chaser','chaser','spitter','dasher']},
-    {name:'苔光洞窟',wall:'#10241c',trim:'#2e5a44',floors:['#1c3a2e','#22402e','#18332c','#26452e'],rug:'#2e5a3e',decor:'#a8ffb0',pool:['chaser','spitter','spitter','dasher']}]},
+    {name:'霧藍地牢',wall:'#141d42',trim:'#2b3a75',floors:['#26315e','#2a2a52','#233a4a','#33264f'],rug:'#31407a',decor:'#8fb8ff',pool:['chaser','chaser','spitter','dasher','moth','moth','sprout']},
+    {name:'苔光洞窟',wall:'#10241c',trim:'#2e5a44',floors:['#1c3a2e','#22402e','#18332c','#26452e'],rug:'#2e5a3e',decor:'#a8ffb0',pool:['chaser','spitter','spitter','dasher','moss','moss','sprout','moth']}]},
   {name:'餘燼地牢',bosses:[{type:'boss2',name:'燼心守衛'},{type:'boss2b',name:'灰燼女巫'}],
    scenes:[
-    {name:'餘燼熔窟',wall:'#2a1214',trim:'#6e3428',floors:['#3a1d1c','#40201c','#361a20','#421e18'],rug:'#54291f',decor:'#ffab6b',pool:['chaser','spitter','dasher','splitter','shield','sniper']},
-    {name:'灰燼墓園',wall:'#1e1c26',trim:'#4a4458',floors:['#2c2836','#322e3a','#282430','#36303e'],rug:'#443e52',decor:'#c9c2d8',pool:['dasher','splitter','splitter','shield','sniper','chaser']}]},
+    {name:'餘燼熔窟',wall:'#2a1214',trim:'#6e3428',floors:['#3a1d1c','#40201c','#361a20','#421e18'],rug:'#54291f',decor:'#ffab6b',pool:['chaser','spitter','dasher','splitter','shield','sniper','emberbomb','emberbomb','ashmage','cinder']},
+    {name:'灰燼墓園',wall:'#1e1c26',trim:'#4a4458',floors:['#2c2836','#322e3a','#282430','#36303e'],rug:'#443e52',decor:'#c9c2d8',pool:['dasher','splitter','splitter','shield','sniper','chaser','ashmage','ashmage','emberbomb','cinder']}]},
   {name:'星霜地牢',bosses:[{type:'boss3',name:'星霜女王'},{type:'boss3b',name:'虛空眼魔'}],
    scenes:[
-    {name:'星霜深淵',wall:'#1c1440',trim:'#4a3a8e',floors:['#241a4a','#1e2a52','#2a1a4e','#1a2e4a'],rug:'#34265e',decor:'#bffcff',pool:['chaser','spitter','dasher','shield','sniper','splitter','splitter','dasher']},
-    {name:'虛空裂隙',wall:'#160a24',trim:'#5a2a7a',floors:['#22103a','#2a1444','#1c0e36','#30184e'],rug:'#3c1e5e',decor:'#e0a8ff',pool:['dasher','sniper','sniper','shield','splitter','spitter','chaser']}]},
+    {name:'星霜深淵',wall:'#1c1440',trim:'#4a3a8e',floors:['#241a4a','#1e2a52','#2a1a4e','#1a2e4a'],rug:'#34265e',decor:'#bffcff',pool:['chaser','spitter','dasher','shield','sniper','splitter','iceturret','wraith','tentacle','wraith']},
+    {name:'虛空裂隙',wall:'#160a24',trim:'#5a2a7a',floors:['#22103a','#2a1444','#1c0e36','#30184e'],rug:'#3c1e5e',decor:'#e0a8ff',pool:['dasher','sniper','sniper','shield','splitter','spitter','tentacle','tentacle','wraith','iceturret']}]},
 ];
 let sceneIdx=[0,0,0],bossPick=[0,0,0]; /* 每局每大關隨機抽場景與Boss */
 function sceneOf(a){return ACTS[a-1].scenes[sceneIdx[a-1]||0]}
@@ -1376,9 +1499,9 @@ function spawnFoe(type,x,y,elite){
   const hpMul=(isBoss?(isHard()?2.1:1.25)*(mode==='bossrush'?1+rushIdx*.3:1):(act===2?1.22:act===3?1.45:1)*(elite?1.8:1)*(isHard()?1.55:1))*(hasFactor('foeHp')?1.3:1); /* 挑戰敵血/Boss血明顯提升，普通只微升Boss（2026-12-31 挑戰一次通關太快） */
   const e={type,x,y,r:b.r*(elite?1.22:1),hp:Math.round(b.hp*hpMul),maxHp:Math.round(b.hp*hpMul),
     speed:b.speed*(act===2?1.08:act===3?1.14:1)*(isHard()?1.16:1),flash:0,harmless:.55,elite:!!elite,
-    t:rand(0,9),shootCd:rand(1.2,2)*(isHard()?.68:1),state:type==='sniper'?'move':'chase',
+    t:rand(0,9),shootCd:rand(1.2,2)*(isHard()?.68:1),state:type==='sniper'?'move':type==='sprout'?'pause':'chase',
     stateT:rand(1.2,2)*(isHard()?.82:1),vx:0,vy:0,touchCd:0,faceAng:Math.atan2(player.y-y,player.x-x),
-    aimAng:0,summonedHalf:false,
+    aimAng:0,summonedHalf:false,pending:[],homeX:x,homeY:y,dashCount:0,trailT:0,
     atkCd:rand(2.2,3)*(isHard()?.65:1)*(mode==='bossrush'?1-rushIdx*.12:1),summoned66:false,summoned33:false,lastMove:'',moveLog:[],enragedShown:false,
     eliteTrait:(elite&&!isBoss)?ELITE_TRAITS[Math.floor(Math.random()*ELITE_TRAITS.length)]:null,eliteCd:rand(2.2,3.2)};
   if(e.eliteTrait&&e.eliteTrait.id==='swift')e.speed*=1.45;
@@ -1407,7 +1530,7 @@ function killFoe(e){
     toast(bossOf(act).name+'倒下了！走進傳送門'+(mode==='bossrush'?(rushIdx>=2?'連戰通關':'前往補給房'):(act<3?'前往下一大關':'')));
     return}
   if(e.type==='splitter'){
-    for(const sgn of[-1,1]){const m=spawnFoe('mini',e.x+sgn*26,e.y+rand(-14,14));m.harmless=.35}
+    const nMini=e.elite?3:2;for(let i=0;i<nMini;i++){const m=spawnFoe('mini',e.x+(i-(nMini-1)/2)*34,e.y+rand(-16,16));m.harmless=.35}
     floatText(e.x,e.y-40,'分裂了！','#d9b8ff');}
   if(Math.random()<((isHard()?.22:.15)+(hasFactor('heartDrop')?.25:0)))drops.push({x:e.x-14,y:e.y,kind:'heart',bob:0});
   drops.push({x:e.x+10,y:e.y,kind:'crystal',bob:0,vx:0,vy:0});
@@ -1471,66 +1594,10 @@ function updateFoes(dt){
     }
     const dx=player.x-e.x,dy=player.y-e.y,d=Math.hypot(dx,dy)||1;
     const ux=dx/d,uy=dy/d;
-    if(e.type==='chaser'){
-      const [sx,sy]=steerDir(e,ux,uy);
-      const wob=Math.sin(e.t*5)*.35;
-      e.x+=(sx-sy*wob)*e.speed*dt;e.y+=(sy+sx*wob)*e.speed*dt;
-    }else if(e.type==='spitter'){
-      const blocked=losBlocked(e.x,e.y,player.x,player.y);
-      if(d>345||blocked){const [sx,sy]=steerDir(e,ux,uy);e.x+=sx*e.speed*(e.slowT>0?.55:1)*dt;e.y+=sy*e.speed*(e.slowT>0?.55:1)*dt}
-      else if(d<245){e.x-=ux*e.speed*dt;e.y-=uy*e.speed*dt}
-      e.shootCd-=dt;
-      if(e.shootCd<=0&&d<650&&!blocked){e.shootCd=rand(1.9,2.6)*(isHard()?.68:1);
-        const bs=305*(isHard()?1.18:1)*(hasFactor('ebulletFast')?1.25:1);eBullets.push({x:e.x,y:e.y,vx:ux*bs,vy:uy*bs,r:8,dmg:(isHard()&&e.elite)?2:1,t:3.2,color:'#7fe8c9'});
-        beep(620,300,.12,'sine',.04);}
-    }else if(e.type==='dasher'){
-      e.stateT-=dt;
-      if(e.state==='chase'){
-        const [sx,sy]=steerDir(e,ux,uy);
-        e.x+=sx*e.speed*(e.slowT>0?.55:1)*dt;e.y+=sy*e.speed*(e.slowT>0?.55:1)*dt;
-        if(d<345&&e.stateT<=0&&!losBlocked(e.x,e.y,player.x,player.y)){e.state='aim';e.stateT=.55}
-      }else if(e.state==='aim'){
-        e.vx=ux;e.vy=uy;
-        if(e.stateT<=0){e.state='dash';e.stateT=.42;beep(300,900,.16,'sawtooth',.05)}
-      }else if(e.state==='dash'){
-        e.x+=e.vx*650*dt;e.y+=e.vy*650*dt;
-        if(e.stateT<=0){e.state='chase';e.stateT=rand(.9,1.5)*(isHard()?.8:1)}
-      }
-    }else if(e.type==='shield'){
-      let da=Math.atan2(dy,dx)-e.faceAng;
-      while(da>Math.PI)da-=TAU;while(da<-Math.PI)da+=TAU;
-      e.faceAng+=clamp(da,-1.05*dt,1.05*dt); /* 盾傀轉向慢，繞背可行 */
-      const [sx,sy]=steerDir(e,ux,uy);
-      e.x+=sx*e.speed*(e.slowT>0?.55:1)*dt;e.y+=sy*e.speed*(e.slowT>0?.55:1)*dt;
-    }else if(e.type==='splitter'||e.type==='mini'){
-      const [sx,sy]=steerDir(e,ux,uy);
-      const wob=Math.sin(e.t*7)*.3;
-      e.x+=(sx-sy*wob)*e.speed*dt;e.y+=(sy+sx*wob)*e.speed*dt;
-    }else if(e.type==='sniper'){
-      e.stateT-=dt;
-      if(e.state==='move'){
-        const blocked=losBlocked(e.x,e.y,player.x,player.y);
-        if(d>540||blocked){const [sx,sy]=steerDir(e,ux,uy);e.x+=sx*e.speed*(e.slowT>0?.55:1)*dt;e.y+=sy*e.speed*(e.slowT>0?.55:1)*dt}
-        else if(d<400){e.x-=ux*e.speed*dt;e.y-=uy*e.speed*dt}
-        else{e.x+=-uy*e.speed*.55*dt*Math.sin(e.t*.9);e.y+=ux*e.speed*.55*dt*Math.sin(e.t*.9)}
-        if(e.stateT<=0&&d<760&&!blocked){e.state='aim';e.stateT=.7;e.aimAng=Math.atan2(dy,dx);beep(1400,1400,.08,'square',.04)}
-        else if(e.stateT<=0)e.stateT=.5;
-      }else if(e.state==='aim'){
-        let da=Math.atan2(dy,dx)-e.aimAng;
-        while(da>Math.PI)da-=TAU;while(da<-Math.PI)da+=TAU;
-        e.aimAng+=clamp(da,-2.0*dt,2.0*dt);
-        if(e.stateT<=0){
-          eBullets.push({x:e.x,y:e.y,vx:Math.cos(e.aimAng)*640*(isHard()?1.18:1)*(hasFactor('ebulletFast')?1.25:1),vy:Math.sin(e.aimAng)*640*(isHard()?1.18:1)*(hasFactor('ebulletFast')?1.25:1),
-            r:7,dmg:1,t:2.2,color:'#ff7a4d'});
-          beep(1500,500,.14,'sawtooth',.07);
-          e.state='recover';e.stateT=.8;
-          const sgn=Math.random()<.5?-1:1;
-          e.vx=-Math.sin(e.aimAng)*sgn;e.vy=Math.cos(e.aimAng)*sgn;
-        }
-      }else{
-        e.x+=e.vx*250*dt;e.y+=e.vy*250*dt;
-        if(e.stateT<=0){e.state='move';e.stateT=rand(1.3,2)*(isHard()?.8:1)}
-      }
+    if(!e.type.startsWith('boss')){
+      /* 行為分層：定義/參數/行為在 js/enemies.js，index 只傳世界介面呼叫共用入口 */
+      updateEnemyBehavior(e,dt,{player,eBullets,emberCircles,steerDir,losBlocked,hitObs,beep,burst,
+        floatText,clamp,rand,isHard,hasFactor,killFoe,W,H,WALL,TAU});
     }else if(e.type==='boss'){
       updateBoss(e,dt,ux,uy,d);
     }else if(e.type==='boss2'){
@@ -1646,7 +1713,7 @@ function updateBoss(e,dt,ux,uy,d){ /* 霧團君主：環形/衝撞/瞄準連彈/
   if(m==='ring')bossRing(e,enraged?18:14,265,'#ffb84d');
   else if(m==='dash'){e.state='aim';e.stateT=.65}
   else if(m==='aimed')bossAimed(e,enraged?7:5,380,'#ffd97a');
-  else if(m==='summon')bossSummon(e,['chaser','spitter'],'霧團君主喚來了小墨影！');
+  else if(m==='summon')bossSummon(e,['moth','sprout'],'霧團君主喚來了燈翼蛾與霧芽傀儡！');
   else if(m==='spiral'){bossRing(e,16,250,'#ffb84d');bossRing(e,16,320,'#ff8a6b');bossAimed(e,3,400,'#ffd97a')}
 }
 function updateBoss2(e,dt,ux,uy,d){ /* 燼心守衛：扇形火彈/餘燼圈/瞄準火球/召喚，狂暴火 nova */
@@ -1658,7 +1725,7 @@ function updateBoss2(e,dt,ux,uy,d){ /* 燼心守衛：扇形火彈/餘燼圈/瞄
   if(m==='fan')bossFan(e,enraged?11:9,1.05,340,'#ff8a3c');
   else if(m==='ember')bossCircles(enraged?4:3,66,'餘燼圈要爆了，快離開紅圈！');
   else if(m==='aimed')bossAimed(e,enraged?7:5,400,'#ffb84d',10);
-  else if(m==='summon')bossSummon(e,['shield'],'燼心守衛喚來了盾面石傀！');
+  else if(m==='summon')bossSummon(e,['cinder'],'燼心守衛喚來了炭火騎士！');
   else if(m==='nova'){bossRing(e,20,280,'#ff6b3c');bossCircles(3,66,'火 nova！離開紅圈！')}
 }
 function updateBoss3(e,dt,ux,uy,d){ /* 星核巨像：冰扇/冰環/冰圈/瞄準冰錐/召喚，狂暴螺旋 */
@@ -1677,7 +1744,7 @@ function updateBoss3(e,dt,ux,uy,d){ /* 星核巨像：冰扇/冰環/冰圈/瞄�
     beep(900,1400,.25,'sine',.08);toast('地面結冰了，站在冰圈裡會變慢！');
   }
   else if(m==='aimed')bossAimed(e,enraged?7:5,420,'#8fe3ff');
-  else if(m==='summon')bossSummon(e,['splitter','splitter'],'星核巨像喚來了裂霧團！');
+  else if(m==='summon')bossSummon(e,['wraith','splitter'],'星霜女王喚來了星霜幽靈！');
   else if(m==='spiral'){bossRing(e,18,240,'#bffcff');bossRing(e,18,310,'#8fe3ff');bossFan(e,7,.8,360,'#ffffff')}
 }
 function updateBoss1b(e,dt,ux,uy,d){ /* 苔蘚巨像：落石圈/震地環/巨石瞄準/衝撞/召喚，狂暴落石雨 */
@@ -1701,7 +1768,7 @@ function updateBoss1b(e,dt,ux,uy,d){ /* 苔蘚巨像：落石圈/震地環/巨�
   else if(m==='ring')bossRing(e,enraged?16:12,240,'#a8ffb0');
   else if(m==='boulders')bossAimed(e,3,300,'#c9ffb0',14);
   else if(m==='slam'){e.state='aim';e.stateT=.7}
-  else if(m==='summon')bossSummon(e,['chaser','spitter'],'苔蘚巨像喚來了小墨影！');
+  else if(m==='summon')bossSummon(e,['moss','chaser'],'苔蘚巨像喚來了苔蘚射手！');
   else if(m==='rockrain'){bossCircles(6,62,'落石雨！一直移動不要停！');bossRing(e,12,250,'#a8ffb0')}
 }
 function updateBoss2b(e,dt,ux,uy,d){ /* 灰燼女巫：瞬移扇形/火扇/火圈/瞄準/召喚，狂暴火 nova */
@@ -1714,7 +1781,7 @@ function updateBoss2b(e,dt,ux,uy,d){ /* 灰燼女巫：瞬移扇形/火扇/火�
   else if(m==='fan')bossFan(e,enraged?13:11,1.2,350,'#ff6b3c');
   else if(m==='circles')bossCircles(enraged?4:3,68,'火圈要爆了，快離開紅圈！');
   else if(m==='aimed')bossAimed(e,enraged?7:5,430,'#ffb84d');
-  else if(m==='summon')bossSummon(e,['mini','mini','dasher'],'灰燼女巫喚來了小怪！');
+  else if(m==='summon')bossSummon(e,['emberbomb','mini','dasher'],'灰燼女巫喚來了熔核爆蟲！');
   else if(m==='nova'){bossTeleport(e,'#ff6b3c');bossRing(e,20,285,'#ff6b3c');bossCircles(3,66,null)}
 }
 function updateBoss3b(e,dt,ux,uy,d){ /* 虛空眼魔：環形/激光/瞄準虛空彈/召喚/瞬移環，狂暴雙激光 */
@@ -1745,7 +1812,7 @@ function updateBoss3b(e,dt,ux,uy,d){ /* 虛空眼魔：環形/激光/瞄準虛�
   else if(m==='laser'){e.laser={ang:Math.atan2(player.y-e.y,player.x-e.x),t:1.0,fired:false};
     beep(1400,1400,.12,'square',.06);toast('虛空眼魔的激光要來了，離開紅線！')}
   else if(m==='aimed')bossAimed(e,enraged?8:6,400,'#e0a8ff',10);
-  else if(m==='summon')bossSummon(e,['mini','mini','sniper'],'虛空眼魔喚來了小怪！');
+  else if(m==='summon')bossSummon(e,['tentacle','mini','sniper'],'虛空眼魔喚來了虛空觸手！');
   else if(m==='teleport'){bossTeleport(e,'#e0a8ff');bossRing(e,14,270,'#e0a8ff');toast('虛空眼魔瞬移了！')}
   else if(m==='duallaser'){e.laser={ang:Math.atan2(player.y-e.y,player.x-e.x),t:1.05,fired:false,dual:true};
     beep(1400,1400,.12,'square',.06);toast('雙激光！兩條紅線都要躲！')}
@@ -2285,6 +2352,9 @@ function updateBullets(dt){
   }
   bullets=bullets.filter(b=>b.t>0);
   for(const b of eBullets){
+    if(b.homing){const want=Math.atan2(player.y-b.y,player.x-b.x),cur=Math.atan2(b.vy,b.vx);
+      let da=((want-cur+Math.PI*3)%TAU)-Math.PI;const na=cur+clamp(da,-b.homing*dt,b.homing*dt);
+      const sp=Math.hypot(b.vx,b.vy);b.vx=Math.cos(na)*sp;b.vy=Math.sin(na)*sp}
     const steps=Math.max(1,Math.ceil(Math.hypot(b.vx,b.vy)*dt/14));
     for(let si=0;si<steps&&b.t>0;si++){
       b.x+=b.vx*dt/steps;b.y+=b.vy*dt/steps;
@@ -2331,6 +2401,7 @@ function update(dt){
   updateBullets(dt);
   /* 餘燼/落石/火圈：預警倒數→爆發（圈內受傷、短震）→淡出移除 */
   for(const c of emberCircles){
+    if(c.owner&&c.owner.dead&&c.boom<=0){c.t=0;c.boom=0;continue} /* 爆蟲被先打死：自爆取消 */
     if(c.boom>0)c.boom-=dt;
     else{c.t-=dt;
       if(c.t<=0){c.boom=.38;
@@ -3061,8 +3132,8 @@ function drawFoe(e){
       ctx.lineTo(e.x+Math.cos(a)*1100,e.y+Math.sin(a)*1100);ctx.stroke()}
     ctx.restore();
   }
-  if((e.type==='dasher'||e.type==='boss'||e.type==='boss1b')&&e.state==='aim'){
-    ctx.save();ctx.strokeStyle='rgba(255,90,60,.55)';ctx.lineWidth=e.type==='boss'?110:e.type==='boss1b'?110:42;
+  if((e.type==='dasher'||e.type==='cinder'||e.type==='boss'||e.type==='boss1b')&&e.state==='aim'){
+    ctx.save();ctx.strokeStyle='rgba(255,90,60,.55)';ctx.lineWidth=(e.type==='boss'||e.type==='boss1b')?110:42;
     ctx.setLineDash([16,14]);ctx.beginPath();ctx.moveTo(e.x,e.y);
     ctx.lineTo(e.x+e.vx*380,e.y+e.vy*380);ctx.stroke();ctx.restore();
   }
@@ -3074,7 +3145,7 @@ function drawFoe(e){
     ctx.strokeStyle=tc;ctx.globalAlpha=.65;ctx.lineWidth=3;
     ctx.beginPath();ctx.ellipse(e.x,feetY,(dw/2+8)*(1+Math.sin(timeNow*6)*.05),(dw/2+8)*.34,0,0,TAU);ctx.stroke();
     ctx.globalAlpha=1;ctx.fillStyle=tc;ctx.font='900 15px sans-serif';ctx.textAlign='center';
-    ctx.fillText('★ '+(e.eliteTrait?e.eliteTrait.name:'精英'),e.x,e.y-dh/2-14);
+    ctx.fillText('★ '+(FOE[e.type].name||'精英')+'精英',e.x,e.y-dh/2-14);
   }
   ctx.save();ctx.globalAlpha=alpha;
   if(player.x<e.x){ctx.translate(e.x*2,0);ctx.scale(-1,1)}
@@ -3087,8 +3158,11 @@ function drawFoe(e){
     ctx.fillStyle='#f2c14e';ctx.beginPath();ctx.arc(e.r+3*sk,0,8*sk,0,TAU);ctx.fill();
     ctx.restore();
   }
-  if(e.type==='spitter'&&e.shootCd<.38&&e.shootCd>0&&e.harmless<=0){
-    softGlow(ctx,e.x,e.y-6,44,'127,232,201',.55*(1-e.shootCd/.38)); /* 噴吐前搖蓄光 */
+  if(['spitter','moth','moss','ashmage','iceturret','tentacle','wraith'].includes(e.type)&&e.shootCd<.42&&e.shootCd>0&&e.harmless<=0){
+    softGlow(ctx,e.x,e.y-6,46,'255,217,122',.55*(1-e.shootCd/.42)); /* 射擊前搖蓄光 */
+  }
+  if(e.type==='emberbomb'&&e.state==='fuse'){ /* 引信閃爍前搖，圈已在地面預警 */
+    softGlow(ctx,e.x,e.y,58,'255,90,60',.45+.4*Math.sin(timeNow*26));
   }
   if(e.flash>0){
     ctx.save();ctx.globalAlpha=e.flash*4.5;ctx.globalCompositeOperation='lighter';
