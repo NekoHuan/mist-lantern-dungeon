@@ -189,7 +189,7 @@ body.rotated h2.screenTitle{font-size:28px}
 <script>
 /* 自動更新：比對 version.txt（不吃快取），有新版就帶版號參數重新載入；
    已帶該版號參數就不再跳，避免無限重整。之後每批版號三處同步：此處 CUR、開始畫面小字、version.txt */
-(function(){var CUR='v2026.12.30g';try{
+(function(){var CUR='v2026.12.30h';try{
   fetch('version.txt?t='+Date.now(),{cache:'no-store'})
     .then(function(r){return r.ok?r.text():null})
     .then(function(t){if(!t)return;var v=t.trim();if(!v||v===CUR)return;
@@ -243,7 +243,7 @@ body.rotated h2.screenTitle{font-size:28px}
     <button class="bigBtn" id="btnStart">開始冒險</button>
     <p class="ctrlNote">手機：左下任意位置按住拖動移動、右下按住攻擊（自動瞄準）；直式開啟也會自動轉成橫式畫面<br>電腦：WASD 移動、按住滑鼠攻擊（自動瞄準）、空白鍵閃身、E 撿武器、Q 切換武器</p>
     <p class="iosHint" id="iosHint" hidden>📱 iPhone：點分享 → 加入主畫面，可全螢幕橫式玩</p>
-    <div class="ver">v2026.12.30g</div>
+    <div class="ver">v2026.12.30h</div>
   </div>
 
   <div class="screen" id="scrPause">
@@ -255,11 +255,11 @@ body.rotated h2.screenTitle{font-size:28px}
     </div>
     <div class="helpList">
       <b>移動</b>　左下任意位置按住拖動（搖桿出現在拇指下）／WASD，摸畫面中間不會動<br>
-      <b>攻擊</b>　按住攻擊／滑鼠就自動瞄準最近的敵人（腳下有紅圈），不用自己瞄準；敵人貼太近會自動改提燈揮擊，不耗能量<br>
+      <b>攻擊</b>　按住攻擊／滑鼠就自動瞄準射程內最近的敵人（腳下有紅圈），邊移動邊射、不用自己瞄準；射程外不鎖定也不耗能量。手銃中遠程、霰彈近中程多彈丸、法杖遠程穿透。敵人靠近會自動改提燈揮擊，不耗能量，還能打掉敵人的子彈<br>
       <b>閃身</b>　技能鈕／空白鍵，短衝刺＋短暫無敵，冷卻 2.2 秒<br>
       <b>武器</b>　可同時帶兩把，切換鈕／Q／滾輪換手；撿第三把才會放下手上這把。初始星火手銃不耗能量<br>
       <b>能量</b>　霰彈與法杖耗能量，打倒敵人掉藍晶（靠近自動飛過來）、清房有能量藥水；能量不足會自動切回手銃<br>
-      <b>護盾</b>　護盾先擋傷害，幾秒沒受傷會自己回復；愛心回血<br>
+      <b>護盾</b>　護盾先擋傷害，5 秒沒受傷後每秒回復 1 點；愛心回血<br>
       <b>房間</b>　清完一間房門才開，走進門進下一間，最後打 Boss<br>
       <b>掩體</b>　木箱可打壞、有掉落；灰色石塊打不壞，躲在後面可擋子彈
     </div>
@@ -453,10 +453,12 @@ SPR.crystal=sprite([
 ],{c:'#3fa9ff',w:'#cfeeff'},3);
 
 /* ================= 武器 ================= */
+/* 武器照元氣騎士：每把有射程/射速/散布/耗能，自動瞄準範圍=射程，
+   子彈壽命=射程/速度，射程外不鎖定、不浪費能量 */
 const WEAPONS={
-  pistol:{id:'pistol',name:'星火手銃',rate:.16,dmg:2,cost:0,speed:830,spread:.045,pellets:1,pierce:0,color:'#ffd97a',sfx:'shoot',kick:2},
-  shotgun:{id:'shotgun',name:'散星霰彈',rate:.78,dmg:1,cost:4,speed:730,spread:.30,pellets:7,pierce:0,color:'#ffb84d',sfx:'shotgun',kick:7},
-  staff:{id:'staff',name:'霜紋法杖',rate:.55,dmg:6,cost:6,speed:690,spread:.01,pellets:1,pierce:99,color:'#8fe3ff',sfx:'staff',kick:3},
+  pistol:{id:'pistol',name:'星火手銃',rate:.17,dmg:2,cost:0,speed:900,range:820,spread:.04,pellets:1,pierce:0,color:'#ffd97a',sfx:'shoot',kick:2},
+  shotgun:{id:'shotgun',name:'散星霰彈',rate:.72,dmg:1,cost:4,speed:780,range:520,spread:.32,pellets:7,pierce:0,color:'#ffb84d',sfx:'shotgun',kick:7},
+  staff:{id:'staff',name:'霜紋法杖',rate:.52,dmg:6,cost:6,speed:760,range:980,spread:.012,pellets:1,pierce:99,color:'#8fe3ff',sfx:'staff',kick:3},
 };
 
 function costText(w){return w.cost===0?'不耗能':'每發耗能 '+w.cost}
@@ -595,7 +597,7 @@ const FOE={
 function spawnFoe(type,x,y){
   const b=FOE[type];
   const e={type,x,y,r:b.r,hp:b.hp,maxHp:b.hp,speed:b.speed,flash:0,harmless:.55,
-    t:rand(0,9),shootCd:rand(1.2,2),state:'chase',stateT:0,vx:0,vy:0,
+    t:rand(0,9),shootCd:rand(1.2,2),state:'chase',stateT:0,vx:0,vy:0,touchCd:0,
     atkCd:rand(2.2,3),summoned66:false,summoned33:false};
   enemies.push(e);burst(x,y,'#8a6fd8',10,120);
   return e;
@@ -617,7 +619,7 @@ function hurtPlayer(dmg,fromX,fromY){
   }else{
     player.hp-=dmg;burst(player.x,player.y,'#ff5a6e',14,170);
   }
-  player.invuln=1.1;shake=Math.max(shake,7);SFX.hurt();
+  player.invuln=.95;shake=Math.max(shake,7);SFX.hurt();
   const a=Math.atan2(player.y-fromY,player.x-fromX);
   player.x+=Math.cos(a)*26;player.y+=Math.sin(a)*26;
   updateHUD();
@@ -645,7 +647,7 @@ function damageFoe(e,dmg,ang){
 }
 function updateFoes(dt){
   for(const e of enemies){
-    e.t+=dt;e.flash=Math.max(0,e.flash-dt);e.harmless=Math.max(0,e.harmless-dt);
+    e.t+=dt;e.flash=Math.max(0,e.flash-dt);e.harmless=Math.max(0,e.harmless-dt);e.touchCd=Math.max(0,(e.touchCd||0)-dt);
     const dx=player.x-e.x,dy=player.y-e.y,d=Math.hypot(dx,dy)||1;
     const ux=dx/d,uy=dy/d;
     if(e.type==='chaser'){
@@ -680,7 +682,7 @@ function updateFoes(dt){
     e.x=clamp(e.x,WALL+e.r,W-WALL-e.r);e.y=clamp(e.y,WALL+e.r,H-WALL-e.r);
     resolveObs(e,e.r*.8);
     // 接觸傷害
-    if(e.harmless<=0&&d<e.r+player.r-4)hurtPlayer(1,e.x,e.y);
+    if(e.harmless<=0&&e.touchCd<=0&&d<e.r+player.r-4){e.touchCd=.8;hurtPlayer(1,e.x,e.y)}
   }
   // 敵人彼此推開，不擠成一團
   for(let i=0;i<enemies.length;i++)for(let j=i+1;j<enemies.length;j++){
@@ -741,7 +743,7 @@ function nearestFoe(maxD){
   return best||any;
 }
 function updateAim(){
-  player.target=nearestFoe(1280);
+  player.target=nearestFoe(WEAPONS[player.weapon].range);
   if(player.target){
     player.aim=Math.atan2(player.target.y-player.y,player.target.x-player.x);
   }else if(player.moving){
@@ -759,7 +761,7 @@ function swapWeapon(){
   updateHUD();return true;
 }
 function meleeSwing(ang){
-  player.fireCd=.38;player.meleeT=.22;player.meleeAng=ang;
+  player.fireCd=.25;player.meleeT=.22;player.meleeAng=ang;
   player.face=Math.cos(ang)>=0?1:-1;
   beep(700,180,.16,'sine',.09);shake=Math.max(shake,3);
   let hitAny=false;
@@ -767,7 +769,7 @@ function meleeSwing(ang){
     const d=dist(player,e);
     let da=Math.atan2(e.y-player.y,e.x-player.x)-ang;
     while(da>Math.PI)da-=TAU;while(da<-Math.PI)da+=TAU;
-    if(d<e.r+95&&Math.abs(da)<1.15){
+    if(d<e.r+108&&Math.abs(da)<1.2){
       hitAny=true;
       damageFoe(e,3,ang);
       if(e.type!=='boss'){e.x+=Math.cos(ang)*34;e.y+=Math.sin(ang)*34}
@@ -778,8 +780,18 @@ function meleeSwing(ang){
     const cx=o.x+o.w/2,cy=o.y+o.h/2,d=Math.hypot(cx-player.x,cy-player.y);
     let da=Math.atan2(cy-player.y,cx-player.x)-ang;
     while(da>Math.PI)da-=TAU;while(da<-Math.PI)da+=TAU;
-    if(d<135&&Math.abs(da)<1.15)damageObs(o,3,cx,cy);
+    if(d<145&&Math.abs(da)<1.2)damageObs(o,3,cx,cy);
   }
+  // 揮擊打掉弧形內的敵彈（照元氣騎士近戰掃彈）
+  let deflected=0;
+  for(const b of eBullets){
+    const d=Math.hypot(b.x-player.x,b.y-player.y);
+    let da=Math.atan2(b.y-player.y,b.x-player.x)-ang;
+    while(da>Math.PI)da-=TAU;while(da<-Math.PI)da+=TAU;
+    if(d<108&&Math.abs(da)<1.25){b.t=0;deflected++;
+      burst(b.x,b.y,'#fff3c4',6,150);}
+  }
+  if(deflected)floatText(player.x,player.y-52,'打掉子彈！','#fff3c4');
   burst(player.x+Math.cos(ang)*56,player.y+Math.sin(ang)*56,'#ffd97a',hitAny?12:6,170);
 }
 function tryShoot(dt){
@@ -788,9 +800,16 @@ function tryShoot(dt){
   if(!firing||player.fireCd>0)return;
   const w=WEAPONS[player.weapon];
   const ang=player.aim;
-  // 貼身：自動改提燈揮擊，不耗能
-  if(player.target&&dist(player,player.target)<player.target.r+player.r+30){
+  // 貼身（約1.2個身位內）：自動改提燈揮擊，不耗能
+  if(player.target&&dist(player,player.target)<player.target.r+player.r+40){
     meleeSwing(ang);return;
+  }
+  // 射程內沒敵人：不射、不浪費能量（前方射程內有木箱時例外，可打箱）
+  if(!player.target){
+    const crateAhead=roomObs.some(o=>!o.dead&&o.type==='crate'&&
+      Math.hypot(o.x+o.w/2-player.x,o.y+o.h/2-player.y)<w.range&&
+      Math.abs(Math.atan2(o.y+o.h/2-player.y,o.x+o.w/2-player.x)-ang)<.5);
+    if(!crateAhead)return;
   }
   if(player.energy<w.cost){
     const pi=player.weapons.indexOf('pistol');
@@ -811,7 +830,7 @@ function tryShoot(dt){
     const a=ang+rand(-w.spread,w.spread)+(w.pellets>1?(i/(w.pellets-1)-.5)*w.spread*1.5:0);
     bullets.push({x:player.x+Math.cos(ang)*32,y:player.y+Math.sin(ang)*32,
       vx:Math.cos(a)*w.speed,vy:Math.sin(a)*w.speed,r:w.id==='staff'?9:6,
-      dmg:w.dmg,pierce:w.pierce,t:1.1,color:w.color,hitSet:new Set()});
+      dmg:w.dmg,pierce:w.pierce,t:w.range/w.speed,color:w.color,hitSet:new Set()});
   }
   updateHUD();
 }
@@ -886,9 +905,9 @@ function updatePlayer(dt){
   player.y=clamp(player.y,WALL+player.r,H-WALL-player.r);
   resolveObs(player,player.r);
   player.meleeT=Math.max(0,player.meleeT-dt);
-  if(player.shield<player.maxShield&&timeNow-player.lastHurtT>4){
+  if(player.shield<player.maxShield&&timeNow-player.lastHurtT>5){
     player.shieldRegenT+=dt;
-    if(player.shieldRegenT>=.7){player.shieldRegenT=0;player.shield++;
+    if(player.shieldRegenT>=1){player.shieldRegenT=0;player.shield++;
       floatText(player.x,player.y-40,'護盾回復','#9ff5e4');updateHUD();}
   }
   player.invuln=Math.max(0,player.invuln-dt);
