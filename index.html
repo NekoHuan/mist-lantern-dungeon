@@ -227,7 +227,7 @@ body.rotated h2.screenTitle{font-size:28px}
 <script>
 /* 自動更新：比對 version.txt（不吃快取），有新版就帶版號參數重新載入；
    已帶該版號參數就不再跳，避免無限重整。之後每批版號三處同步：此處 CUR、開始畫面小字、version.txt */
-(function(){var CUR='v2026.12.30n';try{
+(function(){var CUR='v2026.12.30o';try{
   fetch('version.txt?t='+Date.now(),{cache:'no-store'})
     .then(function(r){return r.ok?r.text():null})
     .then(function(t){if(!t)return;var v=t.trim();if(!v||v===CUR)return;
@@ -273,7 +273,7 @@ body.rotated h2.screenTitle{font-size:28px}
     <p class="subtitle">提著燈走進霧裡，清完一間房，門才會打開</p>
     <div class="cards">
       <div class="card"><div class="big">🏮</div><h3>移動＋攻擊</h3>
-        <p>按住攻擊就自動瞄準最近的敵人（腳下紅圈），不用自己瞄；貼太近會自動揮擊</p></div>
+        <p>按住攻擊就自動瞄準最近的敵人（腳下紅圈），不用自己瞄；沒敵人朝移動方向照樣能開槍，貼太近會自動揮擊</p></div>
       <div class="card"><div class="big">✦</div><h3>撿武器換武器</h3>
         <p>可同時帶兩把隨時切換：手銃不耗能、霰彈、法杖、月紋長劍、連星弩</p></div>
       <div class="card"><div class="big">👑</div><h3>3 大關 × 5 小關</h3>
@@ -289,7 +289,7 @@ body.rotated h2.screenTitle{font-size:28px}
     </div>
     <p class="ctrlNote">手機：左下任意位置按住拖動移動、右下按住攻擊（自動瞄準）；直式開啟也會自動轉成橫式畫面<br>電腦：WASD 移動、按住滑鼠攻擊（自動瞄準）、空白鍵閃身、E 撿武器、Q 切換武器</p>
     <p class="iosHint" id="iosHint" hidden>📱 iPhone：點分享 → 加入主畫面，可全螢幕橫式玩</p>
-    <div class="ver">v2026.12.30n</div>
+    <div class="ver">v2026.12.30o</div>
   </div>
 
   <div class="screen" id="scrPause">
@@ -301,7 +301,7 @@ body.rotated h2.screenTitle{font-size:28px}
     </div>
     <div class="helpList">
       <b>移動</b>　左下任意位置按住拖動（搖桿出現在拇指下）／WASD，摸畫面中間不會動<br>
-      <b>攻擊</b>　按住攻擊／滑鼠就自動瞄準射程內最近的敵人（腳下有紅圈），邊移動邊射、不用自己瞄準；射程外不鎖定也不耗能量。手銃中遠程、霰彈近中程多彈丸、法杖遠程穿透。敵人貼身時新按攻擊會改提燈揮擊，不耗能量、還能打掉敵人的子彈；但從遠處按住連射、敵人貼上來會繼續射子彈不切揮擊<br>
+      <b>攻擊</b>　按住攻擊／滑鼠就自動瞄準射程內最近的敵人（腳下有紅圈），邊移動邊射、不用自己瞄準；沒敵人時朝移動方向（站著朝面對方向）照樣能開槍打木箱，耗能照常扣；敵人進射程才自動鎖定。手銃中遠程、霰彈近中程多彈丸、法杖遠程穿透。敵人貼身時新按攻擊會改提燈揮擊，不耗能量、還能打掉敵人的子彈；但從遠處按住連射、敵人貼上來會繼續射子彈不切揮擊<br>
       <b>閃身</b>　技能鈕／空白鍵，短衝刺＋短暫無敵，冷卻 2.2 秒<br>
       <b>武器</b>　可同時帶兩把，切換鈕／Q／滾輪換手；撿第三把才會放下手上這把。初始星火手銃不耗能量<br>
       <b>能量</b>　霰彈與法杖耗能量，打倒敵人掉藍晶（靠近自動飛過來）、清房有能量藥水；能量不足會自動切回手銃<br>
@@ -338,7 +338,8 @@ body.rotated h2.screenTitle{font-size:28px}
 "use strict";
 /* ================= 基本 ================= */
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
-let W=960;const H=600,WALL=46,DOOR={x:960-WALL,y:H/2-52,w:WALL,h:104};
+let W=960;const H=600,WALL=46,DOOR={x:960-WALL,y:H/2-92,w:WALL,h:184}; /* 門洞高184≈角色身高2.7倍，照元氣寬敞走廊門洞 */
+let doorAnim=0; /* 0關門 1開門，門板滑開動畫 */
 let layoutReady=false;
 const $=id=>document.getElementById(id);
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
@@ -357,7 +358,7 @@ function fit(){
   const aw=rotated?vh:vw,ah=rotated?vw:vh;
   const oldW=W;
   W=Math.round(clamp(H*aw/Math.max(1,ah),780,1500));
-  DOOR.x=W-WALL;DOOR.y=H/2-52;
+  DOOR.x=W-WALL;DOOR.y=H/2-DOOR.h/2;
   const wrap=$('wrap');
   wrap.style.width=aw+'px';wrap.style.height=ah+'px';
   if(cv.width!==W){cv.width=W;cv.height=H}ctx.imageSmoothingEnabled=false;
@@ -587,7 +588,7 @@ SPR.crystal=sprite([
 
 /* ================= 武器 ================= */
 /* 武器照元氣騎士：每把有射程/射速/散布/耗能，自動瞄準範圍=射程，
-   子彈壽命=射程/速度，射程外不鎖定、不浪費能量 */
+   子彈壽命=射程/速度；射程內有敵人才鎖定，沒敵人朝移動方向照射、耗能照扣 */
 const WEAPONS={
   pistol:{id:'pistol',name:'星火手銃',rate:.17,dmg:2,cost:0,speed:900,range:820,spread:.04,pellets:1,pierce:0,color:'#ffd97a',sfx:'shoot',kick:2},
   shotgun:{id:'shotgun',name:'散星霰彈',rate:.72,dmg:1,cost:4,speed:780,range:520,spread:.32,pellets:7,pierce:0,color:'#ffb84d',sfx:'shotgun',kick:7},
@@ -1185,9 +1186,10 @@ function updateAim(){
   player.target=nearestFoe(WEAPONS[player.weapon].range);
   if(player.target){
     player.aim=Math.atan2(player.target.y-player.y,player.target.x-player.x);
-  }else if(player.moving){
+  }else if(player.moving||document.body.classList.contains('touch')){
+    /* 沒敵人可鎖：朝移動方向；站著不動朝最後移動（面對）方向，空房也能開槍打木箱 */
     player.aim=Math.atan2(player.moveDy,player.moveDx);
-  }else if(mouse.seen&&!document.body.classList.contains('touch')){
+  }else if(mouse.seen){
     player.aim=Math.atan2(mouse.y-player.y,mouse.x-player.x);
   }
   player.face=Math.cos(player.aim)>=0?1:-1;
@@ -1250,13 +1252,8 @@ function tryShoot(dt){
   if(freshPress&&player.target&&dist(player,player.target)<player.target.r+player.r+40){
     meleeSwing(ang);return;
   }
-  // 射程內沒敵人：不射、不浪費能量（前方射程內有木箱時例外，可打箱）
-  if(!player.target){
-    const crateAhead=roomObs.some(o=>!o.dead&&o.type==='crate'&&
-      Math.hypot(o.x+o.w/2-player.x,o.y+o.h/2-player.y)<w.range&&
-      Math.abs(Math.atan2(o.y+o.h/2-player.y,o.x+o.w/2-player.x)-ang)<.5);
-    if(!crateAhead)return;
-  }
+  // 射程內沒敵人也照射（照元氣騎士）：朝移動／面對方向開槍，耗能照常扣，
+  // 玩家自己決定浪不浪費；有敵人進射程 updateAim 會自動切回鎖定
   if(player.energy<w.cost){
     const pi=player.weapons.findIndex(id=>id&&WEAPONS[id].cost===0);
     if(pi>=0&&pi!==player.wi){
@@ -1390,7 +1387,7 @@ function updatePlayer(dt){
     player.x+=dx*speed*dt;player.y+=dy*speed*dt;
   }
   // 牆與障礙（門開時可走進右側門洞）
-  const inDoorY=player.y>DOOR.y+16&&player.y<DOOR.y+DOOR.h-16;
+  const inDoorY=player.y>DOOR.y+10&&player.y<DOOR.y+DOOR.h-10;
   const maxX=(doorOpen()&&inDoorY)?W-14:W-WALL-player.r;
   player.x=clamp(player.x,WALL+player.r,maxX);
   player.y=clamp(player.y,WALL+player.r,H-WALL-player.r);
@@ -1552,21 +1549,54 @@ function drawRoom(){
     ctx.beginPath();ctx.arc(x,26,34+fl,0,TAU);ctx.fill();
     ctx.fillStyle='#ffb84d';ctx.fillRect(x-3,18+fl*.4,6,10);
   }
-  // 門
+  // 門：寬敞門洞＋門框，清怪前雙門板關閉，清怪後門板上下滑開露出亮光走廊
   const open=doorOpen();
-  ctx.fillStyle=open?'#3a2c10':'#1a1430';
-  ctx.fillRect(DOOR.x,DOOR.y,DOOR.w,DOOR.h);
-  if(open){
-    const g=ctx.createLinearGradient(DOOR.x,0,W,0);
-    g.addColorStop(0,'rgba(255,217,122,.15)');g.addColorStop(1,'rgba(255,217,122,.75)');
-    ctx.fillStyle=g;ctx.fillRect(DOOR.x,DOOR.y,DOOR.w,DOOR.h);
-    ctx.fillStyle='#fff3c4';ctx.font='900 30px sans-serif';ctx.textAlign='center';
-    ctx.fillText('➜',DOOR.x+23,DOOR.y+DOOR.h/2+11+Math.sin(timeNow*4)*3);
-  }else{
-    ctx.fillStyle='#5a6aa8';
-    for(let i=0;i<4;i++)ctx.fillRect(DOOR.x+6+i*11,DOOR.y+4,5,DOOR.h-8);
-    ctx.fillStyle='#f2c14e';ctx.font='900 22px sans-serif';ctx.textAlign='center';
-    ctx.fillText('🔒',DOOR.x+23,DOOR.y+DOOR.h/2+8);
+  doorAnim+=((open?1:0)-doorAnim)*.1;if(Math.abs(doorAnim-(open?1:0))<.01)doorAnim=open?1:0;
+  const dx=DOOR.x,dy=DOOR.y,dw=DOOR.w,dh=DOOR.h,cy=dy+dh/2;
+  // 開門時亮光灑進房間地面
+  if(doorAnim>.02){
+    const lg=ctx.createLinearGradient(dx-190,0,dx,0);
+    lg.addColorStop(0,'rgba(255,217,122,0)');
+    lg.addColorStop(1,'rgba(255,217,122,'+(.28*doorAnim)+')');
+    ctx.fillStyle=lg;ctx.beginPath();
+    ctx.moveTo(dx-190,cy-34);ctx.lineTo(dx,dy+8);ctx.lineTo(dx,dy+dh-8);ctx.lineTo(dx-190,cy+34);
+    ctx.closePath();ctx.fill();
+  }
+  // 走廊亮光底
+  const g=ctx.createLinearGradient(dx,0,W,0);
+  g.addColorStop(0,'#6b4d16');g.addColorStop(1,'#ffe9a8');
+  ctx.fillStyle=g;ctx.fillRect(dx,dy,dw,dh);
+  // 雙門板（上下滑開縮進牆裡）
+  const panelH=(dh/2)*(1-doorAnim);
+  if(panelH>1){
+    for(const py of [dy,cy+ (dh/2-panelH)]){
+      ctx.fillStyle='#241b3d';ctx.fillRect(dx,py,dw,panelH);
+      ctx.fillStyle='#33265a';ctx.fillRect(dx,py,10,panelH);
+      ctx.strokeStyle='rgba(242,193,78,.55)';ctx.lineWidth=3;
+      ctx.strokeRect(dx+3,py+3,dw-6,Math.max(0,panelH-6));
+      ctx.fillStyle='rgba(160,175,230,.5)';
+      for(let i=0;i<3;i++)ctx.fillRect(dx+13+i*12,py+6,4,Math.max(0,panelH-12));
+    }
+    // 中央接縫＋鎖（關門時）
+    if(doorAnim<.5){
+      ctx.fillStyle='#f2c14e';ctx.beginPath();ctx.arc(dx+dw/2,cy,13,0,TAU);ctx.fill();
+      ctx.fillStyle='#5a3a08';ctx.font='900 15px sans-serif';ctx.textAlign='center';
+      ctx.fillText('🔒',dx+dw/2,cy+5);
+    }
+  }
+  // 門框：上下門柱往房間內凸出，金色收邊
+  ctx.fillStyle=room.trim||'#2b3a75';
+  ctx.fillRect(dx-16,dy-16,dw+16,16);ctx.fillRect(dx-16,dy+dh,dw+16,16);
+  ctx.fillStyle='#f2c14e';
+  ctx.fillRect(dx-16,dy-16,6,16);ctx.fillRect(dx-16,dy+dh,6,16);
+  ctx.fillRect(dx-16,dy-4,dw+16,4);ctx.fillRect(dx-16,dy+dh,dw+16,4);
+  // 開門箭頭提示（走廊內＋門口地面）
+  if(doorAnim>.6){
+    ctx.fillStyle='rgba(255,243,196,'+(.75+.25*Math.sin(timeNow*4))+')';
+    ctx.font='900 40px sans-serif';ctx.textAlign='center';
+    ctx.fillText('➜',dx-44+Math.sin(timeNow*4)*7,cy+14);
+    ctx.font='900 28px sans-serif';
+    ctx.fillText('➜',dx-104+Math.sin(timeNow*4)*7,cy+10);
   }
   // 掩體：木箱（棕色、可打壞）／石塊（灰色、擋子彈）
   for(const o of roomObs){
