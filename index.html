@@ -228,7 +228,7 @@ body.rotated h2.screenTitle{font-size:28px}
 <script>
 /* 自動更新：比對 version.txt（不吃快取），有新版就帶版號參數重新載入；
    已帶該版號參數就不再跳，避免無限重整。之後每批版號三處同步：此處 CUR、開始畫面小字、version.txt */
-(function(){var CUR='v2026.12.30t';try{
+(function(){var CUR='v2026.12.30u';try{
   fetch('version.txt?t='+Date.now(),{cache:'no-store'})
     .then(function(r){return r.ok?r.text():null})
     .then(function(t){if(!t)return;var v=t.trim();if(!v||v===CUR)return;
@@ -275,9 +275,9 @@ body.rotated h2.screenTitle{font-size:28px}
     <div class="btnRow">
       <button class="bigBtn" id="btnEnter">🏮 進入提燈小屋</button>
     </div>
-    <p class="ctrlNote">小屋裡走動：主線大門開始 3 大關 × 5 小關、紅門是 Boss 連戰、書櫃看說明<br>手機：左下任意位置按住拖動移動、右下攻擊（靠近門會變「！」互動）；直式開啟也會自動轉成橫式畫面<br>電腦：WASD 移動、按住滑鼠攻擊、空白鍵閃身、E 互動／撿武器、Q 切換武器</p>
+    <p class="ctrlNote">左下拖動移動、右下攻擊，靠近門點「！」互動</p>
     <p class="iosHint" id="iosHint" hidden>📱 iPhone：點分享 → 加入主畫面，可全螢幕橫式玩</p>
-    <div class="ver">v2026.12.30t</div>
+    <div class="ver">v2026.12.30u</div>
   </div>
 
   <div class="screen" id="scrDiff">
@@ -314,23 +314,11 @@ body.rotated h2.screenTitle{font-size:28px}
       <button class="ghostBtn" id="btnHome">回提燈小屋</button>
     </div>
     <div class="helpList">
-      <b>移動</b>　左下任意位置按住拖動（搖桿出現在拇指下）／WASD，摸畫面中間不會動<br>
-      <b>攻擊</b>　按住攻擊／滑鼠就自動瞄準射程內最近的敵人（腳下有紅圈），邊移動邊射、不用自己瞄準；沒敵人時朝移動方向（站著朝面對方向）照樣能開槍打木箱，耗能照常扣；敵人進射程才自動鎖定。手銃中遠程、霰彈近中程多彈丸、法杖遠程穿透。敵人貼身時新按攻擊會改提燈揮擊，不耗能量、還能打掉敵人的子彈；但從遠處按住連射、敵人貼上來會繼續射子彈不切揮擊<br>
-      <b>技能</b>　小屋技能台三選一：⚡閃身（衝刺無敵）／💥星爆（周圍爆發清彈）／🏮暖燈治療（回 2 心），技能鈕／空白鍵施放<br>
-      <b>武器</b>　可同時帶兩把，切換鈕／Q／滾輪換手；撿第三把才會放下手上這把。初始星火手銃不耗能量<br>
-      <b>能量</b>　霰彈與法杖耗能量，打倒敵人掉藍晶（靠近自動飛過來）、清房有能量藥水；能量不足會自動切回手銃<br>
-      <b>護盾</b>　護盾先擋傷害，5 秒沒受傷後每秒回復 1 點；愛心回血<br>
-      <b>提燈小屋</b>　進遊戲先到小屋走動：主線大門選難度開始冒險、紅門 Boss 連戰（霧團君主→燼心守衛→星核巨像，場間補給房回血選天賦換武器）、難度牌切換普通／挑戰、繼續冒險門接主線存檔、書櫃看說明。靠近門攻擊鈕變「！」點它互動<br>
-      <b>關卡</b>　3 大關 × 5 小關（1-1 到 3-5）：每小關是隨機分支地圖（5-8 間房，右上小地圖看已探索），自己選路線、可以回頭走清完的房間；戰鬥房清完門才開，特殊房有寶箱／商店／精英房，找到傳送門房進下一小關；每大關第 5 小關出口是 Boss 房<br>
-      <b>金幣商店</b>　敵人與木箱掉金幣，靠近自動吸附；每小關特殊房是寶箱或商店二選一（商店約四成），販賣機可買回復藥水、能量藥水、隨機武器；靠近互動物攻擊鈕會變成「！」，點它購買／撿取（電腦按 E）<br>
-      <b>難度</b>　開始畫面選普通或挑戰：挑戰敵人血更厚、出手更快、精英更早出現、Boss 更強，但金幣與掉落更多、Boss 後多選一次天賦，通關有挑戰徽記；關卡數量不變<br>
-      <b>天賦</b>　每大關第 1、3 小關結束時三選一天賦（速度、生命、護盾、能量、暴擊、傷害、閃身冷卻）；挑戰模式打贏 Boss 後再多選一次<br>
-      <b>存檔</b>　每進新小關自動存檔，中途離開可從主畫面「繼續冒險」接著打；通關或死亡會清掉存檔<br>
-      <b>新武器</b>　月紋長劍近戰揮弧不耗能、能打掉子彈；連星弩連射快耗能 2；爆裂燈炮慢速爆炸範圍傷害耗能 8；冰晶短弓連射冰箭減速敵人耗能 3；回旋飛刃穿透後飛回耗能 4<br>
-      <b>隨機變化</b>　每大關隨機抽 2 種場景之一（霧藍地牢／苔光洞窟、餘燼熔窟／灰燼墓園、星霜深淵／虛空裂隙），Boss 也從每層 2 隻隨機抽 1 隻（苔蘚巨像、灰燼女巫、虛空眼魔會亂入）；Boss 連戰同樣隨機抽<br>
-      <b>新敵人</b>　盾面石傀正面擋子彈，要繞背、用長劍或穿透法杖；裂霧團死了會分裂；燼眼射手紅線預警後快速射擊，快閃開；第 3 大關有金邊精英怪（挑戰模式第 2 大關就出現），血更厚、金幣更多<br>
-      <b>Boss</b>　霧團君主、燼心守衛、星核巨像（冰晶彈幕、召喚裂霧團、地面冰圈會減速，別站裡面）<br>
-      <b>掩體</b>　木箱可打壞、有掉落；灰色石塊打不壞，躲在後面可擋子彈
+      <b>移動</b>　左下按住拖動（搖桿出現在拇指下）／WASD<br>
+      <b>攻擊</b>　按住攻擊鈕／滑鼠，自動瞄準射程內最近的敵人，邊走邊射<br>
+      <b>技能</b>　右下技能鈕／空白鍵施放（小屋技能台可換）<br>
+      <b>互動</b>　靠近門、武器或商品，攻擊鈕變「！」點它（電腦按 E）<br>
+      <b>目標</b>　一路打到 3-5，奪回星核
     </div>
   </div>
 
@@ -979,6 +967,7 @@ function buildHeartRoom(){
 
 /* ===== 提燈小屋大廳＋Boss連戰 ===== */
 function setupLobby(){
+  shake=0; /* 小屋大廳不震屏 */
   mode='main';roomType='lobby';act=1;stage=1;seqIdx=0;roomRewardGiven=true;
   portal=null;emberCircles=[];slowZones=[];shopItems=[];npc=null;
   room={floor:'#4a3220',rug:'#7a3b2e',wall:'#2e1f16',trim:'#8a5a34'};
@@ -1533,7 +1522,7 @@ function meleeSwing(ang,opt){
   player.fireCd=opt?opt.cd:.25;player.meleeT=.22;player.meleeAng=ang;
   player.meleeReach=reach;player.meleeColor=opt?opt.color:'#ffd97a';
   player.face=Math.cos(ang)>=0?1:-1;
-  beep(700,180,.16,'sine',.09);shake=Math.max(shake,3);
+  beep(700,180,.16,'sine',.09);if(roomType!=='lobby')shake=Math.max(shake,3);
   let hitAny=false;
   for(const e of [...enemies]){
     const d=dist(player,e);
@@ -1594,7 +1583,7 @@ function tryShoot(dt){
     return;
   }
   player.energy-=w.cost;player.fireCd=w.rate;
-  player.recoil=w.kick;player.muzzle=.06;shake=Math.max(shake,w.kick*.55);
+  player.recoil=w.kick;player.muzzle=.06;if(roomType!=='lobby')shake=Math.max(shake,w.kick*.55);
   SFX[w.sfx]();
   for(let i=0;i<w.pellets;i++){
     const a=ang+rand(-w.spread,w.spread)+(w.pellets>1?(i/(w.pellets-1)-.5)*w.spread*1.5:0);
@@ -2011,6 +2000,7 @@ function update(dt){
 /* ================= HUD 與流程 ================= */
 function updateHUD(){
   if(!player)return;
+  $('btnPause').style.display=roomType==='lobby'?'none':''; /* 小屋不顯示暫停鈕 */
   let hearts='';
   for(let i=0;i<player.maxHp;i++)
     hearts+='<span class="'+(i<player.hp?'':'lost')+'">❤️</span>';
@@ -2055,6 +2045,7 @@ function endGame(win){
   setTimeout(()=>$('scrEnd').classList.add('on'),win?900:650);
 }
 function setPause(on){
+  if(on&&roomType==='lobby')return; /* 小屋大廳不跳暫停 */
   if(on&&state==='play'){state='pause';$('scrPause').classList.add('on')}
   else if(!on&&state==='pause'){state='play';$('scrPause').classList.remove('on')}
 }
@@ -2616,7 +2607,7 @@ function drawPlayer(){
 }
 function draw(){
   ctx.save();
-  if(shake>0)ctx.translate(rand(-shake,shake),rand(-shake,shake));
+  if(shake>0&&roomType!=='lobby')ctx.translate(rand(-shake,shake),rand(-shake,shake));
   drawRoom();
   drawMinimap();
   for(const p of pickups)drawPickup(p);
@@ -2731,6 +2722,7 @@ function draw(){
 /* ================= HUD 與流程 ================= */
 function updateHUD(){
   if(!player)return;
+  $('btnPause').style.display=roomType==='lobby'?'none':''; /* 小屋不顯示暫停鈕 */
   let hearts='';
   for(let i=0;i<player.maxHp;i++)
     hearts+='<span class="'+(i<player.hp?'':'lost')+'">❤️</span>';
@@ -2775,6 +2767,7 @@ function endGame(win){
   setTimeout(()=>$('scrEnd').classList.add('on'),win?900:650);
 }
 function setPause(on){
+  if(on&&roomType==='lobby')return; /* 小屋大廳不跳暫停 */
   if(on&&state==='play'){state='pause';$('scrPause').classList.add('on')}
   else if(!on&&state==='pause'){state='play';$('scrPause').classList.remove('on')}
 }
@@ -2926,7 +2919,7 @@ $('btnEndHome').addEventListener('click',goHome);
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden){joyRelease();atkHeld=false;
     document.querySelectorAll('.actBtn.pressed').forEach(b=>b.classList.remove('pressed'));
-    if(state==='play')setPause(true)}
+    if(state==='play'&&roomType!=='lobby')setPause(true)}
 });
 
 /* ================= 主迴圈 ================= */
@@ -2935,6 +2928,9 @@ function loop(now){
   requestAnimationFrame(loop);
   let dt=(now-lastT)/1000;lastT=now;
   dt=Math.min(dt,.05);
+  /* 震屏衰減歸零：只在戰鬥短暫觸發；小屋大廳永遠不震 */
+  if(roomType==='lobby')shake=0;
+  else if(shake>0)shake=Math.max(0,shake-dt*30);
   if(state==='play')update(dt);
   else if(state==='start'||state==='end'){
     timeNow+=dt;
@@ -2949,7 +2945,7 @@ requestAnimationFrame(loop);
 /* 測試掛鉤（玩家看不到） */
 window.__game={get state(){return state},get player(){return player},
   get enemies(){return enemies},get act(){return act},get stage(){return stage},
-  get seqIdx(){return seqIdx},get roomType(){return roomType},get floor(){return floor},
+  get seqIdx(){return seqIdx},get roomType(){return roomType},get shake(){return shake},get floor(){return floor},
   get kills(){return kills},get difficulty(){return difficulty},get selectedDiff(){return selectedDiff},setSelectedDiff,get portal(){return portal},get emberCircles(){return emberCircles},
   get slowZones(){return slowZones},get shopItems(){return shopItems},get npc(){return npc},
   get warnings(){return warnings},get pickups(){return pickups},get eBullets(){return eBullets},
