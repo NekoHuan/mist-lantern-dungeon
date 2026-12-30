@@ -13,8 +13,10 @@ const WEAPONS={ /* 平衡原則（照元氣騎士）：初始手銃傷害最低�
   cannon:{id:'cannon',name:'爆裂燈炮',rate:1.1,dmg:16,cost:5,speed:540,range:780,spread:.02,pellets:1,pierce:0,color:'#ff9a3c',sfx:'shotgun',kick:8,boom:98},
   bow:{id:'bow',name:'冰晶短弓',rate:.26,dmg:3,cost:2,speed:920,range:880,spread:.025,pellets:1,pierce:0,color:'#a8ecff',sfx:'shoot',kick:1,slow:1.4},
   blade:{id:'blade',name:'回旋飛刃',rate:.6,dmg:7,cost:3,speed:720,range:660,spread:0,pellets:1,pierce:99,color:'#ffe9a8',sfx:'staff',kick:2,ret:true},
+  smg:{id:'smg',name:'星屑衝鋒槍',rate:.09,dmg:1,cost:1,speed:920,range:760,spread:.09,pellets:1,pierce:0,color:'#ffe9a8',sfx:'shoot',kick:1},
+  orb:{id:'orb',name:'迴聲法球',rate:.5,dmg:5,cost:3,speed:620,range:900,spread:.02,pellets:1,pierce:0,bounce:2,color:'#c9a8ff',sfx:'staff',kick:2},
 };
-const WEAPON_POOL=['shotgun','staff','sword','crossbow','cannon','bow','blade'];
+const WEAPON_POOL=['shotgun','staff','sword','crossbow','cannon','bow','blade','smg','orb'];
 
 function costText(w){return w.cost===0?'不耗能':'每發耗能 '+w.cost}
 /* 傷害天賦整局全域（player.dmgBonus，存檔保存、可疊加），但按武器強度比例套用：

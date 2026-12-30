@@ -26,3 +26,10 @@ const BOSS_MOVES={
   boss3:{moves:['fan','ring','ice','aimed','summon'],enrage:['spiral']}, /* 星霜女王 */
   boss3b:{moves:['ring','laser','aimed','summon','teleport'],enrage:['duallaser']}, /* 虛空眼魔 */
 };
+
+/* 精英詞綴（照元氣騎士精英怪：不只是血厚，帶一種明顯特性＋顏色光圈辨識） */
+const ELITE_TRAITS=[
+  {id:'barrage',name:'彈幕精英',icon:'✦',color:'#ff8a3c'}, /* 週期環形彈幕 */
+  {id:'swift',name:'疾行精英',icon:'»',color:'#8fe3ff'},   /* 移速大增 */
+  {id:'armored',name:'厚甲精英',icon:'⬢',color:'#ffd23c'}, /* 週期護甲回血 */
+];
