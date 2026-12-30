@@ -28,13 +28,20 @@ canvas#cv{display:block;image-rendering:pixelated;border-radius:10px;
 #topLeft{position:absolute;top:2.2%;left:2.4%;display:flex;flex-direction:column;gap:5px}
 #hearts{font-size:clamp(17px,3.4vmin,26px);letter-spacing:2px;text-shadow:0 2px 6px rgba(0,0,0,.7);line-height:1}
 #hearts .lost{opacity:.22;filter:grayscale(1)}
-#energyBar{width:clamp(110px,22vmin,180px);height:clamp(9px,1.8vmin,13px);border-radius:99px;
+.statRow{display:flex;align-items:center;gap:6px;font-weight:900;
+  font-size:clamp(12px,2.4vmin,16px);text-shadow:0 2px 6px rgba(0,0,0,.7)}
+.statBar{width:clamp(96px,20vmin,160px);height:clamp(9px,1.8vmin,13px);border-radius:99px;
   background:rgba(6,13,42,.72);box-shadow:inset 0 0 0 2px rgba(140,180,255,.35);overflow:hidden}
-#energyFill{height:100%;width:100%;border-radius:99px;
-  background:linear-gradient(90deg,#3fa9ff,#8fe3ff);transition:width .12s}
+.statBar>div{height:100%;width:100%;border-radius:99px;transition:width .12s}
+#shieldFill{background:linear-gradient(90deg,#7fe8d8,#d8fff6)}
+#energyFill{background:linear-gradient(90deg,#3fa9ff,#8fe3ff)}
 #weaponTag{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;
   background:rgba(6,13,42,.62);border-radius:99px;padding:3px 12px 4px;
   font-size:clamp(12px,2.4vmin,16px);font-weight:700;color:#ffe9a8}
+#swapTag{display:none;align-items:center;gap:6px;align-self:flex-start;cursor:pointer;
+  background:rgba(6,13,42,.5);border:none;border-radius:99px;padding:3px 12px 4px;
+  font-size:clamp(11px,2.2vmin,14px);font-weight:700;color:#cfe0ff;pointer-events:auto}
+#swapTag.on{display:inline-flex}
 #roomProg{position:absolute;top:2.6%;left:50%;transform:translateX(-50%);
   display:flex;align-items:center;gap:7px;background:rgba(6,13,42,.55);
   padding:5px 14px;border-radius:99px;font-size:clamp(12px,2.4vmin,16px);font-weight:700}
@@ -86,6 +93,12 @@ body.touch #touchUI.on{display:block}
   background:linear-gradient(180deg,#ffe9a8,#f2c14e);color:#5a3a08;
   font-size:clamp(13px,2.8vmin,17px);padding:0 16px;display:none}
 #btnPick.on{display:flex}
+#btnSwap{right:calc(max(3.5%,env(safe-area-inset-right)) + clamp(100px,23vmin,134px));
+  bottom:calc(4% + clamp(78px,18vmin,100px));
+  min-width:clamp(84px,19vmin,120px);height:clamp(44px,9.5vmin,56px);border-radius:99px;
+  background:linear-gradient(180deg,#bcd4ff,#6f93e8);color:#10204f;
+  font-size:clamp(12px,2.6vmin,15px);padding:0 12px;display:none}
+#btnSwap.on{display:flex}
 /* ---------- 畫面 ---------- */
 .screen{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;
   gap:clamp(8px,2vmin,16px);padding:3% 4%;text-align:center;z-index:5;
@@ -110,7 +123,7 @@ h1.title{margin:0;font-size:clamp(34px,9vmin,64px);font-weight:900;letter-spacin
   font-size:clamp(15px,3.2vmin,19px);box-shadow:inset 0 0 0 2px rgba(160,190,255,.4)}
 .btnRow{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
 .ctrlNote{color:#aebfee;font-size:clamp(12px,2.5vmin,15px);margin:0;line-height:1.7}
-.ver{position:absolute;bottom:2.4%;left:50%;transform:translateX(-50%);
+.ver{position:absolute;bottom:1.6%;right:2.4%;
   color:rgba(190,205,255,.65);font-size:12px;font-weight:600}
 .helpList{text-align:left;background:rgba(13,26,69,.72);border-radius:16px;
   padding:clamp(10px,2.4vmin,18px) clamp(16px,3.4vmin,28px);max-width:min(620px,92%);
@@ -136,8 +149,10 @@ h2.screenTitle{margin:0;font-size:clamp(28px,7vmin,46px);font-weight:900;letter-
   <div id="hud">
     <div id="topLeft">
       <div id="hearts"></div>
-      <div id="energyBar"><div id="energyFill"></div></div>
-      <div id="weaponTag">✦ <span id="weaponName">星火手銃</span></div>
+      <div class="statRow">🛡️<div class="statBar"><div id="shieldFill"></div></div><span id="shieldNum">5</span></div>
+      <div class="statRow">🔷<div class="statBar"><div id="energyFill"></div></div><span id="energyNum">100</span></div>
+      <div id="weaponTag">✦ <span id="weaponName">星火手銃 · 不耗能</span></div>
+      <button id="swapTag">⇄ <span id="swapName"></span></button>
     </div>
     <div id="roomProg"></div>
     <div id="topRight">
@@ -154,6 +169,7 @@ h2.screenTitle{margin:0;font-size:clamp(28px,7vmin,46px);font-weight:900;letter-
     <button class="actBtn" id="btnSkill">閃身<div class="cd" id="skillCd"></div></button>
     <button class="actBtn" id="btnAtk">攻擊</button>
     <button class="actBtn" id="btnPick">撿取</button>
+    <button class="actBtn" id="btnSwap">切換</button>
   </div>
 
   <div class="screen on" id="scrStart">
@@ -162,15 +178,15 @@ h2.screenTitle{margin:0;font-size:clamp(28px,7vmin,46px);font-weight:900;letter-
     <p class="subtitle">提著燈走進霧裡，清完一間房，門才會打開</p>
     <div class="cards">
       <div class="card"><div class="big">🏮</div><h3>移動＋攻擊</h3>
-        <p>上下左右移動，按住攻擊自動瞄準最近的墨影</p></div>
+        <p>按住攻擊就自動瞄準最近的敵人（腳下紅圈），不用自己瞄；貼太近會自動揮擊</p></div>
       <div class="card"><div class="big">✦</div><h3>撿武器換武器</h3>
-        <p>地上和寶箱有新武器，靠近就能換，舊的留在原地</p></div>
+        <p>可同時帶兩把武器隨時切換；初始星火手銃不耗能量，永遠能打</p></div>
       <div class="card"><div class="big">👑</div><h3>打倒霧團君主</h3>
         <p>穿過 3 間戰鬥房，最後一間有大 Boss 等你</p></div>
     </div>
     <button class="bigBtn" id="btnStart">開始冒險</button>
-    <p class="ctrlNote">手機：左下搖桿移動、右下攻擊與閃身<br>電腦：WASD 移動、滑鼠瞄準按住射擊、空白鍵閃身、E 撿武器</p>
-    <div class="ver">v2026.12.30</div>
+    <p class="ctrlNote">手機：左下搖桿移動、右下攻擊與閃身<br>電腦：WASD 移動、按住滑鼠攻擊（自動瞄準）、空白鍵閃身、E 撿武器、Q 切換武器</p>
+    <div class="ver">v2026.12.30b</div>
   </div>
 
   <div class="screen" id="scrPause">
@@ -182,10 +198,11 @@ h2.screenTitle{margin:0;font-size:clamp(28px,7vmin,46px);font-weight:900;letter-
     </div>
     <div class="helpList">
       <b>移動</b>　搖桿／WASD，摸畫面中間不會動<br>
-      <b>攻擊</b>　按住攻擊鈕自動瞄準；電腦用滑鼠瞄準按住射擊<br>
+      <b>攻擊</b>　按住攻擊／滑鼠就自動瞄準最近的敵人（腳下有紅圈），不用自己瞄準；敵人貼太近會自動改提燈揮擊，不耗能量<br>
       <b>閃身</b>　技能鈕／空白鍵，短衝刺＋短暫無敵，冷卻 2.2 秒<br>
-      <b>撿武器</b>　靠近地上的武器按撿取鈕／E，舊武器留在原地<br>
-      <b>能量</b>　開槍消耗能量，撿藍晶回復；愛心回血<br>
+      <b>武器</b>　可同時帶兩把，切換鈕／Q／滾輪換手；撿第三把才會放下手上這把。初始星火手銃不耗能量<br>
+      <b>能量</b>　霰彈與法杖耗能量，打倒敵人掉藍晶（靠近自動飛過來）、清房有能量藥水；能量不足會自動切回手銃<br>
+      <b>護盾</b>　護盾先擋傷害，幾秒沒受傷會自己回復；愛心回血<br>
       <b>房間</b>　清完一間房門才開，走進門進下一間，最後打 Boss
     </div>
   </div>
@@ -350,15 +367,17 @@ SPR.crystal=sprite([
 
 /* ================= 武器 ================= */
 const WEAPONS={
-  pistol:{id:'pistol',name:'星火手銃',rate:.16,dmg:2,cost:1,speed:640,spread:.045,pellets:1,pierce:0,color:'#ffd97a',sfx:'shoot',kick:2},
+  pistol:{id:'pistol',name:'星火手銃',rate:.16,dmg:2,cost:0,speed:640,spread:.045,pellets:1,pierce:0,color:'#ffd97a',sfx:'shoot',kick:2},
   shotgun:{id:'shotgun',name:'散星霰彈',rate:.78,dmg:1,cost:4,speed:560,spread:.30,pellets:7,pierce:0,color:'#ffb84d',sfx:'shotgun',kick:7},
   staff:{id:'staff',name:'霜紋法杖',rate:.55,dmg:6,cost:6,speed:520,spread:.01,pellets:1,pierce:99,color:'#8fe3ff',sfx:'staff',kick:3},
 };
 
+function costText(w){return w.cost===0?'不耗能':'每發耗能 '+w.cost}
+
 /* ================= 狀態 ================= */
 const ROOM_NAMES=['起始房','霧廊','墨池房','星屑房','君主之間'];
 let state='start'; // start | play | pause | end
-let player,room,enemies,bullets,eBullets,parts,floats,drops,pickups,warnings,shake=0,roomIdx=0,timeNow=0;
+let player,room,enemies,bullets,eBullets,parts,floats,drops,pickups,warnings,shake=0,roomIdx=0,timeNow=0,roomRewardGiven=false;
 let keys={},mouse={x:W/2,y:H/2,down:false,seen:false};
 let joyVec={x:0,y:0},atkHeld=false;
 let toastTimer=null;
@@ -367,9 +386,10 @@ function toast(msg){
   clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('on'),1900);
 }
 function newPlayer(){
-  return {x:170,y:H/2,r:17,hp:6,maxHp:6,energy:100,maxEnergy:100,
-    weapon:'pistol',face:1,aim:0,fireCd:0,skillCd:0,dashT:0,dashDx:1,dashDy:0,
-    invuln:0,walkT:0,moving:false,recoil:0,muzzle:0};
+  return {x:170,y:H/2,r:17,hp:6,maxHp:6,shield:5,maxShield:5,energy:100,maxEnergy:100,
+    weapons:['pistol',null],wi:0,weapon:'pistol',face:1,aim:0,fireCd:0,skillCd:0,
+    dashT:0,dashDx:1,dashDy:0,invuln:0,walkT:0,moving:false,recoil:0,muzzle:0,
+    target:null,moveDx:1,moveDy:0,lastHurtT:-99,shieldRegenT:0,meleeT:0,meleeAng:0};
 }
 /* 房間定義：障礙物 [x,y,w,h]，敵人編成，掉落武器 */
 const ROOMS=[
@@ -393,7 +413,7 @@ function startGame(){
   toast('清完房間，門就會打開');
 }
 function enterRoom(idx,first){
-  roomIdx=idx;room=ROOMS[idx];
+  roomIdx=idx;room=ROOMS[idx];roomRewardGiven=false;
   enemies=[];bullets=[];eBullets=[];parts=[];floats=[];drops=[];pickups=[];warnings=[];
   player.x=140;player.y=H/2;player.invuln=Math.max(player.invuln,.6);
   if(idx===0)pickups.push({x:560,y:H/2,weapon:'shotgun',bob:0});
@@ -439,8 +459,15 @@ function floatText(x,y,txt,color){
 }
 function hurtPlayer(dmg,fromX,fromY){
   if(player.invuln>0||player.dashT>0||state!=='play')return;
-  player.hp-=dmg;player.invuln=1.1;shake=Math.max(shake,7);SFX.hurt();
-  burst(player.x,player.y,'#ff5a6e',14,170);
+  player.lastHurtT=timeNow;player.shieldRegenT=0;
+  if(player.shield>0){
+    player.shield=Math.max(0,player.shield-dmg);
+    floatText(player.x,player.y-40,'護盾擋下','#9ff5e4');
+    burst(player.x,player.y,'#7fe8d8',14,170);beep(900,520,.14,'sine',.09);
+  }else{
+    player.hp-=dmg;burst(player.x,player.y,'#ff5a6e',14,170);
+  }
+  player.invuln=1.1;shake=Math.max(shake,7);SFX.hurt();
   const a=Math.atan2(player.y-fromY,player.x-fromX);
   player.x+=Math.cos(a)*26;player.y+=Math.sin(a)*26;
   updateHUD();
@@ -449,11 +476,11 @@ function hurtPlayer(dmg,fromX,fromY){
 function killFoe(e){
   SFX.die();burst(e.x,e.y,e.type==='boss'?'#ffb84d':'#9a7fe0',e.type==='boss'?70:22,e.type==='boss'?320:200);
   if(e.type==='boss'){endGame(true);return}
-  const roll=Math.random();
-  if(roll<.16)drops.push({x:e.x,y:e.y,kind:'heart',bob:0});
-  else if(roll<.62)drops.push({x:e.x,y:e.y,kind:'crystal',bob:0});
+  if(Math.random()<.15)drops.push({x:e.x-14,y:e.y,kind:'heart',bob:0});
+  drops.push({x:e.x+10,y:e.y,kind:'crystal',bob:0,vx:0,vy:0});
+  if(Math.random()<.4)drops.push({x:e.x-6,y:e.y+16,kind:'crystal',bob:0,vx:0,vy:0});
   if(Math.random()<.07){
-    const pool=['pistol','shotgun','staff'].filter(w=>w!==player.weapon);
+    const pool=['pistol','shotgun','staff'].filter(w=>!player.weapons.includes(w));
     pickups.push({x:e.x+rand(-16,16),y:e.y+rand(-16,16),weapon:pool[Math.floor(Math.random()*pool.length)],bob:0});
   }
   if(doorOpenSoon()){SFX.door();toast('門打開了，往右走 ➜')}
@@ -548,25 +575,63 @@ function nearestFoe(maxD){
   for(const e of enemies){const d=dist(player,e);if(d<bd){bd=d;best=e}}
   return best;
 }
+function updateAim(){
+  player.target=nearestFoe(1050);
+  if(player.target){
+    player.aim=Math.atan2(player.target.y-player.y,player.target.x-player.x);
+  }else if(player.moving){
+    player.aim=Math.atan2(player.moveDy,player.moveDx);
+  }else if(mouse.seen&&!document.body.classList.contains('touch')){
+    player.aim=Math.atan2(mouse.y-player.y,mouse.x-player.x);
+  }
+  player.face=Math.cos(player.aim)>=0?1:-1;
+}
+function swapWeapon(){
+  if(state!=='play'||!player.weapons[1-player.wi])return false;
+  player.wi=1-player.wi;player.weapon=player.weapons[player.wi];
+  player.fireCd=Math.max(player.fireCd,.12);
+  SFX.pickup();toast('換上「'+WEAPONS[player.weapon].name+'」');
+  updateHUD();return true;
+}
+function meleeSwing(ang){
+  player.fireCd=.38;player.meleeT=.22;player.meleeAng=ang;
+  player.face=Math.cos(ang)>=0?1:-1;
+  beep(700,180,.16,'sine',.09);shake=Math.max(shake,3);
+  let hitAny=false;
+  for(const e of [...enemies]){
+    const d=dist(player,e);
+    let da=Math.atan2(e.y-player.y,e.x-player.x)-ang;
+    while(da>Math.PI)da-=TAU;while(da<-Math.PI)da+=TAU;
+    if(d<e.r+78&&Math.abs(da)<1.15){
+      hitAny=true;
+      damageFoe(e,3,ang);
+      if(e.type!=='boss'){e.x+=Math.cos(ang)*34;e.y+=Math.sin(ang)*34}
+    }
+  }
+  burst(player.x+Math.cos(ang)*44,player.y+Math.sin(ang)*44,'#ffd97a',hitAny?12:6,170);
+}
 function tryShoot(dt){
   player.fireCd-=dt;
   const firing=atkHeld||mouse.down;
   if(!firing||player.fireCd>0)return;
   const w=WEAPONS[player.weapon];
+  const ang=player.aim;
+  // 貼身：自動改提燈揮擊，不耗能
+  if(player.target&&dist(player,player.target)<player.target.r+player.r+24){
+    meleeSwing(ang);return;
+  }
   if(player.energy<w.cost){
-    if(!player._noEnergy||timeNow-player._noEnergy>1.2){
-      player._noEnergy=timeNow;toast('能量不足，撿藍晶回復');beep(200,140,.12,'square',.06);}
-    player.fireCd=.18;return;
+    const pi=player.weapons.indexOf('pistol');
+    if(pi>=0&&pi!==player.wi){
+      player.wi=pi;player.weapon='pistol';player.fireCd=.15;
+      toast('能量不足，已切換星火手銃（不耗能）');beep(520,760,.14,'sine',.08);
+      updateHUD();
+    }else if(!player._noEnergy||timeNow-player._noEnergy>1.2){
+      player._noEnergy=timeNow;toast('能量不足，撿藍晶回復');beep(200,140,.12,'square',.06);
+      player.fireCd=.18;
+    }else player.fireCd=.18;
+    return;
   }
-  // 瞄準：觸控攻擊自動瞄準最近敵人；滑鼠用滑鼠位置
-  let ang=player.aim;
-  if(atkHeld&&!mouse.down){
-    const t=nearestFoe(1200);
-    if(t)ang=Math.atan2(t.y-player.y,t.x-player.x);
-  }else if(mouse.down){
-    ang=Math.atan2(mouse.y-player.y,mouse.x-player.x);
-  }
-  player.aim=ang;player.face=Math.cos(ang)>=0?1:-1;
   player.energy-=w.cost;player.fireCd=w.rate;
   player.recoil=w.kick;player.muzzle=.06;shake=Math.max(shake,w.kick*.55);
   SFX[w.sfx]();
@@ -600,12 +665,28 @@ function nearPickup(){
 }
 function doPickup(){
   const p=nearPickup();if(!p)return;
-  const old=player.weapon;
-  player.weapon=p.weapon;
-  SFX.pickup();toast('換上「'+WEAPONS[p.weapon].name+'」');
-  burst(p.x,p.y,'#ffe9a8',16,160);
-  if(p.chest){p.opened=true;pickups.push({x:p.x,y:p.y+56,weapon:old,bob:0})}
-  else p.weapon=old; // 舊武器留在地上
+  const got=p.weapon;
+  if(player.weapons.includes(got)){
+    const i=player.weapons.indexOf(got);
+    if(i!==player.wi){player.wi=i;player.weapon=got;updateHUD()}
+    toast('已持有「'+WEAPONS[got].name+'」，已切換');SFX.pickup();return;
+  }
+  const empty=player.weapons.indexOf(null);
+  SFX.pickup();burst(p.x,p.y,'#ffe9a8',16,160);
+  if(empty>=0){
+    player.weapons[empty]=got;player.wi=empty;player.weapon=got;
+    toast('撿到「'+WEAPONS[got].name+'」，切換鈕可換回另一把');
+    if(p.chest)p.opened=true;else pickups=pickups.filter(q=>q!==p);
+  }else{
+    const old=player.weapon;
+    player.weapons[player.wi]=got;player.weapon=got;
+    toast('換上「'+WEAPONS[got].name+'」，放下「'+WEAPONS[old].name+'」');
+    if(p.chest){p.opened=true;pickups.push({x:p.x,y:p.y+56,weapon:old,bob:0})}
+    else p.weapon=old;
+  }
+  if(p.chest){ // 寶箱附能量藥水
+    drops.push({x:p.x+44,y:p.y+30,kind:'potion',bob:0,vx:0,vy:0});
+  }
   updateHUD();
 }
 function updatePlayer(dt){
@@ -616,8 +697,8 @@ function updatePlayer(dt){
     const m=Math.hypot(dx,dy);if(m>0){dx/=m;dy/=m}
   }
   player.moving=Math.hypot(dx,dy)>.12;
-  if(player.moving){player.walkT+=dt*11;player.face=dx>0.1?1:dx<-0.1?-1:player.face;
-    if(!atkHeld&&!mouse.down)player.aim=Math.atan2(dy,dx);}
+  if(player.moving){player.walkT+=dt*11;
+    const mm=Math.hypot(dx,dy);player.moveDx=dx/mm;player.moveDy=dy/mm;}
   const speed=238;
   if(player.dashT>0){
     player.dashT-=dt;
@@ -637,6 +718,12 @@ function updatePlayer(dt){
     if(d<player.r&&d>0){player.x=nx+(player.x-nx)/d*player.r;player.y=ny+(player.y-ny)/d*player.r}
     else if(d===0)player.y=o[1]-player.r;
   }
+  player.meleeT=Math.max(0,player.meleeT-dt);
+  if(player.shield<player.maxShield&&timeNow-player.lastHurtT>4){
+    player.shieldRegenT+=dt;
+    if(player.shieldRegenT>=.7){player.shieldRegenT=0;player.shield++;
+      floatText(player.x,player.y-40,'護盾回復','#9ff5e4');updateHUD();}
+  }
   player.invuln=Math.max(0,player.invuln-dt);
   player.skillCd=Math.max(0,player.skillCd-dt);
   player.recoil=Math.max(0,player.recoil-dt*46);
@@ -648,19 +735,22 @@ function updatePlayer(dt){
   // 撿取鈕顯示
   const p=nearPickup();
   const btn=$('btnPick');
-  if(p){btn.textContent='撿 '+WEAPONS[p.weapon].name;btn.classList.add('on')}
+  if(p){btn.textContent='撿 '+WEAPONS[p.weapon].name+'（'+costText(WEAPONS[p.weapon])+'）';btn.classList.add('on')}
   else btn.classList.remove('on');
   // 掉落物
   for(const d of drops){
     d.bob+=dt*4;
     const dd=dist(player,d);
-    if(dd<120){d.x+=(player.x-d.x)*dt*7;d.y+=(player.y-d.y)*dt*7}
-    if(dd<30&&!d.got){
+    if(dd<190){const pull=dt*(5+(190-dd)/190*11);
+      d.x+=(player.x-d.x)*pull;d.y+=(player.y-d.y)*pull}
+    if(dd<34&&!d.got){
       d.got=true;
       if(d.kind==='heart'){player.hp=clamp(player.hp+1,0,player.maxHp);SFX.heart();
         floatText(player.x,player.y-34,'+1 生命','#ff8fa0')}
-      else{player.energy=clamp(player.energy+14,0,player.maxEnergy);SFX.crystal();
-        floatText(player.x,player.y-34,'+能量','#8fe3ff')}
+      else if(d.kind==='potion'){player.energy=clamp(player.energy+40,0,player.maxEnergy);SFX.pickup();
+        floatText(player.x,player.y-34,'+40 能量','#8fe3ff')}
+      else{player.energy=clamp(player.energy+12,0,player.maxEnergy);SFX.crystal();
+        floatText(player.x,player.y-34,'+12 能量','#8fe3ff')}
       updateHUD();
     }
   }
@@ -701,7 +791,15 @@ function update(dt){
   }
   warnings=warnings.filter(w=>!w.done);
   updatePlayer(dt);
+  updateAim();
   tryShoot(dt);
+  if(!roomRewardGiven&&roomIdx>=1&&roomIdx<=3&&doorOpen()){
+    roomRewardGiven=true;
+    drops.push({x:W/2,y:H/2,kind:'potion',bob:0,vx:0,vy:0});
+    drops.push({x:W/2-46,y:H/2+30,kind:'crystal',bob:0,vx:0,vy:0});
+    drops.push({x:W/2+46,y:H/2+30,kind:'crystal',bob:0,vx:0,vy:0});
+    toast('清房獎勵：能量藥水出現了');
+  }
   updateFoes(dt);
   updateBullets(dt);
   for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.9;p.vy*=.9;p.t-=dt}
@@ -774,7 +872,7 @@ function drawRoom(){
   if(roomIdx===0){
     ctx.fillStyle='rgba(219,231,255,.85)';ctx.font='700 19px sans-serif';ctx.textAlign='center';
     ctx.fillText('往右走，清完房間門就會打開',W/2,120);
-    ctx.fillText('地上有「散星霰彈」，靠近換換看',560,H/2+86);
+    ctx.fillText('地上有「散星霰彈」，撿起來可切換回手銃',560,H/2+86);
   }
 }
 function drawWeaponShape(id,x,y,ang,scale){
@@ -813,7 +911,7 @@ function drawPickup(p){
   const near=nearPickup()===p;
   ctx.font='800 17px sans-serif';ctx.textAlign='center';
   ctx.fillStyle='rgba(6,13,42,.75)';
-  const label=WEAPONS[p.weapon].name+(near?(document.body.classList.contains('touch')?'　點撿取':'　按 E 撿'):'');
+  const label=WEAPONS[p.weapon].name+'（'+costText(WEAPONS[p.weapon])+'）'+(near?(document.body.classList.contains('touch')?'　點撿取':'　按 E 撿'):'');
   const tw=ctx.measureText(label).width+22;
   ctx.beginPath();ctx.roundRect(p.x-tw/2,p.y-58+bobY,tw,27,99);ctx.fill();
   ctx.fillStyle=near?'#ffe9a8':'#dbe7ff';
@@ -868,6 +966,16 @@ function drawPlayer(){
   ctx.fillStyle='#ffcf6e';ctx.fillRect(lx-6,ly-8,12,15);
   ctx.fillStyle='#fff3c4';ctx.fillRect(lx-3,ly-4,6,8);
   ctx.fillStyle='#8a5a1d';ctx.fillRect(lx-7,ly+7,14,4);
+  // 近戰揮擊弧形特效
+  if(p.meleeT>0){
+    const k=1-p.meleeT/.22;
+    ctx.save();ctx.globalAlpha=.85*(1-k*.5);
+    ctx.strokeStyle='#ffd97a';ctx.lineWidth=13;ctx.lineCap='round';
+    ctx.beginPath();ctx.arc(p.x,p.y,62,p.meleeAng-1.1+k*1.5,p.meleeAng-.1+k*1.5);ctx.stroke();
+    ctx.strokeStyle='#fff3c4';ctx.lineWidth=5;
+    ctx.beginPath();ctx.arc(p.x,p.y,62,p.meleeAng-1.0+k*1.5,p.meleeAng-.2+k*1.5);ctx.stroke();
+    ctx.restore();
+  }
   // 武器（朝瞄準方向，含後座）
   const wx=p.x+Math.cos(p.aim)*(20-p.recoil),wy=p.y+6+Math.sin(p.aim)*(20-p.recoil)-bob*.5;
   drawWeaponShape(p.weapon,wx,wy,p.aim,1);
@@ -884,8 +992,19 @@ function draw(){
   drawRoom();
   for(const p of pickups)drawPickup(p);
   for(const d of drops){
-    const spr=d.kind==='heart'?SPR.heart:SPR.crystal;
-    ctx.drawImage(spr,d.x-spr.width/2,d.y-spr.height/2+Math.sin(d.bob)*3);
+    if(d.kind==='potion'){
+      const by=Math.sin(d.bob)*3;
+      ctx.fillStyle='rgba(63,169,255,.25)';
+      ctx.beginPath();ctx.ellipse(d.x,d.y+16,26,9,0,0,TAU);ctx.fill();
+      ctx.fillStyle='#2b6fd8';ctx.beginPath();ctx.roundRect(d.x-11,d.y-12+by,22,28,7);ctx.fill();
+      ctx.fillStyle='#8fe3ff';ctx.beginPath();ctx.roundRect(d.x-11,d.y-2+by,22,18,7);ctx.fill();
+      ctx.fillStyle='#f2c14e';ctx.fillRect(d.x-5,d.y-19+by,10,8);
+      ctx.font='800 14px sans-serif';ctx.textAlign='center';ctx.fillStyle='#cfeeff';
+      ctx.fillText('能量藥水',d.x,d.y-28+by);
+    }else{
+      const spr=d.kind==='heart'?SPR.heart:SPR.crystal;
+      ctx.drawImage(spr,d.x-spr.width/2,d.y-spr.height/2+Math.sin(d.bob)*3);
+    }
   }
   // 生成預警
   for(const wn of warnings){
@@ -896,6 +1015,15 @@ function draw(){
     ctx.beginPath();ctx.arc(wn.x,wn.y,34,0,TAU);ctx.fill();
     ctx.fillStyle='#e6d4ff';ctx.font='900 30px sans-serif';ctx.textAlign='center';
     ctx.fillText('！',wn.x,wn.y+11);
+  }
+  // 自動瞄準鎖定紅圈（被鎖定的敵人腳下）
+  if(player.target&&state==='play'){
+    const t=player.target,pulse=1+Math.sin(timeNow*8)*.08;
+    ctx.strokeStyle='rgba(255,60,60,.95)';ctx.lineWidth=4;
+    ctx.beginPath();ctx.ellipse(t.x,t.y+t.r*.95,(t.r+9)*pulse,(t.r+9)*.38*pulse,0,0,TAU);ctx.stroke();
+    ctx.fillStyle='#ff3c3c';
+    ctx.beginPath();ctx.moveTo(t.x-8,t.y-t.r-26);ctx.lineTo(t.x+8,t.y-t.r-26);
+    ctx.lineTo(t.x,t.y-t.r-14);ctx.fill();
   }
   const sorted=[...enemies].sort((a,b)=>a.y-b.y);
   for(const e of sorted)if(e.y<=player.y+10)drawFoe(e);
@@ -935,8 +1063,18 @@ function updateHUD(){
   for(let i=0;i<player.maxHp;i++)
     hearts+='<span class="'+(i<player.hp?'':'lost')+'">❤️</span>';
   $('hearts').innerHTML=hearts;
+  $('shieldFill').style.width=clamp(player.shield/player.maxShield*100,0,100)+'%';
+  $('shieldNum').textContent=Math.ceil(player.shield);
   $('energyFill').style.width=clamp(player.energy/player.maxEnergy*100,0,100)+'%';
-  $('weaponName').textContent=WEAPONS[player.weapon].name;
+  $('energyNum').textContent=Math.floor(player.energy);
+  const cw=WEAPONS[player.weapon];
+  $('weaponName').textContent=cw.name+' · '+costText(cw);
+  const other=player.weapons[1-player.wi];
+  $('swapTag').classList.toggle('on',!!other);
+  if(other)$('swapName').textContent=WEAPONS[other].name;
+  const bs=$('btnSwap');
+  bs.classList.toggle('on',!!other);
+  if(other)bs.textContent='⇄ '+WEAPONS[other].name;
   let prog='<span>'+ROOM_NAMES[roomIdx]+' '+(roomIdx+1)+'/5</span>';
   for(let i=0;i<5;i++)
     prog+='<span class="dot '+(i<roomIdx?'done':i===roomIdx?'now':'')+'"></span>';
@@ -975,6 +1113,7 @@ addEventListener('keydown',e=>{
   if(k==='escape'||k==='p'){if(state==='play')setPause(true);else if(state==='pause')setPause(false)}
   if(k===' '||k==='shift')trySkill();
   if(k==='e')doPickup();
+  if(k==='q')swapWeapon();
   if(k==='m')toggleMute();
 });
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
@@ -991,6 +1130,7 @@ cv.addEventListener('mousedown',e=>{
 });
 addEventListener('mouseup',()=>mouse.down=false);
 cv.addEventListener('contextmenu',e=>e.preventDefault());
+addEventListener('wheel',e=>{if(state==='play')swapWeapon()},{passive:true});
 /* 固定搖桿：只有按在底座周圍才抓得住，摸中間不動 */
 const joy=$('joy'),knob=$('joyKnob');
 let joyPointer=null;
@@ -1033,11 +1173,13 @@ function bindHold(id,on,off){
 bindHold('btnAtk',()=>atkHeld=true,()=>atkHeld=false);
 bindHold('btnSkill',()=>trySkill());
 bindHold('btnPick',()=>doPickup());
+bindHold('btnSwap',()=>swapWeapon());
 function toggleMute(){
   muted=!muted;$('btnMute').textContent=muted?'🔇':'🔊';
 }
 $('btnMute').addEventListener('click',()=>{audio();toggleMute()});
 $('btnPause').addEventListener('click',()=>setPause(true));
+$('swapTag').addEventListener('click',()=>swapWeapon());
 $('btnStart').addEventListener('click',()=>{audio();startGame()});
 $('btnResume').addEventListener('click',()=>setPause(false));
 $('btnRestart').addEventListener('click',()=>{audio();startGame()});
@@ -1068,7 +1210,8 @@ requestAnimationFrame(loop);
 window.__game={get state(){return state},get player(){return player},
   get enemies(){return enemies},get roomIdx(){return roomIdx},
   get warnings(){return warnings},get pickups(){return pickups},
-  start:startGame,enterRoom,damageFoe,trySkill,doPickup,setPause,
+  get drops(){return drops},get bullets(){return bullets},
+  start:startGame,enterRoom,damageFoe,trySkill,doPickup,setPause,swapWeapon,hurtPlayer,spawnFoe,
   setJoy:v=>joyVec=v,setAtk:v=>atkHeld=v};
 </script>
 </body>
