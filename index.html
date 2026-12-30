@@ -17,7 +17,7 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#060d2a;
   font-family:"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;color:#eef2ff;
-  user-select:none;-webkit-user-select:none;touch-action:none}
+  user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none;overscroll-behavior:none}
 :root{--sa-top:env(safe-area-inset-top,0px);--sa-right:env(safe-area-inset-right,0px);
   --sa-bottom:env(safe-area-inset-bottom,0px);--sa-left:env(safe-area-inset-left,0px)}
 /* 強制橫式：直式開啟時整個舞台旋轉 90 度，安全區軸向跟著交換
@@ -28,10 +28,9 @@ body.rotated{--sa-top:env(safe-area-inset-right,0px);--sa-right:env(safe-area-in
   background:radial-gradient(120% 120% at 50% 30%,#16266e 0%,#0d1a45 55%,#060d2a 100%)}
 #wrap{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
 body.rotated #wrap{transform:translate(-50%,-50%) rotate(90deg)}
-canvas#cv{display:block;image-rendering:pixelated;border-radius:10px;
-  box-shadow:0 18px 60px rgba(0,0,0,.55),0 0 0 3px rgba(120,150,255,.18)}
+canvas#cv{display:block;image-rendering:pixelated;width:100%;height:100%}
 /* ---------- HUD ---------- */
-#hud{position:absolute;inset:0;pointer-events:none;display:none}
+#hud{position:absolute;inset:0;pointer-events:none;display:none;z-index:3}
 #hud.on{display:block}
 #topLeft{position:absolute;top:2.2%;left:2.4%;display:flex;flex-direction:column;gap:5px}
 #hearts{font-size:clamp(17px,3.4vmin,26px);letter-spacing:2px;text-shadow:0 2px 6px rgba(0,0,0,.7);line-height:1}
@@ -75,26 +74,32 @@ canvas#cv{display:block;image-rendering:pixelated;border-radius:10px;
   padding:7px 20px;font-size:clamp(14px,2.8vmin,19px);opacity:0;transition:all .25s;white-space:nowrap}
 #toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
 /* ---------- 觸控控制 ---------- */
-#touchUI{position:absolute;inset:0;pointer-events:none;display:none}
+#touchUI{position:absolute;inset:0;pointer-events:none;display:none;z-index:2}
 body.touch #touchUI.on{display:block}
-#joyZone{position:absolute;left:0;bottom:0;width:45%;height:65%;pointer-events:auto;touch-action:none}
-#joy{position:absolute;left:17%;top:76%;width:112px;height:112px;border-radius:50%;
-  transform:translate(-50%,-50%);opacity:.32;pointer-events:none;
-  background:rgba(16,30,80,.35);box-shadow:inset 0 0 0 3px rgba(180,205,255,.55)}
-#joy.active{opacity:1;background:rgba(16,30,80,.5)}
-#joyKnob{position:absolute;left:50%;top:50%;width:50px;height:50px;border-radius:50%;
-  background:radial-gradient(circle at 38% 32%,#e6efff,#6f93e8 72%);
-  transform:translate(-50%,-50%);box-shadow:0 4px 14px rgba(0,0,0,.5)}
+#joyZone{position:absolute;left:0;bottom:0;width:52%;height:75%;pointer-events:auto;touch-action:none}
+/* 半透明霧面搖桿：透出背景，不擋畫面；待機只是淡淡小提示圈 */
+#joy{position:absolute;left:13%;top:81%;width:54px;height:54px;border-radius:50%;
+  transform:translate(-50%,-50%);opacity:.35;pointer-events:none;will-change:left,top;
+  background:rgba(200,218,255,.07);
+  box-shadow:inset 0 0 0 1.5px rgba(210,226,255,.28)}
+#joy.active{width:120px;height:120px;opacity:1;
+  background:rgba(190,210,255,.11);
+  box-shadow:inset 0 0 0 1.5px rgba(220,234,255,.5)}
+#joyKnob{position:absolute;left:50%;top:50%;width:24px;height:24px;border-radius:50%;
+  background:rgba(226,238,255,.38);
+  box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.45);
+  transform:translate(-50%,-50%);will-change:transform}
+#joy.active #joyKnob{width:54px;height:54px;background:rgba(226,238,255,.40)}
 .actBtn{position:absolute;border-radius:50%;border:none;pointer-events:auto;cursor:pointer;
   color:#fff;font-weight:900;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
-  background:rgba(8,16,48,.58);box-shadow:inset 0 0 0 3px rgba(255,255,255,.45),0 6px 18px rgba(0,0,0,.4);
+  background:rgba(8,16,48,.45);box-shadow:inset 0 0 0 2.5px rgba(255,255,255,.4);
   touch-action:none;-webkit-tap-highlight-color:transparent}
 .actBtn svg{width:44%;height:44%;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
 .actBtn .lbl{font-size:13px;line-height:1.1;pointer-events:none;text-shadow:0 1px 4px rgba(0,0,0,.8)}
 .actBtn.pressed{transform:scale(.9);filter:brightness(1.45)}
 #btnAtk{right:max(18px,var(--sa-right));bottom:max(16px,var(--sa-bottom));
   width:clamp(92px,25vmin,104px);height:clamp(92px,25vmin,104px);
-  box-shadow:inset 0 0 0 3px rgba(255,205,120,.8),0 6px 18px rgba(0,0,0,.4)}
+  box-shadow:inset 0 0 0 3px rgba(255,205,120,.75)}
 #btnAtk svg{stroke:#ffd97a}
 #btnSkill{right:calc(max(18px,var(--sa-right)) + 112px);
   bottom:calc(max(16px,var(--sa-bottom)) + 68px);
@@ -184,7 +189,7 @@ body.rotated h2.screenTitle{font-size:28px}
 <script>
 /* 自動更新：比對 version.txt（不吃快取），有新版就帶版號參數重新載入；
    已帶該版號參數就不再跳，避免無限重整。之後每批版號三處同步：此處 CUR、開始畫面小字、version.txt */
-(function(){var CUR='v2026.12.30e';try{
+(function(){var CUR='v2026.12.30f';try{
   fetch('version.txt?t='+Date.now(),{cache:'no-store'})
     .then(function(r){return r.ok?r.text():null})
     .then(function(t){if(!t)return;var v=t.trim();if(!v||v===CUR)return;
@@ -238,7 +243,7 @@ body.rotated h2.screenTitle{font-size:28px}
     <button class="bigBtn" id="btnStart">開始冒險</button>
     <p class="ctrlNote">手機：左下任意位置按住拖動移動、右下按住攻擊（自動瞄準）；直式開啟也會自動轉成橫式畫面<br>電腦：WASD 移動、按住滑鼠攻擊（自動瞄準）、空白鍵閃身、E 撿武器、Q 切換武器</p>
     <p class="iosHint" id="iosHint" hidden>📱 iPhone：點分享 → 加入主畫面，可全螢幕橫式玩</p>
-    <div class="ver">v2026.12.30e</div>
+    <div class="ver">v2026.12.30f</div>
   </div>
 
   <div class="screen" id="scrPause">
@@ -274,7 +279,8 @@ body.rotated h2.screenTitle{font-size:28px}
 "use strict";
 /* ================= 基本 ================= */
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
-const W=960,H=600;
+let W=960;const H=600,WALL=46,DOOR={x:960-WALL,y:H/2-52,w:WALL,h:104};
+let layoutReady=false;
 const $=id=>document.getElementById(id);
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
@@ -283,16 +289,26 @@ const TAU=Math.PI*2;
 /* 強制橫式：視窗直式（高>寬）時舞台旋轉 90 度呈現橫式畫面，
    手機逆時針轉橫後畫面正；橫式時不旋轉。舞台尺寸以交換後的寬高計算。 */
 let rotated=false;
+/* 滿版：邏輯高度固定 600，邏輯寬度依螢幕比例伸縮（手機橫式約 1300），
+   舞台鋪滿整個螢幕、無黑邊 letterbox。房間座標以 960 為基準等比展開。 */
 function fit(){
   const vw=innerWidth,vh=innerHeight;
   rotated=vh>vw;
   document.body.classList.toggle('rotated',rotated);
   const aw=rotated?vh:vw,ah=rotated?vw:vh;
-  const s=Math.min(aw/W,ah/H);
-  const sw=Math.round(W*s),sh=Math.round(H*s);
+  const oldW=W;
+  W=Math.round(clamp(H*aw/Math.max(1,ah),780,1500));
+  DOOR.x=W-WALL;DOOR.y=H/2-52;
   const wrap=$('wrap');
-  wrap.style.width=sw+'px';wrap.style.height=sh+'px';
-  cv.style.width=sw+'px';cv.style.height=sh+'px';
+  wrap.style.width=aw+'px';wrap.style.height=ah+'px';
+  if(cv.width!==W){cv.width=W;cv.height=H}
+  /* 中途改尺寸/轉向：實體 x 等比跟著展開，不跳位 */
+  if(layoutReady&&oldW&&oldW!==W){
+    const r=W/oldW,sc=o=>{if(o)o.x*=r};
+    sc(player);enemies.forEach(sc);bullets.forEach(sc);eBullets.forEach(sc);
+    parts.forEach(sc);floats.forEach(sc);drops.forEach(sc);pickups.forEach(sc);
+    warnings.forEach(sc);roomObs.forEach(o=>{o.x=o.baseX*W/960});
+  }
 }
 /* 螢幕座標 -> 舞台內座標（旋轉時換軸：舞台右=螢幕下、舞台上=螢幕右） */
 function stagePoint(cx,cy){
@@ -474,7 +490,6 @@ const ROOMS=[
    foes:['dasher','dasher','chaser','chaser','spitter','spitter'],floor:'#33264f',rug:'#453263'},
   {obs:[[238,92,50,50,'rock'],[238,458,50,50,'rock']],foes:['boss'],floor:'#2b2145',rug:'#4a2c5e'},
 ];
-const WALL=46,DOOR={x:W-WALL,y:H/2-52,w:WALL,h:104};
 function startGame(){
   player=newPlayer();timeNow=0;shake=0;
   enterRoom(0,true);
@@ -486,17 +501,17 @@ function startGame(){
 }
 function enterRoom(idx,first){
   roomIdx=idx;room=ROOMS[idx];roomRewardGiven=false;
-  roomObs=room.obs.map(o=>({x:o[0],y:o[1],w:o[2],h:o[3],type:o[4]||'rock',hp:o[4]==='crate'?6:Infinity,dead:false,flash:0}));
+  roomObs=room.obs.map(o=>({baseX:o[0],x:o[0]*W/960,y:o[1],w:o[2],h:o[3],type:o[4]||'rock',hp:o[4]==='crate'?6:Infinity,dead:false,flash:0}));
   enemies=[];bullets=[];eBullets=[];parts=[];floats=[];drops=[];pickups=[];warnings=[];
   player.x=140;player.y=H/2;player.invuln=Math.max(player.invuln,.6);
-  if(idx===0)pickups.push({x:560,y:H/2,weapon:'shotgun',bob:0});
+  if(idx===0)pickups.push({x:W*.58,y:H/2,weapon:'shotgun',bob:0});
   room.foes.forEach((type,i)=>{
     let x,y,tries=0;
-    do{x=rand(430,W-150);y=rand(120,H-120);tries++}
+    do{x=rand(W*.45,W-150);y=rand(120,H-120);tries++}
     while(tries<40&&(Math.hypot(x-player.x,y-player.y)<300||hitObs(x,y,34)));
     warnings.push({x,y,type,t:.95+i*.28});
   });
-  if(room.chest)pickups.push({x:480,y:150,weapon:room.chest,chest:true,bob:0,opened:false});
+  if(room.chest)pickups.push({x:W/2,y:150,weapon:room.chest,chest:true,bob:0,opened:false});
   updateHUD();
   if(idx===4){SFX.boss();toast('霧團君主出現了！')}
   else if(!first)toast(ROOM_NAMES[idx]+'　'+(idx+1)+' / 5');
@@ -980,9 +995,9 @@ function drawRoom(){
   for(let y=WALL;y<H-WALL;y+=52){ctx.beginPath();ctx.moveTo(WALL,y);ctx.lineTo(W-WALL,y);ctx.stroke()}
   // 中央地毯
   ctx.fillStyle=room.rug;
-  ctx.beginPath();ctx.roundRect(W/2-230,H/2-140,460,280,26);ctx.fill();
+  const rw=Math.min(680,W*.52);ctx.beginPath();ctx.roundRect(W/2-rw/2,H/2-140,rw,280,26);ctx.fill();
   ctx.strokeStyle='rgba(242,193,78,.35)';ctx.lineWidth=3;
-  ctx.beginPath();ctx.roundRect(W/2-214,H/2-124,428,248,20);ctx.stroke();
+  ctx.beginPath();ctx.roundRect(W/2-rw/2+16,H/2-124,rw-32,248,20);ctx.stroke();
   // 牆
   ctx.fillStyle='#141d42';
   ctx.fillRect(0,0,W,WALL);ctx.fillRect(0,H-WALL,W,WALL);
@@ -1045,7 +1060,7 @@ function drawRoom(){
   if(roomIdx===0){
     ctx.fillStyle='rgba(219,231,255,.85)';ctx.font='700 19px sans-serif';ctx.textAlign='center';
     ctx.fillText('往右走，清完房間門就會打開',W/2,120);
-    ctx.fillText('地上有「散星霰彈」，撿起來可切換回手銃',560,H/2+86);
+    ctx.fillText('地上有「散星霰彈」，撿起來可切換回手銃',W*.58,H/2+86);
   }
 }
 function drawWeaponShape(id,x,y,ang,scale){
@@ -1304,47 +1319,59 @@ cv.addEventListener('mousedown',e=>{
 addEventListener('mouseup',()=>mouse.down=false);
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('wheel',e=>{if(state==='play')swapWeapon()},{passive:true});
-/* 落點搖桿（照元氣騎士）：左下區任意落點，底座出現在拇指下且不跟隨；
-   短行程全速、方向為主、即時反應。摸中間與右半邊不動。 */
+/* 浮動搖桿（照專業手遊教學）：左區任意落點生成、待機很淡；
+   底座半徑約60、頭約27、死區約12%半徑、超出半徑 clamp；
+   follow-mode：拇指拖超出底座半徑時底座跟著滑移，反向拖立刻反應，
+   不用先拖回一整段死距離（卡卡感真因之一）。摸中間與右半邊不動。 */
 const joy=$('joy'),knob=$('joyKnob'),joyZone=$('joyZone');
-let joyPointer=null,joyOX=0,joyOY=0;
-const JOY_FULL=34,JOY_DEAD=4;
-function joyPlace(cx,cy){
-  const p=stagePoint(cx,cy);
-  joy.style.left=p.x+'px';joy.style.top=p.y+'px';
-}
+let joyPointer=null,joyOX=0,joyOY=0; /* 底座原點（舞台座標） */
+const JOY_R=60,JOY_DEAD=7,JOY_KNOB_MAX=34;
+function joyPlaceStage(x,y){joy.style.left=x+'px';joy.style.top=y+'px'}
 function joyIdle(){
   joy.classList.remove('active');
-  joy.style.left='17%';joy.style.top='76%';
+  joy.style.left='13%';joy.style.top='81%';
   knob.style.transform='translate(-50%,-50%)';
 }
 function joySet(e){
-  const d=stageDelta(e.clientX-joyOX,e.clientY-joyOY);
-  let dx=d.x,dy=d.y;
-  const m=Math.hypot(dx,dy);
-  const kx=m>40?dx/m*40:dx,ky=m>40?dy/m*40:dy;
+  const p=stagePoint(e.clientX,e.clientY);
+  let dx=p.x-joyOX,dy=p.y-joyOY;
+  let m=Math.hypot(dx,dy);
+  if(m>JOY_R){ /* follow-mode：底座滑移到拇指後方半徑處 */
+    joyOX=p.x-dx/m*JOY_R;joyOY=p.y-dy/m*JOY_R;
+    joyPlaceStage(joyOX,joyOY);
+    dx=p.x-joyOX;dy=p.y-joyOY;m=JOY_R;
+  }
+  const kx=m>JOY_KNOB_MAX?dx/m*JOY_KNOB_MAX:dx,
+        ky=m>JOY_KNOB_MAX?dy/m*JOY_KNOB_MAX:dy;
   knob.style.transform='translate(calc(-50% + '+kx+'px),calc(-50% + '+ky+'px))';
   if(m<JOY_DEAD)joyVec={x:0,y:0};
-  else{
-    /* 拖一點就接近全速：4px 死區後快速拉滿，34px 全速，不做慢吞吞類比 */
-    const mag=clamp(.72+.28*((m-JOY_DEAD)/(JOY_FULL-JOY_DEAD)),0,1);
+  else{ /* 輕推就接近全速，曲線溫和 */
+    const mag=clamp(.68+.32*((m-JOY_DEAD)/(JOY_R-JOY_DEAD)),0,1);
     joyVec={x:dx/m*mag,y:dy/m*mag};
   }
 }
 joyZone.addEventListener('pointerdown',e=>{
   if(joyPointer!==null||state!=='play')return;
-  audio();joyPointer=e.pointerId;joyOX=e.clientX;joyOY=e.clientY;
+  e.preventDefault();audio();joyPointer=e.pointerId;
+  const p=stagePoint(e.clientX,e.clientY);joyOX=p.x;joyOY=p.y;
   try{joyZone.setPointerCapture(e.pointerId)}catch(_){}
-  joyPlace(e.clientX,e.clientY);joy.classList.add('active');joySet(e);e.preventDefault();
-});
-joyZone.addEventListener('pointermove',e=>{if(e.pointerId===joyPointer)joySet(e)});
+  joyPlaceStage(joyOX,joyOY);joy.classList.add('active');joySet(e);
+},{passive:false});
+let joyMovePending=null,joyRaf=0;
+joyZone.addEventListener('pointermove',e=>{
+  if(e.pointerId!==joyPointer)return;
+  e.preventDefault();
+  joyMovePending={clientX:e.clientX,clientY:e.clientY};
+  if(!joyRaf)joyRaf=requestAnimationFrame(()=>{joyRaf=0;
+    if(joyMovePending&&joyPointer!==null)joySet(joyMovePending);joyMovePending=null});
+},{passive:false});
 function joyEnd(e){
   if(e.pointerId!==joyPointer)return;
-  joyPointer=null;joyVec={x:0,y:0};joyIdle();
+  joyPointer=null;joyVec={x:0,y:0};joyMovePending=null;joyIdle();
 }
 joyZone.addEventListener('pointerup',joyEnd);
 joyZone.addEventListener('pointercancel',joyEnd);
-function joyRelease(){joyPointer=null;joyVec={x:0,y:0};joyIdle()}
+function joyRelease(){joyPointer=null;joyVec={x:0,y:0};joyMovePending=null;joyIdle()}
 /* 轉向/改尺寸：釋放搖桿與攻擊，避免卡住；稍後再 fit 一次等 iOS 尺寸穩定 */
 function onOrient(){joyRelease();atkHeld=false;
   document.querySelectorAll('.actBtn.pressed').forEach(b=>b.classList.remove('pressed'));
@@ -1415,6 +1442,7 @@ function loop(now){
   }
   if(room)draw();
 }
+layoutReady=true;fit();
 goHome();
 requestAnimationFrame(loop);
 /* 測試掛鉤（玩家看不到） */
