@@ -189,7 +189,7 @@ body.rotated h2.screenTitle{font-size:28px}
 <script>
 /* 自動更新：比對 version.txt（不吃快取），有新版就帶版號參數重新載入；
    已帶該版號參數就不再跳，避免無限重整。之後每批版號三處同步：此處 CUR、開始畫面小字、version.txt */
-(function(){var CUR='v2026.12.30i';try{
+(function(){var CUR='v2026.12.30j';try{
   fetch('version.txt?t='+Date.now(),{cache:'no-store'})
     .then(function(r){return r.ok?r.text():null})
     .then(function(t){if(!t)return;var v=t.trim();if(!v||v===CUR)return;
@@ -236,14 +236,14 @@ body.rotated h2.screenTitle{font-size:28px}
       <div class="card"><div class="big">🏮</div><h3>移動＋攻擊</h3>
         <p>按住攻擊就自動瞄準最近的敵人（腳下紅圈），不用自己瞄；貼太近會自動揮擊</p></div>
       <div class="card"><div class="big">✦</div><h3>撿武器換武器</h3>
-        <p>可同時帶兩把武器隨時切換；初始星火手銃不耗能量，永遠能打</p></div>
-      <div class="card"><div class="big">👑</div><h3>打倒霧團君主</h3>
-        <p>穿過 3 間戰鬥房，最後一間有大 Boss 等你</p></div>
+        <p>可同時帶兩把隨時切換：手銃不耗能、霰彈、法杖、月紋長劍、連星弩</p></div>
+      <div class="card"><div class="big">👑</div><h3>兩層地牢</h3>
+        <p>打倒霧團君主後走樓梯下第二層，餘燼地牢裡有燼心守衛等你</p></div>
     </div>
     <button class="bigBtn" id="btnStart">開始冒險</button>
     <p class="ctrlNote">手機：左下任意位置按住拖動移動、右下按住攻擊（自動瞄準）；直式開啟也會自動轉成橫式畫面<br>電腦：WASD 移動、按住滑鼠攻擊（自動瞄準）、空白鍵閃身、E 撿武器、Q 切換武器</p>
     <p class="iosHint" id="iosHint" hidden>📱 iPhone：點分享 → 加入主畫面，可全螢幕橫式玩</p>
-    <div class="ver">v2026.12.30i</div>
+    <div class="ver">v2026.12.30j</div>
   </div>
 
   <div class="screen" id="scrPause">
@@ -260,7 +260,9 @@ body.rotated h2.screenTitle{font-size:28px}
       <b>武器</b>　可同時帶兩把，切換鈕／Q／滾輪換手；撿第三把才會放下手上這把。初始星火手銃不耗能量<br>
       <b>能量</b>　霰彈與法杖耗能量，打倒敵人掉藍晶（靠近自動飛過來）、清房有能量藥水；能量不足會自動切回手銃<br>
       <b>護盾</b>　護盾先擋傷害，5 秒沒受傷後每秒回復 1 點；愛心回血<br>
-      <b>房間</b>　清完一間房門才開，走進門進下一間，最後打 Boss<br>
+      <b>房間</b>　清完一間房門才開；共兩層各 5 房，打倒霧團君主走樓梯下第二層（回復生命與能量），最後打燼心守衛<br>
+      <b>新武器</b>　月紋長劍近戰揮弧不耗能、能打掉子彈；連星弩連射快但每發耗能 2<br>
+      <b>新敵人</b>　盾面石傀正面擋子彈，要繞背、用長劍或穿透法杖；裂霧團死了會分裂；燼眼射手紅線預警後快速射擊，快閃開<br>
       <b>掩體</b>　木箱可打壞、有掉落；灰色石塊打不壞，躲在後面可擋子彈
     </div>
   </div>
@@ -307,7 +309,7 @@ function fit(){
     const r=W/oldW,sc=o=>{if(o)o.x*=r};
     sc(player);enemies.forEach(sc);bullets.forEach(sc);eBullets.forEach(sc);
     parts.forEach(sc);floats.forEach(sc);drops.forEach(sc);pickups.forEach(sc);
-    warnings.forEach(sc);roomObs.forEach(o=>{o.x=o.baseX*W/960});
+    warnings.forEach(sc);emberCircles.forEach(sc);if(stairs)stairs.x*=r;roomObs.forEach(o=>{o.x=o.baseX*W/960});
   }
 }
 /* 螢幕座標 -> 舞台內座標（旋轉時換軸：舞台右=螢幕下、舞台上=螢幕右） */
@@ -426,6 +428,63 @@ SPR.boss=sprite([
 "..ppppppppppppppp..",
 "...pp..pp..pp..pp..",
 ],{g:'#f2c14e',p:'#4a2c7a',w:'#fff',e:'#1c0f33',o:'#ffb84d'},5);
+SPR.shield=sprite([
+"...ssssssss...",
+"..ssssssssss..",
+".sswwsssswwss.",
+".sswesssswess.",
+"ssssssssssssss",
+"sssggggggggsss",
+"ssggssssssggss",
+"ssgsgssssgsgss",
+"ssggssssssggss",
+"sssggggggggsss",
+".ssssssssssss.",
+"..ss..ss..ss..",
+],{s:'#6b7590',w:'#fff',e:'#1c2233',g:'#f2c14e'},3);
+SPR.splitter=sprite([
+"....pppppp....",
+"..pppppppppp..",
+".ppwwppppwwpp.",
+".ppweppppwepp.",
+"ppppppkkpppppp",
+"ppppppkkpppppp",
+".pppppkkppppp.",
+"..ppppkkpppp..",
+"...pp.kk.pp...",
+"......kk......",
+],{p:'#7a4ab0',w:'#fff',e:'#241335',k:'#2c1845'},3);
+SPR.sniper=sprite([
+"....rrrrrr....",
+"...rrrrrrrr...",
+"..rrrrrrrrrr..",
+"..rrffffffrr..",
+"..rffeffeffr..",
+"...ffffffff...",
+"..dddddddddd..",
+".dddddddddddd.",
+".dddddddddddd.",
+"..dddddddddd..",
+"..ddd....ddd..",
+"..bb......bb..",
+],{r:'#8e2f26',f:'#ffd9b3',e:'#ff3c3c',d:'#4a2430',b:'#2c1a12'},3);
+SPR.boss2=sprite([
+".h.............h.",
+".hh...........hh.",
+"..hh.rrrrrrr.hh..",
+"...rrrrrrrrrrr...",
+"..rrrrrrrrrrrrr..",
+".rrwwrrrrrrrwwrr.",
+".rrwererrrrwerer.",
+"rrrrrrrrrrrrrrrrr",
+"rrrrrrroooorrrrrr",
+"rrrrrroooooorrrrr",
+"rrrrrroowwoorrrrr",
+"rrrrrrroooorrrrrr",
+".rrrrrrrrrrrrrrr.",
+"..rrrrrrrrrrrrr..",
+"...rr..rr..rr....",
+],{h:'#3a2c20',r:'#93392b',w:'#fff',e:'#ffd97a',o:'#ffb84d'},5);
 SPR.chest=sprite([
 ".bbbbbbbbbb.",
 "bbbbbbbbbbbb",
@@ -459,14 +518,17 @@ const WEAPONS={
   pistol:{id:'pistol',name:'星火手銃',rate:.17,dmg:2,cost:0,speed:900,range:820,spread:.04,pellets:1,pierce:0,color:'#ffd97a',sfx:'shoot',kick:2},
   shotgun:{id:'shotgun',name:'散星霰彈',rate:.72,dmg:1,cost:4,speed:780,range:520,spread:.32,pellets:7,pierce:0,color:'#ffb84d',sfx:'shotgun',kick:7},
   staff:{id:'staff',name:'霜紋法杖',rate:.52,dmg:6,cost:6,speed:760,range:980,spread:.012,pellets:1,pierce:99,color:'#8fe3ff',sfx:'staff',kick:3},
+  sword:{id:'sword',name:'月紋長劍',melee:true,rate:.32,dmg:5,cost:0,speed:0,range:195,spread:0,pellets:0,pierce:0,color:'#bfe0ff',sfx:'shoot',kick:0},
+  crossbow:{id:'crossbow',name:'連星弩',rate:.11,dmg:2,cost:2,speed:980,range:900,spread:.03,pellets:1,pierce:0,color:'#c9ffb0',sfx:'shoot',kick:1},
 };
 
 function costText(w){return w.cost===0?'不耗能':'每發耗能 '+w.cost}
 
 /* ================= 狀態 ================= */
-const ROOM_NAMES=['起始房','霧廊','墨池房','星屑房','君主之間'];
+const FLOOR_NAMES=[['起始房','霧廊','墨池房','星屑房','君主之間'],['餘燼入口','熔紋走廊','燼眼迴廊','心火之間','燼心祭壇']];
 let state='start'; // start | play | pause | end
 let player,room,roomObs=[],enemies,bullets,eBullets,parts,floats,drops,pickups,warnings,shake=0,roomIdx=0,timeNow=0,roomRewardGiven=false;
+let floor=1,kills=0,runTime=0,stairs=null,emberCircles=[];
 let keys={},mouse={x:W/2,y:H/2,down:false,seen:false};
 let joyVec={x:0,y:0},atkHeld=false,atkPrev=false;
 let toastTimer=null;
@@ -482,18 +544,32 @@ function newPlayer(){
 }
 /* 房間定義：障礙物 [x,y,w,h,種類]，只放少量掩體（靠邊/對稱兩側，中央與門口淨空）
    crate=木箱可打壞有掉落，rock=石塊不可破壞、擋子彈當掩體 */
-const ROOMS=[
+const ROOMS_F1=[
   {obs:[[748,92,64,64,'crate']],foes:[],floor:'#26315e',rug:'#31407a'},
   {obs:[[372,104,64,64,'rock'],[372,446,64,64,'rock'],[664,104,64,64,'crate']],
    foes:['chaser','chaser','chaser','spitter'],floor:'#2a2a52',rug:'#3a3468'},
   {obs:[[300,446,64,64,'rock'],[664,446,64,64,'rock'],[664,104,64,64,'crate']],
    foes:['chaser','chaser','spitter','spitter','dasher'],floor:'#233a4a',rug:'#2e4d5e',chest:'staff'},
   {obs:[[316,100,64,64,'rock'],[316,450,64,64,'rock'],[648,100,64,64,'crate'],[648,452,64,64,'crate']],
-   foes:['dasher','dasher','chaser','chaser','spitter','spitter'],floor:'#33264f',rug:'#453263'},
+   foes:['dasher','dasher','chaser','chaser','spitter','spitter'],floor:'#33264f',rug:'#453263',chest:'crossbow'},
   {obs:[[238,92,64,64,'rock'],[238,458,64,64,'rock']],foes:['boss'],floor:'#2b2145',rug:'#4a2c5e'},
 ];
+/* 第二層：暗紅餘燼地牢，新怪為主 */
+const EMBER={wall:'#2a1214',trim:'#6e3428'};
+const ROOMS_F2=[
+  {obs:[[372,104,64,64,'rock'],[664,446,64,64,'crate']],
+   foes:['splitter','splitter','chaser','chaser','sniper'],floor:'#3a1d1c',rug:'#54291f',...EMBER},
+  {obs:[[300,446,64,64,'rock'],[664,104,64,64,'rock'],[664,446,64,64,'crate']],
+   foes:['shield','splitter','dasher','dasher','spitter'],floor:'#40201c',rug:'#5e2f22',chest:'sword',...EMBER},
+  {obs:[[316,100,64,64,'crate'],[648,450,64,64,'rock']],
+   foes:['sniper','sniper','shield','chaser','chaser','chaser'],floor:'#361a20',rug:'#4f2430',...EMBER},
+  {obs:[[316,100,64,64,'rock'],[316,450,64,64,'rock'],[648,100,64,64,'crate'],[648,452,64,64,'crate']],
+   foes:['shield','shield','splitter','splitter','dasher','sniper'],floor:'#421e18',rug:'#63301e',chest:'crossbow',...EMBER},
+  {obs:[[238,92,64,64,'rock'],[238,458,64,64,'rock']],foes:['boss2'],floor:'#2e1410',rug:'#5e2418',...EMBER},
+];
+const FLOORS=[ROOMS_F1,ROOMS_F2];
 function startGame(){
-  player=newPlayer();timeNow=0;shake=0;
+  player=newPlayer();timeNow=0;shake=0;floor=1;kills=0;runTime=0;stairs=null;emberCircles=[];
   enterRoom(0,true);
   state='play';
   $('scrStart').classList.remove('on');$('scrPause').classList.remove('on');
@@ -502,23 +578,23 @@ function startGame(){
   toast('清完房間，門就會打開');
 }
 function enterRoom(idx,first){
-  roomIdx=idx;room=ROOMS[idx];roomRewardGiven=false;
+  roomIdx=idx;room=FLOORS[floor-1][idx];roomRewardGiven=false;stairs=null;emberCircles=[];
   roomObs=room.obs.map(o=>({baseX:o[0],x:o[0]*W/960,y:o[1],w:o[2],h:o[3],type:o[4]||'rock',hp:o[4]==='crate'?6:Infinity,dead:false,flash:0}));
   enemies=[];bullets=[];eBullets=[];parts=[];floats=[];drops=[];pickups=[];warnings=[];
   player.x=140;player.y=H/2;player.invuln=Math.max(player.invuln,.6);
-  if(idx===0)pickups.push({x:W*.58,y:H/2,weapon:'shotgun',bob:0});
+  if(floor===1&&idx===0)pickups.push({x:W*.58,y:H/2,weapon:'shotgun',bob:0});
   room.foes.forEach((type,i)=>{
     let x,y,tries=0;
     do{x=rand(W*.45,W-150);y=rand(120,H-120);tries++}
     while(tries<40&&(Math.hypot(x-player.x,y-player.y)<340||hitObs(x,y,48)));
     warnings.push({x,y,type,t:.95+i*.28});
   });
-  if(room.chest)pickups.push({x:W/2,y:150,weapon:room.chest,chest:true,bob:0,opened:false});
+  (Array.isArray(room.chest)?room.chest:[room.chest]).filter(Boolean).forEach(w=>pickups.push({x:W/2,y:150,weapon:w,chest:true,bob:0,opened:false}));
   updateHUD();
-  if(idx===4){SFX.boss();toast('霧團君主出現了！')}
-  else if(!first)toast(ROOM_NAMES[idx]+'　'+(idx+1)+' / 5');
+  if(idx===4){SFX.boss();toast(floor===1?'霧團君主出現了！':'燼心守衛出現了！')}
+  else if(!first)toast('第'+floor+'層・'+FLOOR_NAMES[floor-1][idx]+'　'+(idx+1)+' / 5');
 }
-function doorOpen(){return enemies.length===0&&warnings.length===0}
+function doorOpen(){return !stairs&&enemies.length===0&&warnings.length===0}
 function hitObs(x,y,r){return !!obsAt(x,y,r)}
 function obsAt(x,y,r){
   for(const o of roomObs){
@@ -593,11 +669,20 @@ const FOE={
   spitter:{hp:8,r:29,speed:92,dmg:1,spr:'spitter',sc:2.0},
   dasher:{hp:11,r:31,speed:120,dmg:1,spr:'dasher',sc:2.25},
   boss:{hp:230,r:62,speed:82,dmg:1,spr:'boss',sc:1.9},
+  shield:{hp:32,r:34,speed:64,dmg:1,spr:'shield',sc:1.7},
+  splitter:{hp:14,r:32,speed:128,dmg:1,spr:'splitter',sc:2.0},
+  mini:{hp:4,r:20,speed:190,dmg:1,spr:'chaser',sc:1.35},
+  sniper:{hp:12,r:29,speed:98,dmg:1,spr:'sniper',sc:1.65},
+  boss2:{hp:340,r:62,speed:76,dmg:1,spr:'boss2',sc:1.9},
 };
 function spawnFoe(type,x,y){
   const b=FOE[type];
-  const e={type,x,y,r:b.r,hp:b.hp,maxHp:b.hp,speed:b.speed,flash:0,harmless:.55,
-    t:rand(0,9),shootCd:rand(1.2,2),state:'chase',stateT:0,vx:0,vy:0,touchCd:0,
+  const hpMul=(floor===2&&type!=='boss2')?1.35:1;
+  const e={type,x,y,r:b.r,hp:Math.round(b.hp*hpMul),maxHp:Math.round(b.hp*hpMul),
+    speed:b.speed*(floor===2?1.08:1),flash:0,harmless:.55,
+    t:rand(0,9),shootCd:rand(1.2,2),state:type==='sniper'?'move':'chase',
+    stateT:rand(1.2,2),vx:0,vy:0,touchCd:0,faceAng:Math.atan2(player.y-y,player.x-x),
+    aimAng:0,summonedHalf:false,
     atkCd:rand(2.2,3),summoned66:false,summoned33:false};
   enemies.push(e);burst(x,y,'#8a6fd8',10,120);
   return e;
@@ -626,22 +711,42 @@ function hurtPlayer(dmg,fromX,fromY){
   if(player.hp<=0)endGame(false);
 }
 function killFoe(e){
-  SFX.die();burst(e.x,e.y,e.type==='boss'?'#ffb84d':'#9a7fe0',e.type==='boss'?70:22,e.type==='boss'?320:200);
-  if(e.type==='boss'){endGame(true);return}
+  kills++;
+  const isBoss=e.type==='boss'||e.type==='boss2';
+  SFX.die();burst(e.x,e.y,isBoss?'#ffb84d':'#9a7fe0',isBoss?70:22,isBoss?320:200);
+  if(e.type==='boss'){ /* 第一層 Boss：樓梯出現，走進去下第二層 */
+    stairs={x:W*.6,y:H/2};
+    drops.push({x:e.x-40,y:e.y+50,kind:'potion',bob:0,vx:0,vy:0});
+    drops.push({x:e.x+40,y:e.y+50,kind:'heart',bob:0});
+    SFX.door();toast('霧團君主倒下了！走進樓梯下第二層 ▼');return}
+  if(e.type==='boss2'){endGame(true);return}
+  if(e.type==='splitter'){ /* 裂霧團死亡分裂成兩隻小墨團 */
+    for(const sgn of[-1,1]){const m=spawnFoe('mini',e.x+sgn*26,e.y+rand(-14,14));m.harmless=.35}
+    floatText(e.x,e.y-40,'分裂了！','#d9b8ff');}
   if(Math.random()<.15)drops.push({x:e.x-14,y:e.y,kind:'heart',bob:0});
   drops.push({x:e.x+10,y:e.y,kind:'crystal',bob:0,vx:0,vy:0});
   if(Math.random()<.4)drops.push({x:e.x-6,y:e.y+16,kind:'crystal',bob:0,vx:0,vy:0});
   if(Math.random()<.07){
-    const pool=['pistol','shotgun','staff'].filter(w=>!player.weapons.includes(w));
-    pickups.push({x:e.x+rand(-16,16),y:e.y+rand(-16,16),weapon:pool[Math.floor(Math.random()*pool.length)],bob:0});
+    const pool=['pistol','shotgun','staff','sword','crossbow'].filter(w=>!player.weapons.includes(w));
+    if(pool.length)pickups.push({x:e.x+rand(-16,16),y:e.y+rand(-16,16),weapon:pool[Math.floor(Math.random()*pool.length)],bob:0});
   }
   if(doorOpenSoon()){SFX.door();toast('門打開了，往右走 ➜')}
 }
 function doorOpenSoon(){return enemies.filter(e=>e.hp>0).length<=1&&warnings.length===0}
-function damageFoe(e,dmg,ang){
+function damageFoe(e,dmg,ang,opts){
+  /* 盾面石傀：正面擋子彈（火花提示），繞背、近戰、穿透法杖可破 */
+  if(e.type==='shield'&&!(opts&&opts.melee)&&!(opts&&opts.pierce)){
+    const dot=Math.cos(ang)*Math.cos(e.faceAng)+Math.sin(ang)*Math.sin(e.faceAng);
+    if(dot<-.3){
+      const sx=e.x+Math.cos(e.faceAng)*(e.r+4),sy=e.y+Math.sin(e.faceAng)*(e.r+4);
+      burst(sx,sy,'#ffe9a8',8,180);beep(1100,800,.07,'square',.06);
+      floatText(e.x,e.y-e.r-16,'擋下！繞到背後','#ffe9a8');
+      e.flash=.06;return false;
+    }
+  }
   e.hp-=dmg;e.flash=.12;SFX.hit();
   floatText(e.x+rand(-10,10),e.y-e.r-6,'-'+dmg,'#ffe9a8');
-  if(e.type!=='boss'){e.x+=Math.cos(ang)*7;e.y+=Math.sin(ang)*7}
+  if(e.type!=='boss'&&e.type!=='boss2'){e.x+=Math.cos(ang)*7;e.y+=Math.sin(ang)*7}
   burst(e.x,e.y,'#c9b3ff',4,120);
   if(e.hp<=0&&!e.dead){e.dead=true;killFoe(e)}
 }
@@ -675,8 +780,45 @@ function updateFoes(dt){
         e.x+=e.vx*650*dt;e.y+=e.vy*650*dt;
         if(e.stateT<=0){e.state='chase';e.stateT=rand(.9,1.5)}
       }
+    }else if(e.type==='shield'){
+      let da=Math.atan2(dy,dx)-e.faceAng;
+      while(da>Math.PI)da-=TAU;while(da<-Math.PI)da+=TAU;
+      e.faceAng+=clamp(da,-1.5*dt,1.5*dt);
+      const [sx,sy]=steerDir(e,ux,uy);
+      e.x+=sx*e.speed*dt;e.y+=sy*e.speed*dt;
+    }else if(e.type==='splitter'||e.type==='mini'){
+      const [sx,sy]=steerDir(e,ux,uy);
+      const wob=Math.sin(e.t*7)*.3;
+      e.x+=(sx-sy*wob)*e.speed*dt;e.y+=(sy+sx*wob)*e.speed*dt;
+    }else if(e.type==='sniper'){
+      e.stateT-=dt;
+      if(e.state==='move'){
+        const blocked=losBlocked(e.x,e.y,player.x,player.y);
+        if(d>540||blocked){const [sx,sy]=steerDir(e,ux,uy);e.x+=sx*e.speed*dt;e.y+=sy*e.speed*dt}
+        else if(d<400){e.x-=ux*e.speed*dt;e.y-=uy*e.speed*dt}
+        else{e.x+=-uy*e.speed*.55*dt*Math.sin(e.t*.9);e.y+=ux*e.speed*.55*dt*Math.sin(e.t*.9)}
+        if(e.stateT<=0&&d<760&&!blocked){e.state='aim';e.stateT=.7;e.aimAng=Math.atan2(dy,dx);beep(1400,1400,.08,'square',.04)}
+        else if(e.stateT<=0)e.stateT=.5;
+      }else if(e.state==='aim'){
+        let da=Math.atan2(dy,dx)-e.aimAng;
+        while(da>Math.PI)da-=TAU;while(da<-Math.PI)da+=TAU;
+        e.aimAng+=clamp(da,-2.0*dt,2.0*dt);
+        if(e.stateT<=0){
+          eBullets.push({x:e.x,y:e.y,vx:Math.cos(e.aimAng)*640,vy:Math.sin(e.aimAng)*640,
+            r:7,dmg:1,t:2.2,color:'#ff7a4d'});
+          beep(1500,500,.14,'sawtooth',.07);
+          e.state='recover';e.stateT=.8;
+          const sgn=Math.random()<.5?-1:1;
+          e.vx=-Math.sin(e.aimAng)*sgn;e.vy=Math.cos(e.aimAng)*sgn;
+        }
+      }else{
+        e.x+=e.vx*250*dt;e.y+=e.vy*250*dt;
+        if(e.stateT<=0){e.state='move';e.stateT=rand(1.3,2)}
+      }
     }else if(e.type==='boss'){
       updateBoss(e,dt,ux,uy,d);
+    }else if(e.type==='boss2'){
+      updateBoss2(e,dt,ux,uy,d);
     }
     // 邊界與障礙
     e.x=clamp(e.x,WALL+e.r,W-WALL-e.r);e.y=clamp(e.y,WALL+e.r,H-WALL-e.r);
@@ -731,6 +873,31 @@ function updateBoss(e,dt,ux,uy,d){
   $('bossFill').style.width=clamp(frac*100,0,100)+'%';
 }
 
+function updateBoss2(e,dt,ux,uy,d){
+  const enraged=e.hp<e.maxHp/2;
+  e.atkCd-=dt;
+  if(d>190){const [sx,sy]=steerDir(e,ux,uy);
+    e.x+=sx*e.speed*(enraged?1.3:1)*dt;e.y+=sy*e.speed*(enraged?1.3:1)*dt}
+  if(e.atkCd<=0){
+    e.atkCd=enraged?rand(1.8,2.4):rand(2.4,3.1);
+    if(Math.random()<.5){ /* 扇形火彈 */
+      const base=Math.atan2(player.y-e.y,player.x-e.x),n=enraged?11:9;
+      for(let i=0;i<n;i++){const a=base+(i/(n-1)-.5)*1.05;
+        eBullets.push({x:e.x,y:e.y,vx:Math.cos(a)*340,vy:Math.sin(a)*340,r:9,dmg:1,t:3.4,color:'#ff8a3c'});}
+      beep(220,90,.3,'sawtooth',.1);shake=Math.max(shake,4);
+    }else{ /* 地面餘燼圈：預警後爆發，站圈內受傷要走位 */
+      emberCircles.push({x:player.x,y:player.y,r:82,t:.95,boom:0});
+      for(let i=0;i<2;i++)
+        emberCircles.push({x:clamp(player.x+rand(-260,260),110,W-110),
+          y:clamp(player.y+rand(-190,190),110,H-110),r:82,t:1.1+i*.15,boom:0});
+      beep(300,700,.25,'sine',.08);toast('餘燼圈要爆了，快離開紅圈！');
+    }
+  }
+  if(enraged&&!e.summonedHalf){
+    e.summonedHalf=true;toast('燼心守衛喚來了盾面石傀！');SFX.boss();
+    warnings.push({x:clamp(e.x-170,110,W-110),y:clamp(e.y-120,110,H-110),type:'shield',t:1});
+  }
+}
 /* ================= 玩家 ================= */
 function nearestFoe(maxD){
   /* 優先鎖定看得見的敵人，不對著掩體後的敵人一直射牆 */
@@ -760,8 +927,10 @@ function swapWeapon(){
   SFX.pickup();toast('換上「'+WEAPONS[player.weapon].name+'」');
   updateHUD();return true;
 }
-function meleeSwing(ang){
-  player.fireCd=.25;player.meleeT=.22;player.meleeAng=ang;
+function meleeSwing(ang,opt){
+  const dmg=opt?opt.dmg:3,reach=opt?opt.reach:108,knock=opt?opt.knock:34;
+  player.fireCd=opt?opt.cd:.25;player.meleeT=.22;player.meleeAng=ang;
+  player.meleeReach=reach;player.meleeColor=opt?opt.color:'#ffd97a';
   player.face=Math.cos(ang)>=0?1:-1;
   beep(700,180,.16,'sine',.09);shake=Math.max(shake,3);
   let hitAny=false;
@@ -769,10 +938,10 @@ function meleeSwing(ang){
     const d=dist(player,e);
     let da=Math.atan2(e.y-player.y,e.x-player.x)-ang;
     while(da>Math.PI)da-=TAU;while(da<-Math.PI)da+=TAU;
-    if(d<e.r+108&&Math.abs(da)<1.2){
+    if(d<e.r+reach&&Math.abs(da)<1.25){
       hitAny=true;
-      damageFoe(e,3,ang);
-      if(e.type!=='boss'){e.x+=Math.cos(ang)*34;e.y+=Math.sin(ang)*34}
+      damageFoe(e,dmg,ang,{melee:true});
+      if(e.type!=='boss'&&e.type!=='boss2'){e.x+=Math.cos(ang)*knock;e.y+=Math.sin(ang)*knock}
     }
   }
   for(const o of roomObs){
@@ -780,7 +949,7 @@ function meleeSwing(ang){
     const cx=o.x+o.w/2,cy=o.y+o.h/2,d=Math.hypot(cx-player.x,cy-player.y);
     let da=Math.atan2(cy-player.y,cx-player.x)-ang;
     while(da>Math.PI)da-=TAU;while(da<-Math.PI)da+=TAU;
-    if(d<145&&Math.abs(da)<1.2)damageObs(o,3,cx,cy);
+    if(d<reach+37&&Math.abs(da)<1.25)damageObs(o,dmg,cx,cy);
   }
   // 揮擊打掉弧形內的敵彈（照元氣騎士近戰掃彈）
   let deflected=0;
@@ -788,11 +957,11 @@ function meleeSwing(ang){
     const d=Math.hypot(b.x-player.x,b.y-player.y);
     let da=Math.atan2(b.y-player.y,b.x-player.x)-ang;
     while(da>Math.PI)da-=TAU;while(da<-Math.PI)da+=TAU;
-    if(d<108&&Math.abs(da)<1.25){b.t=0;deflected++;
+    if(d<reach&&Math.abs(da)<1.3){b.t=0;deflected++;
       burst(b.x,b.y,'#fff3c4',6,150);}
   }
   if(deflected)floatText(player.x,player.y-52,'打掉子彈！','#fff3c4');
-  burst(player.x+Math.cos(ang)*56,player.y+Math.sin(ang)*56,'#ffd97a',hitAny?12:6,170);
+  burst(player.x+Math.cos(ang)*56,player.y+Math.sin(ang)*56,player.meleeColor,hitAny?12:6,170);
 }
 function tryShoot(dt){
   const firing=atkHeld||mouse.down;
@@ -801,6 +970,9 @@ function tryShoot(dt){
   if(!firing||player.fireCd>0)return;
   const w=WEAPONS[player.weapon];
   const ang=player.aim;
+  /* 月紋長劍：近戰武器，按住連揮弧形劍氣，不耗能、打掉敵彈 */
+  if(w.melee){meleeSwing(ang,{dmg:w.dmg,reach:142,cd:w.rate,color:'#bfe0ff',knock:46});
+    beep(950,300,.13,'sine',.08);return}
   // 貼身新按攻擊（約1.2個身位內）：提燈揮擊取代武器，不耗能（有能量也一樣）
   // 從遠處按住連射、敵人貼上來：繼續射子彈不切近戰（照元氣騎士）
   if(freshPress&&player.target&&dist(player,player.target)<player.target.r+player.r+40){
@@ -814,10 +986,10 @@ function tryShoot(dt){
     if(!crateAhead)return;
   }
   if(player.energy<w.cost){
-    const pi=player.weapons.indexOf('pistol');
+    const pi=player.weapons.findIndex(id=>id&&WEAPONS[id].cost===0);
     if(pi>=0&&pi!==player.wi){
-      player.wi=pi;player.weapon='pistol';player.fireCd=.15;
-      toast('能量不足，已切換星火手銃（不耗能）');beep(520,760,.14,'sine',.08);
+      player.wi=pi;player.weapon=player.weapons[pi];player.fireCd=.15;
+      toast('能量不足，已切換'+WEAPONS[player.weapon].name+'（不耗能）');beep(520,760,.14,'sine',.08);
       updateHUD();
     }else if(!player._noEnergy||timeNow-player._noEnergy>1.2){
       player._noEnergy=timeNow;toast('能量不足，撿藍晶回復');beep(200,140,.12,'square',.06);
@@ -920,6 +1092,13 @@ function updatePlayer(dt){
   if(doorOpen()&&player.x>W-30&&inDoorY){
     if(roomIdx<4){enterRoom(roomIdx+1);SFX.door()}
   }
+  // 走進樓梯下第二層：回復生命、護盾、能量
+  if(stairs&&Math.hypot(player.x-stairs.x,player.y-stairs.y)<58){
+    floor=2;stairs=null;
+    player.hp=player.maxHp;player.shield=player.maxShield;player.energy=player.maxEnergy;
+    enterRoom(0);SFX.door();updateHUD();
+    toast('第二層・餘燼地牢　生命與能量回復了');
+  }
   // 撿取鈕顯示
   const p=nearPickup();
   const btn=$('btnPick');
@@ -961,7 +1140,7 @@ function updateBullets(dt){
       if(b.hitSet.has(e))continue;
       if(Math.hypot(b.x-e.x,b.y-e.y)<e.r+b.r){
         b.hitSet.add(e);
-        damageFoe(e,b.dmg,Math.atan2(b.vy,b.vx));
+        damageFoe(e,b.dmg,Math.atan2(b.vy,b.vx),{pierce:b.pierce>0});
         if(b.pierce>0)b.pierce--;else b.t=0;
       }
     }
@@ -983,7 +1162,7 @@ function updateBullets(dt){
   eBullets=eBullets.filter(b=>b.t>0);
 }
 function update(dt){
-  timeNow+=dt;
+  timeNow+=dt;runTime+=dt;
   // 生成預警
   for(const wn of warnings){
     wn.t-=dt;
@@ -993,7 +1172,7 @@ function update(dt){
   updatePlayer(dt);
   updateAim();
   tryShoot(dt);
-  if(!roomRewardGiven&&roomIdx>=1&&roomIdx<=3&&doorOpen()){
+  if(!roomRewardGiven&&roomIdx<=3&&!(floor===1&&roomIdx===0)&&doorOpen()){
     roomRewardGiven=true;
     drops.push({x:W/2,y:H/2,kind:'potion',bob:0,vx:0,vy:0});
     drops.push({x:W/2-46,y:H/2+30,kind:'crystal',bob:0,vx:0,vy:0});
@@ -1002,6 +1181,15 @@ function update(dt){
   }
   updateFoes(dt);
   updateBullets(dt);
+  /* 餘燼圈：預警倒數後爆發，圈內受傷 */
+  for(const c of emberCircles){
+    if(c.boom>0){c.boom-=dt;continue}
+    c.t-=dt;
+    if(c.t<=0){c.boom=.38;burst(c.x,c.y,'#ff8a3c',30,280);beep(140,50,.35,'sawtooth',.12);
+      shake=Math.max(shake,5);
+      if(Math.hypot(player.x-c.x,player.y-c.y)<c.r)hurtPlayer(1,c.x,c.y)}
+  }
+  emberCircles=emberCircles.filter(c=>c.boom>0||c.t>0);
   for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.9;p.vy*=.9;p.t-=dt}
   parts=parts.filter(p=>p.t>0);
   for(const f of floats){f.y-=44*dt;f.t-=dt}
@@ -1013,7 +1201,10 @@ function update(dt){
   if(player.skillCd>0){sk.classList.add('cooling');$('skillCd').textContent=player.skillCd.toFixed(1);
     $('skillCd').style.setProperty('--cdp',(player.skillCd/2.2*100)+'%')}
   else sk.classList.remove('cooling');
-  $('bossBar').classList.toggle('on',enemies.some(e=>e.type==='boss'));
+  const bossE=enemies.find(e=>e.type==='boss'||e.type==='boss2');
+  $('bossBar').classList.toggle('on',!!bossE);
+  if(bossE){$('bossName').textContent=bossE.type==='boss'?'霧 團 君 主':'燼 心 守 衛';
+    $('bossFill').style.width=clamp(bossE.hp/bossE.maxHp*100,0,100)+'%'}
 }
 
 /* ================= 繪圖 ================= */
@@ -1029,11 +1220,11 @@ function drawRoom(){
   ctx.strokeStyle='rgba(242,193,78,.35)';ctx.lineWidth=3;
   ctx.beginPath();ctx.roundRect(W/2-rw/2+16,H/2-124,rw-32,248,20);ctx.stroke();
   // 牆
-  ctx.fillStyle='#141d42';
+  ctx.fillStyle=room.wall||'#141d42';
   ctx.fillRect(0,0,W,WALL);ctx.fillRect(0,H-WALL,W,WALL);
   ctx.fillRect(0,0,WALL,H);ctx.fillRect(W-WALL,0,WALL,DOOR.y);
   ctx.fillRect(W-WALL,DOOR.y+DOOR.h,WALL,H-DOOR.y-DOOR.h);
-  ctx.fillStyle='#2b3a75';
+  ctx.fillStyle=room.trim||'#2b3a75';
   ctx.fillRect(0,WALL-8,W,8);ctx.fillRect(0,H-WALL,W,8);
   ctx.fillRect(WALL-8,0,8,H);ctx.fillRect(W-WALL,0,8,DOOR.y);
   ctx.fillRect(W-WALL,DOOR.y+DOOR.h,8,H-DOOR.y-DOOR.h);
@@ -1087,7 +1278,27 @@ function drawRoom(){
       ctx.beginPath();ctx.arc(o.x+o.w*.68,o.y+o.h*.62,4,0,TAU);ctx.fill();
     }
   }
-  if(roomIdx===0){
+  if(floor===2){
+    for(let i=0;i<26;i++){
+      const ex=WALL+((i*197)%Math.max(60,W-WALL*2)),ey=WALL+((i*131)%(H-WALL*2));
+      ctx.fillStyle='rgba(255,122,60,'+(0.25+0.2*Math.sin(timeNow*3+i))+')';
+      ctx.fillRect(ex,ey,7,3);
+    }
+  }
+  if(stairs){
+    const pulse=1+Math.sin(timeNow*4)*.06;
+    ctx.fillStyle='rgba(255,184,77,.18)';
+    ctx.beginPath();ctx.ellipse(stairs.x,stairs.y+16,86*pulse,30*pulse,0,0,TAU);ctx.fill();
+    ctx.strokeStyle='#ffd97a';ctx.lineWidth=4;ctx.setLineDash([14,10]);
+    ctx.lineDashOffset=-timeNow*40;
+    ctx.beginPath();ctx.ellipse(stairs.x,stairs.y+16,72*pulse,25*pulse,0,0,TAU);ctx.stroke();
+    ctx.setLineDash([]);
+    for(let i=0;i<4;i++){ctx.fillStyle=i%2?'#8a5a2b':'#a8743c';
+      ctx.fillRect(stairs.x-42+i*7,stairs.y-16+i*11,84-i*14,9)}
+    ctx.font='900 21px sans-serif';ctx.textAlign='center';ctx.fillStyle='#ffe9a8';
+    ctx.fillText('往下走 ▼ 第二層',stairs.x,stairs.y-40+Math.sin(timeNow*4)*3);
+  }
+  if(floor===1&&roomIdx===0){
     ctx.fillStyle='rgba(219,231,255,.85)';ctx.font='700 19px sans-serif';ctx.textAlign='center';
     ctx.fillText('往右走，清完房間門就會打開',W/2,120);
     ctx.fillText('地上有「散星霰彈」，撿起來可切換回手銃',W*.58,H/2+86);
@@ -1104,6 +1315,22 @@ function drawWeaponShape(id,x,y,ang,scale){
     ctx.fillStyle='#a8b2d8';ctx.fillRect(22,-6,16,12);
     ctx.fillStyle='#ffb84d';ctx.fillRect(34,-7,6,14);
     ctx.fillStyle='#4a3220';ctx.fillRect(-10,3,9,12);
+  }else if(id==='sword'){
+    ctx.fillStyle='#dfeaff';ctx.beginPath();
+    ctx.moveTo(4,-3.5);ctx.lineTo(38,-2);ctx.lineTo(46,0);ctx.lineTo(38,2);ctx.lineTo(4,3.5);ctx.fill();
+    ctx.fillStyle='#8fe3ff';ctx.fillRect(10,-1.4,26,2.8);
+    ctx.fillStyle='#f2c14e';ctx.fillRect(0,-8,5,16);
+    ctx.fillStyle='#4a3220';ctx.fillRect(-11,-3,11,6);
+    ctx.fillStyle='#8fe3ff';ctx.beginPath();ctx.arc(-13,0,3.6,0,TAU);ctx.fill();
+  }else if(id==='crossbow'){
+    ctx.strokeStyle='#7a4a21';ctx.lineWidth=5;ctx.lineCap='round';
+    ctx.beginPath();ctx.arc(16,0,17,-1.15,1.15);ctx.stroke();
+    ctx.strokeStyle='#e8ecff';ctx.lineWidth=1.8;
+    ctx.beginPath();ctx.moveTo(16+17*Math.cos(-1.15),17*Math.sin(-1.15));
+    ctx.lineTo(2,0);ctx.lineTo(16+17*Math.cos(1.15),17*Math.sin(1.15));ctx.stroke();
+    ctx.fillStyle='#6e5a44';ctx.fillRect(-12,-3.5,34,7);
+    ctx.fillStyle='#c9ffb0';ctx.fillRect(14,-1.6,22,3.2);
+    ctx.fillStyle='#4a3220';ctx.fillRect(-12,3,8,10);
   }else{
     ctx.strokeStyle='#7a4a21';ctx.lineWidth=6;ctx.lineCap='round';
     ctx.beginPath();ctx.moveTo(-14,12);ctx.lineTo(22,-14);ctx.stroke();
@@ -1139,6 +1366,13 @@ function drawFoe(e){
   const spr=SPR[FOE[e.type].spr];
   const bob=Math.sin(e.t*6)*3;
   const alpha=e.harmless>0?.45+.55*(1-e.harmless/.55):1;
+  if(e.type==='sniper'&&e.state==='aim'){
+    ctx.save();ctx.strokeStyle='rgba(255,60,60,'+(0.55+0.35*Math.sin(timeNow*16))+')';
+    ctx.lineWidth=3;ctx.setLineDash([12,9]);ctx.beginPath();
+    ctx.moveTo(e.x,e.y);
+    ctx.lineTo(e.x+Math.cos(e.aimAng)*760,e.y+Math.sin(e.aimAng)*760);
+    ctx.stroke();ctx.restore();
+  }
   // 衝刺預警線
   if((e.type==='dasher'||e.type==='boss')&&e.state==='aim'){
     ctx.save();ctx.strokeStyle='rgba(255,90,60,.55)';ctx.lineWidth=e.type==='boss'?84:42;
@@ -1152,6 +1386,13 @@ function drawFoe(e){
   const sc=FOE[e.type].sc;
   ctx.drawImage(spr,e.x-spr.width*sc/2,e.y-spr.height*sc/2+bob,spr.width*sc,spr.height*sc);
   ctx.restore();
+  if(e.type==='shield'){
+    ctx.save();ctx.translate(e.x,e.y+bob*.5);ctx.rotate(e.faceAng);
+    ctx.fillStyle='#8a93b8';ctx.beginPath();ctx.roundRect(e.r-6,-34,17,68,8);ctx.fill();
+    ctx.fillStyle='#aebadd';ctx.beginPath();ctx.roundRect(e.r-3,-29,8,58,6);ctx.fill();
+    ctx.fillStyle='#f2c14e';ctx.beginPath();ctx.arc(e.r+3,0,8,0,TAU);ctx.fill();
+    ctx.restore();
+  }
   if(e.flash>0){
     ctx.save();ctx.globalAlpha=e.flash*4.5;ctx.globalCompositeOperation='lighter';
     ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(e.x,e.y,e.r,0,TAU);ctx.fill();ctx.restore();
@@ -1188,10 +1429,11 @@ function drawPlayer(){
   if(p.meleeT>0){
     const k=1-p.meleeT/.22;
     ctx.save();ctx.globalAlpha=.85*(1-k*.5);
-    ctx.strokeStyle='#ffd97a';ctx.lineWidth=13;ctx.lineCap='round';
-    ctx.beginPath();ctx.arc(p.x,p.y,80,p.meleeAng-1.1+k*1.5,p.meleeAng-.1+k*1.5);ctx.stroke();
+    const arcR=(p.meleeReach||108)*.78;
+    ctx.strokeStyle=p.meleeColor||'#ffd97a';ctx.lineWidth=13;ctx.lineCap='round';
+    ctx.beginPath();ctx.arc(p.x,p.y,arcR,p.meleeAng-1.1+k*1.5,p.meleeAng-.1+k*1.5);ctx.stroke();
     ctx.strokeStyle='#fff3c4';ctx.lineWidth=5;
-    ctx.beginPath();ctx.arc(p.x,p.y,80,p.meleeAng-1.0+k*1.5,p.meleeAng-.2+k*1.5);ctx.stroke();
+    ctx.beginPath();ctx.arc(p.x,p.y,arcR,p.meleeAng-1.0+k*1.5,p.meleeAng-.2+k*1.5);ctx.stroke();
     ctx.restore();
   }
   // 武器（朝瞄準方向，含後座）
@@ -1243,6 +1485,21 @@ function draw(){
     ctx.beginPath();ctx.moveTo(t.x-8,t.y-t.r-26);ctx.lineTo(t.x+8,t.y-t.r-26);
     ctx.lineTo(t.x,t.y-t.r-14);ctx.fill();
   }
+  for(const c of emberCircles){
+    if(c.boom>0){
+      ctx.fillStyle='rgba(255,122,60,.75)';
+      ctx.beginPath();ctx.arc(c.x,c.y,c.r,0,TAU);ctx.fill();
+      ctx.fillStyle='rgba(255,233,168,.9)';
+      ctx.beginPath();ctx.arc(c.x,c.y,c.r*.55,0,TAU);ctx.fill();
+    }else{
+      ctx.fillStyle='rgba(255,60,40,.18)';
+      ctx.beginPath();ctx.arc(c.x,c.y,c.r,0,TAU);ctx.fill();
+      ctx.strokeStyle='rgba(255,90,60,.9)';ctx.lineWidth=4;
+      ctx.beginPath();ctx.arc(c.x,c.y,c.r*(1-clamp(c.t,0,1)*.55),0,TAU);ctx.stroke();
+      ctx.fillStyle='#ffb84d';ctx.font='900 28px sans-serif';ctx.textAlign='center';
+      ctx.fillText('！',c.x,c.y+10);
+    }
+  }
   const sorted=[...enemies].sort((a,b)=>a.y-b.y);
   for(const e of sorted)if(e.y<=player.y+10)drawFoe(e);
   drawPlayer();
@@ -1293,7 +1550,7 @@ function updateHUD(){
   const bs=$('btnSwap');
   bs.classList.toggle('disabled',!other);
   $('swapBtnName').textContent=other?WEAPONS[other].name:'換武器';
-  let prog='<span>'+ROOM_NAMES[roomIdx]+' '+(roomIdx+1)+'/5</span>';
+  let prog='<span>第'+floor+'層 '+FLOOR_NAMES[floor-1][roomIdx]+' '+(roomIdx+1)+'/5</span>';
   for(let i=0;i<5;i++)
     prog+='<span class="dot '+(i<roomIdx?'done':i===roomIdx?'now':'')+'"></span>';
   $('roomProg').innerHTML=prog;
@@ -1303,11 +1560,12 @@ function endGame(win){
   state='end';
   $('touchUI').classList.remove('on');
   $('bossBar').classList.remove('on');
+  const mm=Math.floor(runTime/60),ss=String(Math.floor(runTime%60)).padStart(2,'0');
   if(win){SFX.win();burst(player.x,player.y,'#ffd97a',60,300);
-    $('endEmoji').textContent='🏮';$('endTitle').textContent='霧散了！';
-    $('endText').textContent='你打倒了霧團君主，地牢重新亮了起來。';}
+    $('endEmoji').textContent='🏮';$('endTitle').textContent='地牢通關！';
+    $('endText').textContent='你打倒了燼心守衛，兩層地牢重新亮了起來。用時 '+mm+':'+ss+'・擊殺 '+kills+' 隻';}
   else{SFX.lose();$('endEmoji').textContent='🌫️';$('endTitle').textContent='燈滅了…';
-    $('endText').textContent='你在「'+ROOM_NAMES[roomIdx]+'」倒下了，再試一次吧。';}
+    $('endText').textContent='你在第'+floor+'層「'+FLOOR_NAMES[floor-1][roomIdx]+'」倒下了（擊殺 '+kills+' 隻），再試一次吧。';}
   setTimeout(()=>$('scrEnd').classList.add('on'),win?900:650);
 }
 function setPause(on){
@@ -1320,7 +1578,7 @@ function goHome(){
   $('hud').classList.remove('on');$('touchUI').classList.remove('on');
   $('bossBar').classList.remove('on');
   $('scrStart').classList.add('on');
-  player=newPlayer();room=ROOMS[0];roomIdx=0;
+  player=newPlayer();floor=1;stairs=null;emberCircles=[];room=FLOORS[0][0];roomIdx=0;
   enemies=[];bullets=[];eBullets=[];parts=[];floats=[];drops=[];pickups=[];warnings=[];
   player.x=480;player.y=330;
 }
@@ -1477,9 +1735,11 @@ goHome();
 requestAnimationFrame(loop);
 /* 測試掛鉤（玩家看不到） */
 window.__game={get state(){return state},get player(){return player},
-  get enemies(){return enemies},get roomIdx(){return roomIdx},
-  get warnings(){return warnings},get pickups(){return pickups},
-  get drops(){return drops},get bullets(){return bullets},
+  get enemies(){return enemies},get roomIdx(){return roomIdx},get floor(){return floor},
+  get kills(){return kills},get stairs(){return stairs},get emberCircles(){return emberCircles},
+  get warnings(){return warnings},get pickups(){return pickups},get eBullets(){return eBullets},
+  get drops(){return drops},get bullets(){return bullets},WEAPONS,FOE,
+  gotoFloor:(f,idx)=>{floor=f;enterRoom(idx||0)},
   start:startGame,enterRoom,damageFoe,trySkill,doPickup,setPause,swapWeapon,hurtPlayer,spawnFoe,
   setJoy:v=>joyVec=v,setAtk:v=>atkHeld=v,get joyVec(){return joyVec},get joyPointer(){return joyPointer}};
 </script>
