@@ -245,7 +245,7 @@ body.rotated h2.screenTitle{font-size:28px}
 <script>
 /* 自動更新：比對 version.txt（不吃快取），有新版就帶版號參數重新載入；
    已帶該版號參數就不再跳，避免無限重整。之後每批版號三處同步：此處 CUR、開始畫面小字、version.txt */
-(function(){var CUR='v2026.12.31u';try{
+(function(){var CUR='v2026.12.31v';try{
   fetch('version.txt?t='+Date.now(),{cache:'no-store'})
     .then(function(r){return r.ok?r.text():null})
     .then(function(t){if(!t)return;var v=t.trim();if(!v||v===CUR)return;
@@ -295,7 +295,7 @@ body.rotated h2.screenTitle{font-size:28px}
     </div>
     <p class="ctrlNote">左下拖動移動、右下攻擊，靠近門點「！」互動</p>
     <p class="iosHint" id="iosHint" hidden>📱 iPhone：點分享 → 加入主畫面，可全螢幕橫式玩</p>
-    <div class="ver">v2026.12.31u</div>
+    <div class="ver">v2026.12.31v</div>
   </div>
 
   <div class="screen" id="scrDiff">
@@ -358,12 +358,12 @@ body.rotated h2.screenTitle{font-size:28px}
   </div>
 </div></div>
 <!-- 模組（角色/武器/技能/天賦/敵人定義）：主程式前載入，版號與遊戲同步，改版必同步 ?v= -->
-<script src="js/effects.js?v=v2026.12.31u"></script>
-<script src="js/characters.js?v=v2026.12.31u"></script>
-<script src="js/weapons.js?v=v2026.12.31u"></script>
-<script src="js/skills.js?v=v2026.12.31u"></script>
-<script src="js/talents.js?v=v2026.12.31u"></script>
-<script src="js/enemies.js?v=v2026.12.31u"></script>
+<script src="js/effects.js?v=v2026.12.31v"></script>
+<script src="js/characters.js?v=v2026.12.31v"></script>
+<script src="js/weapons.js?v=v2026.12.31v"></script>
+<script src="js/skills.js?v=v2026.12.31v"></script>
+<script src="js/talents.js?v=v2026.12.31v"></script>
+<script src="js/enemies.js?v=v2026.12.31v"></script>
 <script>
 "use strict";
 /* ================= 基本 ================= */
@@ -1040,24 +1040,21 @@ function buyItem(it){
 }
 function showTalent(next){
   pendingAdvance=next;
-  /* 照元氣騎士天賦池：三選一保證至少一攻擊向，傷害天賦權重高、可疊加 */
+  /* 照元氣騎士：天賦純隨機三選一，不依目前武器過濾，也不保證攻擊向；
+     保留既有出現權重（傷害 3、其他攻擊向 2、其餘 1）與天賦上限。 */
   const ATK=['dmg','crit','firerate','multishot','pierce','bounce','bspd','bigbullet','meleeReach','magicDmg'];
   const capped=t=>(t.id==='multishot'&&player.extraPellets>=2)||(t.id==='bounce'&&player.bounce>=2)
     ||(t.id==='pierce'&&player.pierceBonus>=3)||(t.id==='discount'&&player.discount>=.5)
     ||(t.id==='vampire'&&player.lifesteal>=.24);
-  /* 天賦適用性：依目前雙武器類型過濾，不出現無用天賦（散射只散射武器、近戰只近戰、元素只法杖類） */
-  const applicable=t=>!t.req||player.weapons.some(id=>id&&weaponHasTag(id,t.req));
-  const pool=TALENTS.filter(t=>!capped(t)&&applicable(t));talentChoices=[];
+  const pool=TALENTS.filter(t=>!capped(t));talentChoices=[];
   const draw=from=>{
     const bag=[];for(const t of from){const w=t.id==='dmg'?3:(ATK.includes(t.id)?2:1);
       for(let i=0;i<w;i++)bag.push(t)}
     return bag[Math.floor(Math.random()*bag.length)]};
-  talentChoices.push(draw(pool.filter(t=>ATK.includes(t.id))));
   while(talentChoices.length<3){
     const rest=pool.filter(t=>!talentChoices.includes(t));
     if(!rest.length)break;talentChoices.push(draw(rest));
   }
-  talentChoices.sort(()=>Math.random()-.5);
   $('talentCards').innerHTML=talentChoices.map((t,i)=>
     '<button class="card talentCard" data-i="'+i+'"><div class="big">'+t.icon+'</div><h3>'+t.name+'</h3><p>'+t.desc+'</p></button>').join('');
   document.querySelectorAll('.talentCard').forEach(c=>
