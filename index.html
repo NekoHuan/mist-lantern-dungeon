@@ -86,7 +86,7 @@ body.touch #topRight{right:max(52px,calc(var(--sa-right) + 12px));
 #bossFill{height:100%;width:100%;background:linear-gradient(90deg,#ff5a3c,#ffb84d);transition:width .15s}
 #toast{position:absolute;left:50%;bottom:max(17%,calc(var(--sa-bottom) + 64px));transform:translateX(-50%) translateY(8px);
   background:rgba(6,13,42,.78);color:#ffe9a8;font-weight:800;border-radius:99px;
-  padding:7px 20px;font-size:clamp(14px,2.8vmin,19px);opacity:0;transition:all .25s;white-space:nowrap}
+  padding:7px 20px;font-size:clamp(14px,2.8vmin,19px);opacity:0;transition:all .25s;white-space:normal;text-align:center;overflow-wrap:anywhere;max-width:min(72vw,560px,calc(100% - var(--sa-left) - var(--sa-right) - 32px))}
 #toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
 /* ---------- 觸控控制 ---------- */
 #touchUI{position:absolute;inset:0;pointer-events:none;display:none;z-index:2}
@@ -139,12 +139,28 @@ body.touch{--btn-r:max(52px,calc(var(--sa-right) + 14px));--btn-b:max(20px,calc(
 #btnAtk.interact #atkBang{display:block}
 /* 互動提示：按鈕群上方獨立小膠囊，不擠進鈕內 */
 #interactHint{position:absolute;right:var(--btn-r);
-  bottom:calc(var(--btn-b) + 190px);max-width:min(62vw,320px);
-  padding:6px 14px;border-radius:99px;pointer-events:none;
+  bottom:calc(var(--btn-b) + 190px);
+  max-width:min(62vw,340px,calc(100% - var(--sa-left) - var(--sa-right) - 32px));
+  padding:6px 14px;border-radius:16px;pointer-events:none;text-align:center;
   background:rgba(8,16,42,.6);box-shadow:0 4px 18px rgba(0,0,0,.3);
-  color:#fff;font-size:14px;font-weight:700;line-height:1.25;white-space:nowrap;
-  overflow:hidden;text-overflow:ellipsis;opacity:0;transition:opacity .15s}
+  color:#fff;font-size:14px;font-weight:700;line-height:1.35;white-space:normal;
+  overflow-wrap:anywhere;opacity:0;transition:opacity .15s}
 #interactHint.on{opacity:1}
+/* 靠近角色：底部中央完整資訊卡（照元氣騎士角色資訊面板），不截斷、不擋右下按鈕 */
+#charCard{position:absolute;left:50%;transform:translateX(-50%) translateY(8px);
+  bottom:max(14px,calc(var(--sa-bottom) + 10px));
+  width:min(440px,44%);
+  min-width:min(300px,calc(100% - var(--sa-left) - var(--sa-right) - 32px));
+  padding:10px 18px 11px;border-radius:18px;pointer-events:none;text-align:center;
+  background:linear-gradient(180deg,rgba(10,20,58,.68),rgba(6,13,42,.6));
+  box-shadow:0 6px 24px rgba(0,0,0,.32),inset 0 0 0 1.5px rgba(255,243,196,.16);
+  color:#fff;opacity:0;transition:opacity .15s,transform .15s}
+#charCard.on{opacity:1;transform:translateX(-50%) translateY(0)}
+#charCard .ccName{font-size:clamp(17px,3.4vmin,22px);font-weight:900;letter-spacing:2px;color:#ffe9a8}
+#charCard .ccNow{display:inline-block;margin-left:8px;padding:1px 10px;border-radius:99px;
+  background:rgba(255,217,122,.28);color:#fff3c4;font-size:12px;font-weight:800;letter-spacing:0;vertical-align:2px}
+#charCard .ccStats{margin-top:3px;font-size:clamp(13px,2.6vmin,16px);font-weight:700;color:#dbe7ff;line-height:1.4;overflow-wrap:anywhere}
+#charCard .ccSkill{margin-top:2px;font-size:clamp(12px,2.4vmin,15px);font-weight:600;color:#bcd2ff;line-height:1.4;overflow-wrap:anywhere}
 /* ---------- 畫面 ---------- */
 .screen{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;
   gap:clamp(8px,2vmin,16px);text-align:center;z-index:5;
@@ -228,7 +244,7 @@ body.rotated h2.screenTitle{font-size:28px}
 <script>
 /* 自動更新：比對 version.txt（不吃快取），有新版就帶版號參數重新載入；
    已帶該版號參數就不再跳，避免無限重整。之後每批版號三處同步：此處 CUR、開始畫面小字、version.txt */
-(function(){var CUR='v2026.12.31b';try{
+(function(){var CUR='v2026.12.31c';try{
   fetch('version.txt?t='+Date.now(),{cache:'no-store'})
     .then(function(r){return r.ok?r.text():null})
     .then(function(t){if(!t)return;var v=t.trim();if(!v||v===CUR)return;
@@ -263,6 +279,7 @@ body.rotated h2.screenTitle{font-size:28px}
     <div id="joyZone"></div>
     <div id="joy"><div id="joyKnob"></div></div>
     <div id="interactHint"></div>
+    <div id="charCard"></div>
     <button class="actBtn" id="btnSkill" aria-label="雙持連射"><svg viewBox="0 0 24 24"><path d="M13 2 L4 14 h6 l-2 8 9-12 h-6 z"/></svg><div class="cd" id="skillCd"></div></button>
     <button class="actBtn" id="btnAtk" aria-label="攻擊"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="1.6" fill="#fff" stroke="none"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg><span id="atkBang">!</span></button>
     <button class="actBtn disabled" id="btnSwap" aria-label="換武器"><svg viewBox="0 0 24 24"><path d="M4 8h13M13 4l4 4-4 4M20 16H7M11 12l-4 4 4 4"/></svg></button>
@@ -277,7 +294,7 @@ body.rotated h2.screenTitle{font-size:28px}
     </div>
     <p class="ctrlNote">左下拖動移動、右下攻擊，靠近門點「！」互動</p>
     <p class="iosHint" id="iosHint" hidden>📱 iPhone：點分享 → 加入主畫面，可全螢幕橫式玩</p>
-    <div class="ver">v2026.12.31b</div>
+    <div class="ver">v2026.12.31c</div>
   </div>
 
   <div class="screen" id="scrDiff">
@@ -1857,9 +1874,24 @@ function updateAtkBtn(){
   interactNow=ia;
   const b=$('btnAtk');
   b.classList.toggle('interact',!!ia);
-  const hint=$('interactHint');
-  hint.textContent=ia?ia.label:'';
-  hint.classList.toggle('on',!!ia);
+  const hint=$('interactHint'),card=$('charCard');
+  if(ia&&ia.kind==='lobbyChar'){
+    /* 角色資訊完整顯示在底部中央卡片，膠囊只留短提示，不再截斷 */
+    const c=CHARACTERS[ia.char],sk=SKILLS[c.skill],cur=player.char===ia.char;
+    const extra=(c.speedMul>1?'・速 +'+Math.round((c.speedMul-1)*100)+'%':'')
+      +(c.crit>0?'・暴 +'+Math.round(c.crit*100)+'%':'');
+    card.innerHTML='<div class="ccName">'+c.name
+      +(cur?'<span class="ccNow">目前使用</span>':'')+'</div>'
+      +'<div class="ccStats">❤️ '+c.hp+'　🛡️ '+c.shield+'　🔷 '+c.energy+extra+'</div>'
+      +'<div class="ccSkill">'+sk.icon+' '+sk.name+'：'+sk.desc+'</div>'
+      +'<div class="ccSkill">初始武器：'+WEAPONS[c.weapon].name+(cur?'':'　・　點「！」選用')+'</div>';
+    card.classList.add('on');$('toast').classList.remove('on');
+    hint.textContent='';hint.classList.remove('on');
+  }else{
+    card.classList.remove('on');card.innerHTML='';
+    hint.textContent=ia?ia.label:'';
+    hint.classList.toggle('on',!!ia);
+  }
   b.setAttribute('aria-label',ia?ia.label:'攻擊');
 }
 function grantWeapon(got){
