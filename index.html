@@ -245,7 +245,7 @@ body.rotated h2.screenTitle{font-size:28px}
 <script>
 /* 自動更新：比對 version.txt（不吃快取），有新版就帶版號參數重新載入；
    已帶該版號參數就不再跳，避免無限重整。之後每批版號三處同步：此處 CUR、開始畫面小字、version.txt */
-(function(){var CUR='v2026.12.31p';try{
+(function(){var CUR='v2026.12.31q';try{
   fetch('version.txt?t='+Date.now(),{cache:'no-store'})
     .then(function(r){return r.ok?r.text():null})
     .then(function(t){if(!t)return;var v=t.trim();if(!v||v===CUR)return;
@@ -295,7 +295,7 @@ body.rotated h2.screenTitle{font-size:28px}
     </div>
     <p class="ctrlNote">左下拖動移動、右下攻擊，靠近門點「！」互動</p>
     <p class="iosHint" id="iosHint" hidden>📱 iPhone：點分享 → 加入主畫面，可全螢幕橫式玩</p>
-    <div class="ver">v2026.12.31p</div>
+    <div class="ver">v2026.12.31q</div>
   </div>
 
   <div class="screen" id="scrDiff">
@@ -358,11 +358,11 @@ body.rotated h2.screenTitle{font-size:28px}
   </div>
 </div></div>
 <!-- 模組（角色/武器/技能/天賦/敵人定義）：主程式前載入，版號與遊戲同步，改版必同步 ?v= -->
-<script src="js/characters.js?v=v2026.12.31p"></script>
-<script src="js/weapons.js?v=v2026.12.31p"></script>
-<script src="js/skills.js?v=v2026.12.31p"></script>
-<script src="js/talents.js?v=v2026.12.31p"></script>
-<script src="js/enemies.js?v=v2026.12.31p"></script>
+<script src="js/characters.js?v=v2026.12.31q"></script>
+<script src="js/weapons.js?v=v2026.12.31q"></script>
+<script src="js/skills.js?v=v2026.12.31q"></script>
+<script src="js/talents.js?v=v2026.12.31q"></script>
+<script src="js/enemies.js?v=v2026.12.31q"></script>
 <script>
 "use strict";
 /* ================= 基本 ================= */
@@ -1202,9 +1202,9 @@ function resolveObs(e,r){
     }
   }
 }
-function damageObs(o,dmg,bx,by){
+function damageObs(o,dmg,bx,by,wid){
   if(o.type==='crate'){
-    o.hp-=dmg+(player?player.dmgBonus||0:0); /* 木箱也吃傷害天賦 */o.flash=.12;
+    o.hp-=scaledDamage(dmg,wid,act,player?player.dmgBonus||0:0); /* 木箱同武器比例 */o.flash=.12;
     burst(bx,by,'#c98d4e',5,130);beep(240,120,.07,'square',.05);
     if(o.hp<=0&&!o.dead){
       o.dead=true;burst(o.x+o.w/2,o.y+o.h/2,'#c98d4e',26,220);
@@ -1314,7 +1314,7 @@ function damageFoe(e,dmg,ang,opts){
       e.flash=.06;return false;
     }
   }
-  let total=dmg*(1+(act-1)*.18)+(player.dmgBonus||0); /* 武器傷害隨大關微升 */
+  let total=scaledDamage(dmg,opts&&opts.wid,act,player.dmgBonus||0); /* 大關加成+傷害天賦按武器強度比例，手銃只小幅（js/weapons.js） */
   const crit=Math.random()<((player.crit||0)+(player.critBoostT>0?.5:0));
   if(crit)total*=2;
   e.hp-=total;e.flash=.12;SFX.hit();if(crit)SFX.crit();
@@ -1660,7 +1660,7 @@ function meleeSwing(ang,opt){
     while(da>Math.PI)da-=TAU;while(da<-Math.PI)da+=TAU;
     if(d<e.r+reach&&Math.abs(da)<1.25){
       hitAny=true;
-      damageFoe(e,dmg,ang,{melee:true});
+      damageFoe(e,dmg,ang,{melee:true,wid:opt&&opt.wid});
       if(!e.type.startsWith('boss')){e.x+=Math.cos(ang)*knock;e.y+=Math.sin(ang)*knock}
     }
   }
@@ -1669,7 +1669,7 @@ function meleeSwing(ang,opt){
     const cx=o.x+o.w/2,cy=o.y+o.h/2,d=Math.hypot(cx-player.x,cy-player.y);
     let da=Math.atan2(cy-player.y,cx-player.x)-ang;
     while(da>Math.PI)da-=TAU;while(da<-Math.PI)da+=TAU;
-    if(d<reach+37&&Math.abs(da)<1.25)damageObs(o,dmg,cx,cy);
+    if(d<reach+37&&Math.abs(da)<1.25)damageObs(o,dmg,cx,cy,opt&&opt.wid);
   }
   // 揮擊打掉弧形內的敵彈（照元氣騎士近戰掃彈）
   let deflected=0;
@@ -1691,7 +1691,7 @@ function tryShoot(dt){
   const w=WEAPONS[player.weapon];
   const ang=player.aim;
   /* 月紋長劍：近戰武器，按住連揮弧形劍氣，不耗能、打掉敵彈 */
-  if(w.melee){meleeSwing(ang,{dmg:w.dmg,reach:142,cd:w.rate/(player.dualT>0?2:1),color:'#bfe0ff',knock:46});
+  if(w.melee){meleeSwing(ang,{dmg:w.dmg,wid:w.id,reach:142,cd:w.rate/(player.dualT>0?2:1),color:'#bfe0ff',knock:46});
     beep(950,300,.13,'sine',.08);return}
   // 貼身新按攻擊（約1.2個身位內）：提燈揮擊取代武器，不耗能（有能量也一樣）
   // 從遠處按住連射、敵人貼上來：繼續射子彈不切近戰（照元氣騎士）
@@ -1718,13 +1718,13 @@ function tryShoot(dt){
   if(parts.length<=220)parts.push({x:player.x,y:player.y+4,vx:-Math.sin(ang)*rand(60,110)-Math.cos(ang)*30,
     vy:-rand(90,150),t:.55,max:.55,color:'#e8b64c',size:3,g:1}); /* 彈殼拋出 */
   SFX[w.sfx]();
-  const pellets=w.pellets+(player.extraPellets||0);
+  const pellets=w.pellets+(w.starter?0:(player.extraPellets||0)); /* 散射天賦對初始手銃不適用 */
   for(let i=0;i<pellets;i++){
     const a=ang+rand(-w.spread,w.spread)+(pellets>1?(i/(pellets-1)-.5)*Math.max(w.spread,.09)*1.5:0);
     const spd=w.speed*(player.bulletSpdMul||1);
     bullets.push({x:player.x+Math.cos(ang)*32,y:player.y+Math.sin(ang)*32,
       vx:Math.cos(a)*spd,vy:Math.sin(a)*spd,r:(w.boom?11:w.id==='staff'?9:6)*(player.bulletSizeMul||1),
-      dmg:w.dmg,pierce:w.pierce+(player.pierceBonus||0),bounce:player.bounce||0,t:w.range/spd,life:w.range/spd,age:0,
+      dmg:w.dmg,pierce:w.pierce+(w.starter?Math.floor((player.pierceBonus||0)/2):(player.pierceBonus||0)), /* 穿透天賦對手銃減半 */bounce:player.bounce||0,t:w.range/spd,life:w.range/spd,age:0,
       boom:w.boom||0,slow:w.slow||0,ret:!!w.ret,returned:false,
       color:w.color,wid:w.id,hitSet:new Set()});
   }
@@ -2044,9 +2044,9 @@ function explodeBullet(b){
   shake=Math.max(shake,6);beep(150,50,.3,'sawtooth',.12);
   for(const e of[...enemies])
     if(Math.hypot(e.x-b.x,e.y-b.y)<b.boom+e.r*.5)
-      damageFoe(e,b.dmg,Math.atan2(e.y-b.y,e.x-b.x));
+      damageFoe(e,b.dmg,Math.atan2(e.y-b.y,e.x-b.x),{wid:b.wid});
   for(const o of roomObs)if(!o.dead&&o.type==='crate'&&
-    Math.hypot(o.x+o.w/2-b.x,o.y+o.h/2-b.y)<b.boom)damageObs(o,b.dmg,b.x,b.y);
+    Math.hypot(o.x+o.w/2-b.x,o.y+o.h/2-b.y)<b.boom)damageObs(o,b.dmg,b.x,b.y,b.wid);
 }
 function updateBullets(dt){
   for(const b of bullets){
@@ -2063,7 +2063,7 @@ function updateBullets(dt){
     for(let si=0;si<steps&&b.t>0;si++){
       b.x+=b.vx*dt/steps;b.y+=b.vy*dt/steps;
       const o=obsAt(b.x,b.y,3);
-      if(o&&!b.ret){if(!b.boom)damageObs(o,b.dmg,b.x,b.y);if(b.pierce>0)b.pierce--;else b.t=0}
+      if(o&&!b.ret){if(!b.boom)damageObs(o,b.dmg,b.x,b.y,b.wid);if(b.pierce>0)b.pierce--;else b.t=0}
     }
     b.t-=dt;
     if(!b.ret&&(b.x<WALL||b.x>W-WALL||b.y<WALL||b.y>H-WALL)){
@@ -2078,7 +2078,7 @@ function updateBullets(dt){
         b.hitSet.add(e);
         if(b.boom){b.t=0;break}
         if(b.slow)e.slowT=Math.max(e.slowT||0,b.slow);
-        damageFoe(e,b.dmg,Math.atan2(b.vy,b.vx),{pierce:b.pierce>0});
+        damageFoe(e,b.dmg,Math.atan2(b.vy,b.vx),{pierce:b.pierce>0,wid:b.wid});
         if(b.pierce>0)b.pierce--;else b.t=0;
       }
     }
@@ -2090,7 +2090,7 @@ function updateBullets(dt){
     for(let si=0;si<steps&&b.t>0;si++){
       b.x+=b.vx*dt/steps;b.y+=b.vy*dt/steps;
       const o=obsAt(b.x,b.y,3);
-      if(o){damageObs(o,b.dmg,b.x,b.y);b.t=0}
+      if(o){damageObs(o,b.dmg,b.x,b.y,b.wid);b.t=0}
     }
     b.t-=dt;
     if(b.x<WALL||b.x>W-WALL||b.y<WALL||b.y>H-WALL)b.t=0;
