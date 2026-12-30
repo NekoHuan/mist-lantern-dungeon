@@ -245,7 +245,7 @@ body.rotated h2.screenTitle{font-size:28px}
 <script>
 /* 自動更新：比對 version.txt（不吃快取），有新版就帶版號參數重新載入；
    已帶該版號參數就不再跳，避免無限重整。之後每批版號三處同步：此處 CUR、開始畫面小字、version.txt */
-(function(){var CUR='v2026.12.31j';try{
+(function(){var CUR='v2026.12.31k';try{
   fetch('version.txt?t='+Date.now(),{cache:'no-store'})
     .then(function(r){return r.ok?r.text():null})
     .then(function(t){if(!t)return;var v=t.trim();if(!v||v===CUR)return;
@@ -295,7 +295,7 @@ body.rotated h2.screenTitle{font-size:28px}
     </div>
     <p class="ctrlNote">左下拖動移動、右下攻擊，靠近門點「！」互動</p>
     <p class="iosHint" id="iosHint" hidden>📱 iPhone：點分享 → 加入主畫面，可全螢幕橫式玩</p>
-    <div class="ver">v2026.12.31j</div>
+    <div class="ver">v2026.12.31k</div>
   </div>
 
   <div class="screen" id="scrDiff">
@@ -1299,6 +1299,8 @@ function killFoe(e){
   dropCoins(e.x,e.y,isBoss?40:e.elite?Math.round(rand(15,25)):Math.round(rand(3,7)));
   if(isBoss){ /* Boss 打贏：傳送門出現（3-5 進星核之心房） */
     portal={x:W/2,y:H/2};
+    const bpool=WEAPON_POOL.filter(w=>!player.weapons.includes(w));
+    if(bpool.length)pickups.push({x:W/2-150,y:H/2,weapon:bpool[Math.floor(Math.random()*bpool.length)],chest:true,bob:0,opened:false}); /* Boss金箱一把武器 */
     drops.push({x:e.x-40,y:e.y+50,kind:'potion',bob:0,vx:0,vy:0});
     drops.push({x:e.x+40,y:e.y+50,kind:'heart',bob:0});
     SFX.door();
@@ -1310,10 +1312,7 @@ function killFoe(e){
   if(Math.random()<(isHard()?.22:.15))drops.push({x:e.x-14,y:e.y,kind:'heart',bob:0});
   drops.push({x:e.x+10,y:e.y,kind:'crystal',bob:0,vx:0,vy:0});
   if(Math.random()<(isHard()?.55:.4))drops.push({x:e.x-6,y:e.y+16,kind:'crystal',bob:0,vx:0,vy:0});
-  if(Math.random()<.07){
-    const pool=['pistol',...WEAPON_POOL].filter(w=>!player.weapons.includes(w));
-    if(pool.length)pickups.push({x:e.x+rand(-16,16),y:e.y+rand(-16,16),weapon:pool[Math.floor(Math.random()*pool.length)],bob:0});
-  }
+  /* 小怪/精英/Boss召喚物不掉武器（照元氣騎士）：只金幣/能量/愛心，武器只來自寶箱/商店/Boss金箱/特殊房 */
   if(doorOpenSoon()){SFX.door();toast('門打開了，往右走 ➜')}
 }
 function doorOpenSoon(){return enemies.filter(e=>e.hp>0).length<=1&&warnings.length===0}
@@ -1900,6 +1899,7 @@ function updateAtkBtn(){
   }
   b.setAttribute('aria-label',ia?ia.label:'攻擊');
 }
+function trimGroundWeapons(){const g=pickups.filter(q=>!q.chest);while(g.length>3){const old=g.shift();pickups=pickups.filter(q=>q!==old)}} /* 地上武器上限3把，舊的清理 */
 function grantWeapon(got,swapInPlace){
   if(player.weapons.includes(got)){
     const i=player.weapons.indexOf(got);
@@ -1917,7 +1917,7 @@ function grantWeapon(got,swapInPlace){
     if(!swapInPlace)pickups.push({x:player.x,y:player.y+56,weapon:old,bob:0,lockUntil:timeNow+1.2}); /* 原地交換不另掉一把，避免地上堆武器 */
     toast('換上「'+WEAPONS[got].name+'」，放下「'+WEAPONS[old].name+'」');
   }
-  updateHUD();
+  trimGroundWeapons();updateHUD();
 }
 function doPickup(){
   if(timeNow<interactCdUntil)return; /* 按住連射/連點/E鍵重複都不反覆觸發 */
