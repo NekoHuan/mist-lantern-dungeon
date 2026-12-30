@@ -227,7 +227,7 @@ body.rotated h2.screenTitle{font-size:28px}
 <script>
 /* 自動更新：比對 version.txt（不吃快取），有新版就帶版號參數重新載入；
    已帶該版號參數就不再跳，避免無限重整。之後每批版號三處同步：此處 CUR、開始畫面小字、version.txt */
-(function(){var CUR='v2026.12.30o';try{
+(function(){var CUR='v2026.12.30p';try{
   fetch('version.txt?t='+Date.now(),{cache:'no-store'})
     .then(function(r){return r.ok?r.text():null})
     .then(function(t){if(!t)return;var v=t.trim();if(!v||v===CUR)return;
@@ -289,7 +289,7 @@ body.rotated h2.screenTitle{font-size:28px}
     </div>
     <p class="ctrlNote">手機：左下任意位置按住拖動移動、右下按住攻擊（自動瞄準）；直式開啟也會自動轉成橫式畫面<br>電腦：WASD 移動、按住滑鼠攻擊（自動瞄準）、空白鍵閃身、E 撿武器、Q 切換武器</p>
     <p class="iosHint" id="iosHint" hidden>📱 iPhone：點分享 → 加入主畫面，可全螢幕橫式玩</p>
-    <div class="ver">v2026.12.30o</div>
+    <div class="ver">v2026.12.30p</div>
   </div>
 
   <div class="screen" id="scrPause">
@@ -598,6 +598,10 @@ const WEAPONS={
 };
 
 function costText(w){return w.cost===0?'不耗能':'每發耗能 '+w.cost}
+/* 傷害天賦是整局全域加成（player.dmgBonus，存檔保存、可疊加）：
+   所有武器（含之後撿到/買到的、雙欄兩把、近戰揮擊與長劍）都套用，顯示含加成後傷害 */
+function weaponDmg(w){return w.dmg+(player?player.dmgBonus||0:0)}
+function weaponInfo(w){return (w.melee?'每揮傷害 ':'每發傷害 ')+weaponDmg(w)+' · '+costText(w)}
 
 /* ================= 狀態 ================= */
 /* ===== 關卡結構：3 大關 × 5 小關（照元氣騎士骨架）=====
@@ -771,7 +775,7 @@ const TALENTS=[
   {id:'shield',icon:'🛡️',name:'厚重護盾',desc:'護盾上限 +2 並補滿',apply:()=>{player.maxShield+=2;player.shield=player.maxShield}},
   {id:'energy',icon:'🔷',name:'星能擴充',desc:'能量上限 +30 並補滿',apply:()=>{player.maxEnergy+=30;player.energy=player.maxEnergy}},
   {id:'crit',icon:'💥',name:'致命一擊',desc:'暴擊率 +10%（暴擊 2 倍傷害）',apply:()=>player.crit+=.1},
-  {id:'dmg',icon:'⚔️',name:'武器精通',desc:'所有傷害 +1',apply:()=>player.dmgBonus+=1},
+  {id:'dmg',icon:'⚔️',name:'武器精通',desc:'整局所有武器傷害 +1（換武器也有效）',apply:()=>player.dmgBonus+=1},
   {id:'dash',icon:'⚡',name:'閃身精通',desc:'閃身冷卻 -30%',apply:()=>{player.skillCdMul*=.7;player.skillCdMax=2.2*player.skillCdMul}},
 ];
 function showTalent(next){
@@ -787,7 +791,7 @@ function showTalent(next){
 }
 function chooseTalent(i){
   if(state!=='talent'||!talentChoices[i])return;
-  const t=talentChoices[i];t.apply();player.talents.push(t.id);
+  const t=talentChoices[i];t.apply();player.talents.push(t.id);updateHUD();
   $('scrTalent').classList.remove('on');state='play';SFX.pickup();
   toast('獲得天賦「'+t.name+'」');updateHUD();
   const next=pendingAdvance;pendingAdvance=null;if(next)next();
@@ -868,7 +872,7 @@ function resolveObs(e,r){
 }
 function damageObs(o,dmg,bx,by){
   if(o.type==='crate'){
-    o.hp-=dmg;o.flash=.12;
+    o.hp-=dmg+(player?player.dmgBonus||0:0); /* 木箱也吃傷害天賦 */o.flash=.12;
     burst(bx,by,'#c98d4e',5,130);beep(240,120,.07,'square',.05);
     if(o.hp<=0&&!o.dead){
       o.dead=true;burst(o.x+o.w/2,o.y+o.h/2,'#c98d4e',26,220);
@@ -1695,7 +1699,7 @@ function drawShop(){
     ctx.fillText(it.sold?'已售出':it.name,it.x,it.y+58);
     if(!it.sold){
       ctx.font='700 14px sans-serif';ctx.fillStyle='#cfe0ff';
-      ctx.fillText(it.desc,it.x,it.y+78);
+      ctx.fillText(it.kind==='weapon'?weaponInfo(WEAPONS[it.weapon]):it.desc,it.x,it.y+78);
       ctx.font='900 17px sans-serif';
       ctx.fillStyle=player.coins>=it.price?'#ffd97a':'#ff8fa0';
       ctx.fillText('🪙 '+it.price,it.x,it.y-42+bobY);
@@ -1777,7 +1781,7 @@ function drawPickup(p){
   const near=nearPickup()===p;
   ctx.font='800 17px sans-serif';ctx.textAlign='center';
   ctx.fillStyle='rgba(6,13,42,.75)';
-  const label=WEAPONS[p.weapon].name+'（'+costText(WEAPONS[p.weapon])+'）'+(near?(document.body.classList.contains('touch')?'　點「！」撿':'　按 E 撿'):'');
+  const label=WEAPONS[p.weapon].name+'（'+weaponInfo(WEAPONS[p.weapon])+'）'+(near?(document.body.classList.contains('touch')?'　點「！」撿':'　按 E 撿'):'');
   const tw=ctx.measureText(label).width+22;
   ctx.beginPath();ctx.roundRect(p.x-tw/2,p.y-70+bobY,tw,27,99);ctx.fill();
   ctx.fillStyle=near?'#ffe9a8':'#dbe7ff';
@@ -1995,10 +1999,10 @@ function updateHUD(){
   $('energyNum').textContent=Math.floor(player.energy);
   $('coinNum').textContent=player.coins;
   const cw=WEAPONS[player.weapon];
-  $('weaponName').textContent=cw.name+' · '+costText(cw);
+  $('weaponName').textContent=cw.name+' · '+weaponInfo(cw);
   const other=player.weapons[1-player.wi];
   $('swapTag').classList.toggle('on',!!other);
-  if(other)$('swapName').textContent=WEAPONS[other].name;
+  if(other)$('swapName').textContent=WEAPONS[other].name+' · 傷害 '+weaponDmg(WEAPONS[other]);
   const bs=$('btnSwap');
   bs.classList.toggle('disabled',!other);
   bs.setAttribute('aria-label',other?'換武器：'+WEAPONS[other].name:'換武器');
