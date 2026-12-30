@@ -245,7 +245,7 @@ body.rotated h2.screenTitle{font-size:28px}
 <script>
 /* 自動更新：比對 version.txt（不吃快取），有新版就帶版號參數重新載入；
    已帶該版號參數就不再跳，避免無限重整。之後每批版號三處同步：此處 CUR、開始畫面小字、version.txt */
-(function(){var CUR='v2026.12.31f';try{
+(function(){var CUR='v2026.12.31g';try{
   fetch('version.txt?t='+Date.now(),{cache:'no-store'})
     .then(function(r){return r.ok?r.text():null})
     .then(function(t){if(!t)return;var v=t.trim();if(!v||v===CUR)return;
@@ -295,7 +295,7 @@ body.rotated h2.screenTitle{font-size:28px}
     </div>
     <p class="ctrlNote">左下拖動移動、右下攻擊，靠近門點「！」互動</p>
     <p class="iosHint" id="iosHint" hidden>📱 iPhone：點分享 → 加入主畫面，可全螢幕橫式玩</p>
-    <div class="ver">v2026.12.31f</div>
+    <div class="ver">v2026.12.31g</div>
   </div>
 
   <div class="screen" id="scrDiff">
@@ -1731,7 +1731,7 @@ function tryShoot(dt){
       vx:Math.cos(a)*spd,vy:Math.sin(a)*spd,r:w.boom?11:w.id==='staff'?9:6,
       dmg:w.dmg,pierce:w.pierce,t:w.range/spd,life:w.range/spd,age:0,
       boom:w.boom||0,slow:w.slow||0,ret:!!w.ret,returned:false,
-      color:w.color,hitSet:new Set()});
+      color:w.color,wid:w.id,hitSet:new Set()});
   }
   updateHUD();
 }
@@ -2723,12 +2723,43 @@ function drawWeaponShape(id,x,y,ang,scale){
     ctx.fillStyle='#6e5a44';ctx.fillRect(-12,-3.5,34,7);
     ctx.fillStyle='#c9ffb0';ctx.fillRect(14,-1.6,22,3.2);
     ctx.fillStyle='#4a3220';ctx.fillRect(-12,3,8,10);
-  }else{
-    ctx.strokeStyle='#7a4a21';ctx.lineWidth=6;ctx.lineCap='round';
-    ctx.beginPath();ctx.moveTo(-14,12);ctx.lineTo(22,-14);ctx.stroke();
-    ctx.fillStyle='#8fe3ff';
-    ctx.beginPath();ctx.arc(26,-18,9,0,TAU);ctx.fill();
-    ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(23,-21,3.4,0,TAU);ctx.fill();
+  }else if(id==='staff'){ /* 霜紋法杖：深藍長杖＋冰晶菱形杖頭 */
+    ctx.strokeStyle='#2b3a75';ctx.lineWidth=6;ctx.lineCap='round';
+    ctx.beginPath();ctx.moveTo(-16,14);ctx.lineTo(20,-16);ctx.stroke();
+    ctx.strokeStyle='#8fe3ff';ctx.lineWidth=2;
+    ctx.beginPath();ctx.moveTo(-8,7);ctx.lineTo(12,-10);ctx.stroke();
+    ctx.fillStyle='#8fe3ff';ctx.beginPath();
+    ctx.moveTo(27,-30);ctx.lineTo(36,-16);ctx.lineTo(27,-4);ctx.lineTo(18,-16);ctx.closePath();ctx.fill();
+    ctx.fillStyle='#fff';ctx.beginPath();
+    ctx.moveTo(27,-24);ctx.lineTo(31,-16);ctx.lineTo(27,-9);ctx.lineTo(23,-16);ctx.closePath();ctx.fill();
+  }else if(id==='cannon'){ /* 爆裂燈炮：粗圓筒炮管＋燈籠火口 */
+    ctx.fillStyle='#5a3a1a';ctx.fillRect(-14,-9,18,18);
+    ctx.fillStyle='#8a5a2a';ctx.beginPath();ctx.roundRect(-4,-13,38,26,9);ctx.fill();
+    ctx.fillStyle='#3a2410';ctx.beginPath();ctx.ellipse(34,0,7,12,0,0,TAU);ctx.fill();
+    ctx.fillStyle='#ff9a3c';ctx.beginPath();ctx.ellipse(35,0,4.5,8,0,0,TAU);ctx.fill();
+    ctx.fillStyle='#ffd23c';ctx.fillRect(2,-13,5,26);ctx.fillRect(18,-13,5,26);
+    ctx.fillStyle='#4a3220';ctx.fillRect(-10,8,10,12);
+  }else if(id==='bow'){ /* 冰晶短弓：冰藍弓臂＋弦＋冰箭 */
+    ctx.strokeStyle='#5fc8e8';ctx.lineWidth=5;ctx.lineCap='round';
+    ctx.beginPath();ctx.arc(2,0,24,-1.25,1.25);ctx.stroke();
+    ctx.strokeStyle='#e8fbff';ctx.lineWidth=1.8;
+    ctx.beginPath();ctx.moveTo(2+24*Math.cos(-1.25),24*Math.sin(-1.25));
+    ctx.lineTo(-8,0);ctx.lineTo(2+24*Math.cos(1.25),24*Math.sin(1.25));ctx.stroke();
+    ctx.strokeStyle='#a8ecff';ctx.lineWidth=3;
+    ctx.beginPath();ctx.moveTo(-8,0);ctx.lineTo(30,0);ctx.stroke();
+    ctx.fillStyle='#fff';ctx.beginPath();
+    ctx.moveTo(30,-4);ctx.lineTo(40,0);ctx.lineTo(30,4);ctx.closePath();ctx.fill();
+    ctx.fillStyle='#8fe3ff';ctx.beginPath();ctx.arc(2+24*Math.cos(-1.25),24*Math.sin(-1.25),4,0,TAU);
+    ctx.arc(2+24*Math.cos(1.25),24*Math.sin(1.25),4,0,TAU);ctx.fill();
+  }else if(id==='blade'){ /* 回旋飛刃：金色三葉旋刃 */
+    for(let i=0;i<3;i++){ctx.save();ctx.rotate(i*TAU/3);
+      ctx.fillStyle='#f2c14e';ctx.beginPath();
+      ctx.moveTo(0,0);ctx.quadraticCurveTo(20,-14,34,-4);ctx.quadraticCurveTo(18,4,0,5);ctx.closePath();ctx.fill();
+      ctx.fillStyle='#fff3c4';ctx.beginPath();
+      ctx.moveTo(4,0);ctx.quadraticCurveTo(18,-8,28,-4);ctx.quadraticCurveTo(16,1,4,2);ctx.closePath();ctx.fill();
+      ctx.restore()}
+    ctx.fillStyle='#8a5a08';ctx.beginPath();ctx.arc(0,0,6,0,TAU);ctx.fill();
+    ctx.fillStyle='#ffe9a8';ctx.beginPath();ctx.arc(0,0,3,0,TAU);ctx.fill();
   }
   ctx.restore();
 }
@@ -2959,9 +2990,31 @@ function draw(){
   for(const e of sorted)if(e.y<=player.y+10)drawFoe(e);
   drawPlayer();
   for(const e of sorted)if(e.y>player.y+10)drawFoe(e);
-  for(const b of bullets){
-    ctx.fillStyle=b.color;ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,TAU);ctx.fill();
-    ctx.fillStyle='rgba(255,255,255,.85)';ctx.beginPath();ctx.arc(b.x,b.y,b.r*.45,0,TAU);ctx.fill();
+  for(const b of bullets){ /* 彈道依武器區分：一眼看出哪把武器 */
+    const ba=Math.atan2(b.vy,b.vx);ctx.save();ctx.translate(b.x,b.y);ctx.rotate(ba);
+    if(b.wid==='blade'){ctx.rotate(timeNow*22);
+      for(let i=0;i<3;i++){ctx.save();ctx.rotate(i*TAU/3);ctx.fillStyle='#f2c14e';
+        ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(13,-9,22,-2);ctx.quadraticCurveTo(11,3,0,3);ctx.closePath();ctx.fill();ctx.restore()}
+      ctx.fillStyle='#fff3c4';ctx.beginPath();ctx.arc(0,0,3.5,0,TAU);ctx.fill();
+    }else if(b.wid==='cannon'){
+      softGlow(ctx,0,0,26,'255,150,60',.5);
+      ctx.fillStyle='#ff9a3c';ctx.beginPath();ctx.arc(0,0,11,0,TAU);ctx.fill();
+      ctx.fillStyle='#ffd23c';ctx.beginPath();ctx.arc(-2,-2,5,0,TAU);ctx.fill();
+    }else if(b.wid==='staff'){
+      ctx.fillStyle='#8fe3ff';ctx.beginPath();
+      ctx.moveTo(16,0);ctx.lineTo(0,-7);ctx.lineTo(-12,0);ctx.lineTo(0,7);ctx.closePath();ctx.fill();
+      ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(9,0);ctx.lineTo(0,-3.5);ctx.lineTo(-6,0);ctx.lineTo(0,3.5);ctx.closePath();ctx.fill();
+    }else if(b.wid==='bow'||b.wid==='crossbow'){
+      ctx.strokeStyle=b.color;ctx.lineWidth=3;ctx.lineCap='round';
+      ctx.beginPath();ctx.moveTo(-13,0);ctx.lineTo(10,0);ctx.stroke();
+      ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(10,-4);ctx.lineTo(19,0);ctx.lineTo(10,4);ctx.closePath();ctx.fill();
+      ctx.fillStyle=b.color;ctx.beginPath();ctx.moveTo(-13,-5);ctx.lineTo(-7,0);ctx.lineTo(-13,5);ctx.closePath();ctx.fill();
+    }else{ /* 手銃金色曳光／霰彈橘色彈丸 */
+      ctx.strokeStyle=b.color;ctx.lineWidth=b.wid==='shotgun'?5:3.5;ctx.lineCap='round';
+      ctx.beginPath();ctx.moveTo(-12,0);ctx.lineTo(4,0);ctx.stroke();
+      ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(5,0,b.wid==='shotgun'?3.4:2.6,0,TAU);ctx.fill();
+    }
+    ctx.restore();
   }
   for(const b of eBullets){
     ctx.fillStyle=b.color;ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,TAU);ctx.fill();
