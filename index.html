@@ -245,7 +245,7 @@ body.rotated h2.screenTitle{font-size:28px}
 <script>
 /* 自動更新：比對 version.txt（不吃快取），有新版就帶版號參數重新載入；
    已帶該版號參數就不再跳，避免無限重整。之後每批版號三處同步：此處 CUR、開始畫面小字、version.txt */
-(function(){var CUR='v2026.12.31k';try{
+(function(){var CUR='v2026.12.31l';try{
   fetch('version.txt?t='+Date.now(),{cache:'no-store'})
     .then(function(r){return r.ok?r.text():null})
     .then(function(t){if(!t)return;var v=t.trim();if(!v||v===CUR)return;
@@ -295,7 +295,7 @@ body.rotated h2.screenTitle{font-size:28px}
     </div>
     <p class="ctrlNote">左下拖動移動、右下攻擊，靠近門點「！」互動</p>
     <p class="iosHint" id="iosHint" hidden>📱 iPhone：點分享 → 加入主畫面，可全螢幕橫式玩</p>
-    <div class="ver">v2026.12.31k</div>
+    <div class="ver">v2026.12.31l</div>
   </div>
 
   <div class="screen" id="scrDiff">
@@ -942,6 +942,14 @@ function enterSeq(idx){seqIdx=idx;
 function enterStage(){seqIdx=0;genMap();buildRoom();saveGame();
   toast('第 '+act+' 大關・'+sceneOf(act).name+'　'+act+'-'+stage+'：跟著金色箭頭，找到'+(stage===5?'Boss 房':'傳送門房往下一關'));}
 function showGameUI(){
+  /* 進小屋/主線/連戰/繼續冒險的統一入口：完整重置上一局的暫停與互動狀態。
+     真因（2026-12-31）：interactCdUntil 是用舊局 timeNow 算的絕對時間戳，
+     回小屋/開新局 timeNow 歸零後，冷卻變成要等舊局秒數，主線門與繼續冒險門按了沒反應。 */
+  interactCdUntil=0;interactNow=null;atkHeld=false;atkPrev=false;mouse.down=false;keys={};
+  portalCd=0;portalTrans=null;portalFade=0;pendingAdvance=null;shake=0;
+  if(typeof joyRelease==='function')joyRelease(); /* 搖桿手指被暫停畫面吃掉 pointerup 時不卡死 */
+  document.querySelectorAll('.actBtn.pressed').forEach(b=>b.classList.remove('pressed'));
+  $('bossBar').classList.remove('on','enraged');
   state='play';
   $('scrStart').classList.remove('on');$('scrPause').classList.remove('on');
   $('scrEnd').classList.remove('on');$('scrTalent').classList.remove('on');
@@ -1920,6 +1928,7 @@ function grantWeapon(got,swapInPlace){
   trimGroundWeapons();updateHUD();
 }
 function doPickup(){
+  if(interactCdUntil>timeNow+2)interactCdUntil=0; /* 時間歸零後舊時間戳失效，不可擋互動 */
   if(timeNow<interactCdUntil)return; /* 按住連射/連點/E鍵重複都不反覆觸發 */
   const act2=nearInteract();if(!act2)return;
   interactCdUntil=timeNow+.8;
