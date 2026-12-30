@@ -228,7 +228,7 @@ body.rotated h2.screenTitle{font-size:28px}
 <script>
 /* 自動更新：比對 version.txt（不吃快取），有新版就帶版號參數重新載入；
    已帶該版號參數就不再跳，避免無限重整。之後每批版號三處同步：此處 CUR、開始畫面小字、version.txt */
-(function(){var CUR='v2026.12.30u';try{
+(function(){var CUR='v2026.12.30v';try{
   fetch('version.txt?t='+Date.now(),{cache:'no-store'})
     .then(function(r){return r.ok?r.text():null})
     .then(function(t){if(!t)return;var v=t.trim();if(!v||v===CUR)return;
@@ -277,7 +277,7 @@ body.rotated h2.screenTitle{font-size:28px}
     </div>
     <p class="ctrlNote">左下拖動移動、右下攻擊，靠近門點「！」互動</p>
     <p class="iosHint" id="iosHint" hidden>📱 iPhone：點分享 → 加入主畫面，可全螢幕橫式玩</p>
-    <div class="ver">v2026.12.30u</div>
+    <div class="ver">v2026.12.30v</div>
   </div>
 
   <div class="screen" id="scrDiff">
@@ -981,8 +981,11 @@ function enterLobby(){
   showGameUI();setupLobby();
   toast('提燈小屋：走近門，點「！」互動');
 }
+let _lobbySaveCache=null,_lobbySaveAt=0;
 function lobbySpots(){
-  const sv=loadSave();
+  const now=performance.now();
+  if(now-_lobbySaveAt>1000){_lobbySaveCache=loadSave();_lobbySaveAt=now}
+  const sv=_lobbySaveCache;
   return [
     {kind:'lobbyMain',x:W*.5,y:178,label:'主線大門：開始冒險'},
     {kind:'lobbyBoss',x:W*.83,y:208,label:'Boss 連戰（'+diffName(selectedDiff)+'）'},
@@ -1130,11 +1133,13 @@ function spawnFoe(type,x,y,elite){
   return e;
 }
 function burst(x,y,color,n,spd){
+  if(parts.length>220)return; /* 粒子上限，防累積卡頓 */
   for(let i=0;i<n;i++){const a=rand(0,TAU),s=rand(spd*.3,spd);
     parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,t:rand(.3,.7),max:.7,color,size:rand(2,5)});}
 }
 function floatText(x,y,txt,color){
-  floats.push({x,y,txt,color:color||'#fff',t:.85});
+  if(floats.length>24)floats.splice(0,floats.length-24); /* 浮字上限 */
+  floats.push({x,y,txt,color:color||'#fff',t:.8});
 }
 function hurtPlayer(dmg,fromX,fromY){
   if(player.invuln>0||player.dashT>0||state!=='play')return;
@@ -1198,8 +1203,16 @@ function damageFoe(e,dmg,ang,opts){
   const crit=Math.random()<(player.crit||0);
   if(crit)total*=2;
   e.hp-=total;e.flash=.12;SFX.hit();
-  floats.push({x:e.x+rand(-10,10),y:e.y-e.r-6,txt:(crit?'暴擊 -':'-')+total,
-    color:crit?'#ffd23c':'#ffe9a8',t:.85,big:crit});
+  if(e._dmgFloat&&e._dmgFloat.t>.45&&!crit){ /* 同目標連射合併數字 */
+    e._dmgAcc=(e._dmgAcc||0)+total;e._dmgFloat.txt='-'+e._dmgAcc;
+    e._dmgFloat.x=e.x;e._dmgFloat.y=e.y-e.r-6;e._dmgFloat.t=.7;
+  }else{
+    if(floats.length>24)floats.splice(0,floats.length-24);
+    e._dmgAcc=total;
+    e._dmgFloat={x:e.x+rand(-10,10),y:e.y-e.r-6,txt:(crit?'暴擊 -':'-')+total,
+      color:crit?'#ffd23c':'#ffe9a8',t:.75,big:crit};
+    floats.push(e._dmgFloat);
+  }
   if(!e.type.startsWith('boss')){e.x+=Math.cos(ang)*7;e.y+=Math.sin(ang)*7}
   burst(e.x,e.y,'#c9b3ff',4,120);
   if(e.hp<=0&&!e.dead){e.dead=true;killFoe(e)}
@@ -1522,7 +1535,7 @@ function meleeSwing(ang,opt){
   player.fireCd=opt?opt.cd:.25;player.meleeT=.22;player.meleeAng=ang;
   player.meleeReach=reach;player.meleeColor=opt?opt.color:'#ffd97a';
   player.face=Math.cos(ang)>=0?1:-1;
-  beep(700,180,.16,'sine',.09);if(roomType!=='lobby')shake=Math.max(shake,3);
+  beep(700,180,.16,'sine',.09); /* 揮擊不震屏 */
   let hitAny=false;
   for(const e of [...enemies]){
     const d=dist(player,e);
@@ -1583,7 +1596,7 @@ function tryShoot(dt){
     return;
   }
   player.energy-=w.cost;player.fireCd=w.rate;
-  player.recoil=w.kick;player.muzzle=.06;if(roomType!=='lobby')shake=Math.max(shake,w.kick*.55);
+  player.recoil=w.kick;player.muzzle=.06; /* 普通射擊不震屏 */
   SFX[w.sfx]();
   for(let i=0;i<w.pellets;i++){
     const a=ang+rand(-w.spread,w.spread)+(w.pellets>1?(i/(w.pellets-1)-.5)*w.spread*1.5:0);
@@ -1924,77 +1937,18 @@ function update(dt){
   }
   updateFoes(dt);
   updateBullets(dt);
-  /* 餘燼圈：預警倒數後爆發，圈內受傷 */
-  for(const c of emberCircles){ /* 餘燼/落石/火圈：羽化熔光＋火星，不寫字 */
-    const fade=c.boom>0?clamp(c.boom/.38,0,1):1;
-    const g=ctx.createRadialGradient(c.x,c.y,4,c.x,c.y,c.r);
-    if(c.boom>0){
-      g.addColorStop(0,'rgba(255,233,168,'+(.85*fade)+')');
-      g.addColorStop(.55,'rgba(255,122,60,'+(.55*fade)+')');
-      g.addColorStop(1,'rgba(255,80,40,0)');
-    }else{
-      const pulse=.75+.25*Math.sin(timeNow*9);
-      g.addColorStop(0,'rgba(255,110,60,'+(.30*pulse)+')');
-      g.addColorStop(.75,'rgba(255,70,40,'+(.16*pulse)+')');
-      g.addColorStop(1,'rgba(255,60,40,0)');
-    }
-    ctx.fillStyle=g;ctx.beginPath();ctx.arc(c.x,c.y,c.r,0,TAU);ctx.fill();
-    if(c.boom<=0){ /* 收縮預警圈（細、半透明） */
-      ctx.strokeStyle='rgba(255,140,90,.65)';ctx.lineWidth=2.5;
-      ctx.beginPath();ctx.arc(c.x,c.y,c.r*(1-clamp(c.t,0,1)*.55),0,TAU);ctx.stroke();
-      ctx.fillStyle='rgba(255,184,77,.9)';
-      for(let i=0;i<5;i++){const a=timeNow*2+i*1.256;
-        ctx.beginPath();ctx.arc(c.x+Math.cos(a)*c.r*.5,c.y+Math.sin(a)*c.r*.5,2.2,0,TAU);ctx.fill()}
-    }
+  /* 餘燼/落石/火圈：預警倒數→爆發（圈內受傷、短震）→淡出移除 */
+  for(const c of emberCircles){
+    if(c.boom>0)c.boom-=dt;
+    else{c.t-=dt;
+      if(c.t<=0){c.boom=.38;
+        if(Math.hypot(player.x-c.x,player.y-c.y)<c.r)hurtPlayer(1,c.x,c.y);
+        shake=Math.max(shake,4);beep(150,60,.25,'sawtooth',.1)}}
   }
-  for(const z of slowZones){ /* 冰面：羽化冰藍＋冰晶紋，不寫字，快消失淡出 */
-    const fade=z.warn>0?.55:clamp(z.t/1.2,0,1);
-    const g=ctx.createRadialGradient(z.x,z.y,4,z.x,z.y,z.r);
-    g.addColorStop(0,'rgba(190,240,255,'+(.34*fade)+')');
-    g.addColorStop(.7,'rgba(120,200,255,'+(.20*fade)+')');
-    g.addColorStop(1,'rgba(110,190,255,0)');
-    ctx.fillStyle=g;ctx.beginPath();ctx.arc(z.x,z.y,z.r,0,TAU);ctx.fill();
-    ctx.strokeStyle='rgba(220,250,255,'+(.5*fade)+')';ctx.lineWidth=1.8;
-    for(let i=0;i<6;i++){const a=i*Math.PI/3+.4;
-      ctx.beginPath();ctx.moveTo(z.x,z.y);
-      ctx.lineTo(z.x+Math.cos(a)*z.r*.72,z.y+Math.sin(a)*z.r*.72);
-      const mx=z.x+Math.cos(a)*z.r*.45,my=z.y+Math.sin(a)*z.r*.45;
-      ctx.moveTo(mx,my);ctx.lineTo(mx+Math.cos(a+.7)*z.r*.22,my+Math.sin(a+.7)*z.r*.22);
-      ctx.moveTo(mx,my);ctx.lineTo(mx+Math.cos(a-.7)*z.r*.22,my+Math.sin(a-.7)*z.r*.22);
-      ctx.stroke()}
-    if(z.warn>0){ctx.strokeStyle='rgba(160,230,255,.6)';ctx.lineWidth=2.5;
-      ctx.beginPath();ctx.arc(z.x,z.y,z.r*(1-clamp(z.warn,0,1)*.5),0,TAU);ctx.stroke()}
-  }
-  const sorted=[...enemies].sort((a,b)=>a.y-b.y);
-  for(const e of sorted)if(e.y<=player.y+10)drawFoe(e);
-  drawPlayer();
-  for(const e of sorted)if(e.y>player.y+10)drawFoe(e);
-  for(const b of bullets){
-    ctx.fillStyle=b.color;ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,TAU);ctx.fill();
-    ctx.fillStyle='rgba(255,255,255,.85)';ctx.beginPath();ctx.arc(b.x,b.y,b.r*.45,0,TAU);ctx.fill();
-  }
-  for(const b of eBullets){
-    ctx.fillStyle=b.color;ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,TAU);ctx.fill();
-    ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(b.x-2,b.y-2,2.6,0,TAU);ctx.fill();
-  }
-  for(const p of parts){
-    ctx.globalAlpha=clamp(p.t/p.max,0,1);ctx.fillStyle=p.color;
-    ctx.fillRect(p.x-p.size/2,p.y-p.size/2,p.size,p.size);
-  }
-  ctx.globalAlpha=1;
-  ctx.textAlign='center';
-  for(const f of floats){
-    ctx.font=f.big?'900 27px sans-serif':'900 19px sans-serif';
-    ctx.globalAlpha=clamp(f.t,0,1);
-    ctx.fillStyle='rgba(6,13,42,.65)';ctx.fillText(f.txt,f.x+1.5,f.y+1.5);
-    ctx.fillStyle=f.color;ctx.fillText(f.txt,f.x,f.y);
-  }
-  ctx.globalAlpha=1;
-  // 霧氣邊緣
-  const vg=ctx.createRadialGradient(W/2,H/2,H*.42,W/2,H/2,H*.95);
-  vg.addColorStop(0,'rgba(10,16,48,0)');vg.addColorStop(1,'rgba(10,16,48,.5)');
-  ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
-  ctx.restore();
+  emberCircles=emberCircles.filter(c=>c.boom>0||c.t>0);
+  /* 冰面：預警→生效→到期移除 */
+  for(const z of slowZones){if(z.warn>0)z.warn-=dt;z.t-=dt}
+  slowZones=slowZones.filter(z=>z.t>0);
 }
 
 /* ================= HUD 與流程 ================= */
@@ -2922,21 +2876,36 @@ document.addEventListener('visibilitychange',()=>{
     if(state==='play'&&roomType!=='lobby')setPause(true)}
 });
 
+/* ================= 架構約束（計時/震屏/浮字，勿重演 2026-12-30 震動拖尾 bug） =================
+   真因：update() 尾段曾被繪圖碼取代，浮字/粒子/地面圈計時沒人遞減、震屏沒人衰減，
+   一觸發就常駐震動＋傷害數字拖尾＋粒子累積卡頓。
+   約束：
+   1. dt 只在 loop 產生並經 clampDt 夾限（0~0.05、NaN→0），其他地方不自算 dt。
+   2. 震屏/浮字/粒子壽命只在 updateTimers(dt) 遞減歸零，單一入口、每幀必跑（不限 state）。
+   3. 震屏只由玩家受擊/Boss 大招/爆發圈觸發（普通射擊、揮擊不震），衰減 30/秒必歸零；小屋恆 0。
+   4. 浮字上限 24、同目標連射合併數字；粒子上限 220（burst 產生端擋）。
+   5. 地板預渲染只在進房/尺寸變時重繪（floorKey 快取），draw 不做隨機與存檔讀取。
+   驗證：tools/check-timers.mjs 模擬觸發震屏+浮字，斷言必歸零/必消失。 */
+function clampDt(dt){return (!isFinite(dt)||dt<0)?0:Math.min(dt,.05)}
+function updateTimers(dt){
+  dt=clampDt(dt);
+  if(roomType==='lobby')shake=0;
+  else if(shake>0)shake=Math.max(0,shake-dt*30);
+  if(floats){for(const f of floats){f.t-=dt;f.y-=46*dt}
+    floats=floats.filter(f=>f.t>0)}
+  if(parts){for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.92;p.vy*=.92;p.t-=dt}
+    parts=parts.filter(p=>p.t>0)}
+}
+
 /* ================= 主迴圈 ================= */
 let lastT=performance.now();
 function loop(now){
   requestAnimationFrame(loop);
   let dt=(now-lastT)/1000;lastT=now;
-  dt=Math.min(dt,.05);
-  /* 震屏衰減歸零：只在戰鬥短暫觸發；小屋大廳永遠不震 */
-  if(roomType==='lobby')shake=0;
-  else if(shake>0)shake=Math.max(0,shake-dt*30);
+  dt=clampDt(dt);
+  updateTimers(dt); /* 計時/震屏/浮字/粒子單一更新入口（見上方架構約束） */
   if(state==='play')update(dt);
-  else if(state==='start'||state==='end'){
-    timeNow+=dt;
-    for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.t-=dt}
-    parts=parts.filter(p=>p.t>0);
-  }
+  else if(state==='start'||state==='end')timeNow+=dt;
   if(room)draw();
 }
 layoutReady=true;fit();
@@ -2945,7 +2914,7 @@ requestAnimationFrame(loop);
 /* 測試掛鉤（玩家看不到） */
 window.__game={get state(){return state},get player(){return player},
   get enemies(){return enemies},get act(){return act},get stage(){return stage},
-  get seqIdx(){return seqIdx},get roomType(){return roomType},get shake(){return shake},get floor(){return floor},
+  get seqIdx(){return seqIdx},get roomType(){return roomType},get shake(){return shake},get floats(){return floats},get parts(){return parts},get floorKey(){return floorKey},get floor(){return floor},
   get kills(){return kills},get difficulty(){return difficulty},get selectedDiff(){return selectedDiff},setSelectedDiff,get portal(){return portal},get emberCircles(){return emberCircles},
   get slowZones(){return slowZones},get shopItems(){return shopItems},get npc(){return npc},
   get warnings(){return warnings},get pickups(){return pickups},get eBullets(){return eBullets},
