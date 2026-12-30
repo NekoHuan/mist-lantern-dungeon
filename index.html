@@ -228,7 +228,7 @@ body.rotated h2.screenTitle{font-size:28px}
 <script>
 /* 自動更新：比對 version.txt（不吃快取），有新版就帶版號參數重新載入；
    已帶該版號參數就不再跳，避免無限重整。之後每批版號三處同步：此處 CUR、開始畫面小字、version.txt */
-(function(){var CUR='v2026.12.30z';try{
+(function(){var CUR='v2026.12.31a';try{
   fetch('version.txt?t='+Date.now(),{cache:'no-store'})
     .then(function(r){return r.ok?r.text():null})
     .then(function(t){if(!t)return;var v=t.trim();if(!v||v===CUR)return;
@@ -277,7 +277,7 @@ body.rotated h2.screenTitle{font-size:28px}
     </div>
     <p class="ctrlNote">左下拖動移動、右下攻擊，靠近門點「！」互動</p>
     <p class="iosHint" id="iosHint" hidden>📱 iPhone：點分享 → 加入主畫面，可全螢幕橫式玩</p>
-    <div class="ver">v2026.12.30z</div>
+    <div class="ver">v2026.12.31a</div>
   </div>
 
   <div class="screen" id="scrDiff">
@@ -686,15 +686,16 @@ SPR.crystal=sprite([
 /* ================= 武器 ================= */
 /* 武器照元氣騎士：每把有射程/射速/散布/耗能，自動瞄準範圍=射程，
    子彈壽命=射程/速度；射程內有敵人才鎖定，沒敵人朝移動方向照射、耗能照扣 */
-const WEAPONS={
-  pistol:{id:'pistol',name:'星火手銃',rate:.17,dmg:2,cost:0,speed:900,range:820,spread:.04,pellets:1,pierce:0,color:'#ffd97a',sfx:'shoot',kick:2},
-  shotgun:{id:'shotgun',name:'散星霰彈',rate:.72,dmg:1,cost:4,speed:780,range:520,spread:.32,pellets:7,pierce:0,color:'#ffb84d',sfx:'shotgun',kick:7},
-  staff:{id:'staff',name:'霜紋法杖',rate:.52,dmg:6,cost:6,speed:760,range:980,spread:.012,pellets:1,pierce:99,color:'#8fe3ff',sfx:'staff',kick:3},
-  sword:{id:'sword',name:'月紋長劍',melee:true,rate:.32,dmg:5,cost:0,speed:0,range:195,spread:0,pellets:0,pierce:0,color:'#bfe0ff',sfx:'shoot',kick:0},
-  crossbow:{id:'crossbow',name:'連星弩',rate:.11,dmg:2,cost:2,speed:980,range:900,spread:.03,pellets:1,pierce:0,color:'#c9ffb0',sfx:'shoot',kick:1},
-  cannon:{id:'cannon',name:'爆裂燈炮',rate:.95,dmg:7,cost:8,speed:540,range:780,spread:.02,pellets:1,pierce:0,color:'#ff9a3c',sfx:'shotgun',kick:8,boom:98},
-  bow:{id:'bow',name:'冰晶短弓',rate:.22,dmg:2,cost:3,speed:920,range:880,spread:.025,pellets:1,pierce:0,color:'#a8ecff',sfx:'shoot',kick:1,slow:1.4},
-  blade:{id:'blade',name:'回旋飛刃',rate:.55,dmg:4,cost:4,speed:720,range:660,spread:0,pellets:1,pierce:99,color:'#ffe9a8',sfx:'staff',kick:2,ret:true},
+const WEAPONS={ /* 平衡原則（照元氣騎士）：初始手銃傷害最低只當應急（DPS 5.6）；
+  耗能武器 DPS 為手銃 1.9-2.4 倍；慢射速必高單發。數值表見 README */
+  pistol:{id:'pistol',name:'星火手銃',rate:.18,dmg:1,cost:0,speed:900,range:820,spread:.04,pellets:1,pierce:0,color:'#ffd97a',sfx:'shoot',kick:2},
+  shotgun:{id:'shotgun',name:'散星霰彈',rate:.85,dmg:2,cost:4,speed:780,range:520,spread:.32,pellets:5,pierce:0,color:'#ffb84d',sfx:'shotgun',kick:7},
+  staff:{id:'staff',name:'霜紋法杖',rate:.75,dmg:9,cost:6,speed:760,range:980,spread:.012,pellets:1,pierce:99,color:'#8fe3ff',sfx:'staff',kick:3},
+  sword:{id:'sword',name:'月紋長劍',melee:true,rate:.38,dmg:5,cost:0,speed:0,range:195,spread:0,pellets:0,pierce:0,color:'#bfe0ff',sfx:'shoot',kick:0},
+  crossbow:{id:'crossbow',name:'連星弩',rate:.16,dmg:2,cost:2,speed:980,range:900,spread:.03,pellets:1,pierce:0,color:'#c9ffb0',sfx:'shoot',kick:1},
+  cannon:{id:'cannon',name:'爆裂燈炮',rate:1.1,dmg:14,cost:8,speed:540,range:780,spread:.02,pellets:1,pierce:0,color:'#ff9a3c',sfx:'shotgun',kick:8,boom:98},
+  bow:{id:'bow',name:'冰晶短弓',rate:.28,dmg:3,cost:3,speed:920,range:880,spread:.025,pellets:1,pierce:0,color:'#a8ecff',sfx:'shoot',kick:1,slow:1.4},
+  blade:{id:'blade',name:'回旋飛刃',rate:.6,dmg:6,cost:4,speed:720,range:660,spread:0,pellets:1,pierce:99,color:'#ffe9a8',sfx:'staff',kick:2,ret:true},
 };
 const WEAPON_POOL=['shotgun','staff','sword','crossbow','cannon','bow','blade'];
 
@@ -702,7 +703,7 @@ function costText(w){return w.cost===0?'不耗能':'每發耗能 '+w.cost}
 /* 傷害天賦是整局全域加成（player.dmgBonus，存檔保存、可疊加）：
    所有武器（含之後撿到/買到的、雙欄兩把、近戰揮擊與長劍）都套用，顯示含加成後傷害 */
 function weaponDmg(w){return w.dmg+(player?player.dmgBonus||0:0)}
-function weaponInfo(w){return (w.melee?'每揮傷害 ':'每發傷害 ')+weaponDmg(w)+' · '+costText(w)}
+function weaponInfo(w){return (w.melee?'每揮傷害 ':'每發傷害 ')+weaponDmg(w)+(w.pellets>1?'×'+w.pellets:'')+' · '+costText(w)+' · 射速 '+(1/w.rate).toFixed(1)+'/秒'}
 
 /* ================= 狀態 ================= */
 /* ===== 關卡結構：3 大關 × 5 小關（照元氣騎士骨架）=====
@@ -2248,7 +2249,7 @@ function drawDoorDir(dir,open,destIdx){
       const gx=dir==='e'?dx-200:dx+dw+200;
       const lg=ctx.createLinearGradient(gx,0,dir==='e'?dx:dx+dw,0);
       lg.addColorStop(0,'rgba(255,217,122,0)');
-      lg.addColorStop(1,'rgba(255,217,122,'+(.12*doorAnim)+')');
+      lg.addColorStop(1,'rgba(255,217,122,'+(.16*doorAnim)+')');
       ctx.fillStyle=lg;ctx.beginPath();
       ctx.moveTo(gx,cy-36);ctx.lineTo(dir==='e'?dx:dx+dw,dy+10);
       ctx.lineTo(dir==='e'?dx:dx+dw,dy+span-10);ctx.lineTo(gx,cy+36);
@@ -2277,7 +2278,7 @@ function drawDoorDir(dir,open,destIdx){
       const gy=dir==='s'?dy-200:dy+dh+200;
       const lg=ctx.createLinearGradient(0,gy,0,dir==='s'?dy:dy+dh);
       lg.addColorStop(0,'rgba(255,217,122,0)');
-      lg.addColorStop(1,'rgba(255,217,122,'+(.12*doorAnim)+')');
+      lg.addColorStop(1,'rgba(255,217,122,'+(.16*doorAnim)+')');
       ctx.fillStyle=lg;ctx.beginPath();
       ctx.moveTo(cx-36,gy);ctx.lineTo(dx+10,dir==='s'?dy:dy+dh);
       ctx.lineTo(dx+span-10,dir==='s'?dy:dy+dh);ctx.lineTo(cx+36,gy);
@@ -2305,7 +2306,7 @@ function drawDoorDir(dir,open,destIdx){
   const dest=(mode==='main'&&destIdx!==undefined)?mapRooms[destIdx]:null;
   if(dest){
     const icon=DOOR_ICONS[dest.type]||'⚔';
-    const bx=dir==='e'?W-WALL-80:dir==='w'?WALL+80:cx;
+    const bx=dir==='e'?W-WALL-96:dir==='w'?WALL+96:cx;
     const by=dir==='n'?WALL+80:dir==='s'?H-WALL-80:cy;
     ctx.globalAlpha=dest.visited?1:.78;
     softCapsule(ctx,bx,by,58,58,dest.visited?'rgba(34,50,105,.9)':'rgba(34,50,105,.78)');
@@ -2379,7 +2380,7 @@ function drawExitGuide(){
   const g=exitDir();if(!g)return;
   const open=doorsUnlocked();
   const bob=Math.sin(timeNow*5)*6;
-  const pos={e:[W-86,H/2],w:[86,H/2],n:[W/2,86],s:[W/2,H-86]}[g.dir];
+  const pos={e:[W-200,H/2-150],w:[200,H/2-150],n:[W/2,86],s:[W/2,H-86]}[g.dir]; /* 左右引導避開搖桿/HUD/按鈕 */
   const arrow={e:'➜',w:'⬅',n:'⬆',s:'⬇'}[g.dir];
   const off={e:[bob,0],w:[-bob,0],n:[0,-bob],s:[0,bob]}[g.dir];
   ctx.save();
