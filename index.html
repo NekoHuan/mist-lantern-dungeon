@@ -6,6 +6,7 @@
 <title>霧燈地牢</title>
 <meta name="description" content="提著燈走進霧中地牢，撿武器、打墨影、挑戰霧團君主的像素俯視遊戲">
 <meta name="theme-color" content="#0d1a45">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="霧燈地牢">
@@ -17,9 +18,16 @@
 html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#060d2a;
   font-family:"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;color:#eef2ff;
   user-select:none;-webkit-user-select:none;touch-action:none}
-#stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;
+:root{--sa-top:env(safe-area-inset-top,0px);--sa-right:env(safe-area-inset-right,0px);
+  --sa-bottom:env(safe-area-inset-bottom,0px);--sa-left:env(safe-area-inset-left,0px)}
+/* 強制橫式：直式開啟時整個舞台旋轉 90 度，安全區軸向跟著交換
+   （舞台右緣=螢幕下緣 home 條、舞台左緣=螢幕上緣瀏海、舞台下緣=螢幕左緣、舞台上緣=螢幕右緣） */
+body.rotated{--sa-top:env(safe-area-inset-right,0px);--sa-right:env(safe-area-inset-bottom,0px);
+  --sa-bottom:env(safe-area-inset-left,0px);--sa-left:env(safe-area-inset-top,0px)}
+#stage{position:fixed;inset:0;
   background:radial-gradient(120% 120% at 50% 30%,#16266e 0%,#0d1a45 55%,#060d2a 100%)}
-#wrap{position:relative}
+#wrap{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+body.rotated #wrap{transform:translate(-50%,-50%) rotate(90deg)}
 canvas#cv{display:block;image-rendering:pixelated;border-radius:10px;
   box-shadow:0 18px 60px rgba(0,0,0,.55),0 0 0 3px rgba(120,150,255,.18)}
 /* ---------- HUD ---------- */
@@ -84,26 +92,26 @@ body.touch #touchUI.on{display:block}
 .actBtn svg{width:44%;height:44%;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
 .actBtn .lbl{font-size:13px;line-height:1.1;pointer-events:none;text-shadow:0 1px 4px rgba(0,0,0,.8)}
 .actBtn.pressed{transform:scale(.9);filter:brightness(1.45)}
-#btnAtk{right:max(18px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));
+#btnAtk{right:max(18px,var(--sa-right));bottom:max(16px,var(--sa-bottom));
   width:clamp(92px,25vmin,104px);height:clamp(92px,25vmin,104px);
   box-shadow:inset 0 0 0 3px rgba(255,205,120,.8),0 6px 18px rgba(0,0,0,.4)}
 #btnAtk svg{stroke:#ffd97a}
-#btnSkill{right:calc(max(18px,env(safe-area-inset-right)) + 112px);
-  bottom:calc(max(16px,env(safe-area-inset-bottom)) + 68px);
+#btnSkill{right:calc(max(18px,var(--sa-right)) + 112px);
+  bottom:calc(max(16px,var(--sa-bottom)) + 68px);
   width:72px;height:72px}
 #btnSkill svg{stroke:#8fe3ff;fill:#8fe3ff}
 #btnSkill .cd{position:absolute;inset:0;border-radius:50%;display:none;
   align-items:center;justify-content:center;font-size:19px;font-weight:900;color:#fff;
   background:conic-gradient(rgba(6,13,42,.78) var(--cdp,100%),rgba(6,13,42,.18) 0)}
 #btnSkill.cooling .cd{display:flex}
-#btnSwap{right:calc(max(18px,env(safe-area-inset-right)) + 14px);
-  bottom:calc(max(16px,env(safe-area-inset-bottom)) + 112px);
+#btnSwap{right:calc(max(18px,var(--sa-right)) + 14px);
+  bottom:calc(max(16px,var(--sa-bottom)) + 112px);
   width:68px;height:68px}
 #btnSwap svg{stroke:#bcd4ff;width:38%;height:38%}
 #btnSwap .lbl{font-size:10px;max-width:62px;white-space:nowrap;overflow:hidden}
 #btnSwap.disabled{opacity:.35}
-#btnPick{right:max(14px,env(safe-area-inset-right));
-  bottom:calc(max(16px,env(safe-area-inset-bottom)) + 192px);
+#btnPick{right:max(14px,var(--sa-right));
+  bottom:calc(max(16px,var(--sa-bottom)) + 192px);
   min-width:150px;height:52px;border-radius:99px;padding:0 18px;display:none;
   background:linear-gradient(180deg,#ffe9a8,#f2c14e);color:#5a3a08;
   font-size:16px;box-shadow:0 6px 18px rgba(0,0,0,.45)}
@@ -141,13 +149,34 @@ h1.title{margin:0;font-size:clamp(34px,9vmin,64px);font-weight:900;letter-spacin
 .helpList b{color:#ffe9a8}
 h2.screenTitle{margin:0;font-size:clamp(28px,7vmin,46px);font-weight:900;letter-spacing:6px;
   text-shadow:0 0 22px rgba(255,190,90,.5)}
+.iosHint{margin:0;color:#ffe9a8;font-size:clamp(12px,2.5vmin,15px);font-weight:700}
+body.rotated .screen{gap:5px;padding:1.5% 3%}
+body.rotated .screen .icon{width:38px}
+body.rotated h1.title{font-size:30px;letter-spacing:6px}
+body.rotated .subtitle{font-size:13px}
+body.rotated .card{padding:6px 10px}
+body.rotated .card .big{font-size:18px}
+body.rotated .card h3{font-size:15px;margin:2px 0}
+body.rotated .card p{font-size:11.5px;line-height:1.45}
+body.rotated .bigBtn{padding:9px 34px;font-size:18px}
+body.rotated .ctrlNote{font-size:11.5px;line-height:1.5}
+body.rotated .iosHint{font-size:12px}
+body.rotated .helpList{line-height:1.55;font-size:13px}
+body.rotated h2.screenTitle{font-size:28px}
 @media (max-height:430px){
-  .screen{gap:7px;padding:2% 3%}
-  .screen .icon{width:52px}
-  h1.title{font-size:36px;letter-spacing:7px}
-  .card{padding:8px 12px}
-  .card .big{font-size:22px}
-  .helpList{line-height:1.6}
+  .screen{gap:5px;padding:1.5% 3%}
+  .screen .icon{width:38px}
+  h1.title{font-size:30px;letter-spacing:6px}
+  .subtitle{font-size:13px}
+  .card{padding:6px 10px}
+  .card .big{font-size:18px}
+  .card h3{font-size:15px;margin:2px 0}
+  .card p{font-size:11.5px;line-height:1.45}
+  .bigBtn{padding:9px 34px;font-size:18px}
+  .ctrlNote{font-size:11.5px;line-height:1.5}
+  .iosHint{font-size:12px}
+  .helpList{line-height:1.55;font-size:13px}
+  h2.screenTitle{font-size:28px}
 }
 </style>
 </head>
@@ -195,8 +224,9 @@ h2.screenTitle{margin:0;font-size:clamp(28px,7vmin,46px);font-weight:900;letter-
         <p>穿過 3 間戰鬥房，最後一間有大 Boss 等你</p></div>
     </div>
     <button class="bigBtn" id="btnStart">開始冒險</button>
-    <p class="ctrlNote">手機：左下任意位置按住拖動移動、右下按住攻擊（自動瞄準）<br>電腦：WASD 移動、按住滑鼠攻擊（自動瞄準）、空白鍵閃身、E 撿武器、Q 切換武器</p>
-    <div class="ver">v2026.12.30d</div>
+    <p class="ctrlNote">手機：左下任意位置按住拖動移動、右下按住攻擊（自動瞄準）；直式開啟也會自動轉成橫式畫面<br>電腦：WASD 移動、按住滑鼠攻擊（自動瞄準）、空白鍵閃身、E 撿武器、Q 切換武器</p>
+    <p class="iosHint" id="iosHint" hidden>📱 iPhone：點分享 → 加入主畫面，可全螢幕橫式玩</p>
+    <div class="ver">v2026.12.30e</div>
   </div>
 
   <div class="screen" id="scrPause">
@@ -238,10 +268,28 @@ const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const rand=(a,b)=>a+Math.random()*(b-a);
 const TAU=Math.PI*2;
+/* 強制橫式：視窗直式（高>寬）時舞台旋轉 90 度呈現橫式畫面，
+   手機逆時針轉橫後畫面正；橫式時不旋轉。舞台尺寸以交換後的寬高計算。 */
+let rotated=false;
 function fit(){
-  const s=Math.min(innerWidth/W,innerHeight/H);
-  cv.style.width=(W*s)+'px';cv.style.height=(H*s)+'px';
+  const vw=innerWidth,vh=innerHeight;
+  rotated=vh>vw;
+  document.body.classList.toggle('rotated',rotated);
+  const aw=rotated?vh:vw,ah=rotated?vw:vh;
+  const s=Math.min(aw/W,ah/H);
+  const sw=Math.round(W*s),sh=Math.round(H*s);
+  const wrap=$('wrap');
+  wrap.style.width=sw+'px';wrap.style.height=sh+'px';
+  cv.style.width=sw+'px';cv.style.height=sh+'px';
 }
+/* 螢幕座標 -> 舞台內座標（旋轉時換軸：舞台右=螢幕下、舞台上=螢幕右） */
+function stagePoint(cx,cy){
+  const wrap=$('wrap'),r=wrap.getBoundingClientRect();
+  if(!rotated)return{x:cx-r.left,y:cy-r.top};
+  const dx=cx-(r.left+r.width/2),dy=cy-(r.top+r.height/2);
+  return{x:wrap.offsetWidth/2+dy,y:wrap.offsetHeight/2-dx};
+}
+function stageDelta(dx,dy){return rotated?{x:dy,y:-dx}:{x:dx,y:dy}}
 addEventListener('resize',fit);fit();
 if('ontouchstart' in window||navigator.maxTouchPoints>0)document.body.classList.add('touch');
 
@@ -1231,8 +1279,8 @@ addEventListener('keydown',e=>{
 });
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
 function canvasPos(clientX,clientY){
-  const r=cv.getBoundingClientRect();
-  return {x:(clientX-r.left)/r.width*W,y:(clientY-r.top)/r.height*H};
+  const p=stagePoint(clientX,clientY),wrap=$('wrap');
+  return {x:p.x/wrap.offsetWidth*W,y:p.y/wrap.offsetHeight*H};
 }
 cv.addEventListener('mousemove',e=>{
   const p=canvasPos(e.clientX,e.clientY);mouse.x=p.x;mouse.y=p.y;mouse.seen=true;
@@ -1250,8 +1298,8 @@ const joy=$('joy'),knob=$('joyKnob'),joyZone=$('joyZone');
 let joyPointer=null,joyOX=0,joyOY=0;
 const JOY_FULL=34,JOY_DEAD=4;
 function joyPlace(cx,cy){
-  const r=$('wrap').getBoundingClientRect();
-  joy.style.left=(cx-r.left)+'px';joy.style.top=(cy-r.top)+'px';
+  const p=stagePoint(cx,cy);
+  joy.style.left=p.x+'px';joy.style.top=p.y+'px';
 }
 function joyIdle(){
   joy.classList.remove('active');
@@ -1259,7 +1307,8 @@ function joyIdle(){
   knob.style.transform='translate(-50%,-50%)';
 }
 function joySet(e){
-  let dx=e.clientX-joyOX,dy=e.clientY-joyOY;
+  const d=stageDelta(e.clientX-joyOX,e.clientY-joyOY);
+  let dx=d.x,dy=d.y;
   const m=Math.hypot(dx,dy);
   const kx=m>40?dx/m*40:dx,ky=m>40?dy/m*40:dy;
   knob.style.transform='translate(calc(-50% + '+kx+'px),calc(-50% + '+ky+'px))';
@@ -1284,6 +1333,12 @@ function joyEnd(e){
 joyZone.addEventListener('pointerup',joyEnd);
 joyZone.addEventListener('pointercancel',joyEnd);
 function joyRelease(){joyPointer=null;joyVec={x:0,y:0};joyIdle()}
+/* 轉向/改尺寸：釋放搖桿與攻擊，避免卡住；稍後再 fit 一次等 iOS 尺寸穩定 */
+function onOrient(){joyRelease();atkHeld=false;
+  document.querySelectorAll('.actBtn.pressed').forEach(b=>b.classList.remove('pressed'));
+  fit();setTimeout(fit,120);setTimeout(fit,400)}
+addEventListener('orientationchange',onOrient);
+if(window.visualViewport)visualViewport.addEventListener('resize',fit);
 /* 按鈕：各自追蹤 pointer，多點並行 */
 function bindHold(id,on,off){
   const el=$(id);let pid=null;
@@ -1305,11 +1360,28 @@ function toggleMute(){
 $('btnMute').addEventListener('click',()=>{audio();toggleMute()});
 $('btnPause').addEventListener('click',()=>setPause(true));
 $('swapTag').addEventListener('click',()=>swapWeapon());
-$('btnStart').addEventListener('click',()=>{audio();startGame()});
+/* 點開始嘗試全螢幕＋鎖橫式（Android/桌機支援；iPhone Safari 不支援就靜默跳過，
+   靠舞台旋轉維持橫式畫面，加入主畫面後由 manifest 鎖橫式全螢幕） */
+function goFullscreen(){
+  try{
+    const el=document.documentElement;
+    const lock=()=>{try{if(screen.orientation&&screen.orientation.lock)
+      screen.orientation.lock('landscape').catch(()=>{})}catch(_){}};
+    if(document.fullscreenElement){lock();return}
+    if(el.requestFullscreen){
+      const pr=el.requestFullscreen({navigationUI:'hide'});
+      if(pr&&pr.then)pr.then(lock).catch(()=>{try{el.requestFullscreen().then(lock).catch(()=>{})}catch(_){}});
+      else lock();
+    }
+  }catch(_){}
+}
+if(/iPhone|iPad|iPod/.test(navigator.userAgent)&&!navigator.standalone)
+  $('iosHint').hidden=false;
+$('btnStart').addEventListener('click',()=>{audio();goFullscreen();startGame()});
 $('btnResume').addEventListener('click',()=>setPause(false));
-$('btnRestart').addEventListener('click',()=>{audio();startGame()});
+$('btnRestart').addEventListener('click',()=>{audio();goFullscreen();startGame()});
 $('btnHome').addEventListener('click',goHome);
-$('btnAgain').addEventListener('click',()=>{audio();startGame()});
+$('btnAgain').addEventListener('click',()=>{audio();goFullscreen();startGame()});
 $('btnEndHome').addEventListener('click',goHome);
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden){joyRelease();atkHeld=false;
