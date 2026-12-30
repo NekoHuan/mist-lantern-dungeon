@@ -228,7 +228,7 @@ body.rotated h2.screenTitle{font-size:28px}
 <script>
 /* 自動更新：比對 version.txt（不吃快取），有新版就帶版號參數重新載入；
    已帶該版號參數就不再跳，避免無限重整。之後每批版號三處同步：此處 CUR、開始畫面小字、version.txt */
-(function(){var CUR='v2026.12.30v';try{
+(function(){var CUR='v2026.12.30w';try{
   fetch('version.txt?t='+Date.now(),{cache:'no-store'})
     .then(function(r){return r.ok?r.text():null})
     .then(function(t){if(!t)return;var v=t.trim();if(!v||v===CUR)return;
@@ -277,7 +277,7 @@ body.rotated h2.screenTitle{font-size:28px}
     </div>
     <p class="ctrlNote">左下拖動移動、右下攻擊，靠近門點「！」互動</p>
     <p class="iosHint" id="iosHint" hidden>📱 iPhone：點分享 → 加入主畫面，可全螢幕橫式玩</p>
-    <div class="ver">v2026.12.30v</div>
+    <div class="ver">v2026.12.30w</div>
   </div>
 
   <div class="screen" id="scrDiff">
@@ -806,13 +806,13 @@ function buildRoom(entryDir){
         for(let i=0;i<3;i++)drops.push({x:W/2-50+i*50,y:H/2+60,kind:'coin',val:8,bob:0,vx:0,vy:0});}
     }
   }else if(roomType==='portal'){
-    portal={x:W*.62,y:H/2};
+    portal={x:W/2,y:H/2};
   }else if(roomType==='boss'){
     if(alreadyCleared){portal={x:W*.62,y:H/2}}
     else{warnings.push({x:W*.68,y:H/2,type:bossOf(act).type,t:1.1});
       SFX.boss();toast(bossOf(act).name+'出現了！')}
   }else if(roomType==='heart'){
-    portal={x:W*.62,y:H/2,heart:true};
+    portal={x:W/2,y:H/2,heart:true};
     toast('星核之心就在前方，走過去吧');
   }
   updateHUD();updateAtkBtn._k=null;updateAtkBtn();
@@ -825,7 +825,7 @@ function enterSeq(idx){seqIdx=idx;
   buildRoom();
   if(roomType!=='boss')toast(act+'-'+stage+' '+sceneOf(act).name+'・'+ROOM_TYPE_NAMES[roomType]);}
 function enterStage(){seqIdx=0;genMap();buildRoom();saveGame();
-  toast('第 '+act+' 大關・'+sceneOf(act).name+'　'+act+'-'+stage);}
+  toast('第 '+act+' 大關・'+sceneOf(act).name+'　'+act+'-'+stage+'：跟著金色箭頭，找到'+(stage===5?'Boss 房':'傳送門房往下一關'));}
 function showGameUI(){
   state='play';
   $('scrStart').classList.remove('on');$('scrPause').classList.remove('on');
@@ -846,7 +846,7 @@ function startGame(diff){
   setSelectedDiff(difficulty);
   player=newPlayer();timeNow=0;shake=0;act=1;stage=1;kills=0;runTime=0;
   clearSave();showGameUI();enterStage();
-  toast(diffName(difficulty)+'模式：清完房間，門就會打開');
+  toast(diffName(difficulty)+'模式：清完房間門打開，跟著金色箭頭找傳送門房');
 }
 function continueGame(){
   const sv=loadSave();if(!sv){toast('還沒有主線存檔，先從主線大門開始吧');return}
@@ -933,7 +933,12 @@ function chooseTalent(i){
   toast('獲得天賦「'+t.name+'」');updateHUD();
   const next=pendingAdvance;pendingAdvance=null;if(next)next();
 }
+let portalFade=0,portalTrans=null;
 function enterPortal(){
+  if(portalTrans)return;
+  portalTrans={t:0,phase:'out'};SFX.door();
+}
+function doEnterPortal(){
   if(roomType==='heart'){endGame(true);return}
   if(mode==='bossrush'){
     SFX.door();burst(portal.x,portal.y,'#8fe3ff',36,260);
@@ -961,7 +966,7 @@ function buildHeartRoom(){
   roomType='heart';roomRewardGiven=true;emberCircles=[];slowZones=[];shopItems=[];npc=null;
   room={floor:'#1e1a4a',rug:'#34265e',wall:'#1c1440',trim:'#4a3a8e'};
   roomObs=[];enemies=[];bullets=[];eBullets=[];warnings=[];drops=[];pickups=[];
-  player.x=140;player.y=H/2;portal={x:W*.62,y:H/2,heart:true};
+  player.x=140;player.y=H/2;portal={x:W/2,y:H/2,heart:true};
   updateHUD();toast('星核之心就在前方，走過去吧');
 }
 
@@ -1020,7 +1025,7 @@ function buildRushBoss(i){
 }
 function buildSupply(){
   roomType='supply';roomRewardGiven=true;
-  portal={x:W*.8,y:H/2};emberCircles=[];slowZones=[];shopItems=[];npc=null;
+  portal={x:W*.72,y:H/2};emberCircles=[];slowZones=[];shopItems=[];npc=null;
   room={floor:'#2c3a2e',rug:'#3f5a3a',wall:'#1c2a1e',trim:'#5a8a5a'};
   roomObs=[];enemies=[];bullets=[];eBullets=[];warnings=[];drops=[];pickups=[];parts=[];floats=[];
   player.x=170;player.y=H/2;player.invuln=Math.max(player.invuln,.8);
@@ -1029,7 +1034,7 @@ function buildSupply(){
   if(pool.length)pickups.push({x:W*.45,y:H/2,weapon:pool[Math.floor(Math.random()*pool.length)],chest:true,bob:0,opened:false});
   drops.push({x:W*.45,y:H/2+90,kind:'heart',bob:0});
   drops.push({x:W*.45+60,y:H/2+90,kind:'potion',bob:0,vx:0,vy:0});
-  toast('補給房：狀態回復，拿寶箱後走傳送門選天賦');
+  toast('補給房：狀態回復！拿寶箱後走進右邊發光傳送門，選天賦打下一隻 Boss');
   updateHUD();updateAtkBtn._k=null;updateAtkBtn();
 }
 function doorOpen(){return doorsUnlocked()}
@@ -1169,7 +1174,7 @@ function killFoe(e){
   SFX.die();burst(e.x,e.y,isBoss?'#ffb84d':'#9a7fe0',isBoss?70:22,isBoss?320:200);
   dropCoins(e.x,e.y,isBoss?40:e.elite?Math.round(rand(15,25)):Math.round(rand(3,7)));
   if(isBoss){ /* Boss 打贏：傳送門出現（3-5 進星核之心房） */
-    portal={x:W*.6,y:H/2};
+    portal={x:W/2,y:H/2};
     drops.push({x:e.x-40,y:e.y+50,kind:'potion',bob:0,vx:0,vy:0});
     drops.push({x:e.x+40,y:e.y+50,kind:'heart',bob:0});
     SFX.door();
@@ -1828,7 +1833,7 @@ function updatePlayer(dt){
   }
   // 走進傳送門：下一小關 / 天賦 / 下一大關 / 星核之心
   portalCd=Math.max(0,portalCd-dt);
-  if(portal&&portalCd<=0&&Math.hypot(player.x-portal.x,player.y-portal.y)<56){
+  if(portal&&portalCd<=0&&Math.hypot(player.x-portal.x,player.y-portal.y)<92){
     portalCd=1;enterPortal();
   }
   updateAtkBtn();
@@ -2190,10 +2195,10 @@ function drawDoorDir(dir,open){
   if(dir==='e'||dir==='w'){
     const dx=dir==='e'?W-WALL:0,dw=WALL,dy=cy-span/2;
     if(doorAnim>.02){ /* 亮光灑進地面（羽化） */
-      const gx=dir==='e'?dx-130:dx+dw+130;
+      const gx=dir==='e'?dx-200:dx+dw+200;
       const lg=ctx.createLinearGradient(gx,0,dir==='e'?dx:dx+dw,0);
       lg.addColorStop(0,'rgba(255,217,122,0)');
-      lg.addColorStop(1,'rgba(255,217,122,'+(.13*doorAnim)+')');
+      lg.addColorStop(1,'rgba(255,217,122,'+(.2*doorAnim)+')');
       ctx.fillStyle=lg;ctx.beginPath();
       ctx.moveTo(gx,cy-36);ctx.lineTo(dir==='e'?dx:dx+dw,dy+10);
       ctx.lineTo(dir==='e'?dx:dx+dw,dy+span-10);ctx.lineTo(gx,cy+36);
@@ -2220,10 +2225,10 @@ function drawDoorDir(dir,open){
   }else{
     const dy=dir==='s'?H-WALL:0,dh=WALL,dx=cx-span/2;
     if(doorAnim>.02){
-      const gy=dir==='s'?dy-130:dy+dh+130;
+      const gy=dir==='s'?dy-200:dy+dh+200;
       const lg=ctx.createLinearGradient(0,gy,0,dir==='s'?dy:dy+dh);
       lg.addColorStop(0,'rgba(255,217,122,0)');
-      lg.addColorStop(1,'rgba(255,217,122,'+(.13*doorAnim)+')');
+      lg.addColorStop(1,'rgba(255,217,122,'+(.2*doorAnim)+')');
       ctx.fillStyle=lg;ctx.beginPath();
       ctx.moveTo(cx-36,gy);ctx.lineTo(dx+10,dir==='s'?dy:dy+dh);
       ctx.lineTo(dx+span-10,dir==='s'?dy:dy+dh);ctx.lineTo(cx+36,gy);
@@ -2283,6 +2288,51 @@ function drawRoom(){
   }
   for(const d in nb)drawDoorDir(d,open);
 }
+
+function exitDir(){ /* BFS：往出口房（傳送門/Boss）的下一步方向與距離 */
+  if(mode!=='main'||!mapRooms.length)return null;
+  const exit=mapRooms.findIndex(r=>r.type==='portal'||r.type==='boss');
+  if(exit<0||exit===curRoom)return null;
+  const prev={[curRoom]:null},q=[curRoom];
+  while(q.length){const cur=q.shift();if(cur===exit)break;
+    const nb=neighborsOf(cur);
+    for(const d in nb)if(!(nb[d] in prev)){prev[nb[d]]={from:cur,dir:d};q.push(nb[d])}}
+  if(!(exit in prev))return null;
+  let node=exit,dist=0,firstDir=null;
+  while(prev[node]){firstDir=prev[node].dir;node=prev[node].from;dist++}
+  return {dir:firstDir,dist,exitType:mapRooms[exit].type};
+}
+function drawExitGuide(){
+  if(mode!=='main'||roomType==='lobby')return;
+  const g=exitDir();if(!g)return;
+  const open=doorsUnlocked();
+  const bob=Math.sin(timeNow*5)*6;
+  const pos={e:[W-86,H/2],w:[86,H/2],n:[W/2,86],s:[W/2,H-86]}[g.dir];
+  const arrow={e:'➜',w:'⬅',n:'⬆',s:'⬇'}[g.dir];
+  const off={e:[bob,0],w:[-bob,0],n:[0,-bob],s:[0,bob]}[g.dir];
+  ctx.save();
+  ctx.globalAlpha=open?1:.55;
+  /* 地面金色箭頭串（玩家→出口方向門） */
+  if(open&&player){
+    const tx=pos[0],ty=pos[1];
+    for(let i=1;i<=5;i++){
+      const t=((i/6)+(timeNow*.5)%(1/6));
+      const gx=player.x+(tx-player.x)*t,gy=player.y+16+(ty-player.y-16)*t;
+      ctx.fillStyle='rgba(255,217,122,'+(.2+.6*t)+')';
+      ctx.beginPath();ctx.arc(gx,gy,4+4*t,0,TAU);ctx.fill();
+    }
+  }
+  /* 邊緣方向膠囊 */
+  const label=arrow+' '+(g.exitType==='boss'?'Boss 房':'傳送門房')+'・'+g.dist+' 間';
+  ctx.font='900 20px sans-serif';ctx.textAlign='center';
+  const tw=ctx.measureText(label).width+36;
+  const cxp=clamp(pos[0]+off[0],tw/2+70,W-tw/2-70),cyp=pos[1]+off[1];
+  ctx.fillStyle='rgba(60,42,6,.82)';
+  ctx.beginPath();ctx.roundRect(cxp-tw/2,cyp-22,tw,40,20);ctx.fill();
+  ctx.strokeStyle='rgba(255,217,122,.95)';ctx.lineWidth=2.5;ctx.stroke();
+  ctx.fillStyle='#ffe9a8';ctx.fillText(label,cxp,cyp+5);
+  ctx.restore();
+}
 function drawMinimap(){
   if(mode!=='main'||!mapRooms.length||roomType==='lobby')return;
   const cell=27,pad=10;
@@ -2295,42 +2345,77 @@ function drawMinimap(){
   ctx.beginPath();ctx.roundRect(ox,oy,mw,mh,12);ctx.fill();
   ctx.strokeStyle='rgba(255,255,255,.18)';ctx.lineWidth=1.5;
   ctx.beginPath();ctx.roundRect(ox,oy,mw,mh,12);ctx.stroke();
-  const icons={start:'🏮',combat:'⚔',chest:'📦',shop:'🛒',elite:'⭐',portal:'🌀',boss:'👑'};
+  const icons={start:'🏠',combat:'⚔',chest:'📦',shop:'🛒',elite:'❗',portal:'🌀',boss:'⛑'};
   mapRooms.forEach((r,i)=>{
     const adj=Object.values(neighborsOf(curRoom)).includes(i);
-    if(!r.visited&&!adj)return; /* 未探索不顯示，相鄰只顯示淡影 */
+    const isExit=r.type==='portal'||r.type==='boss';
+    if(!r.visited&&!adj&&!isExit)return; /* 未探索不顯示，相鄰淡影；出口永遠顯示閃爍 */
     const x=ox+pad+(r.gx-minX)*cell,y=oy+pad+(r.gy-minY)*cell;
     ctx.globalAlpha=r.visited?1:.4;
-    ctx.fillStyle=i===curRoom?'rgba(242,193,78,.9)':r.cleared?'rgba(120,200,160,.55)':'rgba(160,175,230,.5)';
+    ctx.fillStyle=i===curRoom?'rgba(242,193,78,.9)':r.type==='portal'?'rgba(70,150,255,.85)':r.type==='boss'?'rgba(230,70,80,.9)':r.cleared?'rgba(120,200,160,.55)':'rgba(160,175,230,.5)';
     ctx.beginPath();ctx.roundRect(x+2,y+2,cell-4,cell-4,5);ctx.fill();
-    if(r.visited){ctx.font='15px sans-serif';ctx.textAlign='center';
+    if(isExit&&i!==curRoom){ctx.globalAlpha=.55+.45*Math.sin(timeNow*6);
+      ctx.strokeStyle='#ffd97a';ctx.lineWidth=2.5;
+      ctx.beginPath();ctx.roundRect(x,y,cell,cell,7);ctx.stroke();ctx.globalAlpha=1}
+    if(r.visited||isExit){ctx.font='15px sans-serif';ctx.textAlign='center';
       ctx.fillText(icons[r.type]||'',x+cell/2,y+cell/2+4.5)}
     ctx.globalAlpha=1;
   });
   ctx.restore();
 }
 
+function portalLabel(){
+  if(mode==='bossrush')return roomType==='supply'?('走進傳送門 ▶ 選天賦・下一隻 Boss（'+(rushIdx+2)+'/3）'):(rushIdx>=2?'走進傳送門 ▶ 連戰通關':'走進傳送門 ▶ 前往補給房');
+  if(roomType==='heart')return '星核之心';
+  return stage===5?(act<3?'走進傳送門 ▶ 下一大關':'走進傳送門 ▶ 星核之心'):'走進傳送門 ▶ 下一小關';
+}
 function drawPortal(){
-  const pulse=1+Math.sin(timeNow*4)*.06;
-  ctx.fillStyle=portal.heart?'rgba(255,217,122,.20)':'rgba(90,180,255,.20)';
-  ctx.beginPath();ctx.ellipse(portal.x,portal.y+16,92*pulse,32*pulse,0,0,TAU);ctx.fill();
-  ctx.strokeStyle=portal.heart?'#ffd97a':'#8fe3ff';ctx.lineWidth=4;ctx.setLineDash([14,10]);
-  ctx.lineDashOffset=-timeNow*40;
-  ctx.beginPath();ctx.ellipse(portal.x,portal.y+16,76*pulse,27*pulse,0,0,TAU);ctx.stroke();
-  ctx.setLineDash([]);
-  /* 旋轉光柱 */
-  for(let i=0;i<3;i++){
-    const a=timeNow*2.4+i*TAU/3;
-    ctx.strokeStyle=portal.heart?'rgba(255,217,122,.75)':'rgba(143,227,255,.75)';
-    ctx.lineWidth=5;ctx.beginPath();
-    ctx.arc(portal.x,portal.y-26,34,a,a+1.7);ctx.stroke();
+  const pulse=1+Math.sin(timeNow*4)*.05;
+  const col=portal.heart?'255,217,122':'120,200,255';
+  /* 地面引導光點：從玩家腳下流向傳送門 */
+  if(player&&Math.hypot(player.x-portal.x,player.y-portal.y)>130){
+    for(let i=1;i<=6;i++){
+      const t=((i/7)+(timeNow*.45)%(1/7));
+      const gx=player.x+(portal.x-player.x)*t,gy=player.y+18+(portal.y+34-player.y-18)*t;
+      ctx.fillStyle='rgba('+col+','+(.25+.55*t)+')';
+      ctx.beginPath();ctx.arc(gx,gy,4+4*t,0,TAU);ctx.fill();
+    }
   }
-  ctx.fillStyle=portal.heart?'#ffe9a8':'#cfeeff';
-  ctx.beginPath();ctx.arc(portal.x,portal.y-26,13+Math.sin(timeNow*5)*2,0,TAU);ctx.fill();
-  ctx.font='900 21px sans-serif';ctx.textAlign='center';
-  ctx.fillStyle=portal.heart?'#ffe9a8':'#cfeeff';
-  const label=mode==='bossrush'?(roomType==='supply'?'傳送門 ▼ 選天賦打下一場':(rushIdx>=2?'傳送門 ▼ 連戰通關':'傳送門 ▼ 補給房')):(roomType==='heart'?'星核之心':(stage===5?(act<3?'傳送門 ▼ 下一大關':'傳送門 ▼ 星核之心'):'傳送門 ▼ 下一小關'));
-  ctx.fillText(label,portal.x,portal.y-84+Math.sin(timeNow*4)*3);
+  /* 大光暈羽化 */
+  let g=ctx.createRadialGradient(portal.x,portal.y-20,10,portal.x,portal.y-20,190*pulse);
+  g.addColorStop(0,'rgba('+col+',.55)');g.addColorStop(.55,'rgba('+col+',.22)');g.addColorStop(1,'rgba('+col+',0)');
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(portal.x,portal.y-20,190*pulse,0,TAU);ctx.fill();
+  /* 地面光圈（判定範圍，碰到就進） */
+  ctx.fillStyle='rgba('+col+',.20)';
+  ctx.beginPath();ctx.ellipse(portal.x,portal.y+38,104*pulse,34*pulse,0,0,TAU);ctx.fill();
+  ctx.strokeStyle='rgba('+col+',.9)';ctx.lineWidth=4;ctx.setLineDash([16,10]);
+  ctx.lineDashOffset=-timeNow*46;
+  ctx.beginPath();ctx.ellipse(portal.x,portal.y+38,92*pulse,30*pulse,0,0,TAU);ctx.stroke();
+  ctx.setLineDash([]);
+  /* 門身：直立橢圓光門 */
+  g=ctx.createRadialGradient(portal.x,portal.y-34,6,portal.x,portal.y-34,86);
+  g.addColorStop(0,'rgba(255,255,255,.95)');g.addColorStop(.45,'rgba('+col+',.75)');g.addColorStop(1,'rgba('+col+',.08)');
+  ctx.fillStyle=g;
+  ctx.beginPath();ctx.ellipse(portal.x,portal.y-34,54*pulse,84*pulse,0,0,TAU);ctx.fill();
+  ctx.strokeStyle='rgba(255,255,255,.85)';ctx.lineWidth=3;
+  ctx.beginPath();ctx.ellipse(portal.x,portal.y-34,54*pulse,84*pulse,0,0,TAU);ctx.stroke();
+  /* 旋轉星光 */
+  for(let i=0;i<10;i++){
+    const a=timeNow*2.2+i*TAU/10;
+    const sx=portal.x+Math.cos(a)*68,sy=portal.y-34+Math.sin(a)*96;
+    ctx.fillStyle='rgba(255,255,255,'+(.45+.45*Math.sin(timeNow*5+i))+')';
+    ctx.beginPath();ctx.arc(sx,sy,3.2,0,TAU);ctx.fill();
+  }
+  /* 上方提示膠囊（常駐，不靠 toast） */
+  const label=portalLabel();
+  ctx.font='900 22px sans-serif';ctx.textAlign='center';
+  const tw=ctx.measureText(label).width+44,ty=portal.y-148+Math.sin(timeNow*4)*3;
+  ctx.fillStyle='rgba(8,16,44,.78)';
+  ctx.beginPath();ctx.roundRect(portal.x-tw/2,ty-26,tw,40,20);ctx.fill();
+  ctx.strokeStyle='rgba('+col+',.8)';ctx.lineWidth=2;ctx.stroke();
+  ctx.fillStyle='#fff';ctx.fillText(label,portal.x,ty+2);
+  ctx.fillStyle='rgba('+col+',.95)';
+  ctx.beginPath();ctx.moveTo(portal.x-11,ty+18);ctx.lineTo(portal.x+11,ty+18);ctx.lineTo(portal.x,ty+34);ctx.closePath();ctx.fill();
 }
 function drawCoin(x,y,r){
   ctx.fillStyle='rgba(0,0,0,.28)';ctx.beginPath();ctx.ellipse(x,y+r*.85,r*.9,r*.32,0,0,TAU);ctx.fill();
@@ -2563,7 +2648,8 @@ function draw(){
   ctx.save();
   if(shake>0&&roomType!=='lobby')ctx.translate(rand(-shake,shake),rand(-shake,shake));
   drawRoom();
-  drawMinimap();
+  if(portal)drawPortal();
+  drawMinimap();drawExitGuide();
   for(const p of pickups)drawPickup(p);
   for(const d of drops){
     if(d.kind==='potion'){
@@ -2670,6 +2756,7 @@ function draw(){
   const vg=ctx.createRadialGradient(W/2,H/2,H*.42,W/2,H/2,H*.95);
   vg.addColorStop(0,'rgba(10,16,48,0)');vg.addColorStop(1,'rgba(10,16,48,.5)');
   ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
+  if(portalFade>0){ctx.fillStyle='rgba(6,10,32,'+portalFade+')';ctx.fillRect(-40,-40,W+80,H+80)}
   ctx.restore();
 }
 
@@ -2895,6 +2982,11 @@ function updateTimers(dt){
     floats=floats.filter(f=>f.t>0)}
   if(parts){for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.92;p.vy*=.92;p.t-=dt}
     parts=parts.filter(p=>p.t>0)}
+  if(portalTrans){portalTrans.t+=dt;
+    if(portalTrans.phase==='out'){portalFade=Math.min(1,portalTrans.t/.28);
+      if(portalFade>=1){portalTrans.phase='in';portalTrans.t=0;doEnterPortal()}}
+    else{portalFade=Math.max(0,1-portalTrans.t/.32);
+      if(portalFade<=0)portalTrans=null}}
 }
 
 /* ================= 主迴圈 ================= */
