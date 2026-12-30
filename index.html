@@ -228,7 +228,7 @@ body.rotated h2.screenTitle{font-size:28px}
 <script>
 /* 自動更新：比對 version.txt（不吃快取），有新版就帶版號參數重新載入；
    已帶該版號參數就不再跳，避免無限重整。之後每批版號三處同步：此處 CUR、開始畫面小字、version.txt */
-(function(){var CUR='v2026.12.30x';try{
+(function(){var CUR='v2026.12.30y';try{
   fetch('version.txt?t='+Date.now(),{cache:'no-store'})
     .then(function(r){return r.ok?r.text():null})
     .then(function(t){if(!t)return;var v=t.trim();if(!v||v===CUR)return;
@@ -277,7 +277,7 @@ body.rotated h2.screenTitle{font-size:28px}
     </div>
     <p class="ctrlNote">左下拖動移動、右下攻擊，靠近門點「！」互動</p>
     <p class="iosHint" id="iosHint" hidden>📱 iPhone：點分享 → 加入主畫面，可全螢幕橫式玩</p>
-    <div class="ver">v2026.12.30x</div>
+    <div class="ver">v2026.12.30y</div>
   </div>
 
   <div class="screen" id="scrDiff">
@@ -2427,20 +2427,20 @@ function drawPortal(){
   let g=ctx.createRadialGradient(portal.x,portal.y-20,10,portal.x,portal.y-20,190*pulse);
   g.addColorStop(0,'rgba('+col+',.55)');g.addColorStop(.55,'rgba('+col+',.22)');g.addColorStop(1,'rgba('+col+',0)');
   ctx.fillStyle=g;ctx.beginPath();ctx.arc(portal.x,portal.y-20,190*pulse,0,TAU);ctx.fill();
-  /* 地面光圈（判定範圍，碰到就進） */
-  ctx.fillStyle='rgba('+col+',.20)';
-  ctx.beginPath();ctx.ellipse(portal.x,portal.y+38,104*pulse,34*pulse,0,0,TAU);ctx.fill();
-  ctx.strokeStyle='rgba('+col+',.45)';ctx.lineWidth=2.5;ctx.setLineDash([16,10]);
-  ctx.lineDashOffset=-timeNow*46;
-  ctx.beginPath();ctx.ellipse(portal.x,portal.y+38,92*pulse,30*pulse,0,0,TAU);ctx.stroke();
-  ctx.setLineDash([]);
-  /* 門身：直立橢圓光門 */
-  g=ctx.createRadialGradient(portal.x,portal.y-34,6,portal.x,portal.y-34,86);
-  g.addColorStop(0,'rgba(255,255,255,.95)');g.addColorStop(.45,'rgba('+col+',.75)');g.addColorStop(1,'rgba('+col+',.08)');
-  ctx.fillStyle=g;
-  ctx.beginPath();ctx.ellipse(portal.x,portal.y-34,54*pulse,84*pulse,0,0,TAU);ctx.fill();
-  ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=2;
-  ctx.beginPath();ctx.ellipse(portal.x,portal.y-34,54*pulse,84*pulse,0,0,TAU);ctx.stroke();
+  /* 地面光暈：徑向漸層壓扁羽化到全透明，無圈線（判定碰光暈就進） */
+  ctx.save();ctx.translate(portal.x,portal.y+38);ctx.scale(1,.32);
+  g=ctx.createRadialGradient(0,0,4,0,0,118*pulse);
+  g.addColorStop(0,'rgba('+col+',.42)');g.addColorStop(.55,'rgba('+col+',.18)');g.addColorStop(1,'rgba('+col+',0)');
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,118*pulse,0,TAU);ctx.fill();ctx.restore();
+  /* 門身：多層徑向漸層漩渦，縮放映射橢圓且外緣全透明，無描邊無邊界線 */
+  for(const [rx,ry,a0,a1] of [[78,116,.55,.22],[62,96,.85,.45],[44,70,1,.7]]){
+    ctx.save();ctx.translate(portal.x,portal.y-34);ctx.scale(rx/ry,1);
+    g=ctx.createRadialGradient(0,0,2,0,0,ry*pulse);
+    g.addColorStop(0,'rgba(255,255,255,'+a0+')');
+    g.addColorStop(.68,'rgba('+col+','+a1+')');
+    g.addColorStop(1,'rgba('+col+',0)');
+    ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,ry*pulse,0,TAU);ctx.fill();ctx.restore();
+  }
   /* 旋轉星光 */
   for(let i=0;i<10;i++){
     const a=timeNow*2.2+i*TAU/10;
@@ -2711,17 +2711,18 @@ function draw(){
   // 生成預警
   for(const wn of warnings){
     const k=1-clamp(wn.t,0,1);
-    ctx.strokeStyle='rgba(190,140,255,'+STYLE.warnA+')';ctx.lineWidth=2.5;
+    ctx.strokeStyle='rgba(190,140,255,'+(STYLE.warnA*.8)+')';ctx.lineWidth=2;
     ctx.beginPath();ctx.arc(wn.x,wn.y,58-k*26,0,TAU);ctx.stroke();
-    ctx.fillStyle='rgba(120,70,200,.28)';
-    ctx.beginPath();ctx.arc(wn.x,wn.y,44,0,TAU);ctx.fill();
+    const wg=ctx.createRadialGradient(wn.x,wn.y,2,wn.x,wn.y,48);
+    wg.addColorStop(0,'rgba(150,100,230,.34)');wg.addColorStop(1,'rgba(150,100,230,0)');
+    ctx.fillStyle=wg;ctx.beginPath();ctx.arc(wn.x,wn.y,48,0,TAU);ctx.fill();
     ctx.fillStyle='#e6d4ff';ctx.font='900 30px sans-serif';ctx.textAlign='center';
     ctx.fillText('！',wn.x,wn.y+11);
   }
   // 自動瞄準鎖定紅圈（被鎖定的敵人腳下）
   if(player.target&&state==='play'){
     const t=player.target,pulse=1+Math.sin(timeNow*8)*.08;
-    ctx.strokeStyle='rgba(255,60,60,.6)';ctx.lineWidth=3;
+    ctx.strokeStyle='rgba(255,60,60,.45)';ctx.lineWidth=2;
     ctx.beginPath();ctx.ellipse(t.x,t.y+t.r*.95,(t.r+9)*pulse,(t.r+9)*.38*pulse,0,0,TAU);ctx.stroke();
     ctx.fillStyle='#ff3c3c';
     ctx.beginPath();ctx.moveTo(t.x-8,t.y-t.r-26);ctx.lineTo(t.x+8,t.y-t.r-26);
@@ -2742,7 +2743,7 @@ function draw(){
     }
     ctx.fillStyle=g;ctx.beginPath();ctx.arc(c.x,c.y,c.r,0,TAU);ctx.fill();
     if(c.boom<=0){ /* 收縮預警圈（細、半透明） */
-      ctx.strokeStyle='rgba(255,140,90,.65)';ctx.lineWidth=2.5;
+      ctx.strokeStyle='rgba(255,140,90,.45)';ctx.lineWidth=2;
       ctx.beginPath();ctx.arc(c.x,c.y,c.r*(1-clamp(c.t,0,1)*.55),0,TAU);ctx.stroke();
       ctx.fillStyle='rgba(255,184,77,.9)';
       for(let i=0;i<5;i++){const a=timeNow*2+i*1.256;
@@ -2764,7 +2765,7 @@ function draw(){
       ctx.moveTo(mx,my);ctx.lineTo(mx+Math.cos(a+.7)*z.r*.22,my+Math.sin(a+.7)*z.r*.22);
       ctx.moveTo(mx,my);ctx.lineTo(mx+Math.cos(a-.7)*z.r*.22,my+Math.sin(a-.7)*z.r*.22);
       ctx.stroke()}
-    if(z.warn>0){ctx.strokeStyle='rgba(160,230,255,'+STYLE.warnA+')';ctx.lineWidth=2;
+    if(z.warn>0){ctx.strokeStyle='rgba(160,230,255,'+(STYLE.warnA*.8)+')';ctx.lineWidth=1.8;
       ctx.beginPath();ctx.arc(z.x,z.y,z.r*(1-clamp(z.warn,0,1)*.5),0,TAU);ctx.stroke()}
   }
   const sorted=[...enemies].sort((a,b)=>a.y-b.y);
