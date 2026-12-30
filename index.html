@@ -243,7 +243,7 @@ body.rotated h2.screenTitle{font-size:28px}
 <script>
 /* 自動更新：比對 version.txt（不吃快取），有新版就帶版號參數重新載入；
    已帶該版號參數就不再跳，避免無限重整。之後每批版號三處同步：此處 CUR、開始畫面小字、version.txt */
-(function(){var CUR='v2026.12.31d';try{
+(function(){var CUR='v2026.12.31e';try{
   fetch('version.txt?t='+Date.now(),{cache:'no-store'})
     .then(function(r){return r.ok?r.text():null})
     .then(function(t){if(!t)return;var v=t.trim();if(!v||v===CUR)return;
@@ -260,7 +260,7 @@ body.rotated h2.screenTitle{font-size:28px}
       <div id="hearts"></div>
       <div class="statRow">🛡️<div class="statBar"><div id="shieldFill"></div></div><span id="shieldNum">5</span></div>
       <div class="statRow">🔷<div class="statBar"><div id="energyFill"></div></div><span id="energyNum">100</span></div>
-      <div id="weaponTag">✦ <span id="weaponName">星火手銃 · 不耗能</span></div>
+      <div id="weaponTag">✦ <span id="weaponName">星火手銃</span></div>
       <div id="coinTag"><svg class="coinIcon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#f7b731" stroke="#b8860b" stroke-width="2.4"/><circle cx="12" cy="12" r="6.4" fill="#ffd97a" stroke="#d99a16" stroke-width="1.4"/><path d="M12 8.2l1.15 2.35 2.6.38-1.88 1.83.44 2.59L12 14.13l-2.31 1.22.44-2.59-1.88-1.83 2.6-.38z" fill="#b8860b"/></svg> <span id="coinNum">0</span></div>
       <button id="swapTag">⇄ <span id="swapName"></span></button>
     </div>
@@ -293,7 +293,7 @@ body.rotated h2.screenTitle{font-size:28px}
     </div>
     <p class="ctrlNote">左下拖動移動、右下攻擊，靠近門點「！」互動</p>
     <p class="iosHint" id="iosHint" hidden>📱 iPhone：點分享 → 加入主畫面，可全螢幕橫式玩</p>
-    <div class="ver">v2026.12.31d</div>
+    <div class="ver">v2026.12.31e</div>
   </div>
 
   <div class="screen" id="scrDiff">
@@ -334,7 +334,8 @@ body.rotated h2.screenTitle{font-size:28px}
       <b>攻擊</b>　按住攻擊鈕／滑鼠，自動瞄準射程內最近的敵人，邊走邊射<br>
       <b>技能</b>　右下技能鈕／空白鍵施放（小屋站台選角色：騎士雙持／遊俠翻滾／法師閃電）<br>
       <b>互動</b>　靠近門、武器或商品，攻擊鈕變「！」點它（電腦按 E）<br>
-      <b>目標</b>　一路打到 3-5，奪回星核
+      <b>目標</b>　一路打到 3-5，奪回星核<br>
+      <span id="pauseWeapon" style="font-size:.85em;opacity:.85"></span>
     </div>
   </div>
 
@@ -2151,10 +2152,10 @@ function updateHUD(){
   $('energyNum').textContent=Math.floor(player.energy);
   $('coinNum').textContent=player.coins;
   const cw=WEAPONS[player.weapon];
-  $('weaponName').textContent=cw.name+' · '+weaponInfo(cw);
+  $('weaponName').textContent=cw.name;
   const other=player.weapons[1-player.wi];
   $('swapTag').classList.toggle('on',!!other);
-  if(other)$('swapName').textContent=WEAPONS[other].name+' · 傷害 '+weaponDmg(WEAPONS[other]);
+  if(other)$('swapName').textContent=WEAPONS[other].name;
   const bs=$('btnSwap');
   bs.classList.toggle('disabled',!other);
   bs.setAttribute('aria-label',other?'換武器：'+WEAPONS[other].name:'換武器');
@@ -2186,7 +2187,10 @@ function endGame(win){
 }
 function setPause(on){
   if(on&&roomType==='lobby')return; /* 小屋大廳不跳暫停 */
-  if(on&&state==='play'){state='pause';$('scrPause').classList.add('on')}
+  if(on&&state==='play'){state='pause';$('scrPause').classList.add('on');
+    const pw=$('pauseWeapon'),oth=player.weapons[1-player.wi];
+    if(pw)pw.textContent='目前武器：'+WEAPONS[player.weapon].name+'（'+weaponInfo(WEAPONS[player.weapon])+'）'
+      +(oth?'　備用：'+WEAPONS[oth].name+'（'+weaponInfo(WEAPONS[oth])+'）':'')}
   else if(!on&&state==='pause'){state='play';$('scrPause').classList.remove('on')}
 }
 function goHome(){enterLobby()}
@@ -2660,7 +2664,7 @@ function drawShop(){
     ctx.fillText(it.sold?'已售出':it.name,it.x,it.y+58);
     if(!it.sold){
       ctx.font='700 14px sans-serif';ctx.fillStyle='#cfe0ff';
-      ctx.fillText(it.kind==='weapon'?weaponInfo(WEAPONS[it.weapon]):it.desc,it.x,it.y+78);
+      if(it.kind!=='weapon'||Math.hypot(player.x-it.x,player.y-it.y)<105)ctx.fillText(it.kind==='weapon'?weaponInfo(WEAPONS[it.weapon]):it.desc,it.x,it.y+78);
       drawCoin(it.x-24,it.y-48+bobY,11);
       ctx.font='900 19px sans-serif';ctx.textAlign='left';
       ctx.fillStyle=player.coins>=it.price?'#ffd97a':'#ff8fa0';
@@ -2740,12 +2744,16 @@ function drawPickup(p){
     drawWeaponShape(p.weapon,p.x,p.y+bobY,-.5,1.6);
   }
   const near=nearPickup()===p;
-  ctx.font='800 17px sans-serif';ctx.textAlign='center';
-  const label=WEAPONS[p.weapon].name+'（'+weaponInfo(WEAPONS[p.weapon])+'）'+(near?(document.body.classList.contains('touch')?'　點「！」撿':'　按 E 撿'):'');
-  const tw=ctx.measureText(label).width+22;
-  softCapsule(ctx,p.x,p.y-56+bobY,tw,27);
+  ctx.font='800 16px sans-serif';ctx.textAlign='center';
+  const label=WEAPONS[p.weapon].name;
+  const tw=ctx.measureText(label).width+20;
+  softCapsule(ctx,p.x,p.y-54+bobY,tw,25);
   ctx.fillStyle=near?'#ffe9a8':'#dbe7ff';
-  ctx.fillText(label,p.x,p.y-51+bobY);
+  ctx.fillText(label,p.x,p.y-49+bobY);
+  if(near){ /* 數值只在靠近時小字一行，不常駐 */
+    ctx.font='600 12px sans-serif';ctx.fillStyle='rgba(205,220,255,.85)';
+    ctx.fillText(weaponInfo(WEAPONS[p.weapon]),p.x,p.y+52);
+  }
 }
 function drawFoe(e){
   const spr=SPR[FOE[e.type].spr];
@@ -3009,10 +3017,10 @@ function updateHUD(){
   $('energyNum').textContent=Math.floor(player.energy);
   $('coinNum').textContent=player.coins;
   const cw=WEAPONS[player.weapon];
-  $('weaponName').textContent=cw.name+' · '+weaponInfo(cw);
+  $('weaponName').textContent=cw.name;
   const other=player.weapons[1-player.wi];
   $('swapTag').classList.toggle('on',!!other);
-  if(other)$('swapName').textContent=WEAPONS[other].name+' · 傷害 '+weaponDmg(WEAPONS[other]);
+  if(other)$('swapName').textContent=WEAPONS[other].name;
   const bs=$('btnSwap');
   bs.classList.toggle('disabled',!other);
   bs.setAttribute('aria-label',other?'換武器：'+WEAPONS[other].name:'換武器');
@@ -3044,7 +3052,10 @@ function endGame(win){
 }
 function setPause(on){
   if(on&&roomType==='lobby')return; /* 小屋大廳不跳暫停 */
-  if(on&&state==='play'){state='pause';$('scrPause').classList.add('on')}
+  if(on&&state==='play'){state='pause';$('scrPause').classList.add('on');
+    const pw=$('pauseWeapon'),oth=player.weapons[1-player.wi];
+    if(pw)pw.textContent='目前武器：'+WEAPONS[player.weapon].name+'（'+weaponInfo(WEAPONS[player.weapon])+'）'
+      +(oth?'　備用：'+WEAPONS[oth].name+'（'+weaponInfo(WEAPONS[oth])+'）':'')}
   else if(!on&&state==='pause'){state='play';$('scrPause').classList.remove('on')}
 }
 function goHome(){enterLobby()}
