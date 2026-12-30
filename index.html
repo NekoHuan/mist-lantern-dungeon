@@ -148,10 +148,10 @@ body.touch{--btn-r:max(52px,calc(var(--sa-right) + 14px));--btn-b:max(20px,calc(
   color:#fff;font-size:14px;font-weight:700;line-height:1.35;white-space:normal;
   overflow-wrap:anywhere;opacity:0;transition:opacity .15s}
 #interactHint.on{opacity:1}
-/* 靠近角色：底部中央小資訊卡（照元氣騎士小而精簡），兩行、不擋站台與按鈕 */
-#charCard{position:absolute;left:50%;transform:translateX(-50%) translateY(6px);
-  bottom:max(10px,calc(var(--sa-bottom) + 8px));
-  width:min(320px,38%,calc(100% - var(--sa-left) - var(--sa-right) - 24px));
+/* 靠近角色：小資訊卡放在角色列與底部模式牌之間的空帶，不擋門、模式牌與按鈕 */
+#charCard{position:absolute;left:48.5%;transform:translateX(-50%) translateY(6px);
+  bottom:clamp(80px,23.5vmin,104px);
+  width:min(300px,35%,calc(100% - var(--sa-left) - var(--sa-right) - 24px));
   padding:6px 12px 7px;border-radius:12px;pointer-events:none;text-align:center;
   background:linear-gradient(180deg,rgba(10,20,58,.86),rgba(6,13,42,.8));z-index:4;
   box-shadow:0 4px 16px rgba(0,0,0,.25),inset 0 0 0 1px rgba(255,243,196,.12);
@@ -245,7 +245,7 @@ body.rotated h2.screenTitle{font-size:28px}
 <script>
 /* 自動更新：比對 version.txt（不吃快取），有新版就帶版號參數重新載入；
    已帶該版號參數就不再跳，避免無限重整。之後每批版號三處同步：此處 CUR、開始畫面小字、version.txt */
-(function(){var CUR='v2026.12.31v';try{
+(function(){var CUR='v2026.12.31w';try{
   fetch('version.txt?t='+Date.now(),{cache:'no-store'})
     .then(function(r){return r.ok?r.text():null})
     .then(function(t){if(!t)return;var v=t.trim();if(!v||v===CUR)return;
@@ -295,7 +295,7 @@ body.rotated h2.screenTitle{font-size:28px}
     </div>
     <p class="ctrlNote">左下拖動移動、右下攻擊，靠近門點「！」互動</p>
     <p class="iosHint" id="iosHint" hidden>📱 iPhone：點分享 → 加入主畫面，可全螢幕橫式玩</p>
-    <div class="ver">v2026.12.31v</div>
+    <div class="ver">v2026.12.31w</div>
   </div>
 
   <div class="screen" id="scrDiff">
@@ -358,12 +358,12 @@ body.rotated h2.screenTitle{font-size:28px}
   </div>
 </div></div>
 <!-- 模組（角色/武器/技能/天賦/敵人定義）：主程式前載入，版號與遊戲同步，改版必同步 ?v= -->
-<script src="js/effects.js?v=v2026.12.31v"></script>
-<script src="js/characters.js?v=v2026.12.31v"></script>
-<script src="js/weapons.js?v=v2026.12.31v"></script>
-<script src="js/skills.js?v=v2026.12.31v"></script>
-<script src="js/talents.js?v=v2026.12.31v"></script>
-<script src="js/enemies.js?v=v2026.12.31v"></script>
+<script src="js/effects.js?v=v2026.12.31w"></script>
+<script src="js/characters.js?v=v2026.12.31w"></script>
+<script src="js/weapons.js?v=v2026.12.31w"></script>
+<script src="js/skills.js?v=v2026.12.31w"></script>
+<script src="js/talents.js?v=v2026.12.31w"></script>
+<script src="js/enemies.js?v=v2026.12.31w"></script>
 <script>
 "use strict";
 /* ================= 基本 ================= */
@@ -1114,7 +1114,7 @@ function setupLobby(){
   room={floor:'#4a3220',rug:'#7a3b2e',wall:'#2e1f16',trim:'#8a5a34'};
   roomObs=[];enemies=[];bullets=[];eBullets=[];turrets=[];poisonZones=[];warnings=[];drops=[];pickups=[];parts=[];floats=[];
   if(!player)player=newPlayer();
-  player.x=W*.84;player.y=H*.60;player.target=null;
+  player.x=W*.13;player.y=H*.60;player.target=null; /* 左側空地出生，不貼任何門/角色/模式牌 */
   updateHUD();updateAtkBtn._k=null;updateAtkBtn();
 }
 function enterLobby(){
@@ -1127,18 +1127,20 @@ function lobbySpots(){
   const now=performance.now();
   if(now-_lobbySaveAt>1000){_lobbySaveCache=loadSave();_lobbySaveAt=now}
   const sv=_lobbySaveCache;
+  /* 小屋分區（照元氣騎士大廳）：上排三扇模式門、中排六角色一列、下排三塊模式牌，
+     書櫃靠右牆；標籤收進門/牌內，不再門下疊字，手機橫式互不重疊。 */
   return [
-    {kind:'lobbyMain',x:W*.5,y:178,label:'主線大門：開始冒險'},
-    {kind:'lobbyBoss',x:W*.83,y:208,label:'Boss 連戰（'+diffName(selectedDiff)+'）'},
-    {kind:'lobbyContinue',x:W*.17,y:208,dim:!sv,
+    {kind:'lobbyMain',x:W*.5,y:150,label:'主線大門：開始冒險'},
+    {kind:'lobbyBoss',x:W*.835,y:178,label:'Boss 連戰（'+diffName(selectedDiff)+'）'},
+    {kind:'lobbyContinue',x:W*.20,y:178,dim:!sv,
      label:sv?('繼續冒險（'+diffName(sv.difficulty)+' '+sv.act+'-'+sv.stage+'）'):'繼續冒險（尚無存檔）'},
-    {kind:'lobbyDaily',x:W*.70,y:H-66,
+    {kind:'lobbyDaily',x:W*.585,y:H-88,
      label:'每日挑戰 '+dailyDateStr()+'：'+factorText(dailyFactorsFor(dailyDateStr()))+((dailyBadge()&&dailyBadge().date===dailyDateStr())?'（今日徽記已拿 🏅）':'')},
-    {kind:'lobbyEndless',x:W*.30,y:H-66,label:'無盡模式：一波比一波強（'+diffName(selectedDiff)+'）'},
-    {kind:'lobbyDiff',x:W*.5,y:H-66,label:'難度：'+diffName(selectedDiff)+'（點切換）'},
-    {kind:'lobbyHelp',x:W*.13,y:H-88,label:'說明書櫃：玩法說明'},
+    {kind:'lobbyEndless',x:W*.24,y:H-88,label:'無盡模式：一波比一波強（'+diffName(selectedDiff)+'）'},
+    {kind:'lobbyDiff',x:W*.42,y:H-88,label:'難度：'+diffName(selectedDiff)+'（點切換）'},
+    {kind:'lobbyHelp',x:W*.905,y:372,label:'說明書櫃：玩法說明'},
     ...Object.keys(CHARACTERS).map((cid,i)=>({kind:'lobbyChar',char:cid,
-      x:W*(.34+(i%3)*.16),y:i<3?312:414, /* 6角色兩排站台，手機橫式不擠不重疊 */
+      x:W*(.215+i*.10),y:312, /* 六角色一列分散站台 */
       label:CHARACTERS[cid].name+'：'+CHARACTERS[cid].desc+(player.char===cid?'（目前）':'（點選角）')})),
   ];
 }
@@ -1378,9 +1380,8 @@ function spawnFoe(type,x,y,elite){
   return e;
 }
 function killFoe(e){
-  if(player&&player.char==='assassin'&&player.skillCd>0){player.skillCd=0;updateSkillCdUI()} /* 霧影刺客被動：擊殺刷新技能 */
   kills++;
-  if(player.dualT>0)player.dualT=Math.min(8,player.dualT+.5); /* 雙持擊殺延長，上限剩餘8秒 */
+  if(player.dualT>0)player.dualT=Math.min(SKILLS.dual.maxDuration,player.dualT+SKILLS.dual.killExtend); /* 雙持擊殺延長 */
   if(player.killEnergy)player.energy=Math.min(player.maxEnergy,player.energy+player.killEnergy);
   if(player.lifesteal&&Math.random()<player.lifesteal&&player.hp<player.maxHp){
     player.hp++;floatText(player.x,player.y-40,'+1 生命','#ff8fa0');updateHUD()}
@@ -1421,7 +1422,9 @@ function damageFoe(e,dmg,ang,opts){
     }
   }
   let total=scaledDamage(dmg,opts&&opts.wid,act,player.dmgBonus||0); /* 大關加成+傷害天賦按武器強度比例，手銃只小幅（js/weapons.js） */
-  const crit=Math.random()<((player.crit||0)+(player.critBoostT>0?.5:0));
+  const critBoost=player.critBoostT>0?SKILLS.roll.critBoost:0;
+  const crit=Math.random()<((player.crit||0)+critBoost);
+  if(critBoost)player.critBoostT=0; /* 翻滾暴擊只作用下一擊，照元氣騎士 */
   if(crit)total*=(player.critDmg||2);
   e.hp-=total;e.flash=.12;SFX.hit();if(crit)SFX.crit();
   hitstopT=Math.max(hitstopT,crit?.04:(e.type.startsWith('boss')?.015:0));
@@ -1912,20 +1915,20 @@ function trySkill(){
   if(state!=='play'||player.skillCd>0||player.dashT>0)return;
   player.skill=normalizeSkill(player.skill);
   if(player.skill==='dual'){
-    startSkillCd();player.dualT=5;SFX.pickup();
+    startSkillCd();player.dualT=SKILLS.dual.duration;SFX.pickup();
     burst(player.x,player.y,'#ffd97a',26,240);
     floatText(player.x,player.y-52,'雙持連射！','#ffd23c');
     return;
   }
   if(player.skill==='chain'){
     /* 最近敵人起跳，依序跳最近未命中者，共4隻 */
-    const hit=[];let from={x:player.x,y:player.y},range=640;
-    for(let i=0;i<4;i++){
+    const S=SKILLS.chain,hit=[];let from={x:player.x,y:player.y},range=S.range;
+    for(let i=0;i<S.targets;i++){
       let best=null,bd=range;
       for(const e of enemies){if(e.dead||hit.includes(e))continue;
         const d=Math.hypot(e.x-from.x,e.y-from.y);if(d<bd){bd=d;best=e}}
       if(!best)break;
-      hit.push(best);from=best;range=420;
+      hit.push(best);from=best;range=S.jumpRange;
     }
     if(!hit.length){toast('附近沒有敵人，閃電打不到');beep(200,140,.12,'square',.06);return}
     startSkillCd();SFX.boss();
@@ -1933,38 +1936,68 @@ function trySkill(){
     for(const e of hit){
       chainFx.push({x1:prev.x,y1:prev.y,x2:e.x,y2:e.y,t:.32,seed:Math.random()*100});
       burst(e.x,e.y,'#a8ecff',16,220);
-      e.stunT=Math.max(e.stunT||0,1);
-      damageFoe(e,10+act*2,Math.atan2(e.y-prev.y,e.x-prev.x),{pierce:true}); /* 連鎖閃電隨大關成長 */
+      e.stunT=Math.max(e.stunT||0,S.stun);
+      damageFoe(e,S.dmgBase+act*S.dmgPerAct,Math.atan2(e.y-prev.y,e.x-prev.x),{pierce:true}); /* 連鎖閃電隨大關成長 */
       prev={x:e.x,y:e.y};
     }
     floatText(player.x,player.y-52,'連鎖閃電！','#a8ecff');
     return;
   }
-  if(player.skill==='shadow'){ /* 暗影突進：朝瞄準方向突進斬擊，擊殺刷新（被動在 killFoe） */
+  if(player.skill==='shadow'){
+    /* 暗影突進（照元氣騎士暗影之刃）：沿突進路徑窄走廊斬擊，最多 3 隻，
+       不是落點大範圍清場；基礎傷害 8+大關×2（10/12/14，另吃大關與天賦比例），
+       精英與 Boss 不會被秒。只有本技能擊殺才刷新，連續刷新上限 4 次，之後進 6 秒冷卻。 */
     startSkillCd();
-    const ang=player.aim,ox=player.x,oy=player.y;
-    for(let i=0;i<10;i++)rollGhosts.push({x:ox+Math.cos(ang)*i*26,y:oy+Math.sin(ang)*i*26,ang,t:.3-i*.02,char:player.char});
-    player.x=clamp(player.x+Math.cos(ang)*260,WALL+player.r,W-WALL-player.r);
-    player.y=clamp(player.y+Math.sin(ang)*260,WALL+player.r,H-WALL-player.r);
-    resolveObs(player,player.r);
-    player.invuln=Math.max(player.invuln,.4);SFX.dash();
-    meleeSwing(ang,{dmg:12+act*3,wid:'sword',reach:170,cd:.2,color:'#b48cff',knock:40});
+    const S=SKILLS.shadow,ang=player.aim,ox=player.x,oy=player.y;
+    const tx=clamp(ox+Math.cos(ang)*S.dash,WALL+player.r,W-WALL-player.r);
+    const ty=clamp(oy+Math.sin(ang)*S.dash,WALL+player.r,H-WALL-player.r);
+    for(let i=0;i<9;i++)rollGhosts.push({x:ox+(tx-ox)*i/8,y:oy+(ty-oy)*i/8,ang,t:.3-i*.02,char:player.char});
+    const dx=tx-ox,dy=ty-oy,len2=dx*dx+dy*dy||1;
+    const targets=enemies.filter(e=>!e.dead).map(e=>{
+      const t=clamp(((e.x-ox)*dx+(e.y-oy)*dy)/len2,0,1);
+      const px=ox+dx*t,py=oy+dy*t;
+      return {e,t,d:Math.hypot(e.x-px,e.y-py)};
+    }).filter(o=>o.d<=o.e.r+S.corridor).sort((a,b)=>a.t-b.t).slice(0,S.targets);
+    player.x=tx;player.y=ty;resolveObs(player,player.r);
+    player.invuln=Math.max(player.invuln,S.invuln);SFX.dash();
+    player.meleeT=.22;player.meleeAng=ang;player.meleeReach=96;player.meleeColor='#b48cff';
+    player.face=Math.cos(ang)>=0?1:-1;
+    let killedAny=false;
+    for(const o of targets){
+      damageFoe(o.e,S.dmgBase+act*S.dmgPerAct,ang,{melee:true,wid:'sword',shadow:true});
+      if(o.e.dead)killedAny=true;
+      else if(!o.e.type.startsWith('boss')){o.e.x+=Math.cos(ang)*26;o.e.y+=Math.sin(ang)*26}
+    }
+    if(killedAny&&(player.shadowRefreshes||0)<S.refreshMax){
+      player.shadowRefreshes=(player.shadowRefreshes||0)+1;
+      player.skillCd=0;updateSkillCdUI();
+    }else{
+      player.shadowRefreshes=0; /* 沒擊殺或已連刷 4 次：照常進冷卻，連刷計數歸零 */
+    }
     floatText(player.x,player.y-52,'暗影突進！','#b48cff');
     return;
   }
-  if(player.skill==='poison'){ /* 毒霧瓶：朝瞄準方向丟出毒霧區，持續傷害＋減速 */
-    startSkillCd();
-    const tx=clamp(player.x+Math.cos(player.aim)*280,110,W-110),
-          ty=clamp(player.y+Math.sin(player.aim)*280,110,H-110);
-    poisonZones.push({x:tx,y:ty,r:115,t:4,tick:0});
-    burst(tx,ty,'#7ae88a',30,220);beep(700,300,.25,'sine',.09);
+  if(player.skill==='poison'){ /* 毒霧瓶（照元氣騎士煉金術士）：朝瞄準方向丟出 3 瓶小毒霧，持續傷害＋減速 */
+    startSkillCd();const S=SKILLS.poison;
+    const cx=clamp(player.x+Math.cos(player.aim)*S.throwDist,110,W-110),
+          cy=clamp(player.y+Math.sin(player.aim)*S.throwDist,110,H-110);
+    for(let i=0;i<S.bottles;i++){
+      const a=player.aim+(i-1)*.85,off=i===1?0:72;
+      const tx=clamp(cx+Math.cos(a)*off,90,W-90),ty=clamp(cy+Math.sin(a)*off,90,H-90);
+      poisonZones.push({x:tx,y:ty,r:S.radius,t:S.duration,tick:0,tickEvery:S.tick,
+        dmg:S.dmgBase+act*S.dmgPerAct,slow:S.slow});
+      burst(tx,ty,'#7ae88a',18,200);
+    }
+    beep(700,300,.25,'sine',.09);
     floatText(player.x,player.y-52,'毒霧瓶！','#7ae88a');
     return;
   }
-  if(player.skill==='turret'){ /* 放置炮台：自動射擊最近敵人 12 秒 */
-    startSkillCd();
-    turrets.push({x:player.x+Math.cos(player.aim)*56,y:player.y+Math.sin(player.aim)*56,t:12,cd:0,ang:player.aim});
-    if(turrets.length>2)turrets.shift();
+  if(player.skill==='turret'){ /* 放置炮台：自動射擊最近敵人，持續短於冷卻，不常駐 */
+    startSkillCd();const S=SKILLS.turret;
+    turrets.push({x:player.x+Math.cos(player.aim)*56,y:player.y+Math.sin(player.aim)*56,
+      t:S.duration,cd:0,ang:player.aim,range:S.range,rate:S.rate,
+      dmg:S.dmgBase+act*S.dmgPerAct+(player.char==='engineer'?S.engineerBonus:0)});
+    while(turrets.length>S.max)turrets.shift();
     burst(player.x,player.y,'#ffb84d',18,180);SFX.pickup();
     floatText(player.x,player.y-52,'炮台部署！','#ffb84d');
     return;
@@ -1977,7 +2010,7 @@ function trySkill(){
   }
   if(Math.hypot(dx,dy)<.2){dx=player.moveDx;dy=player.moveDy}
   const m=Math.hypot(dx,dy)||1;player.dashDx=dx/m;player.dashDy=dy/m;
-  player.dashT=.32;player.invuln=Math.max(player.invuln,.35); /* 翻滾距離約179單位（舊252像瞬移） */
+  player.dashT=SKILLS.roll.dashTime;player.invuln=Math.max(player.invuln,SKILLS.roll.invuln); /* 翻滾距離約179單位 */
   player.rollCritPending=true;startSkillCd();SFX.dash();
   burst(player.x,player.y,'#ffd97a',12,150);
 }
@@ -2124,9 +2157,9 @@ function updatePlayer(dt){
   const speed=372*player.speedMul*(inSlow?.55:1); /* 0.62倍畫面高/秒，冰圈內減速 */
   if(player.dashT>0){
     player.dashT-=dt;
-    if(player.dashT<=0&&player.rollCritPending){player.rollCritPending=false;player.critBoostT=1;
+    if(player.dashT<=0&&player.rollCritPending){player.rollCritPending=false;player.critBoostT=SKILLS.roll.critWindow;
       floatText(player.x,player.y-52,'暴擊提升！','#ffd23c')}
-    player.x+=player.dashDx*560*dt;player.y+=player.dashDy*560*dt;
+    player.x+=player.dashDx*SKILLS.roll.dashSpeed*dt;player.y+=player.dashDy*SKILLS.roll.dashSpeed*dt;
     rollGhosts.push({x:player.x,y:player.y,face:player.face,char:player.char,t:.26});
     if(rollGhosts.length>14)rollGhosts.splice(0,rollGhosts.length-14);
     parts.push({x:player.x,y:player.y+14,vx:-player.dashDx*60,vy:20,t:.35,max:.35,color:'#ffd97a',size:5});
@@ -2300,19 +2333,21 @@ function update(dt){
   emberCircles=emberCircles.filter(c=>c.boom>0||c.t>0);
   /* 毒霧：持續傷害＋減速 */
   for(const z of poisonZones){z.t-=dt;z.tick-=dt;
-    if(z.tick<=0){z.tick=.5;
+    if(z.tick<=0){z.tick=z.tickEvery||SKILLS.poison.tick;
       for(const e of[...enemies])if(!e.dead&&Math.hypot(e.x-z.x,e.y-z.y)<z.r+e.r*.5){
-        e.slowT=Math.max(e.slowT||0,1);damageFoe(e,3+act,Math.atan2(e.y-z.y,e.x-z.x),{pierce:true})}}}
+        e.slowT=Math.max(e.slowT||0,z.slow||SKILLS.poison.slow);
+        if((e.poisonCd||0)<=timeNow){e.poisonCd=timeNow+(z.tickEvery||SKILLS.poison.tick); /* 三瓶重疊不疊傷 */
+          damageFoe(e,z.dmg||(SKILLS.poison.dmgBase+act*SKILLS.poison.dmgPerAct),Math.atan2(e.y-z.y,e.x-z.x),{pierce:true})}}}}
   poisonZones=poisonZones.filter(z=>z.t>0);
   /* 炮台：自動射擊最近敵人（機關師被動傷害更高） */
   for(const t of turrets){t.t-=dt;t.cd-=dt;
-    let best=null,bd=620;
+    let best=null,bd=t.range||SKILLS.turret.range;
     for(const e of enemies){if(e.dead)continue;const d=Math.hypot(e.x-t.x,e.y-t.y);if(d<bd){bd=d;best=e}}
     if(best){t.ang=Math.atan2(best.y-t.y,best.x-t.x);
-      if(t.cd<=0){t.cd=.45;
+      if(t.cd<=0){t.cd=t.rate||SKILLS.turret.rate;
         bullets.push({x:t.x+Math.cos(t.ang)*26,y:t.y+Math.sin(t.ang)*26,
           vx:Math.cos(t.ang)*860,vy:Math.sin(t.ang)*860,r:6,
-          dmg:(player.char==='engineer'?7:5)+act,pierce:0,bounce:0,t:.8,life:.8,age:0,
+          dmg:t.dmg||(SKILLS.turret.dmgBase+act*SKILLS.turret.dmgPerAct),pierce:0,bounce:0,t:.8,life:.8,age:0,
           boom:0,slow:0,ret:false,returned:false,color:'#ffb84d',wid:'smg',hitSet:new Set()});
         beep(900,500,.06,'square',.03)}}}
   turrets=turrets.filter(t=>t.t>0);
@@ -2420,11 +2455,11 @@ function drawLobby(){
   ctx.strokeStyle='rgba(0,0,0,.07)';ctx.lineWidth=2;
   for(let y=WALL;y<H-WALL;y+=46){ctx.beginPath();ctx.moveTo(WALL,y);ctx.lineTo(W-WALL,y);ctx.stroke()}
   for(let x=WALL;x<W-WALL;x+=92){ctx.beginPath();ctx.moveTo(x,WALL);ctx.lineTo(x,H-WALL);ctx.stroke()}
-  // 中央地毯
-  for(let i=STYLE.feather;i>=1;i--){ctx.globalAlpha=.14;ctx.fillStyle='#7a3b2e';
-    ctx.beginPath();ctx.roundRect(W/2-300-i*6,H/2-105-i*6,600+i*12,235+i*12,26+i*3);ctx.fill()}
-  ctx.globalAlpha=.82;ctx.fillStyle='#7a3b2e';
-  ctx.beginPath();ctx.roundRect(W/2-300,H/2-105,600,235,26);ctx.fill();ctx.globalAlpha=1;
+  // 角色列地毯（只襯中排，不壓門與模式牌）
+  for(let i=STYLE.feather;i>=1;i--){ctx.globalAlpha=.12;ctx.fillStyle='#7a3b2e';
+    ctx.beginPath();ctx.roundRect(W*.16-i*6,252-i*6,W*.68+i*12,142+i*12,26+i*3);ctx.fill()}
+  ctx.globalAlpha=.72;ctx.fillStyle='#7a3b2e';
+  ctx.beginPath();ctx.roundRect(W*.16,252,W*.68,142,26);ctx.fill();ctx.globalAlpha=1;
   // 牆
   ctx.fillStyle='#2e1f16';
   ctx.fillRect(0,0,W,WALL);ctx.fillRect(0,H-WALL,W,WALL);
@@ -2435,15 +2470,15 @@ function drawLobby(){
    const wg2=ctx.createLinearGradient(0,H-WALL-22,0,H-WALL+16);
    wg2.addColorStop(0,'rgba(0,0,0,0)');wg2.addColorStop(.55,'rgba(138,90,52,.55)');wg2.addColorStop(1,'rgba(138,90,52,0)');
    ctx.fillStyle=wg2;ctx.fillRect(0,H-WALL-22,W,38);}
-  // 壁爐（右下角暖光）
-  const fx=W*.88,fy=H-118,fl=Math.sin(timeNow*9)*3;
-  const fg=ctx.createRadialGradient(fx,fy,8,fx,fy,150);
-  fg.addColorStop(0,'rgba(255,170,60,.5)');fg.addColorStop(1,'rgba(255,170,60,0)');
-  ctx.fillStyle=fg;ctx.beginPath();ctx.arc(fx,fy,150,0,TAU);ctx.fill();
-  ctx.fillStyle='#5a4632';ctx.fillRect(fx-44,fy-34,88,72);
-  ctx.fillStyle='#2a1a10';ctx.fillRect(fx-30,fy-18,60,52);
-  ctx.fillStyle='#ff8a3c';ctx.beginPath();ctx.ellipse(fx,fy+16,17,22+fl,0,0,TAU);ctx.fill();
-  ctx.fillStyle='#ffd23c';ctx.beginPath();ctx.ellipse(fx,fy+22,9,13+fl*.6,0,0,TAU);ctx.fill();
+  // 壁爐改左牆中段小暖光，不再壓右下按鈕與書櫃
+  const fx=W*.055,fy=372,fl=Math.sin(timeNow*9)*2;
+  const fg=ctx.createRadialGradient(fx,fy,6,fx,fy,92);
+  fg.addColorStop(0,'rgba(255,170,60,.42)');fg.addColorStop(1,'rgba(255,170,60,0)');
+  ctx.fillStyle=fg;ctx.beginPath();ctx.arc(fx,fy,92,0,TAU);ctx.fill();
+  ctx.fillStyle='#5a4632';ctx.fillRect(fx-34,fy-42,68,84);
+  ctx.fillStyle='#2a1a10';ctx.fillRect(fx-22,fy-24,44,56);
+  ctx.fillStyle='#ff8a3c';ctx.beginPath();ctx.ellipse(fx,fy+14,13,18+fl,0,0,TAU);ctx.fill();
+  ctx.fillStyle='#ffd23c';ctx.beginPath();ctx.ellipse(fx,fy+19,7,10+fl*.6,0,0,TAU);ctx.fill();
   const spots=lobbySpots();
   const near=state==='play'?nearInteract():null;
   for(const sp of spots){
@@ -2451,7 +2486,7 @@ function drawLobby(){
     const dim=sp.dim;
     ctx.save();if(dim)ctx.globalAlpha=.45;
     if(sp.kind==='lobbyMain'||sp.kind==='lobbyBoss'||sp.kind==='lobbyContinue'){
-      const w=sp.kind==='lobbyMain'?150:118,h=sp.kind==='lobbyMain'?176:148;
+      const w=sp.kind==='lobbyMain'?142:112,h=sp.kind==='lobbyMain'?158:134;
       const x=sp.x-w/2,y=sp.y-h/2;
       // 門洞亮光
       const g=ctx.createLinearGradient(x,0,x+w,0);
@@ -2465,15 +2500,23 @@ function drawLobby(){
       ctx.fillStyle='#f2c14e';ctx.beginPath();ctx.arc(sp.x-14,sp.y,6,0,TAU);ctx.arc(sp.x+14,sp.y,6,0,TAU);ctx.fill();
       ctx.font=(sp.kind==='lobbyMain'?'900 30px':'900 24px')+' sans-serif';ctx.textAlign='center';
       ctx.fillStyle='#fff';
-      ctx.fillText(sp.kind==='lobbyMain'?'🏮':sp.kind==='lobbyBoss'?'👑':'▶',sp.x,y+42);
+      ctx.fillText(sp.kind==='lobbyMain'?'🏮':sp.kind==='lobbyBoss'?'👑':'▶',sp.x,y+40);
+      /* 門名收進門內下緣，不在門下另疊膠囊壓角色列 */
+      ctx.font='900 19px sans-serif';ctx.fillStyle='rgba(255,255,255,.96)';
+      ctx.fillText(sp.kind==='lobbyMain'?'主線大門':sp.kind==='lobbyBoss'?'Boss 連戰':'繼續冒險',sp.x,y+h-28);
+      if(sp.kind==='lobbyContinue'&&sp.dim){ctx.font='700 14px sans-serif';ctx.fillStyle='rgba(255,255,255,.85)';
+        ctx.fillText('（無存檔）',sp.x,y+h-8)}
     }else if(sp.kind==='lobbyDiff'||sp.kind==='lobbyDaily'||sp.kind==='lobbyEndless'){
-      ctx.fillStyle='#3a2a1a';ctx.fillRect(sp.x-5,sp.y,10,44);
+      ctx.fillStyle='#3a2a1a';ctx.fillRect(sp.x-5,sp.y+28,10,34);
       ctx.fillStyle=sp.kind==='lobbyDaily'?'#3a2a6e':sp.kind==='lobbyEndless'?'#1e4a3a':selectedDiff==='hard'?'#7a2a1e':'#24406e';
-      ctx.beginPath();ctx.roundRect(sp.x-92,sp.y-44,184,58,12);ctx.fill();
+      ctx.beginPath();ctx.roundRect(sp.x-92,sp.y-44,184,72,12);ctx.fill();
       if(isNear){ctx.strokeStyle='rgba(255,243,196,'+STYLE.borderHiA+')';ctx.lineWidth=STYLE.borderW;
-      ctx.beginPath();ctx.roundRect(sp.x-92,sp.y-44,184,58,12);ctx.stroke()}
-      ctx.font='900 24px sans-serif';ctx.textAlign='center';ctx.fillStyle='#fff';
-      ctx.fillText(sp.kind==='lobbyDaily'?'📅 每日挑戰':sp.kind==='lobbyEndless'?'♾️ 無盡模式':(selectedDiff==='hard'?'🔥 挑戰':'🌙 普通'),sp.x,sp.y-6);
+      ctx.beginPath();ctx.roundRect(sp.x-92,sp.y-44,184,72,12);ctx.stroke()}
+      ctx.font='900 23px sans-serif';ctx.textAlign='center';ctx.fillStyle='#fff';
+      ctx.fillText(sp.kind==='lobbyDaily'?'📅 每日挑戰':sp.kind==='lobbyEndless'?'♾️ 無盡模式':(selectedDiff==='hard'?'🔥 挑戰':'🌙 普通'),sp.x,sp.y-12);
+      /* 副標收進牌內第二行，不在牌下另疊標籤 */
+      ctx.font='700 14px sans-serif';ctx.fillStyle='rgba(255,243,196,.92)';
+      ctx.fillText(sp.kind==='lobbyDaily'?factorText(dailyFactorsFor(dailyDateStr())):sp.kind==='lobbyEndless'?'撐越久越好':'難度・點牌切換',sp.x,sp.y+14);
     }else if(sp.kind==='lobbyChar'){
       const c=CHARACTERS[sp.char],cur=player.char===sp.char,spr=charSprite(sp.char);
       softGlow(ctx,sp.x,sp.y+34,72,cur?'255,217,122':'180,200,255',cur?.38:isNear?.30:.16);
@@ -2485,25 +2528,25 @@ function drawLobby(){
       ctx.drawImage(spr,sp.x-spr.width*.72,sp.y-spr.height*.72+bobY,spr.width*1.45,spr.height*1.45);
       if(cur){ctx.font='900 22px sans-serif';ctx.textAlign='center';ctx.fillStyle='#ffd23c';
         ctx.fillText('★',sp.x,sp.y-spr.height*.9-8+bobY)}
-    }else{ /* 書櫃 */
-      ctx.fillStyle='#4a3220';ctx.fillRect(sp.x-58,sp.y-72,116,132);
+    }else{ /* 書櫃靠右牆，縮小不壓按鈕 */
+      ctx.fillStyle='#4a3220';ctx.fillRect(sp.x-46,sp.y-56,92,112);
       if(isNear){ctx.strokeStyle='rgba(255,243,196,'+STYLE.borderHiA+')';ctx.lineWidth=STYLE.borderW;
-      ctx.beginPath();ctx.roundRect(sp.x-58,sp.y-72,116,132,8);ctx.stroke()}
+      ctx.beginPath();ctx.roundRect(sp.x-46,sp.y-56,92,112,8);ctx.stroke()}
       const cols=['#c94f4f','#4f7ac9','#4fc97a','#c9a44f','#9a4fc9','#4fc9c0'];
-      for(let r=0;r<3;r++)for(let i=0;i<6;i++){
-        ctx.fillStyle=cols[(r*6+i)%6];
-        ctx.fillRect(sp.x-48+i*16,sp.y-60+r*42,12,32);
+      for(let r=0;r<3;r++)for(let i=0;i<5;i++){
+        ctx.fillStyle=cols[(r*5+i)%6];
+        ctx.fillRect(sp.x-38+i*16,sp.y-46+r*36,12,27);
       }
       ctx.fillStyle='#8a5a34';
-      for(let r=0;r<3;r++)ctx.fillRect(sp.x-54,sp.y-26+r*42,108,5);
+      for(let r=0;r<3;r++)ctx.fillRect(sp.x-42,sp.y-17+r*36,84,5);
     }
-    // 名牌（角色小卡顯示時站台名字淡出，避免與卡片重疊看不清）
+    /* 外部名牌只剩角色名與書櫃名；門/模式牌名稱已收進本體，不再疊第二層標籤。
+       角色小卡顯示時站台名字淡出，避免與卡片重疊。 */
     if(sp.kind==='lobbyChar'&&interactNow&&interactNow.kind==='lobbyChar'){ctx.restore();continue}
-    ctx.font=sp.kind==='lobbyChar'?'900 16px sans-serif':'900 19px sans-serif';ctx.textAlign='center';
-    const label=sp.kind==='lobbyMain'?'主線大門':sp.kind==='lobbyBoss'?'Boss 連戰':
-      sp.kind==='lobbyContinue'?(sp.dim?'繼續冒險（無存檔）':'繼續冒險'):
-      sp.kind==='lobbyDiff'?'難度牌':sp.kind==='lobbyDaily'?factorText(dailyFactorsFor(dailyDateStr())):sp.kind==='lobbyEndless'?'撐越久越好':sp.kind==='lobbyChar'?CHARACTERS[sp.char].name:'說明書櫃';
-    const ly=(sp.kind==='lobbyDiff'||sp.kind==='lobbyDaily'||sp.kind==='lobbyEndless')?sp.y+54:sp.y+(sp.kind==='lobbyHelp'?80:sp.kind==='lobbyMain'?112:sp.kind==='lobbyChar'?60:100);
+    if(sp.kind!=='lobbyChar'&&sp.kind!=='lobbyHelp'){ctx.restore();continue}
+    ctx.font='900 16px sans-serif';ctx.textAlign='center';
+    const label=sp.kind==='lobbyChar'?CHARACTERS[sp.char].name:'說明書櫃';
+    const ly=sp.kind==='lobbyChar'?sp.y+60:sp.y-72;
     const tw=ctx.measureText(label).width+26;
     softCapsule(ctx,sp.x,ly-8,tw,32);
     ctx.fillStyle=isNear?'#fff3c4':'#ffe9a8';ctx.fillText(label,sp.x,ly);
@@ -3574,7 +3617,7 @@ window.__game={get state(){return state},get player(){return player},
   get seqIdx(){return seqIdx},get roomType(){return roomType},get shake(){return shake},get floats(){return floats},get parts(){return parts},get floorKey(){return floorKey},get floor(){return floor},
   get kills(){return kills},get difficulty(){return difficulty},get selectedDiff(){return selectedDiff},setSelectedDiff,get portal(){return portal},get emberCircles(){return emberCircles},
   get slowZones(){return slowZones},get shopItems(){return shopItems},get npc(){return npc},
-  get warnings(){return warnings},get pickups(){return pickups},get eBullets(){return eBullets},
+  get warnings(){return warnings},get pickups(){return pickups},get eBullets(){return eBullets},get poisonZones(){return poisonZones},get turrets(){return turrets},
   get drops(){return drops},get bullets(){return bullets},WEAPONS,FOE,TALENTS,
   get talentChoices(){return talentChoices},CHARACTERS,normalizeChar,
   goto:(a,st,seq)=>{act=a;stage=st;seqIdx=seq||0;buildRoom()},
