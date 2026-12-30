@@ -53,6 +53,7 @@ body.touch #topLeft{left:max(52px,calc(var(--sa-left) + 12px));
   background:rgba(6,13,42,.5);border:none;border-radius:99px;padding:3px 12px 4px;
   font-size:clamp(11px,2.2vmin,14px);font-weight:700;color:#cfe0ff;pointer-events:auto}
 #swapTag.on{display:inline-flex}
+.coinIcon{width:1.25em;height:1.25em;flex:none;filter:drop-shadow(0 1px 2px rgba(0,0,0,.55))}
 #coinTag{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;
   background:rgba(6,13,42,.62);border-radius:99px;padding:3px 12px 4px;
   font-size:clamp(12px,2.4vmin,16px);font-weight:900;color:#ffd97a}
@@ -227,7 +228,7 @@ body.rotated h2.screenTitle{font-size:28px}
 <script>
 /* 自動更新：比對 version.txt（不吃快取），有新版就帶版號參數重新載入；
    已帶該版號參數就不再跳，避免無限重整。之後每批版號三處同步：此處 CUR、開始畫面小字、version.txt */
-(function(){var CUR='v2026.12.30p';try{
+(function(){var CUR='v2026.12.30q';try{
   fetch('version.txt?t='+Date.now(),{cache:'no-store'})
     .then(function(r){return r.ok?r.text():null})
     .then(function(t){if(!t)return;var v=t.trim();if(!v||v===CUR)return;
@@ -245,7 +246,7 @@ body.rotated h2.screenTitle{font-size:28px}
       <div class="statRow">🛡️<div class="statBar"><div id="shieldFill"></div></div><span id="shieldNum">5</span></div>
       <div class="statRow">🔷<div class="statBar"><div id="energyFill"></div></div><span id="energyNum">100</span></div>
       <div id="weaponTag">✦ <span id="weaponName">星火手銃 · 不耗能</span></div>
-      <div id="coinTag">🪙 <span id="coinNum">0</span></div>
+      <div id="coinTag"><svg class="coinIcon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#f7b731" stroke="#b8860b" stroke-width="2.4"/><circle cx="12" cy="12" r="6.4" fill="#ffd97a" stroke="#d99a16" stroke-width="1.4"/><path d="M12 8.2l1.15 2.35 2.6.38-1.88 1.83.44 2.59L12 14.13l-2.31 1.22.44-2.59-1.88-1.83 2.6-.38z" fill="#b8860b"/></svg> <span id="coinNum">0</span></div>
       <button id="swapTag">⇄ <span id="swapName"></span></button>
     </div>
     <div id="roomProg"></div>
@@ -289,7 +290,7 @@ body.rotated h2.screenTitle{font-size:28px}
     </div>
     <p class="ctrlNote">手機：左下任意位置按住拖動移動、右下按住攻擊（自動瞄準）；直式開啟也會自動轉成橫式畫面<br>電腦：WASD 移動、按住滑鼠攻擊（自動瞄準）、空白鍵閃身、E 撿武器、Q 切換武器</p>
     <p class="iosHint" id="iosHint" hidden>📱 iPhone：點分享 → 加入主畫面，可全螢幕橫式玩</p>
-    <div class="ver">v2026.12.30p</div>
+    <div class="ver">v2026.12.30q</div>
   </div>
 
   <div class="screen" id="scrPause">
@@ -1309,7 +1310,7 @@ function nearInteract(){
   for(const it of shopItems){
     if(it.sold)continue;
     const d=Math.hypot(player.x-it.x,player.y-it.y);
-    if(d<bd){bd=d;best={kind:'shop',it,label:'買 '+it.name+' 🪙'+it.price}}
+    if(d<bd){bd=d;best={kind:'shop',it,label:'買 '+it.name+'（金幣 '+it.price+'）'}}
   }
   if(npc&&!npc.used){
     const d=Math.hypot(player.x-npc.x,player.y-npc.y);
@@ -1673,6 +1674,19 @@ function drawPortal(){
   const label=roomType==='heart'?'星核之心':(stage===5?(act<3?'傳送門 ▼ 下一大關':'傳送門 ▼ 星核之心'):'傳送門 ▼ 下一小關');
   ctx.fillText(label,portal.x,portal.y-84+Math.sin(timeNow*4)*3);
 }
+function drawCoin(x,y,r){
+  ctx.fillStyle='rgba(0,0,0,.28)';ctx.beginPath();ctx.ellipse(x,y+r*.85,r*.9,r*.32,0,0,TAU);ctx.fill();
+  const g=ctx.createRadialGradient(x-r*.35,y-r*.4,r*.15,x,y,r);
+  g.addColorStop(0,'#fff0b3');g.addColorStop(.55,'#ffd23c');g.addColorStop(1,'#e8a10c');
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.fill();
+  ctx.strokeStyle='#9a6a06';ctx.lineWidth=Math.max(2,r*.16);ctx.stroke();
+  ctx.strokeStyle='rgba(154,106,6,.75)';ctx.lineWidth=Math.max(1.4,r*.1);
+  ctx.beginPath();ctx.arc(x,y,r*.68,0,TAU);ctx.stroke();
+  ctx.fillStyle='#9a6a06';ctx.font='900 '+Math.round(r*1.05)+'px sans-serif';ctx.textAlign='center';
+  ctx.fillText('★',x,y+r*.38);
+  ctx.fillStyle='rgba(255,255,255,.75)';
+  ctx.beginPath();ctx.ellipse(x-r*.38,y-r*.45,r*.24,r*.13,-.6,0,TAU);ctx.fill();
+}
 function drawShop(){
   /* 販賣機本體 */
   const mx=W*.55,pw=W*.42;
@@ -1681,7 +1695,7 @@ function drawShop(){
   ctx.fillStyle='rgba(58,44,94,.88)';ctx.beginPath();ctx.roundRect(mx-pw/2,H/2-118,pw,178,18);ctx.fill();
   ctx.fillStyle='rgba(74,58,117,.95)';ctx.beginPath();ctx.roundRect(mx-pw/2,H/2-118,pw,40,18);ctx.fill();
   ctx.font='900 22px sans-serif';ctx.textAlign='center';ctx.fillStyle='#ffe9a8';
-  ctx.fillText('🪙 霧燈販賣機',mx,H/2-90);
+  drawCoin(mx-104,H/2-97,13);ctx.fillStyle='#ffe9a8';ctx.fillText('霧燈販賣機',mx+10,H/2-90);
   for(const it of shopItems){
     const bobY=Math.sin(timeNow*3+it.x)*3;
     ctx.globalAlpha=it.sold?.35:1;
@@ -1700,9 +1714,10 @@ function drawShop(){
     if(!it.sold){
       ctx.font='700 14px sans-serif';ctx.fillStyle='#cfe0ff';
       ctx.fillText(it.kind==='weapon'?weaponInfo(WEAPONS[it.weapon]):it.desc,it.x,it.y+78);
-      ctx.font='900 17px sans-serif';
+      drawCoin(it.x-24,it.y-48+bobY,11);
+      ctx.font='900 19px sans-serif';ctx.textAlign='left';
       ctx.fillStyle=player.coins>=it.price?'#ffd97a':'#ff8fa0';
-      ctx.fillText('🪙 '+it.price,it.x,it.y-42+bobY);
+      ctx.fillText(it.price,it.x-8,it.y-41+bobY);ctx.textAlign='center';
       if(Math.hypot(player.x-it.x,player.y-it.y)<105){
         ctx.font='800 14px sans-serif';ctx.fillStyle='#ffe9a8';
         ctx.fillText(document.body.classList.contains('touch')?'點「！」購買':'按 E 購買',it.x,it.y+98);
@@ -1893,11 +1908,7 @@ function draw(){
       ctx.font='800 14px sans-serif';ctx.textAlign='center';ctx.fillStyle='#cfeeff';
       ctx.fillText('能量藥水',d.x,d.y-28+by);
     }else if(d.kind==='coin'){
-      const by=Math.sin(d.bob)*3;
-      ctx.fillStyle='#f2c14e';ctx.beginPath();ctx.arc(d.x,d.y+by,10,0,TAU);ctx.fill();
-      ctx.fillStyle='#ffe9a8';ctx.beginPath();ctx.arc(d.x,d.y+by,6.5,0,TAU);ctx.fill();
-      ctx.fillStyle='#b8860b';ctx.font='900 10px sans-serif';ctx.textAlign='center';
-      ctx.fillText('¥',d.x,d.y+by+3.5);
+      drawCoin(d.x,d.y+Math.sin(d.bob)*3,13);
     }else{
       const spr=d.kind==='heart'?SPR.heart:SPR.crystal;
       ctx.drawImage(spr,d.x-spr.width*.75,d.y-spr.height*.75+Math.sin(d.bob)*3,spr.width*1.5,spr.height*1.5);
