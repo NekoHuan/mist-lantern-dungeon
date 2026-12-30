@@ -245,7 +245,7 @@ body.rotated h2.screenTitle{font-size:28px}
 <script>
 /* 自動更新：比對 version.txt（不吃快取），有新版就帶版號參數重新載入；
    已帶該版號參數就不再跳，避免無限重整。之後每批版號三處同步：此處 CUR、開始畫面小字、version.txt */
-(function(){var CUR='v2026.12.31h';try{
+(function(){var CUR='v2026.12.31i';try{
   fetch('version.txt?t='+Date.now(),{cache:'no-store'})
     .then(function(r){return r.ok?r.text():null})
     .then(function(t){if(!t)return;var v=t.trim();if(!v||v===CUR)return;
@@ -295,7 +295,7 @@ body.rotated h2.screenTitle{font-size:28px}
     </div>
     <p class="ctrlNote">左下拖動移動、右下攻擊，靠近門點「！」互動</p>
     <p class="iosHint" id="iosHint" hidden>📱 iPhone：點分享 → 加入主畫面，可全螢幕橫式玩</p>
-    <div class="ver">v2026.12.31h</div>
+    <div class="ver">v2026.12.31i</div>
   </div>
 
   <div class="screen" id="scrDiff">
@@ -2451,7 +2451,7 @@ function drawDoorDir(dir,open,destIdx){
       ctx.fillText(dir==='s'?'⬇':'⬆',cx,dy+dh/2+10)}
   }
   /* 目的地圖示：門洞旁小徽章，已探索亮、未探索淡；靠近顯示去向膠囊 */
-  const dest=(mode==='main'&&destIdx!==undefined)?mapRooms[destIdx]:null;
+  const dest=(open&&mode==='main'&&destIdx!==undefined)?mapRooms[destIdx]:null; /* 鎖門戰鬥中不顯示目的地圖示/名稱，清怪開門才顯示 */
   if(dest){
     const icon=DOOR_ICONS[dest.type]||'⚔';
     const bx=dir==='e'?W-WALL-96:dir==='w'?WALL+96:cx;
@@ -2525,6 +2525,7 @@ function exitDir(){ /* BFS：往出口房（傳送門/Boss）的下一步方向�
 }
 function drawExitGuide(){
   if(mode!=='main'||roomType==='lobby')return;
+  if(!doorsUnlocked())return; /* 鎖門戰鬥/Boss戰中不顯示引導膠囊與光點 */
   const g=exitDir();if(!g)return;
   const open=doorsUnlocked();
   const bob=Math.sin(timeNow*5)*6;
