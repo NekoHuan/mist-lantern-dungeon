@@ -181,6 +181,18 @@ body.rotated h2.screenTitle{font-size:28px}
 </style>
 </head>
 <body>
+<script>
+/* 自動更新：比對 version.txt（不吃快取），有新版就帶版號參數重新載入；
+   已帶該版號參數就不再跳，避免無限重整。之後每批版號三處同步：此處 CUR、開始畫面小字、version.txt */
+(function(){var CUR='v2026.12.30e';try{
+  fetch('version.txt?t='+Date.now(),{cache:'no-store'})
+    .then(function(r){return r.ok?r.text():null})
+    .then(function(t){if(!t)return;var v=t.trim();if(!v||v===CUR)return;
+      var u=new URL(location.href);if(u.searchParams.get('v')===v)return;
+      u.searchParams.set('v',v);location.replace(u.toString())})
+    .catch(function(){});
+}catch(e){}})();
+</script>
 <div id="stage"><div id="wrap">
   <canvas id="cv" width="960" height="600"></canvas>
 
