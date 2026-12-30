@@ -104,42 +104,46 @@ body.touch #touchUI.on{display:block}
   box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.45);
   transform:translate(-50%,-50%);will-change:transform}
 #joy.active #joyKnob{width:54px;height:54px;background:rgba(226,238,255,.40)}
+/* 右下三鈕照元氣騎士：半透明深色霧面圓＋白色圖示，不放文字標籤，透出背景 */
 .actBtn{position:absolute;border-radius:50%;border:none;pointer-events:auto;cursor:pointer;
-  color:#fff;font-weight:900;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
-  background:rgba(8,16,48,.45);box-shadow:inset 0 0 0 2.5px rgba(255,255,255,.4);
+  color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;
+  background:rgba(10,18,42,.38);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.35);
   touch-action:none;-webkit-tap-highlight-color:transparent}
-.actBtn svg{width:44%;height:44%;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
-.actBtn .lbl{font-size:13px;line-height:1.1;pointer-events:none;text-shadow:0 1px 4px rgba(0,0,0,.8)}
-.actBtn.pressed{transform:scale(.9);filter:brightness(1.45)}
+.actBtn svg{width:46%;height:46%;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.actBtn.pressed{transform:scale(.9);background:rgba(255,255,255,.28);
+  box-shadow:inset 0 0 0 2px rgba(255,255,255,.75)}
 :root{--btn-r:max(18px,calc(var(--sa-right) + 12px));--btn-b:max(16px,calc(var(--sa-bottom) + 12px))}
 body.touch{--btn-r:max(52px,calc(var(--sa-right) + 14px));--btn-b:max(20px,calc(var(--sa-bottom) + 12px))}
 #btnAtk{right:var(--btn-r);bottom:var(--btn-b);
-  width:clamp(92px,25vmin,104px);height:clamp(92px,25vmin,104px);
-  box-shadow:inset 0 0 0 3px rgba(255,205,120,.75)}
-#btnAtk svg{stroke:#ffd97a}
+  width:clamp(92px,25vmin,104px);height:clamp(92px,25vmin,104px)}
 #btnSkill{right:calc(var(--btn-r) + 112px);
   bottom:calc(var(--btn-b) + 68px);
   width:72px;height:72px}
-#btnSkill svg{stroke:#8fe3ff;fill:#8fe3ff}
+#btnSkill svg{fill:#fff;stroke:none;width:42%;height:42%}
 #btnSkill .cd{position:absolute;inset:0;border-radius:50%;display:none;
-  align-items:center;justify-content:center;font-size:19px;font-weight:900;color:#fff;
-  background:conic-gradient(rgba(6,13,42,.78) var(--cdp,100%),rgba(6,13,42,.18) 0)}
+  align-items:center;justify-content:center;font-size:17px;font-weight:800;color:#fff;
+  background:conic-gradient(rgba(6,13,42,.55) var(--cdp,100%),rgba(6,13,42,.08) 0)}
 #btnSkill.cooling .cd{display:flex}
 #btnSwap{right:calc(var(--btn-r) + 14px);
   bottom:calc(var(--btn-b) + 112px);
   width:68px;height:68px}
-#btnSwap svg{stroke:#bcd4ff;width:38%;height:38%}
-#btnSwap .lbl{font-size:10px;max-width:62px;white-space:nowrap;overflow:hidden}
+#btnSwap svg{width:44%;height:44%}
 #btnSwap.disabled{opacity:.35}
-/* 靠近互動物：攻擊鈕本身變「！」（同大小同位置，照元氣騎士），不另跳大按鈕 */
-#btnAtk #atkBang{display:none;font-size:44px;line-height:1;font-weight:900;
-  color:#5a3a08;pointer-events:none}
-#btnAtk.interact{background:linear-gradient(180deg,#ffe9a8,#f2c14e);
-  box-shadow:inset 0 0 0 3px rgba(255,255,255,.65),0 6px 18px rgba(0,0,0,.4)}
+/* 靠近互動物：攻擊鈕圖示換白色「!」，同半透明底、同大小同位置，不變金色實心 */
+#btnAtk #atkBang{display:none;font-size:42px;line-height:1;font-weight:800;
+  color:#fff;pointer-events:none;text-shadow:0 1px 6px rgba(0,0,0,.55)}
+#btnAtk.interact{background:rgba(255,255,255,.20);
+  box-shadow:inset 0 0 0 2px rgba(255,255,255,.8)}
 #btnAtk.interact svg{display:none}
 #btnAtk.interact #atkBang{display:block}
-#btnAtk.interact .lbl{color:#5a3a08;font-size:10px;letter-spacing:-.5px;max-width:96px;
-  white-space:nowrap;overflow:hidden;text-shadow:none}
+/* 互動提示：按鈕群上方獨立小膠囊，不擠進鈕內 */
+#interactHint{position:absolute;right:var(--btn-r);
+  bottom:calc(var(--btn-b) + 190px);max-width:min(62vw,320px);
+  padding:6px 14px;border-radius:99px;pointer-events:none;
+  background:rgba(8,16,42,.62);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.4);
+  color:#fff;font-size:14px;font-weight:700;line-height:1.25;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;opacity:0;transition:opacity .15s}
+#interactHint.on{opacity:1}
 /* ---------- 畫面 ---------- */
 .screen{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;
   gap:clamp(8px,2vmin,16px);text-align:center;z-index:5;
@@ -223,7 +227,7 @@ body.rotated h2.screenTitle{font-size:28px}
 <script>
 /* 自動更新：比對 version.txt（不吃快取），有新版就帶版號參數重新載入；
    已帶該版號參數就不再跳，避免無限重整。之後每批版號三處同步：此處 CUR、開始畫面小字、version.txt */
-(function(){var CUR='v2026.12.30m';try{
+(function(){var CUR='v2026.12.30n';try{
   fetch('version.txt?t='+Date.now(),{cache:'no-store'})
     .then(function(r){return r.ok?r.text():null})
     .then(function(t){if(!t)return;var v=t.trim();if(!v||v===CUR)return;
@@ -257,9 +261,10 @@ body.rotated h2.screenTitle{font-size:28px}
   <div id="touchUI">
     <div id="joyZone"></div>
     <div id="joy"><div id="joyKnob"></div></div>
-    <button class="actBtn" id="btnSkill" aria-label="閃身"><svg viewBox="0 0 24 24"><path d="M13 2 L4 14 h6 l-2 8 9-12 h-6 z"/></svg><span class="lbl">閃身</span><div class="cd" id="skillCd"></div></button>
-    <button class="actBtn" id="btnAtk" aria-label="攻擊"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="1.6" fill="#ffd97a" stroke="none"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg><span id="atkBang">！</span><span class="lbl" id="atkLbl">攻擊</span></button>
-    <button class="actBtn disabled" id="btnSwap" aria-label="換武器"><svg viewBox="0 0 24 24"><path d="M4 8h13M13 4l4 4-4 4M20 16H7M11 12l-4 4 4 4"/></svg><span class="lbl" id="swapBtnName">換武器</span></button>
+    <div id="interactHint"></div>
+    <button class="actBtn" id="btnSkill" aria-label="閃身"><svg viewBox="0 0 24 24"><path d="M13 2 L4 14 h6 l-2 8 9-12 h-6 z"/></svg><div class="cd" id="skillCd"></div></button>
+    <button class="actBtn" id="btnAtk" aria-label="攻擊"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="1.6" fill="#fff" stroke="none"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg><span id="atkBang">!</span></button>
+    <button class="actBtn disabled" id="btnSwap" aria-label="換武器"><svg viewBox="0 0 24 24"><path d="M4 8h13M13 4l4 4-4 4M20 16H7M11 12l-4 4 4 4"/></svg></button>
   </div>
 
   <div class="screen on" id="scrStart">
@@ -284,7 +289,7 @@ body.rotated h2.screenTitle{font-size:28px}
     </div>
     <p class="ctrlNote">手機：左下任意位置按住拖動移動、右下按住攻擊（自動瞄準）；直式開啟也會自動轉成橫式畫面<br>電腦：WASD 移動、按住滑鼠攻擊（自動瞄準）、空白鍵閃身、E 撿武器、Q 切換武器</p>
     <p class="iosHint" id="iosHint" hidden>📱 iPhone：點分享 → 加入主畫面，可全螢幕橫式玩</p>
-    <div class="ver">v2026.12.30m</div>
+    <div class="ver">v2026.12.30n</div>
   </div>
 
   <div class="screen" id="scrPause">
@@ -1311,7 +1316,7 @@ function nearInteract(){
   }
   return best;
 }
-/* 靠近互動物時攻擊鈕變「！」＋下方小字（同大小同位置）；離開恢復攻擊 */
+/* 靠近互動物時攻擊鈕圖示換白色「!」＋上方提示膠囊；離開恢復攻擊 */
 let interactNow=null;
 function updateAtkBtn(){
   const ia=state==='play'?nearInteract():null;
@@ -1320,7 +1325,9 @@ function updateAtkBtn(){
   interactNow=ia;
   const b=$('btnAtk');
   b.classList.toggle('interact',!!ia);
-  $('atkLbl').textContent=ia?ia.label:'攻擊';
+  const hint=$('interactHint');
+  hint.textContent=ia?ia.label:'';
+  hint.classList.toggle('on',!!ia);
   b.setAttribute('aria-label',ia?ia.label:'攻擊');
 }
 function grantWeapon(got){
@@ -1964,7 +1971,7 @@ function updateHUD(){
   if(other)$('swapName').textContent=WEAPONS[other].name;
   const bs=$('btnSwap');
   bs.classList.toggle('disabled',!other);
-  $('swapBtnName').textContent=other?WEAPONS[other].name:'換武器';
+  bs.setAttribute('aria-label',other?'換武器：'+WEAPONS[other].name:'換武器');
   let prog='<span>'+act+'-'+stage+' '+ACTS[act-1].name+'・'+ROOM_TYPE_NAMES[roomType]+'</span><span class="diffTag'+(isHard()?' hard':'')+'">'+diffName(difficulty)+'</span>';
   for(let i=1;i<=5;i++)
     prog+='<span class="dot '+(i<stage?'done':i===stage?'now':'')+'"></span>';
