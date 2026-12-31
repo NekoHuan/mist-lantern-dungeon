@@ -24,6 +24,10 @@ const RECORD_MILESTONES=[
   {id:'chars3',icon:'🔓',name:'夥伴加入',desc:'解鎖 3 位角色',goal:3,get:r=>typeof unlockedCharCount==='function'?unlockedCharCount():1},
   {id:'charsAll',icon:'🏮',name:'六燈全亮',desc:'解鎖全部 6 位角色',goal:6,get:r=>typeof unlockedCharCount==='function'?unlockedCharCount():1},
   {id:'hardClear',icon:'🔥',name:'挑戰征服者',desc:'挑戰難度通關 1 次',goal:1,get:r=>r.hardClears},
+  {id:'hardClear5',icon:'🌋',name:'霧中烈焰',desc:'挑戰難度通關 5 次',goal:5,get:r=>r.hardClears},
+  {id:'hardCharsAll',icon:'🏆',name:'六燈金框',desc:'六位角色各挑戰通關 1 次',goal:6,
+   get:r=>Object.keys(CHARACTERS).filter(c=>(r.charHardClears[c]||0)>0).length},
+  {id:'hardKills1000',icon:'⚔️',name:'挑戰獵手',desc:'挑戰難度累計擊殺 1,000 隻',goal:1000,get:r=>r.hardKills},
   {id:'dailyClear',icon:'📅',name:'懸賞獵人',desc:'每日挑戰通關 1 次',goal:1,get:r=>r.dailyClears},
   {id:'rushClear',icon:'👑',name:'連戰王者',desc:'Boss 連戰通關 1 次',goal:1,get:r=>r.rushClears},
 ];
@@ -32,13 +36,17 @@ function loadRecords(){
   if(_records)return _records;
   let r=null;
   try{r=JSON.parse(localStorage.getItem(RECORDS_KEY)||'null')}catch(e){}
-  _records={kills:0,clears:0,charClears:{},weaponsSeen:{},raritiesSeen:{},bestRarity:-1,statuesSeen:{},hardClears:0,dailyClears:0,rushClears:0};
+  _records={kills:0,clears:0,charClears:{},charHardClears:{},hardKills:0,weaponsSeen:{},raritiesSeen:{},bestRarity:-1,statuesSeen:{},hardClears:0,dailyClears:0,rushClears:0};
   if(r&&typeof r==='object'){
     _records.kills=Math.max(0,Math.floor(r.kills)||0);
     _records.clears=Math.max(0,Math.floor(r.clears)||0);
     if(r.charClears&&typeof r.charClears==='object')
       for(const c of Object.keys(CHARACTERS))
         _records.charClears[c]=Math.max(0,Math.floor(r.charClears[c])||0);
+    if(r.charHardClears&&typeof r.charHardClears==='object')
+      for(const c of Object.keys(CHARACTERS))
+        _records.charHardClears[c]=Math.min(_records.charClears[c]||0,Math.max(0,Math.floor(r.charHardClears[c])||0));
+    _records.hardKills=Math.max(0,Math.floor(r.hardKills)||0);
     for(const k of ['weaponsSeen','raritiesSeen','statuesSeen'])
       if(r[k]&&typeof r[k]==='object')for(const id of Object.keys(r[k]))if(r[k][id])_records[k][id]=true;
     _records.bestRarity=Math.min(5,Math.max(-1,Math.floor(r.bestRarity)||0));
@@ -47,6 +55,14 @@ function loadRecords(){
     _records.hardClears=Math.max(0,Math.floor(r.hardClears)||0);
     _records.dailyClears=Math.max(0,Math.floor(r.dailyClears)||0);
     _records.rushClears=Math.max(0,Math.floor(r.rushClears)||0);
+    /* 舊紀錄遷移：舊版只有挑戰總通關、沒分角色；若只有一位角色有通關紀錄，
+       挑戰通關必屬該角色，補上金框；多角色無法判定的不亂歸屬，總數保留。 */
+    const clearedChars=Object.keys(CHARACTERS).filter(c=>(_records.charClears[c]||0)>0);
+    const hardSum=Object.keys(CHARACTERS).reduce((a,c)=>a+(_records.charHardClears[c]||0),0);
+    if(_records.hardClears>hardSum&&clearedChars.length===1){
+      const c=clearedChars[0];
+      _records.charHardClears[c]=Math.min(_records.charClears[c],_records.hardClears);
+    }
   }
   /* 舊徽記遷移：每日/Boss連戰既有紀錄補進成就，不遺失 */
   try{const db=JSON.parse(localStorage.getItem('mistDailyBadge')||'null');
@@ -57,10 +73,11 @@ function loadRecords(){
 function saveRecords(){
   try{localStorage.setItem(RECORDS_KEY,JSON.stringify(loadRecords()))}catch(e){}
 }
-function recordKill(){const r=loadRecords();r.kills++;saveRecords()}
-function recordClear(charId){
+function recordKill(hard){const r=loadRecords();r.kills++;if(hard)r.hardKills++;saveRecords()}
+function recordClear(charId,hard){
   const r=loadRecords();r.clears++;
   const c=normalizeChar(charId);r.charClears[c]=(r.charClears[c]||0)+1;
+  if(hard)r.charHardClears[c]=(r.charHardClears[c]||0)+1;
   saveRecords();
 }
 

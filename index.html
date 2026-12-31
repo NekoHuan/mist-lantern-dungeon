@@ -338,7 +338,7 @@ body.rotated h2.screenTitle{font-size:28px}
 <script>
 /* 自動更新：比對 version.txt（不吃快取），有新版就帶版號參數重新載入；
    已帶該版號參數就不再跳，避免無限重整。之後每批版號三處同步：此處 CUR、開始畫面小字、version.txt */
-(function(){var CUR='v2026.12.31z27';try{
+(function(){var CUR='v2026.12.31z28';try{
   fetch('version.txt?t='+Date.now(),{cache:'no-store'})
     .then(function(r){return r.ok?r.text():null})
     .then(function(t){if(!t)return;var v=t.trim();if(!v||v===CUR)return;
@@ -389,7 +389,7 @@ body.rotated h2.screenTitle{font-size:28px}
     </div>
     <p class="ctrlNote">左下拖動移動、右下攻擊，靠近門點「！」互動</p>
     <p class="iosHint" id="iosHint" hidden>📱 iPhone：點分享 → 加入主畫面，可全螢幕橫式玩</p>
-    <div class="ver">v2026.12.31z27</div>
+    <div class="ver">v2026.12.31z28</div>
   </div>
 
 
@@ -468,15 +468,15 @@ body.rotated h2.screenTitle{font-size:28px}
   </div>
 </div></div>
 <!-- 模組（角色/武器/技能/天賦/敵人定義）：主程式前載入，版號與遊戲同步，改版必同步 ?v= -->
-<script src="js/effects.js?v=v2026.12.31z27"></script>
-<script src="js/characters.js?v=v2026.12.31z27"></script>
-<script src="js/records.js?v=v2026.12.31z27"></script>
-<script src="js/meta.js?v=v2026.12.31z27"></script>
-<script src="js/weapons.js?v=v2026.12.31z27"></script>
-<script src="js/skills.js?v=v2026.12.31z27"></script>
-<script src="js/talents.js?v=v2026.12.31z27"></script>
-<script src="js/enemies.js?v=v2026.12.31z27"></script>
-<script src="js/statues.js?v=v2026.12.31z27"></script>
+<script src="js/effects.js?v=v2026.12.31z28"></script>
+<script src="js/characters.js?v=v2026.12.31z28"></script>
+<script src="js/records.js?v=v2026.12.31z28"></script>
+<script src="js/meta.js?v=v2026.12.31z28"></script>
+<script src="js/weapons.js?v=v2026.12.31z28"></script>
+<script src="js/skills.js?v=v2026.12.31z28"></script>
+<script src="js/talents.js?v=v2026.12.31z28"></script>
+<script src="js/enemies.js?v=v2026.12.31z28"></script>
+<script src="js/statues.js?v=v2026.12.31z28"></script>
 <script>
 "use strict";
 /* ================= 基本 ================= */
@@ -1464,7 +1464,7 @@ function renderRecords(){
   const r=loadRecords();
   document.querySelectorAll('#recTabs .recTab').forEach(b=>b.classList.toggle('on',b.dataset.tab===recTab));
   let h='<div class="recHead"><span>✨ 星屑 '+metaStardust()+'</span><span>⚔️ 累計擊殺 '+r.kills.toLocaleString()+'</span>'
-    +'<span>🏮 主線通關 '+r.clears+' 次</span></div>';
+    +'<span>🏮 主線通關 '+r.clears+' 次</span><span>🔥 挑戰通關 '+r.hardClears+' 次</span></div>';
   if(recTab==='ach'){
     h+='<div class="recGrid">';
     for(const m of RECORD_MILESTONES){
@@ -1479,14 +1479,14 @@ function renderRecords(){
   }else if(recTab==='chars'){
     h+='<div class="recChars">';
     for(const c of Object.keys(CHARACTERS)){
-      const n=r.charClears[c]||0,frame=n>=3?'gold':n>=1?'silver':'',locked=!charUnlocked(c);
+      const n=r.charClears[c]||0,hn=r.charHardClears[c]||0,frame=hn>=1?'gold':n>=1?'silver':'',locked=!charUnlocked(c); /* 照元氣騎士：普通通關銀框、困難(挑戰)通關金框 */
       let img='';try{img=SPR[CHARACTERS[c].spr].toDataURL()}catch(e){}
       h+='<div class="recChar '+frame+'">'+(img?'<img src="'+img+'" alt="">':'')
-        +'<b>'+(locked?'🔒 ':'')+CHARACTERS[c].name+'</b><span>'+(locked?charUnlockCost(c)+' 星屑解鎖':'通關 '+n+' 次')+'</span>'
+        +'<b>'+(locked?'🔒 ':'')+CHARACTERS[c].name+'</b><span>'+(locked?charUnlockCost(c)+' 星屑解鎖':'普通 '+(n-hn)+'・挑戰 '+hn+' 次')+'</span>'
         +(frame?'<span class="frameTag">'+(frame==='gold'?'金框':'銀框')+'</span>':'<span class="frameTag" style="visibility:hidden">銀框</span>')
         +'</div>';
     }
-    h+='</div><div class="recNote">角色通關 1 次鑲銀框、3 次鑲金框（照元氣騎士地窖）</div>';
+    h+='</div><div class="recNote">普通通關鑲銀框、挑戰通關鑲金框（照元氣騎士地窖）</div>';
   }else{
     const db=dailyBadge();let rush=null;
     try{rush=JSON.parse(localStorage.getItem('mistRushBadge')||'null')}catch(e){}
@@ -1497,7 +1497,7 @@ function renderRecords(){
       ['✨',metaStardust(),'星屑'],
       ['📜',(db?db.count||0:0)+' 枚','每日挑戰徽記'],
       ['👑',rush?rush.grade+'・'+Math.floor(rush.time/60)+':'+String(rush.time%60).padStart(2,'0'):'—','Boss 連戰最佳'],
-      ['🔐','Lv.'+safe.lv+'・開局 '+safe.coins+' 金','保險箱'],
+      ['🔥',r.hardClears+' 次','挑戰通關'],
     ];
     h+='<div class="recStats">'+tiles.map(t=>'<div class="recStat"><div class="ri">'+t[0]+'</div><b>'+t[1]+'</b><span>'+t[2]+'</span></div>').join('')+'</div><div class="recNote">紀錄保存在這台裝置，通關與成就會自動更新</div>';
   }
@@ -1761,7 +1761,7 @@ function spawnFoe(type,x,y,elite){
   return e;
 }
 function killFoe(e){
-  kills++;recordKill(); /* 累計成就紀錄 */
+  kills++;recordKill(isHard()); /* 累計成就紀錄 */
   if(player.dualT>0){const DU=skillUpOn()?SKILLS.dual.up:SKILLS.dual;
     player.dualT=Math.min(DU.maxDuration,player.dualT+DU.killExtend)} /* 雙持擊殺延長（升級延長更多） */
   if(player.killEnergy)player.energy=Math.min(player.maxEnergy,player.energy+player.killEnergy);
@@ -3037,7 +3037,7 @@ function endGame(win){
   state='end';if(mode==='main'&&!isDailyRun)clearSave(); /* 連戰/每日不動主線存檔 */
   if(win&&mode==='bossrush'){try{const b=JSON.parse(localStorage.getItem('mistRushBadge')||'null');
     if(!b||runTime<b.time)localStorage.setItem('mistRushBadge',JSON.stringify({time:Math.round(runTime),grade:rushGrade(),difficulty}))}catch(e){}}
-  if(win&&mode==='main'){recordClear(player.char);if(isHard())recordModeClear('hard');if(isDailyRun)recordModeClear('daily')}
+  if(win&&mode==='main'){recordClear(player.char,isHard());if(isHard())recordModeClear('hard');if(isDailyRun)recordModeClear('daily')}
   if(win&&mode==='bossrush')recordModeClear('rush'); /* 累計通關＋角色通關（每日挑戰同屬主線流程） */
   let settleTxt='';
   if(!runSettled){runSettled=true; /* 星屑結算只發一次（照元氣騎士寶石結算帶回大廳） */
