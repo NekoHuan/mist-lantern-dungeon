@@ -4,6 +4,15 @@
    精英圖放大ELITE_SCALE約1.24倍（高約11.2-12.7%）；Boss圖高210-225=35-37.5%、約玩家3-3.25倍。
    sc=高度繪圖倍率；ws=寬度倍率（小怪非等比收窄）；r=判定半徑（Boss視覺放大、判定刻意小於圖面，玩家繞得過去）。 */
 const ELITE_SCALE=1.24;
+/* 敵人頭上顯示（照元氣騎士：小怪/精英不寫名字，精英靠放大體型＋光圈＋小圖示辨識；
+   血條受傷後才出現、細條不擋畫面；Boss 不在頭上顯示、只用頂部長血條；
+   狀態以小圖示呈現：中毒/燃燒/減速/暈眩） */
+const FOE_DISPLAY={
+  nameOverhead:false,
+  eliteIcon:'★',eliteIconSize:17,
+  hpBar:{showWhen:'damaged',w:56,eliteW:72,h:6,offset:13,bg:'rgba(6,13,42,.65)',fg:'#ff5a6e'},
+  statusIcons:{poison:'🧪',burn:'🔥',slow:'❄️',stun:'💫'},
+};
 const FOE={
   chaser:{name:'追擊墨團',hp:9,r:28,speed:140,dmg:1,spr:'chaser',sc:2.15,ws:.82},
   spitter:{name:'吐彈霧蛾',hp:8,r:28,speed:92,dmg:1,spr:'spitter',sc:2.0,ws:.86},

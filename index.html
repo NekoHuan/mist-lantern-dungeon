@@ -260,7 +260,7 @@ body.rotated h2.screenTitle{font-size:28px}
 <script>
 /* 自動更新：比對 version.txt（不吃快取），有新版就帶版號參數重新載入；
    已帶該版號參數就不再跳，避免無限重整。之後每批版號三處同步：此處 CUR、開始畫面小字、version.txt */
-(function(){var CUR='v2026.12.31z7';try{
+(function(){var CUR='v2026.12.31z8';try{
   fetch('version.txt?t='+Date.now(),{cache:'no-store'})
     .then(function(r){return r.ok?r.text():null})
     .then(function(t){if(!t)return;var v=t.trim();if(!v||v===CUR)return;
@@ -310,7 +310,7 @@ body.rotated h2.screenTitle{font-size:28px}
     </div>
     <p class="ctrlNote">左下拖動移動、右下攻擊，靠近門點「！」互動</p>
     <p class="iosHint" id="iosHint" hidden>📱 iPhone：點分享 → 加入主畫面，可全螢幕橫式玩</p>
-    <div class="ver">v2026.12.31z7</div>
+    <div class="ver">v2026.12.31z8</div>
   </div>
 
   <div class="screen" id="scrDiff">
@@ -379,13 +379,13 @@ body.rotated h2.screenTitle{font-size:28px}
   </div>
 </div></div>
 <!-- 模組（角色/武器/技能/天賦/敵人定義）：主程式前載入，版號與遊戲同步，改版必同步 ?v= -->
-<script src="js/effects.js?v=v2026.12.31z7"></script>
-<script src="js/characters.js?v=v2026.12.31z7"></script>
-<script src="js/records.js?v=v2026.12.31z7"></script>
-<script src="js/weapons.js?v=v2026.12.31z7"></script>
-<script src="js/skills.js?v=v2026.12.31z7"></script>
-<script src="js/talents.js?v=v2026.12.31z7"></script>
-<script src="js/enemies.js?v=v2026.12.31z7"></script>
+<script src="js/effects.js?v=v2026.12.31z8"></script>
+<script src="js/characters.js?v=v2026.12.31z8"></script>
+<script src="js/records.js?v=v2026.12.31z8"></script>
+<script src="js/weapons.js?v=v2026.12.31z8"></script>
+<script src="js/skills.js?v=v2026.12.31z8"></script>
+<script src="js/talents.js?v=v2026.12.31z8"></script>
+<script src="js/enemies.js?v=v2026.12.31z8"></script>
 <script>
 "use strict";
 /* ================= 基本 ================= */
@@ -1004,7 +1004,7 @@ function doorsUnlocked(){
 } /* main 主線 | bossrush Boss連戰（不寫主線存檔） */ /* normal 普通 | hard 挑戰（關卡數量不變、敵人變強獎勵變多） */
 function isHard(){return difficulty==='hard'}
 function diffName(d){return d==='hard'?'挑戰':'普通'}
-let portal=null,emberCircles=[],slowZones=[],shopItems=[],npc=null,portalCd=0,pendingAdvance=null,talentChoices=[];
+let portal=null,emberCircles=[],slowZones=[],shopItems=[],npc=null,portalCd=0,doorCd=0,portalConfirmUntil=0,pendingAdvance=null,talentChoices=[];
 let turrets=[],poisonZones=[]; /* 機關師炮台/藥劑師毒霧，計時在 update 遞減 */
 let keys={},mouse={x:W/2,y:H/2,down:false,seen:false};
 let joyVec={x:0,y:0},atkHeld=false,atkPrev=false;
@@ -1060,6 +1060,9 @@ function buildRoom(entryDir){
   else if(entryDir==='n'){player.x=W/2;player.y=WALL+56}
   else if(entryDir==='s'){player.x=W/2;player.y=H-WALL-56}
   else{player.x=140;player.y=H/2}
+  roomObs=roomObs.filter(o=>{ /* 出生點周圍淨空，掩體不把玩家推回門口 */
+    const nx=clamp(player.x,o.x,o.x+o.w),ny=clamp(player.y,o.y,o.y+o.h);
+    return Math.hypot(player.x-nx,player.y-ny)>76});
   player.invuln=Math.max(player.invuln,.6);
   const alreadyCleared=mr&&mr.cleared;
   if(roomType==='start'){
@@ -1100,7 +1103,7 @@ function buildRoom(entryDir){
       SFX.boss();toast(bossOf(act).name+'出現了！')}
   }else if(roomType==='heart'){
     portal={x:W/2,y:H/2,heart:true};
-    toast('星核之心就在前方，走過去吧');
+    toast('星核之心就在前方，靠近點「！」吧');
   }
   updateHUD();updateAtkBtn._k=null;updateAtkBtn();
 }
@@ -1329,23 +1332,26 @@ function lobbySpots(){
   const now=performance.now();
   if(now-_lobbySaveAt>1000){_lobbySaveCache=loadSave();_lobbySaveAt=now}
   const sv=_lobbySaveCache;
-  /* 小屋分區（照元氣騎士騎士之家：大廳多區分散、鏡頭跟隨走過去互動）：
-     上排三扇模式門、中排六角色一列、下排四塊模式牌（無盡/難度/每日/紀錄牆），
-     壁爐左牆、說明書櫃右牆；標籤收進門/牌內，間距拉開不擠。 */
+  /* 小屋分區（照元氣騎士騎士之家實際佈局，名稱美術原創）：
+     北側中央一扇主線大門（原作進地牢大門）、左上懸賞榜（每日挑戰）、右上櫃台管家（難度）、
+     中央客廳六角色散坐桌邊選角（原作角色在客廳各處、非整排站台）、左牆地窖樓梯（紀錄/成就）、
+     右牆書櫃（說明）、南側傳送門區（原作魔法區：試煉/Boss連戰與古代傳送門/無盡）、
+     繼續冒險為大門旁提燈座。功能分散走過去互動，不擠一畫面。 */
+  const CHAR_SPOTS=[[700,470],[520,610],[830,675],[1080,675],[1240,610],[1210,470]];
   return [
-    {kind:'lobbyMain',x:LOBBY_W*.5,y:214,label:'主線大門：開始冒險'},
-    {kind:'lobbyBoss',x:1470,y:234,label:'Boss 連戰（'+diffName(selectedDiff)+'）'},
-    {kind:'lobbyContinue',x:430,y:234,dim:!sv,
+    {kind:'lobbyMain',x:LOBBY_W*.5,y:232,label:'主線大門：開始冒險'},
+    {kind:'lobbyContinue',x:655,y:238,dim:!sv,
      label:sv?('繼續冒險（'+diffName(sv.difficulty)+' '+sv.act+'-'+sv.stage+'）'):'繼續冒險（尚無存檔）'},
-    {kind:'lobbyDaily',x:1040,y:880,
-     label:'每日挑戰 '+dailyDateStr()+'：'+factorText(dailyFactorsFor(dailyDateStr()))+((dailyBadge()&&dailyBadge().date===dailyDateStr())?'（今日徽記已拿 🏅）':'')},
-    {kind:'lobbyEndless',x:360,y:880,label:'無盡模式：一波比一波強（'+diffName(selectedDiff)+'）'},
-    {kind:'lobbyDiff',x:700,y:880,label:'難度：'+diffName(selectedDiff)+'（點切換）'},
-    {kind:'lobbyRecords',x:1400,y:880,
-     label:'紀錄牆：累計擊殺 '+loadRecords().kills+'・通關 '+loadRecords().clears+' 次'},
-    {kind:'lobbyHelp',x:LOBBY_W-120,y:520,label:'說明書櫃：玩法說明'},
+    {kind:'lobbyDaily',x:262,y:222,
+     label:'懸賞榜・每日挑戰 '+dailyDateStr()+'：'+factorText(dailyFactorsFor(dailyDateStr()))+((dailyBadge()&&dailyBadge().date===dailyDateStr())?'（今日徽記已拿 🏅）':'')},
+    {kind:'lobbyDiff',x:1648,y:232,label:'櫃台管家・難度：'+diffName(selectedDiff)+'（點切換）'},
+    {kind:'lobbyRecords',x:185,y:575,
+     label:'紀錄地窖：累計擊殺 '+loadRecords().kills+'・通關 '+loadRecords().clears+' 次'},
+    {kind:'lobbyHelp',x:LOBBY_W-150,y:575,label:'說明書櫃：玩法說明'},
+    {kind:'lobbyEndless',x:520,y:882,label:'古代傳送門・無盡模式：一波比一波強（'+diffName(selectedDiff)+'）'},
+    {kind:'lobbyBoss',x:1380,y:882,label:'試煉傳送門・Boss 連戰（'+diffName(selectedDiff)+'）'},
     ...Object.keys(CHARACTERS).map((cid,i)=>({kind:'lobbyChar',char:cid,
-      x:350+i*240,y:520, /* 六角色一列分散站台，間距240不擠 */
+      x:CHAR_SPOTS[i][0],y:CHAR_SPOTS[i][1], /* 客廳散坐桌邊，非整排站台 */
       label:CHARACTERS[cid].name+'：'+CHARACTERS[cid].desc+(player.char===cid?'（目前）':'（點選角）')})),
   ];
 }
@@ -1514,7 +1520,7 @@ function buildSupply(){
   if(pool.length)pickups.push({x:W*.45,y:H/2,weapon:pool[Math.floor(Math.random()*pool.length)],chest:true,bob:0,opened:false});
   drops.push({x:W*.45,y:H/2+90,kind:'heart',bob:0});
   drops.push({x:W*.45+60,y:H/2+90,kind:'potion',bob:0,vx:0,vy:0});
-  toast('補給房：狀態回復！拿寶箱後走進右邊發光傳送門，選增益打下一隻 Boss');
+  toast('補給房：狀態回復！拿寶箱後靠近右邊傳送門點「！」，選增益打下一隻 Boss');
   updateHUD();updateAtkBtn._k=null;updateAtkBtn();
 }
 function doorOpen(){return doorsUnlocked()}
@@ -1623,11 +1629,11 @@ function killFoe(e){
   if(isBoss){ /* Boss 打贏：傳送門出現（3-5 進星核之心房） */
     portal={x:W/2,y:H/2};
     const bpool=WEAPON_POOL.filter(w=>!player.weapons.includes(w));
-    if(bpool.length)pickups.push({x:W/2-150,y:H/2,weapon:bpool[Math.floor(Math.random()*bpool.length)],chest:true,bob:0,opened:false}); /* Boss金箱一把武器 */
+    if(bpool.length)pickups.push({x:W/2,y:H/2+158,weapon:bpool[Math.floor(Math.random()*bpool.length)],chest:true,bob:0,opened:false}); /* Boss金箱在傳送門下方（照元氣騎士），與傳送門分開不誤觸 */
     drops.push({x:e.x-40,y:e.y+50,kind:'potion',bob:0,vx:0,vy:0});
     drops.push({x:e.x+40,y:e.y+50,kind:'heart',bob:0});
     SFX.door();
-    toast(bossOf(act).name+'倒下了！走進傳送門'+(mode==='bossrush'?(rushIdx>=2?'連戰通關':'前往補給房'):(act<3?'前往下一大關':'')));
+    toast(bossOf(act).name+'倒下了！拿完獎勵，靠近傳送門點「！」'+(mode==='bossrush'?(rushIdx>=2?'連戰通關':'前往補給房'):(act<3?'前往下一大關':'')));
     return}
   if(e.type==='splitter'){
     const nMini=e.elite?3:2;for(let i=0;i<nMini;i++){const m=spawnFoe('mini',e.x+(i-(nMini-1)/2)*34,e.y+rand(-16,16));m.harmless=.35}
@@ -2003,7 +2009,8 @@ function tryShoot(dt){
   const w=WEAPONS[player.weapon];
   const ang=player.aim;
   /* 月紋長劍：近戰武器，按住連揮弧形劍氣，不耗能、打掉敵彈 */
-  if(w.melee){meleeSwing(ang,{dmg:w.dmg,wid:w.id,reach:142,cd:w.rate/(player.dualT>0?2:1),color:'#bfe0ff',knock:46});
+  if(w.melee){meleeSwing(ang,{dmg:w.dmg,wid:w.id,reach:142,cd:w.rate,color:'#bfe0ff',knock:46});
+    if(player.dualT>0)meleeSwing(ang+.35,{dmg:w.dmg,wid:w.id,reach:142,cd:w.rate,color:'#ffe9a8',knock:46}); /* 雙持第二把同時揮 */
     beep(950,300,.13,'sine',.08);return}
   // 貼身新按攻擊（約1.2個身位內）：提燈揮擊取代武器，不耗能（有能量也一樣）
   // 從遠處按住連射、敵人貼上來：繼續射子彈不切近戰（照元氣騎士）
@@ -2012,7 +2019,8 @@ function tryShoot(dt){
   }
   // 射程內沒敵人也照射（照元氣騎士）：朝移動／面對方向開槍，耗能照常扣，
   // 玩家自己決定浪不浪費；有敵人進射程 updateAim 會自動切回鎖定
-  const wcost=hasFactor('weaponCostHalf')?Math.ceil(w.cost/2):w.cost;
+  const dual=player.dualT>0;
+  const wcost=(hasFactor('weaponCostHalf')?Math.ceil(w.cost/2):w.cost)*(dual?2:1); /* 雙持兩把槍耗能照扣雙倍 */
   if(player.energy<wcost){
     const pi=player.weapons.findIndex(id=>id&&WEAPONS[id].cost===0);
     if(pi>=0&&pi!==player.wi){
@@ -2025,23 +2033,24 @@ function tryShoot(dt){
     }else player.fireCd=.18;
     return;
   }
-  player.energy-=wcost;player.fireCd=w.rate/((player.dualT>0?2:1)*(player.fireRateMul||1)); /* 雙持雙倍射速，耗能照扣 */
+  player.energy-=wcost;player.fireCd=w.rate/(player.fireRateMul||1); /* 雙持兩槍同時出彈，射速不變、彈量雙倍 */
   player.recoil=w.kick;player.muzzle=.07; /* 普通射擊不震屏 */
   if(w.kick>=7){player.x-=Math.cos(ang)*3;player.y-=Math.sin(ang)*3} /* 重武器後座推人 */
   if(parts.length<=220)parts.push({x:player.x,y:player.y+4,vx:-Math.sin(ang)*rand(60,110)-Math.cos(ang)*30,
     vy:-rand(90,150),t:.55,max:.55,color:'#e8b64c',size:3,g:1}); /* 彈殼拋出 */
   SFX[w.sfx]();
   const pellets=w.pellets+(weaponHasTag(w.id,'scatter')?(player.extraPellets||0):0); /* 散射天賦只對散射型武器生效（照元氣騎士） */
-  for(let i=0;i<pellets;i++){
+  const gunOffsets=dual?[-16,16]:[0]; /* 左右手兩槍口，子彈流分開看得見 */
+  for(const gunOff of gunOffsets)for(let i=0;i<pellets;i++){
     const a=ang+rand(-w.spread,w.spread)+(pellets>1?(i/(pellets-1)-.5)*Math.max(w.spread,.09)*1.5:0);
     const spd=w.speed*(player.bulletSpdMul||1);
     /* 貼牆/角落射擊：槍口生成點夾回房內，朝牆或沿牆射子彈也看得見飛到牆上，
        不可生成在牆內被牆碰撞立刻刪除（2026-12-31 左上角打不出子彈） */
-    bullets.push({x:clamp(player.x+Math.cos(ang)*32,WALL+3,worldW()-WALL-3),
-      y:clamp(player.y+Math.sin(ang)*32,WALL+3,worldH()-WALL-3),
+    bullets.push({x:clamp(player.x+Math.cos(ang)*34-Math.sin(ang)*gunOff,WALL+3,worldW()-WALL-3),
+      y:clamp(player.y+8+Math.sin(ang)*34+Math.cos(ang)*gunOff,WALL+3,worldH()-WALL-3),
       vx:Math.cos(a)*spd,vy:Math.sin(a)*spd,r:(w.boom?11:w.id==='staff'?9:6)*(player.bulletSizeMul||1),sizeMul:player.bulletSizeMul||1, /* 巨星彈頭：判定與視覺同步放大，疊加累積 */
-      dmg:w.dmg,pierce:w.pierce+(player.pierceBonus||0),bounce:(w.bounce||0)+(player.bounce||0),t:w.range/spd,life:w.range/spd,age:0,
-      boom:w.boom||0,slow:w.slow||0,ret:!!w.ret,returned:false,
+      dmg:w.dmg,pierce:w.pierce+(player.pierceBonus||0),bounce:(w.bounce||0)+(player.bounce||0),t:w.range/spd*1.14,life:w.range/spd*1.14,age:0,
+      boom:w.boom||0,slow:w.slow||0,ret:!!w.ret,returned:false,rangeLife:w.range/spd,
       color:w.color,wid:w.id,hitSet:new Set()});
   }
   updateHUD();
@@ -2227,6 +2236,9 @@ function nearInteract(){
     return best;
   }
   const p=nearPickup();
+  const pd=portal?Math.hypot(player.x-portal.x,player.y-portal.y):1e9;
+  if(portal&&pd<125&&(!p||pd<dist(player,p)))
+    return{kind:'portal',label:portalLabel()+(pendingRewards()?'（還有獎勵沒拿）':'')};
   if(p)return{kind:'pickup',p,label:'撿 '+WEAPONS[p.weapon].name};
   let best=null,bd=105;
   for(const it of shopItems){
@@ -2289,11 +2301,22 @@ function grantWeapon(got,swapInPlace){
   }
   trimGroundWeapons();updateHUD();
 }
+function pendingRewards(){ /* 房內還有未拿獎勵：未開寶箱/武器、愛心藥水掉落 */
+  return pickups.some(p=>!p.chest||!p.opened)||drops.some(d=>d.kind==='heart'||d.kind==='potion');
+}
 function doPickup(){
   if(interactCdUntil>timeNow+2)interactCdUntil=0; /* 時間歸零後舊時間戳失效，不可擋互動 */
   if(timeNow<interactCdUntil)return; /* 按住連射/連點/E鍵重複都不反覆觸發 */
   const act2=nearInteract();if(!act2)return;
   interactCdUntil=timeNow+.8;
+  if(act2.kind==='portal'){
+    if(pendingRewards()&&timeNow>portalConfirmUntil){
+      portalConfirmUntil=timeNow+3;
+      toast('還有獎勵沒拿！拿完再點「！」，或再點一次直接離開');
+      updateAtkBtn._k=null;updateAtkBtn();return;
+    }
+    portalConfirmUntil=0;portalCd=1;enterPortal();return;
+  }
   if(act2.kind&&act2.kind.startsWith('lobby')){
     audio();
     if(act2.kind==='lobbyMain'){$('scrDiff').classList.add('on');state='pause'}
@@ -2363,13 +2386,33 @@ function updatePlayer(dt){
   // 牆與障礙（門開且該方向有房間時可走進門洞）
   const nb=(mode==='main'&&mapRooms.length)?neighborsOf(curRoom):{e:0};
   const unlocked=doorsUnlocked();
-  const inDoorY=player.y>H/2-82&&player.y<H/2+82;
-  const inDoorX=player.x>W/2-82&&player.x<W/2+82;
+  /* 門洞導正（2026-12-31 門邊卡住修復）：門洞視覺±92、舊通行判定±82，貼門邊斜角衝入
+     會撞隱形牆、進凹口又被夾限彈回，要後退重進。現在靠近門牆且朝門推時自動滑向門心，
+     已進凹口不彈回，觸發每幀持續判定。 */
+  if(!lobbyWorld&&unlocked&&mode==='main'&&mapRooms.length){
+    const pushX=player.dashT>0?player.dashDx:dx,pushY=player.dashT>0?player.dashDy:dy;
+    const guide=(off)=>clamp(off,-340*dt,340*dt);
+    if(nb.e!==undefined&&pushX>.2&&player.x>W-WALL-player.r-70&&Math.abs(player.y-H/2)<160)
+      player.y+=guide(H/2-player.y);
+    else if(nb.w!==undefined&&pushX<-.2&&player.x<WALL+player.r+70&&Math.abs(player.y-H/2)<160)
+      player.y+=guide(H/2-player.y);
+    else if(nb.s!==undefined&&pushY>.2&&player.y>H-WALL-player.r-70&&Math.abs(player.x-W/2)<160)
+      player.x+=guide(W/2-player.x);
+    else if(nb.n!==undefined&&pushY<-.2&&player.y<WALL+player.r+70&&Math.abs(player.x-W/2)<160)
+      player.x+=guide(W/2-player.x);
+  }
+  const inDoorY=Math.abs(player.y-H/2)<96;
+  const inDoorX=Math.abs(player.x-W/2)<96;
+  /* 已進門洞凹口（越過牆內緣）就保持可通行，不因偏移被夾限彈回房內 */
+  const pocketE=player.x>W-WALL-player.r+2&&Math.abs(player.y-H/2)<125;
+  const pocketW=player.x<WALL+player.r-2&&Math.abs(player.y-H/2)<125;
+  const pocketS=player.y>H-WALL-player.r+2&&Math.abs(player.x-W/2)<125;
+  const pocketN=player.y<WALL+player.r-2&&Math.abs(player.x-W/2)<125;
   /* 小屋：世界1900x1060內自由走動，牆在世界邊界；戰鬥房維持房間邊界+門洞 */
-  const maxX=lobbyWorld?LOBBY_W-WALL-player.r:(unlocked&&nb.e!==undefined&&inDoorY)?W-14:W-WALL-player.r;
-  const minX=lobbyWorld?WALL+player.r:(unlocked&&nb.w!==undefined&&inDoorY)?14:WALL+player.r;
-  const maxY=lobbyWorld?LOBBY_H-WALL-player.r:(unlocked&&nb.s!==undefined&&inDoorX)?H-14:H-WALL-player.r;
-  const minY=lobbyWorld?WALL+player.r:(unlocked&&nb.n!==undefined&&inDoorX)?14:WALL+player.r;
+  const maxX=lobbyWorld?LOBBY_W-WALL-player.r:(unlocked&&nb.e!==undefined&&(inDoorY||pocketE))?W-14:W-WALL-player.r;
+  const minX=lobbyWorld?WALL+player.r:(unlocked&&nb.w!==undefined&&(inDoorY||pocketW))?14:WALL+player.r;
+  const maxY=lobbyWorld?LOBBY_H-WALL-player.r:(unlocked&&nb.s!==undefined&&(inDoorX||pocketS))?H-14:H-WALL-player.r;
+  const minY=lobbyWorld?WALL+player.r:(unlocked&&nb.n!==undefined&&(inDoorX||pocketN))?14:WALL+player.r;
   player.x=clamp(player.x,minX,maxX);
   player.y=clamp(player.y,minY,maxY);
   resolveObs(player,player.r);
@@ -2389,32 +2432,42 @@ function updatePlayer(dt){
   player.skillCd=Math.max(0,player.skillCd-dt);player.dualT=Math.max(0,(player.dualT||0)-dt);player.critBoostT=Math.max(0,(player.critBoostT||0)-dt);updateSkillCdUI();
   player.recoil=Math.max(0,player.recoil-dt*46);
   player.muzzle=Math.max(0,player.muzzle-dt);
-  // 走進門洞換房間（分支地圖，可回頭）
-  if(!lobbyWorld&&unlocked&&mode==='main'&&mapRooms.length){
+  // 走進門洞換房間（分支地圖，可回頭）：夾限/掩體推出後重算對齊、每幀持續判定，
+  // 站在門口觸發區內不用後退重進；過門後短冷卻防來回彈跳（出生點離門102，不擋正常回頭）
+  doorCd=Math.max(0,doorCd-dt);
+  if(!lobbyWorld&&unlocked&&mode==='main'&&mapRooms.length&&doorCd<=0){
+    const alignY=Math.abs(player.y-H/2)<110,alignX=Math.abs(player.x-W/2)<110;
     let dir=null;
-    if(player.x>W-30&&inDoorY&&nb.e!==undefined)dir='e';
-    else if(player.x<30&&inDoorY&&nb.w!==undefined)dir='w';
-    else if(player.y>H-30&&inDoorX&&nb.s!==undefined)dir='s';
-    else if(player.y<30&&inDoorX&&nb.n!==undefined)dir='n';
+    if(player.x>W-38&&alignY&&nb.e!==undefined)dir='e';
+    else if(player.x<38&&alignY&&nb.w!==undefined)dir='w';
+    else if(player.y>H-38&&alignX&&nb.s!==undefined)dir='s';
+    else if(player.y<38&&alignX&&nb.n!==undefined)dir='n';
     if(dir){
+      doorCd=.35;
       curRoom=nb[dir];SFX.door();
       buildRoom(DIRS[dir].opp);
       toast(act+'-'+stage+' '+sceneOf(act).name+'・'+ROOM_TYPE_NAMES[roomType]);
       saveGame();
     }
   }
-  // 走進傳送門：下一小關 / 天賦 / 下一大關 / 星核之心
+  // 傳送門改互動確認（2026-12-31 獎勵沒拿完碰到就被送走修復）：
+  // 元氣騎士單人走進即傳送、聯機需隊友同意；本作獎勵與傳送門同房，改靠近點「！」才進，
+  // 還有獎勵沒拿時先警告、再按一次才走（見 doPickup portal 分支），碰到不再誤送。
   portalCd=Math.max(0,portalCd-dt);
-  if(portal&&portalCd<=0&&Math.hypot(player.x-portal.x,player.y-portal.y)<92){
-    portalCd=1;enterPortal();
-  }
   updateAtkBtn();
-  // 掉落物
+  // 掉落物（照元氣騎士：金幣/能量球靠近吸附；清房後剩餘金幣能量全房自動飛向玩家；
+  // 愛心只在缺血時吸附、藥水與武器不自動拿，要自己走過去/點「！」）
+  const roomCleared=enemies.length===0&&['combat','elite','boss','endless'].includes(roomType);
   for(const d of drops){
     d.bob+=dt*4;
     const dd=dist(player,d);
-    if(dd<225){const pull=dt*(5+(225-dd)/225*11);
-      d.x+=(player.x-d.x)*pull;d.y+=(player.y-d.y)*pull}
+    const magnet=(d.kind==='coin'||d.kind==='crystal')?(roomCleared?1e9:225)
+      :(d.kind==='heart'&&player.hp<player.maxHp?170:0);
+    if(dd<magnet&&dd>1){
+      d.fly=Math.min(1150,(d.fly||260)+dt*(roomCleared?1500:700));
+      const step=Math.min(dd,d.fly*dt);
+      d.x+=(player.x-d.x)/dd*step;d.y+=(player.y-d.y)/dd*step;
+    }
     if(dd<44&&!d.got){
       d.got=true;
       if(d.kind==='heart'){player.hp=clamp(player.hp+1,0,player.maxHp);SFX.heart();
@@ -2470,9 +2523,11 @@ function updateBullets(dt){
     for(let si=0;si<steps&&b.t>0;si++){
       b.x+=b.vx*dt/steps;b.y+=b.vy*dt/steps;
       const o=obsAt(b.x,b.y,3);
-      if(o&&!b.ret){if(!b.boom)damageObs(o,b.dmg,b.x,b.y,b.wid);if(b.pierce>0)b.pierce--;else b.t=0}
+      if(o&&!b.ret){if(!b.boom)damageObs(o,b.dmg,b.x,b.y,b.wid);sparks(b.x,b.y,Math.atan2(b.vy,b.vx),'#ffe9a8',4);if(b.pierce>0)b.pierce--;else b.t=0}
     }
     b.t-=dt;
+    if(b.t<=0&&!b.boom&&!b.ret&&b.age>=(b.rangeLife||b.life)*.98)
+      sparks(b.x,b.y,Math.atan2(b.vy,b.vx),b.color||'#ffe9a8',3); /* 射程到：小火花淡出，不憑空消失 */
     if(!b.ret&&(b.x<WALL||b.x>worldW()-WALL||b.y<WALL||b.y>worldH()-WALL)){
       if(b.bounce>0&&!b.boom){b.bounce--;b.hitSet.clear();
         if(b.x<WALL||b.x>worldW()-WALL)b.vx*=-1;if(b.y<WALL||b.y>worldH()-WALL)b.vy*=-1;
@@ -2504,7 +2559,7 @@ function updateBullets(dt){
     for(let si=0;si<steps&&b.t>0;si++){
       b.x+=b.vx*dt/steps;b.y+=b.vy*dt/steps;
       const o=obsAt(b.x,b.y,3);
-      if(o){damageObs(o,b.dmg,b.x,b.y,b.wid);b.t=0}
+      if(o){damageObs(o,b.dmg,b.x,b.y,b.wid);sparks(b.x,b.y,Math.atan2(b.vy,b.vx),'#ffb3c0',3);b.t=0}
     }
     b.t-=dt;
     if(b.x<WALL||b.x>worldW()-WALL||b.y<WALL||b.y>worldH()-WALL)b.t=0;
@@ -2706,10 +2761,10 @@ function drawLobby(){
       ctx.beginPath();ctx.roundRect(x-i*6,y-i*6,w+i*12,h+i*12,26+i*3);ctx.fill()}
     ctx.globalAlpha=.72;ctx.fillStyle=col;
     ctx.beginPath();ctx.roundRect(x,y,w,h,26);ctx.fill();ctx.globalAlpha=1;};
-  rug(220,86,1460,240,'#6e4a2e');      /* 門區 */
-  rug(200,428,1500,196,'#7a3b2e');     /* 角色列 */
-  rug(150,772,1600,216,'#54402a');     /* 模式牌區 */
-  rug(LOBBY_W/2-110,326,220,446,'#7a3b2e'); /* 中央走道 */
+  rug(560,80,780,250,'#6e4a2e');       /* 北側大門區 */
+  rug(360,375,1180,410,'#7a3b2e');     /* 中央客廳（角色散坐） */
+  rug(280,785,1340,215,'#463a5e');     /* 南側傳送門區（原作魔法區） */
+  rug(LOBBY_W/2-105,330,210,455,'#7a3b2e'); /* 中央走道 */
   // 牆（世界邊界）
   ctx.fillStyle='#2e1f16';
   ctx.fillRect(0,0,LOBBY_W,WALL);ctx.fillRect(0,LOBBY_H-WALL,LOBBY_W,WALL);
@@ -2729,7 +2784,7 @@ function drawLobby(){
     ctx.fillStyle='#ffb84d';ctx.beginPath();ctx.arc(x,26+fl*.4,5,0,TAU);ctx.fill();
   }
   // 壁爐左牆中段（與右牆書櫃對稱分散，不擋按鈕：鏡頭移到左側才看見）
-  const fx=118,fy=520,fl=Math.sin(timeNow*9)*2;
+  const fx=118,fy=845,fl=Math.sin(timeNow*9)*2;
   const fg=ctx.createRadialGradient(fx,fy,6,fx,fy,110);
   fg.addColorStop(0,'rgba(255,170,60,.42)');fg.addColorStop(1,'rgba(255,170,60,0)');
   ctx.fillStyle=fg;ctx.beginPath();ctx.arc(fx,fy,110,0,TAU);ctx.fill();
@@ -2737,51 +2792,105 @@ function drawLobby(){
   ctx.fillStyle='#2a1a10';ctx.fillRect(fx-26,fy-28,52,66);
   ctx.fillStyle='#ff8a3c';ctx.beginPath();ctx.ellipse(fx,fy+16,15,21+fl,0,0,TAU);ctx.fill();
   ctx.fillStyle='#ffd23c';ctx.beginPath();ctx.ellipse(fx,fy+22,8,12+fl*.6,0,0,TAU);ctx.fill();
+  // 中央客廳長桌＋提燈（角色散坐桌邊）
+  ctx.fillStyle='rgba(46,31,22,.55)';
+  ctx.beginPath();ctx.ellipse(LOBBY_W/2,592,168,42,0,0,TAU);ctx.fill();
+  ctx.fillStyle='#6e4a2e';
+  ctx.beginPath();ctx.ellipse(LOBBY_W/2,582,168,42,0,0,TAU);ctx.fill();
+  ctx.fillStyle='#8a5a34';
+  ctx.beginPath();ctx.ellipse(LOBBY_W/2,576,152,36,0,0,TAU);ctx.fill();
+  softGlow(ctx,LOBBY_W/2,560,90,'255,184,77',.5);
+  ctx.font='30px sans-serif';ctx.textAlign='center';ctx.fillText('🏮',LOBBY_W/2,572);
   const spots=lobbySpots();
   const near=state==='play'?nearInteract():null;
   for(const sp of spots){
     const isNear=near&&near.kind===sp.kind;
     const dim=sp.dim;
     ctx.save();if(dim)ctx.globalAlpha=.45;
-    if(sp.kind==='lobbyMain'||sp.kind==='lobbyBoss'||sp.kind==='lobbyContinue'){
-      const w=sp.kind==='lobbyMain'?142:112,h=sp.kind==='lobbyMain'?158:134;
-      const x=sp.x-w/2,y=sp.y-h/2;
-      // 門洞亮光
+    const sign=(txt,sub,col)=>{ /* 本體下方小招牌，名稱收進設施不另疊膠囊 */
+      ctx.font='900 20px sans-serif';ctx.textAlign='center';
+      const w=Math.max(ctx.measureText(txt).width,sub?ctx.measureText(sub).width*.72:0)+34;
+      ctx.fillStyle=col||'rgba(46,31,22,.88)';
+      ctx.beginPath();ctx.roundRect(sp.x-w/2,sp.y+52,w,sub?52:34,10);ctx.fill();
+      if(isNear){ctx.strokeStyle='rgba(255,243,196,'+STYLE.borderHiA+')';ctx.lineWidth=STYLE.borderW;
+        ctx.beginPath();ctx.roundRect(sp.x-w/2,sp.y+52,w,sub?52:34,10);ctx.stroke()}
+      ctx.fillStyle='#fff';ctx.fillText(txt,sp.x,sp.y+76);
+      if(sub){ctx.font='700 14px sans-serif';ctx.fillStyle='rgba(255,243,196,.92)';
+        ctx.fillText(sub,sp.x,sp.y+96)}
+    };
+    if(sp.kind==='lobbyMain'){ /* 北側中央單一主線大門（原作進地牢大門） */
+      const w=168,h=190,x=sp.x-w/2,y=sp.y-h/2;
+      softGlow(ctx,sp.x,sp.y,150,'255,217,122',isNear?.5:.3);
       const g=ctx.createLinearGradient(x,0,x+w,0);
-      const c1=sp.kind==='lobbyBoss'?'#7a1e1e':sp.kind==='lobbyContinue'?'#1e4a5a':'#6b4d16';
-      const c2=sp.kind==='lobbyBoss'?'#ff9a7a':sp.kind==='lobbyContinue'?'#a8ecff':'#ffe9a8';
-      g.addColorStop(0,c1);g.addColorStop(.5,c2);g.addColorStop(1,c1);
-      ctx.fillStyle=g;ctx.beginPath();ctx.roundRect(x,y,w,h,14);ctx.fill();
+      g.addColorStop(0,'#4a3312');g.addColorStop(.5,'#a87c2e');g.addColorStop(1,'#4a3312');
+      ctx.fillStyle=g;ctx.beginPath();ctx.roundRect(x,y,w,h,16);ctx.fill();
       if(isNear){ctx.strokeStyle='rgba(255,243,196,'+STYLE.borderHiA+')';ctx.lineWidth=STYLE.borderW;
-      ctx.beginPath();ctx.roundRect(x,y,w,h,14);ctx.stroke()}
-      ctx.fillStyle='rgba(46,31,22,.85)';ctx.fillRect(sp.x-3,y+8,6,h-16);
-      ctx.fillStyle='#f2c14e';ctx.beginPath();ctx.arc(sp.x-14,sp.y,6,0,TAU);ctx.arc(sp.x+14,sp.y,6,0,TAU);ctx.fill();
-      ctx.font=(sp.kind==='lobbyMain'?'900 30px':'900 24px')+' sans-serif';ctx.textAlign='center';
-      ctx.fillStyle='#fff';
-      ctx.fillText(sp.kind==='lobbyMain'?'🏮':sp.kind==='lobbyBoss'?'👑':'▶',sp.x,y+40);
-      /* 門名收進門內下緣，不在門下另疊膠囊壓角色列 */
-      ctx.font='900 19px sans-serif';ctx.fillStyle='rgba(255,255,255,.96)';
-      ctx.fillText(sp.kind==='lobbyMain'?'主線大門':sp.kind==='lobbyBoss'?'Boss 連戰':'繼續冒險',sp.x,y+h-28);
-      if(sp.kind==='lobbyContinue'&&sp.dim){ctx.font='700 14px sans-serif';ctx.fillStyle='rgba(255,255,255,.85)';
-        ctx.fillText('（無存檔）',sp.x,y+h-8)}
-    }else if(sp.kind==='lobbyDiff'||sp.kind==='lobbyDaily'||sp.kind==='lobbyEndless'||sp.kind==='lobbyRecords'){
-      ctx.fillStyle='#3a2a1a';ctx.fillRect(sp.x-5,sp.y+28,10,34);
-      ctx.fillStyle=sp.kind==='lobbyDaily'?'#3a2a6e':sp.kind==='lobbyEndless'?'#1e4a3a':sp.kind==='lobbyRecords'?'#4a3418':selectedDiff==='hard'?'#7a2a1e':'#24406e';
-      ctx.beginPath();ctx.roundRect(sp.x-92,sp.y-44,184,72,12);ctx.fill();
+        ctx.beginPath();ctx.roundRect(x,y,w,h,16);ctx.stroke()}
+      ctx.fillStyle='rgba(46,31,22,.85)';ctx.fillRect(sp.x-3,y+10,6,h-20);
+      ctx.fillStyle='#f2c14e';ctx.beginPath();ctx.arc(sp.x-16,sp.y,7,0,TAU);ctx.arc(sp.x+16,sp.y,7,0,TAU);ctx.fill();
+      ctx.font='900 34px sans-serif';ctx.textAlign='center';ctx.fillStyle='#fff';
+      ctx.fillText('🏮',sp.x,y+48);
+      ctx.font='900 22px sans-serif';ctx.fillStyle='rgba(255,255,255,.97)';
+      ctx.fillText('主線大門',sp.x,y+h-30);
+    }else if(sp.kind==='lobbyContinue'){ /* 大門旁提燈座（繼續冒險） */
+      softGlow(ctx,sp.x,sp.y-16,86,'168,236,255',dim?.12:isNear?.5:.32);
+      ctx.fillStyle='#3a2a1a';ctx.fillRect(sp.x-5,sp.y-6,10,58);
+      ctx.fillStyle='#5a4632';ctx.beginPath();ctx.ellipse(sp.x,sp.y+54,34,10,0,0,TAU);ctx.fill();
+      ctx.font='46px sans-serif';ctx.textAlign='center';ctx.fillText('🏮',sp.x,sp.y-14);
+      sign('▶ 繼續冒險',dim?'（無存檔）':'接上次進度','rgba(30,74,90,.9)');
+    }else if(sp.kind==='lobbyDaily'){ /* 左上懸賞榜（原作任務欄/懸賞榜） */
+      ctx.fillStyle='#3a2a1a';ctx.fillRect(sp.x-72,sp.y-62,10,124);ctx.fillRect(sp.x+62,sp.y-62,10,124);
+      ctx.fillStyle='#7a5a34';ctx.beginPath();ctx.roundRect(sp.x-84,sp.y-70,168,116,10);ctx.fill();
+      ctx.fillStyle='#5a4026';ctx.beginPath();ctx.roundRect(sp.x-76,sp.y-62,152,100,8);ctx.fill();
       if(isNear){ctx.strokeStyle='rgba(255,243,196,'+STYLE.borderHiA+')';ctx.lineWidth=STYLE.borderW;
-      ctx.beginPath();ctx.roundRect(sp.x-92,sp.y-44,184,72,12);ctx.stroke()}
-      ctx.font='900 23px sans-serif';ctx.textAlign='center';ctx.fillStyle='#fff';
-      ctx.fillText(sp.kind==='lobbyDaily'?'📅 每日挑戰':sp.kind==='lobbyEndless'?'♾️ 無盡模式':sp.kind==='lobbyRecords'?'🏅 紀錄牆':(selectedDiff==='hard'?'🔥 挑戰':'🌙 普通'),sp.x,sp.y-12);
-      /* 副標收進牌內第二行，不在牌下另疊標籤 */
-      ctx.font='700 14px sans-serif';ctx.fillStyle='rgba(255,243,196,.92)';
-      ctx.fillText(sp.kind==='lobbyDaily'?(dailyDateStr()+'・點牌挑戰'):sp.kind==='lobbyEndless'?'撐越久越好':sp.kind==='lobbyRecords'?('擊殺 '+loadRecords().kills+'・通關 '+loadRecords().clears+' 次'):'難度・點牌切換',sp.x,sp.y+14);
+        ctx.beginPath();ctx.roundRect(sp.x-84,sp.y-70,168,116,10);ctx.stroke()}
+      for(let i=0;i<3;i++){ctx.fillStyle=['#f5e6c4','#e8d9b0','#f0dfba'][i];
+        ctx.save();ctx.translate(sp.x-48+i*48,sp.y-24);ctx.rotate((i-1)*.06);
+        ctx.fillRect(-19,-26,38,52);
+        ctx.fillStyle='rgba(90,70,40,.75)';
+        for(let l=0;l<4;l++)ctx.fillRect(-13,-16+l*11,26,4);
+        ctx.restore()}
+      sign('📅 懸賞榜',dailyDateStr()+'・每日挑戰','rgba(58,42,110,.9)');
+    }else if(sp.kind==='lobbyDiff'){ /* 右上櫃台管家（原作櫃台NPC開模式） */
+      softGlow(ctx,sp.x,sp.y-52,70,'255,217,122',isNear?.45:.25);
+      ctx.fillStyle='#2e4a6e';ctx.beginPath(); /* 管家長袍 */
+      ctx.moveTo(sp.x-26,sp.y+8);ctx.lineTo(sp.x-14,sp.y-38);ctx.lineTo(sp.x+14,sp.y-38);ctx.lineTo(sp.x+26,sp.y+8);ctx.closePath();ctx.fill();
+      ctx.font='40px sans-serif';ctx.textAlign='center';ctx.fillText('🧑',sp.x,sp.y-34);
+      ctx.font='30px sans-serif';ctx.fillText('🏮',sp.x+52,sp.y-30);
+      ctx.fillStyle='#5a3a22';ctx.beginPath();ctx.roundRect(sp.x-88,sp.y+2,176,56,10);ctx.fill();
+      ctx.fillStyle='#8a5a34';ctx.beginPath();ctx.roundRect(sp.x-96,sp.y-8,192,22,9);ctx.fill();
+      sign(selectedDiff==='hard'?'🔥 挑戰':'🌙 普通','櫃台管家・難度切換',selectedDiff==='hard'?'rgba(122,42,30,.9)':'rgba(36,64,110,.9)');
+    }else if(sp.kind==='lobbyRecords'){ /* 左牆地窖樓梯（原作地窖看紀錄/成就） */
+      ctx.fillStyle='#241812';ctx.beginPath();ctx.roundRect(sp.x-78,sp.y-66,156,132,12);ctx.fill();
+      if(isNear){ctx.strokeStyle='rgba(255,243,196,'+STYLE.borderHiA+')';ctx.lineWidth=STYLE.borderW;
+        ctx.beginPath();ctx.roundRect(sp.x-78,sp.y-66,156,132,12);ctx.stroke()}
+      for(let i=0;i<5;i++){ctx.fillStyle='rgba(196,144,92,'+(.98-i*.15)+')';
+        ctx.fillRect(sp.x-64+i*8,sp.y-52+i*22,128-i*16,16)}
+      softGlow(ctx,sp.x,sp.y+44,64,'255,184,77',isNear?.4:.2);
+      sign('🏅 紀錄地窖','擊殺 '+loadRecords().kills+'・通關 '+loadRecords().clears+' 次');
+    }else if(sp.kind==='lobbyEndless'||sp.kind==='lobbyBoss'){ /* 南側傳送門區（原作魔法區傳送門/試煉入口） */
+      const col=sp.kind==='lobbyBoss'?'255,154,122':'120,255,200';
+      const pulse=1+Math.sin(timeNow*4+sp.x)*.05;
+      let g=ctx.createRadialGradient(sp.x,sp.y-24,8,sp.x,sp.y-24,150*pulse);
+      g.addColorStop(0,'rgba('+col+',.55)');g.addColorStop(1,'rgba('+col+',0)');
+      ctx.fillStyle=g;ctx.beginPath();ctx.arc(sp.x,sp.y-24,150*pulse,0,TAU);ctx.fill();
+      ctx.save();ctx.translate(sp.x,sp.y-24);ctx.scale(.68,1);
+      g=ctx.createRadialGradient(0,0,2,0,0,96*pulse);
+      g.addColorStop(0,'rgba(255,255,255,.95)');g.addColorStop(.55,'rgba('+col+',.8)');g.addColorStop(.85,'rgba('+col+',.35)');g.addColorStop(1,'rgba('+col+',0)');
+      ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,96*pulse,0,TAU);ctx.fill();ctx.restore();
+      for(let i=0;i<8;i++){const a=timeNow*2.4+i*TAU/8; /* 旋轉星光 */
+        ctx.fillStyle='rgba(255,255,255,.85)';ctx.beginPath();
+        ctx.arc(sp.x+Math.cos(a)*56,sp.y-24+Math.sin(a)*80,3.4,0,TAU);ctx.fill()}
+      ctx.font='38px sans-serif';ctx.textAlign='center';
+      ctx.fillStyle='#fff3c4';ctx.fillText(sp.kind==='lobbyBoss'?'👑':'∞',sp.x,sp.y-12);
+      sign(sp.kind==='lobbyBoss'?'試煉傳送門':'古代傳送門',
+        sp.kind==='lobbyBoss'?'Boss 連戰':'無盡模式',
+        sp.kind==='lobbyBoss'?'rgba(122,30,30,.9)':'rgba(30,74,58,.9)');
     }else if(sp.kind==='lobbyChar'){
       const c=CHARACTERS[sp.char],cur=player.char===sp.char,spr=charSprite(sp.char);
       softGlow(ctx,sp.x,sp.y+34,72,cur?'255,217,122':'180,200,255',cur?.38:isNear?.30:.16);
-      ctx.fillStyle='rgba(58,42,26,.9)';
-      ctx.beginPath();ctx.ellipse(sp.x,sp.y+42,52,15,0,0,TAU);ctx.fill();
-      ctx.fillStyle='rgba(138,90,52,.85)';
-      ctx.beginPath();ctx.ellipse(sp.x,sp.y+36,52,15,0,0,TAU);ctx.fill();
+      ctx.fillStyle='rgba(58,42,26,.45)'; /* 客廳散坐：腳下小地毯，非站台 */
+      ctx.beginPath();ctx.ellipse(sp.x,sp.y+40,54,15,0,0,TAU);ctx.fill();
       const bobY=Math.sin(timeNow*2.4+sp.x)*2.5;
       ctx.drawImage(spr,sp.x-spr.width*.72,sp.y-spr.height*.72+bobY,spr.width*1.45,spr.height*1.45);
       if(cur){ctx.font='900 22px sans-serif';ctx.textAlign='center';ctx.fillStyle='#ffd23c';
@@ -2799,7 +2908,7 @@ function drawLobby(){
       for(let r=0;r<3;r++)ctx.fillRect(sp.x-42,sp.y-17+r*36,84,5);
     }
     /* 外部名牌只剩角色名與書櫃名；門/模式牌名稱已收進本體，不再疊第二層標籤。
-       角色小卡顯示時站台名字淡出，避免與卡片重疊。 */
+       角色小卡顯示時名字淡出，避免與卡片重疊。 */
     if(sp.kind==='lobbyChar'&&interactNow&&interactNow.kind==='lobbyChar'){ctx.restore();continue}
     if(sp.kind!=='lobbyChar'&&sp.kind!=='lobbyHelp'){ctx.restore();continue}
     if(sp.kind==='lobbyHelp'&&isNear){ctx.restore();continue} /* 靠近時提示膠囊已顯示，不重複疊名牌 */
@@ -3008,6 +3117,37 @@ function exitDir(){ /* BFS：往出口房（傳送門/Boss）的下一步方向�
   while(prev[node]){firstDir=prev[node].dir;node=prev[node].from;dist++}
   return {dir:firstDir,dist,exitType:mapRooms[exit].type};
 }
+function drawObs(){ /* 掩體：石頭/木箱圖面與判定一致（64x64），不再隱形擋彈 */
+  for(const o of roomObs){
+    if(o.dead)continue;
+    const cx=o.x+o.w/2,cy=o.y+o.h/2;
+    ctx.fillStyle='rgba(0,0,0,.32)';
+    ctx.beginPath();ctx.ellipse(cx,o.y+o.h-4,o.w*.52,11,0,0,TAU);ctx.fill();
+    if(o.type==='crate'){
+      ctx.fillStyle='#8a5a34';ctx.beginPath();ctx.roundRect(o.x+3,o.y+3,o.w-6,o.h-6,7);ctx.fill();
+      ctx.fillStyle='#a87444';ctx.beginPath();ctx.roundRect(o.x+8,o.y+8,o.w-16,o.h-16,5);ctx.fill();
+      ctx.strokeStyle='rgba(74,48,32,.8)';ctx.lineWidth=5;ctx.lineCap='round';
+      ctx.beginPath();ctx.moveTo(o.x+10,o.y+10);ctx.lineTo(o.x+o.w-10,o.y+o.h-10);
+      ctx.moveTo(o.x+o.w-10,o.y+10);ctx.lineTo(o.x+10,o.y+o.h-10);ctx.stroke();
+      if(o.hp<6){const bw=o.w-14;ctx.fillStyle='rgba(6,13,42,.65)';
+        ctx.beginPath();ctx.roundRect(cx-bw/2,o.y-12,bw,6,3);ctx.fill();
+        ctx.fillStyle='#e8b64c';ctx.beginPath();
+        ctx.roundRect(cx-bw/2+1,o.y-11,(bw-2)*clamp(o.hp/6,0,1),4,2);ctx.fill()}
+    }else{
+      ctx.fillStyle='#5a6478';ctx.beginPath();
+      ctx.moveTo(o.x+8,o.y+o.h-6);ctx.lineTo(o.x+4,o.y+26);ctx.lineTo(o.x+18,o.y+8);
+      ctx.lineTo(o.x+o.w-16,o.y+4);ctx.lineTo(o.x+o.w-4,o.y+24);ctx.lineTo(o.x+o.w-8,o.y+o.h-6);
+      ctx.closePath();ctx.fill();
+      ctx.fillStyle='#7c879e';ctx.beginPath();
+      ctx.moveTo(o.x+18,o.y+10);ctx.lineTo(o.x+o.w-18,o.y+7);ctx.lineTo(o.x+o.w-24,o.y+26);
+      ctx.lineTo(o.x+24,o.y+28);ctx.closePath();ctx.fill();
+      ctx.strokeStyle='rgba(30,36,52,.55)';ctx.lineWidth=2.4;ctx.lineCap='round';
+      ctx.beginPath();ctx.moveTo(cx-8,o.y+18);ctx.lineTo(cx+2,o.y+34);ctx.lineTo(cx-4,o.y+48);ctx.stroke();
+    }
+    if(o.flash>0){ctx.save();ctx.globalAlpha=o.flash*4;ctx.globalCompositeOperation='lighter';
+      ctx.fillStyle='#fff';ctx.beginPath();ctx.roundRect(o.x,o.y,o.w,o.h,8);ctx.fill();ctx.restore()}
+  }
+}
 function drawExitGuide(){
   if(mode!=='main'||roomType==='lobby')return;
   if(!doorsUnlocked())return; /* 鎖門戰鬥/Boss戰中不顯示引導膠囊與光點 */
@@ -3067,9 +3207,9 @@ function drawMinimap(){
 }
 
 function portalLabel(){
-  if(mode==='bossrush')return roomType==='supply'?('走進傳送門 ▶ 選天賦・下一隻 Boss（'+(rushIdx+2)+'/3）'):(rushIdx>=2?'走進傳送門 ▶ 連戰通關':'走進傳送門 ▶ 前往補給房');
-  if(roomType==='heart')return '星核之心';
-  return stage===5?(act<3?'走進傳送門 ▶ 下一大關':'走進傳送門 ▶ 星核之心'):'走進傳送門 ▶ 下一小關';
+  if(mode==='bossrush')return roomType==='supply'?('點「！」進傳送門 ▶ 選天賦・下一隻 Boss（'+(rushIdx+2)+'/3）'):(rushIdx>=2?'點「！」進傳送門 ▶ 連戰通關':'點「！」進傳送門 ▶ 前往補給房');
+  if(roomType==='heart')return '點「！」觸碰星核之心';
+  return stage===5?(act<3?'點「！」進傳送門 ▶ 下一大關':'點「！」進傳送門 ▶ 星核之心'):'點「！」進傳送門 ▶ 下一小關';
 }
 function drawPortal(){
   const pulse=1+Math.sin(timeNow*4)*.05;
@@ -3325,8 +3465,10 @@ function drawFoe(e){
     const tc=e.eliteTrait?e.eliteTrait.color:'#ffd23c';
     ctx.strokeStyle=tc;ctx.globalAlpha=.65;ctx.lineWidth=3;
     ctx.beginPath();ctx.ellipse(e.x,feetY,(dw/2+8)*(1+Math.sin(timeNow*6)*.05),(dw/2+8)*.34,0,0,TAU);ctx.stroke();
-    ctx.globalAlpha=1;ctx.fillStyle=tc;ctx.font='900 15px sans-serif';ctx.textAlign='center';
-    ctx.fillText('★ '+(FOE[e.type].name||'精英')+'精英',e.x,e.y-dh/2-14);
+    ctx.globalAlpha=1;ctx.fillStyle=tc;
+    ctx.font='900 '+FOE_DISPLAY.eliteIconSize+'px sans-serif';ctx.textAlign='center';
+    /* 精英只顯示小圖示（星＋詞綴圖示），不寫長名字（照元氣騎士） */
+    ctx.fillText(FOE_DISPLAY.eliteIcon+(e.eliteTrait?e.eliteTrait.icon:''),e.x,e.y-dh/2-30);
   }
   ctx.save();ctx.globalAlpha=alpha;
   if(player.x<e.x){ctx.translate(e.x*2,0);ctx.scale(-1,1)}
@@ -3349,9 +3491,22 @@ function drawFoe(e){
     ctx.save();ctx.globalAlpha=e.flash*4.5;ctx.globalCompositeOperation='lighter';
     ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(e.x,e.y,Math.max(e.r,dh*.42),0,TAU);ctx.fill();ctx.restore();
   }
-  if(!e.type.startsWith('boss')&&e.hp<e.maxHp){
-    const bw=e.elite?80:64;ctx.fillStyle='rgba(6,13,42,.7)';ctx.fillRect(e.x-bw/2,e.y-dh/2-(e.elite?34:14),bw,8);
-    ctx.fillStyle='#ff5a6e';ctx.fillRect(e.x-bw/2+1,e.y-dh/2-(e.elite?33:13),(bw-2)*clamp(e.hp/e.maxHp,0,1),6);
+  if(!e.type.startsWith('boss')){
+    /* 狀態小圖示（中毒/燃燒/減速/暈眩），排在頭上不寫字 */
+    const st=[];
+    if((e.poisonUntil||0)>timeNow)st.push(FOE_DISPLAY.statusIcons.poison);
+    if((e.burnUntil||0)>timeNow)st.push(FOE_DISPLAY.statusIcons.burn);
+    if(e.stunT>0)st.push(FOE_DISPLAY.statusIcons.stun);
+    else if(e.slowT>0&&!((e.poisonUntil||0)>timeNow))st.push(FOE_DISPLAY.statusIcons.slow);
+    if(st.length){ctx.font='15px sans-serif';ctx.textAlign='center';
+      ctx.fillText(st.join(''),e.x,e.y-dh/2-(e.elite?54:16))}
+    /* 血條受傷後才出現（照元氣騎士），細圓角條 */
+    if(e.hp<e.maxHp){
+      const HB=FOE_DISPLAY.hpBar,bw=e.elite?HB.eliteW:HB.w,by=e.y-dh/2-HB.offset;
+      ctx.fillStyle=HB.bg;ctx.beginPath();ctx.roundRect(e.x-bw/2,by,bw,HB.h,3);ctx.fill();
+      ctx.fillStyle=HB.fg;ctx.beginPath();
+      ctx.roundRect(e.x-bw/2+1,by+1,Math.max(0,(bw-2)*clamp(e.hp/e.maxHp,0,1)),HB.h-2,2);ctx.fill();
+    }
   }
 }
 function drawPlayer(){
@@ -3412,16 +3567,13 @@ function drawPlayer(){
   }
   // 武器（朝瞄準方向，含後座）
   const wx=p.x+Math.cos(p.aim)*(26-p.recoil),wy=p.y+8+Math.sin(p.aim)*(26-p.recoil)-bob*.5;
-  drawWeaponShape(p.weapon,wx,wy,p.aim,1.3);
-  if(p.dualT>0){ /* 雙持第二把武器（另一側） */
-    const ox=-Math.sin(p.aim)*30,oy=Math.cos(p.aim)*30;
-    drawWeaponShape(p.weapon,wx+ox,wy+oy,p.aim,1.3);
-    softGlow(ctx,p.x,p.y,66,'255,217,122',.16);
-  }
+  const gunOffs=p.dualT>0?[-16,16]:[0]; /* 雙持左右手各一把，與子彈生成點一致 */
+  for(const go of gunOffs)
+    drawWeaponShape(p.weapon,wx-Math.sin(p.aim)*go,wy+Math.cos(p.aim)*go,p.aim,1.3);
+  if(p.dualT>0)softGlow(ctx,p.x,p.y,66,'255,217,122',.16);
   if(p.muzzle>0){
-    const guns=p.dualT>0?[0,1]:[0];
-    for(const gi of guns){
-      const ox=gi?-Math.sin(p.aim)*30:0,oy=gi?Math.cos(p.aim)*30:0;
+    for(const go of gunOffs){
+      const ox=-Math.sin(p.aim)*go,oy=Math.cos(p.aim)*go;
       const mx=p.x+ox+Math.cos(p.aim)*70,my=p.y+8+oy+Math.sin(p.aim)*70;
       softGlow(ctx,mx,my,34,'255,205,110',.55);
       ctx.save();ctx.translate(mx,my);ctx.rotate(p.aim);
@@ -3436,6 +3588,7 @@ function draw(){
   if(lobbyWorld)ctx.translate(-camX,-camY); /* 小屋鏡頭跟隨；戰鬥房不平移整間一畫面 */
   if(shake>0&&roomType!=='lobby')ctx.translate(rand(-shake,shake),rand(-shake,shake));
   drawRoom();
+  drawObs();
   if(portal)drawPortal();
   if(shopItems.length)drawShop();
   if(npc)drawNpc();
@@ -3539,6 +3692,7 @@ function draw(){
   for(const e of sorted)if(e.y>player.y+10)drawFoe(e);
   for(const b of bullets){ /* 彈道依武器區分；巨星彈頭 sizeMul 統一縮放視覺，與判定半徑同步 */
     const ba=Math.atan2(b.vy,b.vx);ctx.save();ctx.translate(b.x,b.y);ctx.rotate(ba);ctx.scale(b.sizeMul||1,b.sizeMul||1);
+    if(b.rangeLife&&b.age>b.rangeLife)ctx.globalAlpha=clamp(1-(b.age-b.rangeLife)/Math.max(.01,b.life-b.rangeLife),0,1); /* 射程末端淡出 */
     if(b.wid==='blade'){ctx.rotate(timeNow*22);
       for(let i=0;i<3;i++){ctx.save();ctx.rotate(i*TAU/3);ctx.fillStyle='#f2c14e';
         ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(13,-9,22,-2);ctx.quadraticCurveTo(11,3,0,3);ctx.closePath();ctx.fill();ctx.restore()}
@@ -3811,10 +3965,10 @@ window.__game={get state(){return state},get player(){return player},
   get talentChoices(){return talentChoices},CHARACTERS,normalizeChar,
   goto:(a,st,seq)=>{act=a;stage=st;seqIdx=seq||0;buildRoom()},
   gotoFloor:(f,idx)=>{act=f;stage=(idx||0)+1;seqIdx=0;buildRoom()},
-  start:startGame,continueGame,enterLobby,startBossRush,startDaily,startEndless,showBuff,get rushOrder(){return rushOrder},rushGrade,dailyFactorsFor,dailyDateStr,hasFactor,FACTORS,BOSS_MOVES,get isDailyRun(){return isDailyRun},get dailyFactors(){return dailyFactors},get endlessWave(){return endlessWave},buildSupply,buildRushBoss,get mode(){return mode},get rushIdx(){return rushIdx},lobbySpots,rollRun,sceneOf,bossOf,SKILLS,showSkillPick,get sceneIdx(){return sceneIdx},get mapRooms(){return mapRooms},get curRoom(){return curRoom},genMap,neighborsOf,doorsUnlocked,buildRoom,get bossPick(){return bossPick},setScene:(a,i)=>{sceneIdx[a-1]=i},setBossPick:(a,i)=>{bossPick[a-1]=i},enterSeq,enterStage,enterPortal,chooseTalent,showTalent,TALENTS,buyItem,endGame,dropCoins,
+  start:startGame,continueGame,enterLobby,startBossRush,startDaily,startEndless,showBuff,get rushOrder(){return rushOrder},rushGrade,dailyFactorsFor,dailyDateStr,hasFactor,FACTORS,BOSS_MOVES,get isDailyRun(){return isDailyRun},get dailyFactors(){return dailyFactors},get endlessWave(){return endlessWave},buildSupply,buildRushBoss,get mode(){return mode},get rushIdx(){return rushIdx},lobbySpots,rollRun,sceneOf,bossOf,SKILLS,showSkillPick,get sceneIdx(){return sceneIdx},get mapRooms(){return mapRooms},get curRoom(){return curRoom},setCurRoom:v=>curRoom=v,genMap,neighborsOf,doorsUnlocked,buildRoom,get bossPick(){return bossPick},setScene:(a,i)=>{sceneIdx[a-1]=i},setBossPick:(a,i)=>{bossPick[a-1]=i},enterSeq,enterStage,enterPortal,chooseTalent,showTalent,TALENTS,buyItem,endGame,dropCoins,
   damageFoe,trySkill,doPickup,normalizeSkill,loadRecords,renderRecords,get chainFx(){return chainFx},setPause,swapWeapon,hurtPlayer,spawnFoe,saveGame,loadSave,
   setJoy:v=>joyVec=v,setAtk:v=>atkHeld=v,get joyVec(){return joyVec},get joyPointer(){return joyPointer},
-  get camX(){return camX},get camY(){return camY},get lobbyWorld(){return lobbyWorld},LOBBY_W,LOBBY_H,get W(){return W},get H(){return H},snapCam};
+  get camX(){return camX},get camY(){return camY},get lobbyWorld(){return lobbyWorld},LOBBY_W,LOBBY_H,get W(){return W},get H(){return H},snapCam,shoot:()=>{atkHeld=true;atkPrev=false;player.fireCd=0;tryShoot(.016);atkHeld=false},WALL,get roomObs(){return roomObs},setObs:v=>roomObs=v};
 </script>
 </body>
 </html>
