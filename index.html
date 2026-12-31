@@ -244,6 +244,8 @@ h1.title{margin:0;font-size:clamp(34px,9vmin,64px);font-weight:900;letter-spacin
 .recGrid{display:grid;grid-template-columns:repeat(6,1fr);grid-auto-rows:124px;gap:8px;flex:1 1 auto;min-height:0;overflow-y:auto;scrollbar-gutter:stable;align-content:stretch}
 .recCard{position:relative;border-radius:12px;padding:7px 7px 6px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:0;
   background:rgba(24,44,110,.45);box-shadow:inset 0 0 0 1.5px rgba(140,175,255,.14)}
+.recCat{position:absolute;top:4px;left:6px;font-size:8.5px;font-weight:900;color:#8fb0e8;letter-spacing:.5px}
+.recCard.secret{opacity:.72}.recCard.secret .ri{filter:grayscale(1)}
 .recCard .ri{font-size:20px;line-height:1.25;filter:grayscale(.7);opacity:.55}
 .recCard b{display:block;font-size:12px;line-height:1.3;white-space:normal;overflow-wrap:anywhere;text-wrap:balance;max-width:100%;color:#dbe7ff;margin-top:1px}
 .recCard .rd{display:block;font-size:10px;color:#c3d4f5;line-height:1.3;overflow-wrap:anywhere;text-wrap:balance}
@@ -338,7 +340,7 @@ body.rotated h2.screenTitle{font-size:28px}
 <script>
 /* 自動更新：比對 version.txt（不吃快取），有新版就帶版號參數重新載入；
    已帶該版號參數就不再跳，避免無限重整。之後每批版號三處同步：此處 CUR、開始畫面小字、version.txt */
-(function(){var CUR='v2026.12.31z28';try{
+(function(){var CUR='v2026.12.31z29';try{
   fetch('version.txt?t='+Date.now(),{cache:'no-store'})
     .then(function(r){return r.ok?r.text():null})
     .then(function(t){if(!t)return;var v=t.trim();if(!v||v===CUR)return;
@@ -389,7 +391,7 @@ body.rotated h2.screenTitle{font-size:28px}
     </div>
     <p class="ctrlNote">左下拖動移動、右下攻擊，靠近門點「！」互動</p>
     <p class="iosHint" id="iosHint" hidden>📱 iPhone：點分享 → 加入主畫面，可全螢幕橫式玩</p>
-    <div class="ver">v2026.12.31z28</div>
+    <div class="ver">v2026.12.31z29</div>
   </div>
 
 
@@ -468,15 +470,15 @@ body.rotated h2.screenTitle{font-size:28px}
   </div>
 </div></div>
 <!-- 模組（角色/武器/技能/天賦/敵人定義）：主程式前載入，版號與遊戲同步，改版必同步 ?v= -->
-<script src="js/effects.js?v=v2026.12.31z28"></script>
-<script src="js/characters.js?v=v2026.12.31z28"></script>
-<script src="js/records.js?v=v2026.12.31z28"></script>
-<script src="js/meta.js?v=v2026.12.31z28"></script>
-<script src="js/weapons.js?v=v2026.12.31z28"></script>
-<script src="js/skills.js?v=v2026.12.31z28"></script>
-<script src="js/talents.js?v=v2026.12.31z28"></script>
-<script src="js/enemies.js?v=v2026.12.31z28"></script>
-<script src="js/statues.js?v=v2026.12.31z28"></script>
+<script src="js/effects.js?v=v2026.12.31z29"></script>
+<script src="js/characters.js?v=v2026.12.31z29"></script>
+<script src="js/records.js?v=v2026.12.31z29"></script>
+<script src="js/meta.js?v=v2026.12.31z29"></script>
+<script src="js/weapons.js?v=v2026.12.31z29"></script>
+<script src="js/skills.js?v=v2026.12.31z29"></script>
+<script src="js/talents.js?v=v2026.12.31z29"></script>
+<script src="js/enemies.js?v=v2026.12.31z29"></script>
+<script src="js/statues.js?v=v2026.12.31z29"></script>
 <script>
 "use strict";
 /* ================= 基本 ================= */
@@ -1053,6 +1055,9 @@ let state='start'; // start | play | pause | talent | end
 let player,room,roomObs=[],enemies,bullets,eBullets,parts,floats,drops,pickups,warnings,shake=0,timeNow=0,roomRewardGiven=false;
 let floor=1,act=1,stage=1,seqIdx=0,roomType='start',kills=0,runTime=0;
 let runBossKills=0,runSettled=false; /* 星屑結算：本局 Boss 擊殺、結算只發一次 */
+let runTrack=null; /* 本局成就追蹤：受擊/商店/技能/雕像/擊殺武器，存檔保存，續玩不洗無傷速通 */
+function freshRunTrack(){return{hurt:0,bossHurt:0,shopBuys:0,skillUses:0,statue:false,nonPistolKill:false,nonMeleeKill:false}}
+function ensureRunTrack(){if(!runTrack)runTrack=freshRunTrack();return runTrack}
 let difficulty='normal',selectedDiff='normal';
 let mode='main',rushIdx=0;
 let mapRooms=[],curRoom=0; /* 分支地圖：每小關隨機房間圖 */
@@ -1139,7 +1144,7 @@ function buildRoom(entryDir){
   lobbyWorld=false;camX=0;camY=0; /* 戰鬥房整間一畫面 */
   floor=act;
   const mr=(mode==='main'&&mapRooms.length)?mapRooms[curRoom]:null;
-  roomType=mr?mr.type:stageSeq()[seqIdx];
+  roomType=mr?mr.type:stageSeq()[seqIdx];if(roomType==='boss')ensureRunTrack().bossHurt=0;
   if(mr)mr.visited=true;
   roomRewardGiven=mr?!!mr.rewarded:false;
   portal=null;emberCircles=[];slowZones=[];shopItems=[];npc=null;statueObj=null;allies=[];statueBombs=[];statueZones=[];
@@ -1242,8 +1247,8 @@ function setSelectedDiff(d,force){
 }
 function weaponNames(){const o={};for(const id of Object.keys(WEAPONS))o[id]=WEAPONS[id].name;return o}
 function beginRunMeta(){ /* 開局：重置結算計數，套保險箱金幣＋扭蛋待領獎勵（只套一次） */
-  runBossKills=0;runSettled=false;
-  const notes=applyRunStart(player,weaponNames());
+  runBossKills=0;runSettled=false;runTrack=freshRunTrack();recordStat('runs');recordBest('coinsHeld',player.coins);
+  const notes=applyRunStart(player,weaponNames());recordBest('coinsHeld',player.coins);
   if(notes.length)setTimeout(()=>toast('🎁 開局獎勵：'+notes.join('・')),1500);
 }
 function startGame(diff){
@@ -1265,7 +1270,8 @@ function continueGame(){
   player.skillCd=0;player.skillCdMax=skillBaseCd()*(player.skillCdMul||1);
   sceneIdx=sv.sceneIdx||[0,0,0];bossPick=sv.bossPick||[0,0,0];
   mapRooms=sv.mapRooms||[];curRoom=sv.curRoom||0;
-  act=sv.act;stage=sv.stage;kills=sv.kills||0;runTime=sv.runTime||0;timeNow=0;shake=0;
+  act=sv.act;stage=sv.stage;kills=sv.kills||0;runTime=sv.runTime||0;timeNow=0;shake=0;runBossKills=sv.runBossKills||0;runSettled=false;
+  runTrack=sv.runTrack&&typeof sv.runTrack==='object'?Object.assign(freshRunTrack(),sv.runTrack):{hurt:1,bossHurt:1,shopBuys:1,skillUses:1,statue:false,nonPistolKill:true,nonMeleeKill:true}; /* 舊存檔無追蹤：保守判定，不假造無傷/特殊通關 */
   showGameUI();seqIdx=0;if(!mapRooms.length)genMap();buildRoom();
   toast('繼續冒險（'+diffName(difficulty)+'）：'+act+'-'+stage+' '+sceneOf(act).name);
 }
@@ -1276,7 +1282,7 @@ function saveGame(){
   try{
     const prev=localStorage.getItem(SAVE_KEY);
     if(prev&&parseSave(prev))localStorage.setItem(SAVE_BACKUP_KEY,prev); /* 覆蓋前先備份上一份好的存檔 */
-    localStorage.setItem(SAVE_KEY,JSON.stringify({ver:SAVE_VER,act,stage,kills,runTime,difficulty,sceneIdx,bossPick,mapRooms,curRoom,
+    localStorage.setItem(SAVE_KEY,JSON.stringify({ver:SAVE_VER,act,stage,kills,runTime,difficulty,sceneIdx,bossPick,mapRooms,curRoom,runBossKills,runTrack:ensureRunTrack(),
     player:{hp:player.hp,maxHp:player.maxHp,shield:player.shield,maxShield:player.maxShield,
       energy:player.energy,maxEnergy:player.maxEnergy,weapons:player.weapons,wi:player.wi,
       weapon:player.weapon,coins:player.coins,speedMul:player.speedMul,crit:player.crit,
@@ -1300,6 +1306,8 @@ function parseSave(t){
     if(!Array.isArray(sv.bossPick)||sv.bossPick.length<3)sv.bossPick=[0,0,0];
     if(!Array.isArray(sv.mapRooms))sv.mapRooms=[];
     sv.curRoom=clamp(Math.floor(sv.curRoom)||0,0,Math.max(0,sv.mapRooms.length-1));
+    sv.runBossKills=Math.max(0,Math.floor(sv.runBossKills)||0);
+    if(sv.runTrack&&typeof sv.runTrack==='object'){const t=sv.runTrack;sv.runTrack={hurt:Math.max(0,Math.floor(t.hurt)||0),bossHurt:Math.max(0,Math.floor(t.bossHurt)||0),shopBuys:Math.max(0,Math.floor(t.shopBuys)||0),skillUses:Math.max(0,Math.floor(t.skillUses)||0),statue:!!t.statue,nonPistolKill:!!t.nonPistolKill,nonMeleeKill:!!t.nonMeleeKill}}else sv.runTrack=null;
     const p=sv.player;
     p.weapons=Array.isArray(p.weapons)&&p.weapons.length?p.weapons.slice(0,3):[WEAPONS[p.weapon]?p.weapon:'pistol',null];
     while(p.weapons.length<2)p.weapons.push(null);
@@ -1342,7 +1350,7 @@ function buyItem(it){
   if(player.coins<it.price){toast('金幣不足（需要 '+it.price+'，你有 '+player.coins+'）');beep(200,140,.12,'square',.06);return false}
   if(it.kind==='heal'&&player.hp>=player.maxHp){toast('生命已滿，不用買');return false}
   if(it.kind==='energy'&&player.energy>=player.maxEnergy){toast('能量已滿，不用買');return false}
-  player.coins-=it.price;it.sold=true;SFX.pickup();
+  player.coins-=it.price;it.sold=true;SFX.pickup();ensureRunTrack().shopBuys++;recordStat('shopBuys');recordStat('shopSpent',it.price);
   if(mode==='main'&&mapRooms.length){const mr=mapRooms[curRoom];mr.shopSold=mr.shopSold||[];mr.shopSold.push(it.kind)}
   burst(it.x,it.y,'#ffd97a',18,180);
   if(it.kind==='heal'){const v=2*(player.potionMul||1);player.hp=clamp(player.hp+v,0,player.maxHp);floatText(player.x,player.y-44,'+'+v+' 生命','#ff8fa0')}
@@ -1364,7 +1372,7 @@ function showTalent(next){
 }
 function chooseTalent(i){
   if(state!=='talent'||!talentChoices[i])return;
-  const t=talentChoices[i];t.apply();player.talents.push(t.id);updateHUD();
+  const t=talentChoices[i];t.apply();player.talents.push(t.id);recordTalent(t.id);updateHUD();
   $('scrTalent').classList.remove('on');state='play';SFX.pickup();
   toast('獲得天賦「'+t.name+'」');updateHUD();
   const next=pendingAdvance;pendingAdvance=null;if(next)next();
@@ -1466,16 +1474,18 @@ function renderRecords(){
   let h='<div class="recHead"><span>✨ 星屑 '+metaStardust()+'</span><span>⚔️ 累計擊殺 '+r.kills.toLocaleString()+'</span>'
     +'<span>🏮 主線通關 '+r.clears+' 次</span><span>🔥 挑戰通關 '+r.hardClears+' 次</span></div>';
   if(recTab==='ach'){
+    const doneCount=RECORD_MILESTONES.filter(m=>m.get(r)>=m.goal).length;
     h+='<div class="recGrid">';
     for(const m of RECORD_MILESTONES){
-      const v=Math.min(m.get(r),m.goal),done=v>=m.goal;
-      h+='<div class="recCard'+(done?' done':'')+'">'+(done?'<div class="recCheck">✓</div>':'')
-        +'<div class="ri">'+m.icon+'</div><b>'+m.name+'</b><span class="rd">'+m.desc+'</span>'
-        +'<div class="recBar"><i style="width:'+Math.round(v/m.goal*100)+'%"></i></div>'
-        +'<div class="recNum">'+v.toLocaleString()+' / '+m.goal.toLocaleString()+'</div>'
-        +'<span class="recReward">✨ '+milestoneReward(m.id)+' 星屑'+(milestoneClaimed(m.id)?'・已領':'')+'</span></div>';
+      const v=Math.min(m.get(r),m.goal),done=v>=m.goal,secret=m.hidden&&!done; /* 隱藏成就照元氣騎士：未達成只顯示 ???，不寫條件/進度/獎勵 */
+      h+='<div class="recCard'+(done?' done':'')+(secret?' secret':'')+'">'+(done?'<div class="recCheck">✓</div>':'')
+        +'<span class="recCat">'+m.cat+'</span>'
+        +'<div class="ri">'+(secret?'❓':m.icon)+'</div><b>'+(secret?'???':m.name)+'</b><span class="rd">'+(secret?'???':m.desc)+'</span>'
+        +'<div class="recBar"><i style="width:'+(secret?0:Math.round(v/m.goal*100))+'%"></i></div>'
+        +'<div class="recNum">'+(secret?'???':v.toLocaleString()+' / '+m.goal.toLocaleString())+'</div>'
+        +'<span class="recReward">'+(secret?'✨ ??? 星屑':'✨ '+milestoneReward(m.id)+' 星屑'+(milestoneClaimed(m.id)?'・已領':''))+'</span></div>';
     }
-    h+='</div><div class="recNote">成就達成自動領星屑，金框代表已完成</div>';
+    h+='</div><div class="recNote">成就 '+doneCount+' / '+RECORD_MILESTONES.length+'，達成自動領星屑；??? 是隱藏成就</div>';
   }else if(recTab==='chars'){
     h+='<div class="recChars">';
     for(const c of Object.keys(CHARACTERS)){
@@ -1549,7 +1559,7 @@ function startEndless(){
   toast('♾️ 無盡模式（'+diffName(difficulty)+'）：一波比一波強，撐越久越好！');
 }
 function buildEndlessWave(){
-  endlessWave++;act=Math.min(3,1+Math.floor((endlessWave-1)/5));stage=5;seqIdx=3;
+  endlessWave++;recordBest('endlessWave',endlessWave);act=Math.min(3,1+Math.floor((endlessWave-1)/5));stage=5;seqIdx=3;
   lobbyWorld=false;camX=0;camY=0;
   roomType='combat';roomRewardGiven=true;portal=null;emberCircles=[];slowZones=[];shopItems=[];npc=null;
   const A=sceneOf(act);
@@ -1628,7 +1638,7 @@ function startBossRush(diff){
 }
 function buildRushBoss(i){
   lobbyWorld=false;camX=0;camY=0;
-  rushIdx=i;act=rushOrder[i]||i+1;stage=5;seqIdx=3;roomType='boss';roomRewardGiven=true;
+  rushIdx=i;act=rushOrder[i]||i+1;stage=5;seqIdx=3;roomType='boss';roomRewardGiven=true;ensureRunTrack().bossHurt=0;
   portal=null;emberCircles=[];slowZones=[];shopItems=[];npc=null;
   const A=sceneOf(act);
   room={floor:A.floors[0],rug:A.rug,wall:A.wall,trim:A.trim,decor:A.decor};
@@ -1719,7 +1729,7 @@ function damageObs(o,dmg,bx,by,wid){
     o.hp-=scaledDamage(dmg,wid,act,player?player.dmgBonus||0:0); /* 木箱同武器比例 */o.flash=.12;
     burst(bx,by,'#c98d4e',5,130);beep(240,120,.07,'square',.05);
     if(o.hp<=0&&!o.dead){
-      o.dead=true;burst(o.x+o.w/2,o.y+o.h/2,'#c98d4e',26,220);
+      o.dead=true;recordStat('cratesBroken');burst(o.x+o.w/2,o.y+o.h/2,'#c98d4e',26,220);
       burst(o.x+o.w/2,o.y+o.h/2,'#8a5a2b',14,150);beep(160,60,.2,'triangle',.1);
       const roll=Math.random(),heartCh=roomType==='boss'?DROP_RATES.bossCrateHeart:DROP_RATES.crateHeart;
       if(roll<DROP_RATES.crateCrystal+(player.crateLoot?.02:0))drops.push({x:o.x+o.w/2,y:o.y+o.h/2,kind:'crystal',bob:0,vx:0,vy:0}); /* 木箱能量10%（照原作），天賦+2% */
@@ -1760,8 +1770,16 @@ function spawnFoe(type,x,y,elite){
   if(elite)floatText(x,y-foeVisual(e).h/2-50,'精英！','#ffd97a');
   return e;
 }
-function killFoe(e){
+function killFoe(e,opts){
   kills++;recordKill(isHard()); /* 累計成就紀錄 */
+  {const isB=e.type.startsWith('boss'),wid=opts&&opts.wid,w=wid?WEAPONS[wid]:null,tags=w?(w.tags||[]):[];
+   if(e.elite&&!isB)recordStat('eliteKills');
+   if(isB){recordStat('bossKills');if(isHard())recordStat('hardBossKills');
+     if(ensureRunTrack().bossHurt===0)recordFlag('bossNoHit')}
+   if(opts&&opts.crit)recordStat('critKills');
+   for(const tag of ['melee','scatter','magic','gun'])if(tags.includes(tag)||(tag==='melee'&&opts&&opts.melee))recordTypeKill(tag);
+   if(wid&&wid!=='pistol')ensureRunTrack().nonPistolKill=true;
+   if(!tags.includes('melee')&&!(opts&&opts.melee))ensureRunTrack().nonMeleeKill=true;}
   if(player.dualT>0){const DU=skillUpOn()?SKILLS.dual.up:SKILLS.dual;
     player.dualT=Math.min(DU.maxDuration,player.dualT+DU.killExtend)} /* 雙持擊殺延長（升級延長更多） */
   if(player.killEnergy)player.energy=Math.min(player.maxEnergy,player.energy+player.killEnergy);
@@ -1833,7 +1851,7 @@ function damageFoe(e,dmg,ang,opts){
   }
   if(!e.type.startsWith('boss')){const kb=e.elite?4:(crit?15:8);e.x+=Math.cos(ang)*kb;e.y+=Math.sin(ang)*kb}
   burst(e.x,e.y,'#c9b3ff',crit?8:4,crit?190:120);
-  if(e.hp<=0&&!e.dead){e.dead=true;killFoe(e)}
+  if(e.hp<=0&&!e.dead){e.dead=true;killFoe(e,{wid:opts&&opts.wid,crit:crit,melee:!!(opts&&opts.melee)})}
   return crit;
 }
 function updateFoes(dt){
@@ -2274,6 +2292,7 @@ function showSkillPick(){
   state='pause';$('scrSkill').classList.add('on');
 }
 function startSkillCd(){
+  ensureRunTrack().skillUses++;recordStat('skillUses');
   player.skillCd=SKILLS[player.skill].cd*player.skillCdMul;
   player.skillCdMax=player.skillCd;updateSkillCdUI();
   triggerStatue(); /* 施放技能觸發雕像效果（照元氣騎士） */
@@ -2281,7 +2300,7 @@ function startSkillCd(){
 function triggerStatue(){
   if(!player.statue||!STATUES[player.statue]||player.statueCd>0||roomType==='lobby')return false;
   const id=player.statue,st=STATUES[id];
-  player.statueCd=st.cd;
+  player.statueCd=st.cd;recordStat('statueTriggers');
   floatText(player.x,player.y-66,st.icon+' '+st.name,st.color);
   burst(player.x,player.y,st.color,22,220);
   if(id==='thief'){
@@ -2362,7 +2381,7 @@ function buyStatue(){
   if(player.coins<price){toast('金幣不足（需要 '+price+'，你有 '+player.coins+'）');beep(200,140,.12,'square',.06);return false}
   player.coins-=price;statueObj.used=true;
   if(mode==='main'&&mapRooms.length)mapRooms[curRoom].statueUsed=true;
-  player.statue=statueObj.id;player.statueCd=0;recordStatue(statueObj.id); /* 一次一個，拜新的取代舊的（照元氣騎士） */
+  player.statue=statueObj.id;player.statueCd=0;ensureRunTrack().statue=true;recordStatue(statueObj.id);recordStat('statueBuys');recordStat('shopSpent',price); /* 一次一個，拜新的取代舊的（照元氣騎士） */
   SFX.pickup();burst(statueObj.x,statueObj.y-40,st.color,34,260);
   toast(st.icon+' 獲得「'+st.name+'」：'+st.desc);
   saveGame();updateHUD();updateAtkBtn._k=null;updateAtkBtn();return true;
@@ -2587,7 +2606,7 @@ function doGachaRoll(){
   setTimeout(()=>{
     const r=rollGacha(WEAPON_POOL,weaponNames(),pool=>rollWeapon(pool,'gacha'));
     cap.classList.remove('spin');
-    if(r){cap.textContent=r.icon;$('gachaText').textContent=r.title+' '+r.desc+'（剩 '+metaStardust()+' 星屑）';
+    if(r){claimMilestones(loadRecords(),RECORD_MILESTONES);cap.textContent=r.icon;$('gachaText').textContent=r.title+' '+r.desc+'（剩 '+metaStardust()+' 星屑）';
       SFX.pickup();burst(player.x,player.y,'#ffd97a',30,240)}
     $('btnGachaRoll').disabled=metaStardust()<GACHA_COST;
     updateHUD();updateAtkBtn._k=null;updateAtkBtn();
@@ -2609,7 +2628,7 @@ function renderSkillUp(){
     const cid=b.dataset.skillup,r=buySkillUp(cid,CHARACTERS[cid].name);
     toast(r.msg);
     if(r.ok){SFX.pickup();burst(player.x,player.y,'#ffd97a',30,240);
-      if(player.char===cid)player.skillUp=true;}
+      if(player.char===cid)player.skillUp=true;claimMilestones(loadRecords(),RECORD_MILESTONES);}
     renderSkillUp();updateHUD();updateAtkBtn._k=null;
   }));
 }
@@ -2655,7 +2674,7 @@ function doPickup(){
     }
     else if(act2.kind==='lobbySkillUp'){openSkillUp()}
     else if(act2.kind==='lobbyGacha'){openGacha()}
-    else if(act2.kind==='lobbySafe'){const r=upgradeSafe();toast(r.msg);
+    else if(act2.kind==='lobbySafe'){const r=upgradeSafe();if(r.ok)claimMilestones(loadRecords(),RECORD_MILESTONES);toast(r.msg);
       if(r.ok){SFX.pickup();burst(player.x,player.y,'#ffd97a',26,210)}updateHUD();updateAtkBtn._k=null;updateAtkBtn()}
     else if(act2.kind==='lobbyRecords'){const got=claimMilestones(loadRecords(),RECORD_MILESTONES);
       renderRecords();$('scrRecords').classList.add('on');state='pause';
@@ -2668,16 +2687,16 @@ function doPickup(){
   if(act2.kind==='statue'){buyStatue();return}
   if(act2.kind==='shop'){buyItem(act2.it);return}
   if(act2.kind==='npc'){
-    npc.used=true;if(mode==='main'&&mapRooms.length)mapRooms[curRoom].npcUsed=true;SFX.pickup();burst(npc.x,npc.y,'#ffd97a',20,180);
+    npc.used=true;recordStat('npcHelps');if(mode==='main'&&mapRooms.length)mapRooms[curRoom].npcUsed=true;SFX.pickup();burst(npc.x,npc.y,'#ffd97a',20,180);
     const roll=Math.random();
     if(roll<.4){player.hp=clamp(player.hp+1,0,player.maxHp);toast('提燈人給你回復了 1 顆心')}
     else if(roll<.75){player.energy=clamp(player.energy+50,0,player.maxEnergy);toast('提燈人給你 +50 能量')}
-    else{player.coins+=15;toast('提燈人給你 15 金幣')}
+    else{player.coins+=15;recordStat('coinsEarned',15);recordBest('coinsHeld',player.coins);toast('提燈人給你 15 金幣')}
     updateHUD();return;
   }
   const p=act2.p,got=p.weapon;
   SFX.pickup();
-  if(p.chest){p.opened=true;if(mode==='main'&&mapRooms.length)mapRooms[curRoom].chestOpened=true;
+  if(p.chest){p.opened=true;recordStat('chestsOpened');if(mode==='main'&&mapRooms.length)mapRooms[curRoom].chestOpened=true;
     if(Math.random()<DROP_RATES.chestPotion)drops.push({x:p.x+44,y:p.y+30,kind:'potion',bob:0,vx:0,vy:0});}
   else if(!player.weapons.includes(got)&&player.weapons.indexOf(null)<0){
     /* 雙欄滿：放下的武器留在原地 */
@@ -2798,13 +2817,13 @@ function updatePlayer(dt){
     }
     if(dd<44&&!d.got){
       d.got=true;
-      if(d.kind==='heart'){player.hp=clamp(player.hp+1,0,player.maxHp);SFX.heart();
+      if(d.kind==='heart'){recordStat('heartsPicked');player.hp=clamp(player.hp+1,0,player.maxHp);SFX.heart();
         floatText(player.x,player.y-34,'+1 生命','#ff8fa0')}
-      else if(d.kind==='potion'){const v=Math.round(40*(player.potionMul||1));player.energy=clamp(player.energy+v,0,player.maxEnergy);SFX.pickup();
+      else if(d.kind==='potion'){recordStat('potionsPicked');const v=Math.round(40*(player.potionMul||1));player.energy=clamp(player.energy+v,0,player.maxEnergy);SFX.pickup();
         floatText(player.x,player.y-34,'+'+v+' 能量','#8fe3ff')}
-      else if(d.kind==='coin'){player.coins+=d.val||1;beep(1700,2300,.07,'sine',.045);
+      else if(d.kind==='coin'){player.coins+=d.val||1;recordStat('coinsEarned',d.val||1);recordBest('coinsHeld',player.coins);beep(1700,2300,.07,'sine',.045);
         floatText(player.x,player.y-34,'+'+(d.val||1)+' 金幣','#ffd97a')}
-      else{player.energy=clamp(player.energy+12,0,player.maxEnergy);SFX.crystal();
+      else{recordStat('crystalsPicked');player.energy=clamp(player.energy+12,0,player.maxEnergy);SFX.crystal();
         floatText(player.x,player.y-34,'+12 能量','#8fe3ff')}
       updateHUD();
     }
@@ -3037,8 +3056,24 @@ function endGame(win){
   state='end';if(mode==='main'&&!isDailyRun)clearSave(); /* 連戰/每日不動主線存檔 */
   if(win&&mode==='bossrush'){try{const b=JSON.parse(localStorage.getItem('mistRushBadge')||'null');
     if(!b||runTime<b.time)localStorage.setItem('mistRushBadge',JSON.stringify({time:Math.round(runTime),grade:rushGrade(),difficulty}))}catch(e){}}
-  if(win&&mode==='main'){recordClear(player.char,isHard());if(isHard())recordModeClear('hard');if(isDailyRun)recordModeClear('daily')}
-  if(win&&mode==='bossrush')recordModeClear('rush'); /* 累計通關＋角色通關（每日挑戰同屬主線流程） */
+  if(!win)recordStat('deaths');
+  if(win&&mode==='main'){const t=ensureRunTrack();
+    if(runTime<=20*60)recordFlag('speed20');
+    if(runTime<=15*60)recordFlag('speed15');
+    if(t.hurt===0){recordFlag('noHitClear');if(isHard())recordFlag('hardNoHitClear')}
+    if(t.statue)recordFlag('statueClear');
+    if(player.hp>=player.maxHp)recordFlag('fullHpClear');
+    if(player.hp<=1)recordFlag('lowHpClear');
+    if(t.shopBuys===0)recordFlag('noShopClear');
+    if(t.skillUses===0)recordFlag('noSkillClear');
+    if(!t.nonPistolKill)recordFlag('pistolOnlyClear');
+    if(!t.nonMeleeKill)recordFlag('meleeOnlyClear');
+    if(isHard()&&runTime<=23*60)recordFlag('hardSpeed23');
+    if(isDailyRun&&isHard())recordFlag('dailyHardClear');
+    recordClear(player.char,isHard());if(isHard())recordModeClear('hard');if(isDailyRun)recordModeClear('daily')}
+  if(win&&mode==='bossrush'){recordModeClear('rush');
+    if(isHard())recordFlag('rushHardClear');
+    if(rushGrade()==='S')recordFlag('rushS')} /* 累計通關＋角色通關（每日挑戰同屬主線流程） */
   let settleTxt='';
   if(!runSettled){runSettled=true; /* 星屑結算只發一次（照元氣騎士寶石結算帶回大廳） */
     const st=settleStardust({win,mode,kills,act,stage,bossKills:runBossKills,wave:endlessWave,hard:isHard(),daily:isDailyRun,mul:player.stardustMul||1});
@@ -4551,7 +4586,7 @@ window.__game={get state(){return state},get player(){return player},
   get talentChoices(){return talentChoices},CHARACTERS,normalizeChar,
   goto:(a,st,seq)=>{act=a;stage=st;seqIdx=seq||0;buildRoom()},
   gotoFloor:(f,idx)=>{act=f;stage=(idx||0)+1;seqIdx=0;buildRoom()},
-  start:startGame,continueGame,enterLobby,metaStardust,addStardust,loadMeta,safeInfo,upgradeSafe,rollGacha,openGacha,skillUpOwned,skillUpCount,buySkillUp,charUnlocked,charUnlockCost,buyCharUnlock,unlockedCharCount,grantCharUnlock,openSkillUp,skillUpOn,SKILL_UP_COST,settleStardust,claimMilestones,pendingText:()=>pendingText(weaponNames()),get runBossKills(){return runBossKills},startBossRush,startDaily,startEndless,showBuff,get rushOrder(){return rushOrder},rushGrade,dailyFactorsFor,dailyDateStr,hasFactor,FACTORS,BOSS_MOVES,get isDailyRun(){return isDailyRun},get dailyFactors(){return dailyFactors},get endlessWave(){return endlessWave},buildSupply,buildRushBoss,get mode(){return mode},get rushIdx(){return rushIdx},lobbySpots,rollRun,sceneOf,bossOf,SKILLS,showSkillPick,get sceneIdx(){return sceneIdx},get mapRooms(){return mapRooms},get curRoom(){return curRoom},setCurRoom:v=>curRoom=v,genMap,neighborsOf,doorsUnlocked,buildRoom,get bossPick(){return bossPick},setScene:(a,i)=>{sceneIdx[a-1]=i},setBossPick:(a,i)=>{bossPick[a-1]=i},enterSeq,enterStage,enterPortal,chooseTalent,showTalent,TALENTS,drawTalents,talentPool,migrateTalents,applyTalentFlags,buyItem,endGame,dropCoins,
+  start:startGame,continueGame,enterLobby,metaStardust,addStardust,loadMeta,safeInfo,upgradeSafe,rollGacha,openGacha,skillUpOwned,skillUpCount,buySkillUp,charUnlocked,charUnlockCost,buyCharUnlock,unlockedCharCount,grantCharUnlock,openSkillUp,skillUpOn,SKILL_UP_COST,settleStardust,claimMilestones,pendingText:()=>pendingText(weaponNames()),get runBossKills(){return runBossKills},get runTrack(){return ensureRunTrack()},setRunTrack:v=>runTrack=Object.assign(freshRunTrack(),v||{}),startBossRush,startDaily,startEndless,showBuff,get rushOrder(){return rushOrder},rushGrade,dailyFactorsFor,dailyDateStr,hasFactor,FACTORS,BOSS_MOVES,get isDailyRun(){return isDailyRun},get dailyFactors(){return dailyFactors},get endlessWave(){return endlessWave},buildSupply,buildRushBoss,get mode(){return mode},get rushIdx(){return rushIdx},lobbySpots,rollRun,sceneOf,bossOf,SKILLS,showSkillPick,get sceneIdx(){return sceneIdx},get mapRooms(){return mapRooms},get curRoom(){return curRoom},setCurRoom:v=>curRoom=v,genMap,neighborsOf,doorsUnlocked,buildRoom,get bossPick(){return bossPick},setScene:(a,i)=>{sceneIdx[a-1]=i},setBossPick:(a,i)=>{bossPick[a-1]=i},enterSeq,enterStage,enterPortal,chooseTalent,showTalent,TALENTS,drawTalents,talentPool,migrateTalents,applyTalentFlags,buyItem,endGame,dropCoins,
   damageFoe,trySkill,doPickup,normalizeSkill,loadRecords,renderRecords,get chainFx(){return chainFx},setPause,swapWeapon,hurtPlayer,spawnFoe,saveGame,loadSave,
   setJoy:v=>joyVec=v,setAtk:v=>atkHeld=v,get joyVec(){return joyVec},get joyPointer(){return joyPointer},
   get camX(){return camX},get camY(){return camY},get lobbyWorld(){return lobbyWorld},LOBBY_W,LOBBY_H,get W(){return W},get H(){return H},snapCam,shoot:()=>{atkHeld=true;atkPrev=false;player.fireCd=0;tryShoot(.016);atkHeld=false},WALL,get roomObs(){return roomObs},setObs:v=>roomObs=v};

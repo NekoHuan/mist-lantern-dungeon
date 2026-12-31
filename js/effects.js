@@ -76,6 +76,7 @@ function hurtPlayer(dmg,fromX,fromY,opts){
   if(opts&&opts.poison&&player.immunePoison){floatText(player.x,player.y-40,'毒氣免疫','#9fe870');player.invuln=Math.max(player.invuln,.5);return}
   if(opts&&opts.contact&&player.immuneTrap){floatText(player.x,player.y-40,'碰撞免疫','#ffd97a');player.invuln=Math.max(player.invuln,.5);return}
   if(opts&&opts.explosion&&player.immuneFire)dmg=Math.max(1,Math.ceil(dmg*.4)); /* 防爆：爆炸傷害降低（原作 5→2） */
+  if(typeof ensureRunTrack==='function'){const t=ensureRunTrack();t.hurt++;if(roomType==='boss')t.bossHurt++} /* 成就無傷追蹤：護盾擋下也算受擊，免疫/力場擋下不算 */
   player.lastHurtT=timeNow;player.shieldRegenT=0;
   if(player.shield>0){
     const over=dmg-player.shield;
