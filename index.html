@@ -58,7 +58,9 @@ body.touch #topLeft{left:max(52px,calc(var(--sa-left) + 12px));
   background:linear-gradient(180deg,rgba(10,20,58,.55),rgba(6,13,42,.42));box-shadow:0 3px 14px rgba(0,0,0,.25);border-radius:99px;padding:3px 12px 4px;
   font-size:clamp(12px,2.4vmin,16px);font-weight:900;color:#ffd97a}
 #scrTalent{background:linear-gradient(180deg,rgba(6,13,42,.72),rgba(6,13,42,.92));z-index:6}
-.talentCard{cursor:pointer;border:none;font-family:inherit;text-align:center;transition:transform .12s}
+#talentCards{align-items:stretch}
+.talentCard{cursor:pointer;border:none;font-family:inherit;text-align:center;transition:transform .12s;display:flex;flex-direction:column;align-items:center;justify-content:center;width:clamp(150px,26vmin,230px);min-height:clamp(118px,24vmin,168px)}
+.talentCard p{text-wrap:balance;word-break:keep-all;overflow-wrap:anywhere}
 .talentCard:hover{transform:translateY(-4px);box-shadow:inset 0 0 0 1.5px rgba(255,217,122,.38),0 10px 28px rgba(0,0,0,.35)}
 .talentCard:active{transform:scale(.96)}
 #roomProg{position:absolute;top:max(10px,calc(var(--sa-top) + 6px));left:50%;transform:translateX(-50%);
@@ -334,7 +336,7 @@ body.rotated h2.screenTitle{font-size:28px}
 <script>
 /* 自動更新：比對 version.txt（不吃快取），有新版就帶版號參數重新載入；
    已帶該版號參數就不再跳，避免無限重整。之後每批版號三處同步：此處 CUR、開始畫面小字、version.txt */
-(function(){var CUR='v2026.12.31z17';try{
+(function(){var CUR='v2026.12.31z18';try{
   fetch('version.txt?t='+Date.now(),{cache:'no-store'})
     .then(function(r){return r.ok?r.text():null})
     .then(function(t){if(!t)return;var v=t.trim();if(!v||v===CUR)return;
@@ -384,7 +386,7 @@ body.rotated h2.screenTitle{font-size:28px}
     </div>
     <p class="ctrlNote">左下拖動移動、右下攻擊，靠近門點「！」互動</p>
     <p class="iosHint" id="iosHint" hidden>📱 iPhone：點分享 → 加入主畫面，可全螢幕橫式玩</p>
-    <div class="ver">v2026.12.31z17</div>
+    <div class="ver">v2026.12.31z18</div>
   </div>
 
 
@@ -463,14 +465,14 @@ body.rotated h2.screenTitle{font-size:28px}
   </div>
 </div></div>
 <!-- 模組（角色/武器/技能/天賦/敵人定義）：主程式前載入，版號與遊戲同步，改版必同步 ?v= -->
-<script src="js/effects.js?v=v2026.12.31z17"></script>
-<script src="js/characters.js?v=v2026.12.31z17"></script>
-<script src="js/records.js?v=v2026.12.31z17"></script>
-<script src="js/meta.js?v=v2026.12.31z17"></script>
-<script src="js/weapons.js?v=v2026.12.31z17"></script>
-<script src="js/skills.js?v=v2026.12.31z17"></script>
-<script src="js/talents.js?v=v2026.12.31z17"></script>
-<script src="js/enemies.js?v=v2026.12.31z17"></script>
+<script src="js/effects.js?v=v2026.12.31z18"></script>
+<script src="js/characters.js?v=v2026.12.31z18"></script>
+<script src="js/records.js?v=v2026.12.31z18"></script>
+<script src="js/meta.js?v=v2026.12.31z18"></script>
+<script src="js/weapons.js?v=v2026.12.31z18"></script>
+<script src="js/skills.js?v=v2026.12.31z18"></script>
+<script src="js/talents.js?v=v2026.12.31z18"></script>
+<script src="js/enemies.js?v=v2026.12.31z18"></script>
 <script>
 "use strict";
 /* ================= 基本 ================= */
