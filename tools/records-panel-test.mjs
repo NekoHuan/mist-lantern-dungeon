@@ -28,11 +28,17 @@ async function run(viewport,label,shots){
         return [b.x,b.y,b.width,b.height].map(v=>Math.round(v*10)/10)};
       const cards=[...document.querySelectorAll('#recordsBody .recCard,#recordsBody .recChar,#recordsBody .recStat')]
         .map(c=>{const b=c.getBoundingClientRect();return [Math.round(b.width),Math.round(b.height)]});
+      const grid=document.querySelector('#recordsBody .recGrid,#recordsBody .recChars,#recordsBody .recStats');
+      const gr=grid.getBoundingClientRect();
+      const visible=[...grid.children].filter(c=>{const b=c.getBoundingClientRect();
+        return b.top>=gr.top-1&&b.bottom<=gr.bottom+1}).length;
+      const firstRowY=cards.length?Math.min(...[...grid.children].map(c=>c.getBoundingClientRect().top)):0;
+      const inFirstRow=[...grid.children].filter(c=>Math.abs(c.getBoundingClientRect().top-firstRowY)<2).length;
       return {title:r('#scrRecords .screenTitle'),tabs:r('#recTabs'),panel:r('#recordsBody'),
-        head:r('.recHead'),btn:r('#btnRecordsClose'),cards,
+        head:r('.recHead'),btn:r('#btnRecordsClose'),cards,visible,inFirstRow,
         on:document.getElementById('scrRecords').classList.contains('on')};
     });
-    if(shots)await page.screenshot({path:`/home/hatch/workspace/mist-lantern-screenshots/18${tab==='ach'?1:tab==='chars'?2:3}-records-${tab}-fixed.png`});
+    if(shots)await page.screenshot({path:`/home/hatch/workspace/mist-lantern-screenshots/19${tab==='ach'?2:tab==='chars'?3:4}-records-${tab}-small.png`});
   }
   await page.close();
   return out;
@@ -46,6 +52,9 @@ for(const [name,res] of [['phone',phone],['desk',desk]]){
     checks[name+'_'+k]=same(res.ach[k],res.chars[k])&&same(res.ach[k],res.stats[k]);
   checks[name+'_on']=res.ach.on&&res.chars.on&&res.stats.on;
   checks[name+'_cardH']=Object.values(res).every(t=>new Set(t.cards.map(c=>c[1])).size===1);
+  checks[name+'_achVisible12']=res.ach.visible>=12;
+  checks[name+'_chars6row']=res.chars.inFirstRow===6&&res.chars.visible===6;
+  checks[name+'_stats6row']=res.stats.inFirstRow===6;
 }
 console.log(JSON.stringify({checks,phone,desk,errs},null,1));
 await browser.close();
