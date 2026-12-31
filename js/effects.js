@@ -64,11 +64,15 @@ function floatText(x,y,txt,color){
   if(floats.length>24)floats.splice(0,floats.length-24); /* 浮字上限 */
   floats.push({x,y,txt,color:color||'#fff',t:.8});
 }
-function hurtPlayer(dmg,fromX,fromY){
+function hurtPlayer(dmg,fromX,fromY,opts){
   if(player.invuln>0||player.dashT>0||state!=='play')return;
+  if(opts&&opts.fire&&player.fireImmune){ /* 機關師被動照元氣騎士工程師：免疫火焰/爆炸傷害 */
+    floatText(player.x,player.y-40,'火焰免疫','#ffb84d');player.invuln=Math.max(player.invuln,.5);return}
   player.lastHurtT=timeNow;player.shieldRegenT=0;
   if(player.shield>0){
+    const over=dmg-player.shield;
     player.shield=Math.max(0,player.shield-dmg);
+    if(over>0&&!player.armorBlock)player.hp-=over; /* 騎士被動：單次傷害大於護盾時護盾全抵、不扣血 */
     floatText(player.x,player.y-40,'護盾擋下','#9ff5e4');
     burst(player.x,player.y,'#7fe8d8',14,170);beep(900,520,.14,'sine',.09);
   }else{

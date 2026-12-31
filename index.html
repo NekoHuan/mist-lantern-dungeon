@@ -245,7 +245,7 @@ body.rotated h2.screenTitle{font-size:28px}
 <script>
 /* 自動更新：比對 version.txt（不吃快取），有新版就帶版號參數重新載入；
    已帶該版號參數就不再跳，避免無限重整。之後每批版號三處同步：此處 CUR、開始畫面小字、version.txt */
-(function(){var CUR='v2026.12.31z2';try{
+(function(){var CUR='v2026.12.31z3';try{
   fetch('version.txt?t='+Date.now(),{cache:'no-store'})
     .then(function(r){return r.ok?r.text():null})
     .then(function(t){if(!t)return;var v=t.trim();if(!v||v===CUR)return;
@@ -295,7 +295,7 @@ body.rotated h2.screenTitle{font-size:28px}
     </div>
     <p class="ctrlNote">左下拖動移動、右下攻擊，靠近門點「！」互動</p>
     <p class="iosHint" id="iosHint" hidden>📱 iPhone：點分享 → 加入主畫面，可全螢幕橫式玩</p>
-    <div class="ver">v2026.12.31z2</div>
+    <div class="ver">v2026.12.31z3</div>
   </div>
 
   <div class="screen" id="scrDiff">
@@ -358,12 +358,12 @@ body.rotated h2.screenTitle{font-size:28px}
   </div>
 </div></div>
 <!-- 模組（角色/武器/技能/天賦/敵人定義）：主程式前載入，版號與遊戲同步，改版必同步 ?v= -->
-<script src="js/effects.js?v=v2026.12.31z2"></script>
-<script src="js/characters.js?v=v2026.12.31z2"></script>
-<script src="js/weapons.js?v=v2026.12.31z2"></script>
-<script src="js/skills.js?v=v2026.12.31z2"></script>
-<script src="js/talents.js?v=v2026.12.31z2"></script>
-<script src="js/enemies.js?v=v2026.12.31z2"></script>
+<script src="js/effects.js?v=v2026.12.31z3"></script>
+<script src="js/characters.js?v=v2026.12.31z3"></script>
+<script src="js/weapons.js?v=v2026.12.31z3"></script>
+<script src="js/skills.js?v=v2026.12.31z3"></script>
+<script src="js/talents.js?v=v2026.12.31z3"></script>
+<script src="js/enemies.js?v=v2026.12.31z3"></script>
 <script>
 "use strict";
 /* ================= 基本 ================= */
@@ -986,7 +986,7 @@ function newPlayer(charId){
     target:null,moveDx:1,moveDy:0,lastHurtT:-99,shieldRegenT:0,meleeT:0,meleeAng:0,
     coins:0,speedMul:c.speedMul,crit:c.crit,dmgBonus:0,skillCdMul:1,skillCdMax:10,talents:[],
     bulletSpdMul:1,killEnergy:0,shieldDelay:c.shieldDelay||5,shieldRate:c.shieldRate||1,discount:0,critDmg:2,
-    critPierce:!!c.critPierce,magicCritDmg:c.magicCritDmg||0,poisonMul:c.poisonMul||1,slowImmune:!!c.slowImmune,turretBonus:c.turretBonus||0,
+    critPierce:!!c.critPierce,magicCritDmg:c.magicCritDmg||0,poisonMul:c.poisonMul||1,slowImmune:!!c.slowImmune,turretBonus:c.turretBonus||0,armorBlock:!!c.armorBlock,fireImmune:!!c.fireImmune,
     fireRateMul:1,extraPellets:0,pierceBonus:0,bounce:0,lifesteal:0,bulletSizeMul:1,meleeReachMul:c.meleeReachMul||1,magicDmgMul:1,
     skill:c.skill};
 }
@@ -1111,7 +1111,7 @@ function continueGame(){
   player=newPlayer();Object.assign(player,sv.player);
   player.target=null;player.invuln=.6;player.fireCd=0;player.dashT=0;player.dualT=0;player.critBoostT=0;player.rollCritPending=false;
   player.char=normalizeChar(player.char);player.skill=sv.player.char?normalizeSkill(player.skill):CHARACTERS[player.char].skill;
-  {const c=CHARACTERS[player.char];player.killEnergy=0;player.critDmg=2;player.critPierce=!!c.critPierce;player.magicCritDmg=c.magicCritDmg||0;player.poisonMul=c.poisonMul||1;player.slowImmune=!!c.slowImmune;player.turretBonus=c.turretBonus||0} /* 舊存檔被動遷移：以角色模組為準 */player.maxHp=clamp(Math.round(player.maxHp)||6,1,15);player.hp=clamp(Math.round(player.hp)||player.maxHp,0,player.maxHp);
+  {const c=CHARACTERS[player.char];player.killEnergy=0;player.critDmg=2;player.critPierce=!!c.critPierce;player.magicCritDmg=c.magicCritDmg||0;player.poisonMul=c.poisonMul||1;player.slowImmune=!!c.slowImmune;player.turretBonus=c.turretBonus||0;player.armorBlock=!!c.armorBlock;player.fireImmune=!!c.fireImmune} /* 舊存檔被動遷移：以角色模組為準 */player.maxHp=clamp(Math.round(player.maxHp)||6,1,15);player.hp=clamp(Math.round(player.hp)||player.maxHp,0,player.maxHp);
   player.skillCd=0;player.skillCdMax=skillBaseCd()*(player.skillCdMul||1);
   sceneIdx=sv.sceneIdx||[0,0,0];bossPick=sv.bossPick||[0,0,0];
   mapRooms=sv.mapRooms||[];curRoom=sv.curRoom||0;
@@ -1577,7 +1577,7 @@ function damageFoe(e,dmg,ang,opts){
   return crit;
 }
 function updateFoes(dt){
-  for(const e of enemies)if(e.slowT>0)e.slowT-=dt;
+  for(const e of enemies){e._px=e.x;e._py=e.y;if(e.slowT>0)e.slowT-=dt} /* 記錄位移供炮台預判速度 */
   for(const e of enemies){
     e.t+=dt;e.flash=Math.max(0,e.flash-dt);e.harmless=Math.max(0,e.harmless-dt);e.touchCd=Math.max(0,(e.touchCd||0)-dt);
     if(e.stunT>0){e.stunT-=dt;clampFoe(e);continue} /* 連鎖閃電暈眩：不移動不攻擊 */
@@ -1627,6 +1627,10 @@ function updateFoes(dt){
       a.x-=dx*push;a.y-=dy*push;b.x+=dx*push;b.y+=dy*push;}
   }
   for(const e of enemies)clampFoe(e);
+  for(const e of enemies){ /* 實際速度（平滑差分；瞬移/擊退等異常位移不算，避免預判亂飛） */
+    let vx=(e.x-e._px)/Math.max(dt,.001),vy=(e.y-e._py)/Math.max(dt,.001);
+    if(Math.hypot(vx,vy)>900){vx=0;vy=0}
+    e.velX=(e.velX||0)*.55+vx*.45;e.velY=(e.velY||0)*.55+vy*.45}
   enemies=enemies.filter(e=>!e.dead);
 }
 /* ===== Boss 招式輪替（照元氣騎士：多招輪替不重複、走位不站樁、半血狂暴加速加招）=====
@@ -2009,14 +2013,18 @@ function trySkill(){
     }
     if(!hit.length){toast('附近沒有敵人，閃電打不到');beep(200,140,.12,'square',.06);return}
     startSkillCd();SFX.boss();
+    /* 照元氣騎士奧術閃電：後續觸發傷害遞增、最後一次加倍；只有一名敵人時命中兩次 */
+    const seq=hit.length===1?[hit[0],hit[0]]:hit;
     let prev={x:player.x,y:player.y-10};
-    for(const e of hit){
+    seq.forEach((e,i)=>{
       chainFx.push({x1:prev.x,y1:prev.y,x2:e.x,y2:e.y,t:.32,seed:Math.random()*100});
       burst(e.x,e.y,'#a8ecff',16,220);
       e.stunT=Math.max(e.stunT||0,S.stun);
-      damageFoe(e,S.dmgBase+act*S.dmgPerAct,Math.atan2(e.y-prev.y,e.x-prev.x),{pierce:true}); /* 連鎖閃電隨大關成長 */
+      let dmg=S.dmgBase+act*S.dmgPerAct+i*(S.jumpBonus||0);
+      if(i===seq.length-1&&seq.length>1)dmg*=S.lastMul||1;
+      damageFoe(e,dmg,Math.atan2(e.y-prev.y,e.x-prev.x),{pierce:true});
       prev={x:e.x,y:e.y};
-    }
+    });
     floatText(player.x,player.y-52,'連鎖閃電！','#a8ecff');
     return;
   }
@@ -2328,6 +2336,13 @@ function updateBullets(dt){
       b.vy+=(dy/d*spd-b.vy)*Math.min(1,dt*7);
       if(d<34)b.t=0;
     }
+    if(b.homingTarget&&b.homingT>0){b.homingT-=dt;const tg=b.homingTarget;
+      if(!tg.dead&&!losBlocked(b.x,b.y,tg.x,tg.y)){ /* 有限追蹤：朝預判點限速轉向，掩體擋住就不轉（不穿牆） */
+        const sp=Math.hypot(b.vx,b.vy)||1,ft=Math.hypot(tg.x-b.x,tg.y-b.y)/sp*.7;
+        const want=Math.atan2(tg.y+(tg.velY||0)*ft-b.y,tg.x+(tg.velX||0)*ft-b.x),cur=Math.atan2(b.vy,b.vx);
+        let da=((want-cur+Math.PI*3)%TAU)-Math.PI;
+        const na=cur+clamp(da,-(b.homingTurn||0)*dt,(b.homingTurn||0)*dt);
+        b.vx=Math.cos(na)*sp;b.vy=Math.sin(na)*sp}}
     const steps=Math.max(1,Math.ceil(Math.hypot(b.vx,b.vy)*dt/14));
     for(let si=0;si<steps&&b.t>0;si++){
       b.x+=b.vx*dt/steps;b.y+=b.vy*dt/steps;
@@ -2409,7 +2424,7 @@ function update(dt){
     if(c.boom>0)c.boom-=dt;
     else{c.t-=dt;
       if(c.t<=0){c.boom=.38;
-        if(Math.hypot(player.x-c.x,player.y-c.y)<c.r)hurtPlayer(isHard()?2:1,c.x,c.y);
+        if(Math.hypot(player.x-c.x,player.y-c.y)<c.r)hurtPlayer(isHard()?2:1,c.x,c.y,{fire:true});
         shake=Math.max(shake,4);beep(150,60,.25,'sawtooth',.1)}}
   }
   emberCircles=emberCircles.filter(c=>c.boom>0||c.t>0);
@@ -2425,16 +2440,28 @@ function update(dt){
   for(const e of[...enemies])if(!e.dead&&(e.poisonUntil||0)>timeNow&&(e.poisonCd||0)<=timeNow){
     e.poisonCd=timeNow+SKILLS.poison.tick;e.slowT=Math.max(e.slowT||0,.6);
     damageFoe(e,e.poisonDmg||1,Math.atan2(e.y-player.y,e.x-player.x),{pierce:true,noCrit:true})}
-  /* 炮台：自動射擊最近敵人（機關師被動傷害更高） */
-  for(const t of turrets){t.t-=dt;t.cd-=dt;
-    let best=null,bd=t.range||SKILLS.turret.range;
-    for(const e of enemies){if(e.dead)continue;const d=Math.hypot(e.x-t.x,e.y-t.y);if(d<bd){bd=d;best=e}}
-    if(best){t.ang=Math.atan2(best.y-t.y,best.x-t.x);
-      if(t.cd<=0){t.cd=t.rate||SKILLS.turret.rate;
+  /* 炮台：自動火力支援（照元氣騎士工程炮台，玩家專心躲避，命中須可靠）。
+     鎖定射程內最近且視線未被掩體擋住的敵人；依敵人實際速度解攔截預判，
+     子彈再帶有限追蹤修正（參數在 js/skills.js，不穿牆、不無限追）。 */
+  for(const t of turrets){t.t-=dt;t.cd-=dt;const S=SKILLS.turret;
+    let best=null,bd=t.range||S.range;
+    for(const e of enemies){if(e.dead)continue;const d=Math.hypot(e.x-t.x,e.y-t.y);
+      if(d<bd&&!losBlocked(t.x,t.y,e.x,e.y)){bd=d;best=e}}
+    if(best){const bs=S.bulletSpeed||1250;
+      const rx=best.x-t.x,ry=best.y-t.y,evx=(best.velX||0)*(S.lead||1),evy=(best.velY||0)*(S.lead||1);
+      const qa=evx*evx+evy*evy-bs*bs,qb=2*(rx*evx+ry*evy),qc=rx*rx+ry*ry;
+      let ft=bd/bs; /* 攔截時間：解 |r+v*t|=bs*t */
+      if(Math.abs(qa)>1e-6){const disc=qb*qb-4*qa*qc;
+        if(disc>=0){const t1=(-qb-Math.sqrt(disc))/(2*qa),t2=(-qb+Math.sqrt(disc))/(2*qa);
+          const cand=[t1,t2].filter(v=>v>0);if(cand.length)ft=Math.min(...cand)}}
+      ft=clamp(ft,0,.65);
+      t.ang=Math.atan2(ry+evy*ft,rx+evx*ft);
+      if(t.cd<=0){t.cd=t.rate||S.rate;
         bullets.push({x:t.x+Math.cos(t.ang)*26,y:t.y+Math.sin(t.ang)*26,
-          vx:Math.cos(t.ang)*860,vy:Math.sin(t.ang)*860,r:6,sizeMul:1,
-          dmg:t.dmg||(SKILLS.turret.dmgBase+act*SKILLS.turret.dmgPerAct),pierce:0,bounce:0,t:.8,life:.8,age:0,
-          boom:0,slow:0,ret:false,returned:false,color:'#ffb84d',wid:'smg',noCrit:true,hitSet:new Set()}); /* 炮台不能暴擊，照元氣騎士 */
+          vx:Math.cos(t.ang)*bs,vy:Math.sin(t.ang)*bs,r:6,sizeMul:1,
+          dmg:t.dmg||(S.dmgBase+act*S.dmgPerAct),pierce:0,bounce:0,t:.8,life:.8,age:0,
+          boom:0,slow:0,ret:false,returned:false,color:'#ffb84d',wid:'smg',noCrit:true,hitSet:new Set(),
+          homingTarget:best,homingTurn:S.homingTurn||0,homingT:S.homingTime||0}); /* 炮台不能暴擊，照元氣騎士 */
         beep(900,500,.06,'square',.03)}}}
   turrets=turrets.filter(t=>t.t>0);
   /* 冰面：預警→生效→到期移除 */
