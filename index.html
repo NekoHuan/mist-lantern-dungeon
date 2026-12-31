@@ -206,7 +206,8 @@ h1.title{margin:0;font-size:clamp(34px,9vmin,64px);font-weight:900;letter-spacin
   box-shadow:inset 0 0 0 1.5px rgba(140,175,255,.14),0 8px 26px rgba(0,0,0,.3);line-height:1.85;
   font-size:clamp(13px,2.7vmin,17px);color:#dbe7ff}
 .helpList b{color:#ffe9a8}
-#scrRecords{gap:6px}
+#scrRecords{gap:6px;justify-content:center}
+#scrRecords .screenTitle,#scrRecords .recTabs,#scrRecords .btnRow{flex:none}
 #scrRecords .screenTitle{font-size:clamp(24px,6vmin,36px)}
 .skillUpGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:min(920px,96%)}
 .skillUpCard{border:none;cursor:pointer;font-family:inherit;border-radius:14px;padding:10px 12px;text-align:left;
@@ -231,13 +232,14 @@ h1.title{margin:0;font-size:clamp(34px,9vmin,64px);font-weight:900;letter-spacin
 .recTab:active{transform:scale(.96)}
 .recTab.on{color:#5a3a08;background:linear-gradient(180deg,#ffe9a8,#f2b63d);
   box-shadow:0 6px 20px rgba(242,182,61,.35)}
-.recWall{width:min(880px,96%);max-width:none;text-align:left;padding:12px 16px;max-height:calc(100% - 150px);
+.recWall{width:min(880px,100%);max-width:none;text-align:left;padding:12px 16px;
+  flex:0 1 500px;min-height:0;max-height:none;display:flex;flex-direction:column;overflow:hidden;
   background:linear-gradient(180deg,rgba(16,30,78,.78),rgba(8,16,46,.82))}
-.recHead{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-bottom:10px}
+.recHead{display:flex;gap:10px;flex-wrap:nowrap;justify-content:center;margin-bottom:10px;flex:none;min-height:28px;align-items:center}
 .recHead span{padding:4px 14px;border-radius:99px;font-weight:900;color:#fff3c4;font-size:14px;
   background:rgba(255,217,122,.14);box-shadow:inset 0 0 0 1px rgba(255,217,122,.25)}
-.recGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-.recCard{position:relative;border-radius:14px;padding:10px 10px 9px;text-align:center;
+.recGrid{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:1fr;gap:10px;flex:1 1 auto;min-height:0;overflow-y:auto;scrollbar-gutter:stable;align-content:stretch}
+.recCard{position:relative;border-radius:14px;padding:10px 10px 9px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:0;
   background:rgba(24,44,110,.45);box-shadow:inset 0 0 0 1.5px rgba(140,175,255,.14)}
 .recCard .ri{font-size:30px;line-height:1.15;filter:grayscale(.7);opacity:.55}
 .recCard b{display:block;font-size:14.5px;color:#dbe7ff;margin-top:2px}
@@ -256,8 +258,8 @@ h1.title{margin:0;font-size:clamp(34px,9vmin,64px);font-weight:900;letter-spacin
 .recCheck{position:absolute;top:6px;right:8px;width:20px;height:20px;border-radius:50%;
   background:linear-gradient(180deg,#ffe9a8,#f2b63d);color:#5a3a08;font-size:13px;font-weight:900;
   display:flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(242,182,61,.5)}
-.recChars{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
-.recChar{border-radius:14px;padding:10px 4px 8px;text-align:center;
+.recChars{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:1fr;gap:10px;flex:1 1 auto;min-height:0;overflow-y:auto;scrollbar-gutter:stable;align-content:stretch}
+.recChar{border-radius:14px;padding:10px 4px 8px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:0;
   background:rgba(24,44,110,.45);box-shadow:inset 0 0 0 1.5px rgba(140,175,255,.14)}
 .recChar img{width:52px;height:52px;image-rendering:pixelated;filter:grayscale(.8);opacity:.5}
 .recChar b{display:block;font-size:13.5px;color:#dbe7ff}
@@ -271,15 +273,15 @@ h1.title{margin:0;font-size:clamp(34px,9vmin,64px);font-weight:900;letter-spacin
 .recChar .frameTag{display:inline-block;margin-top:3px;padding:0 8px;border-radius:99px;
   font-size:10.5px;font-weight:900;color:#33415e;background:linear-gradient(180deg,#eef4ff,#b9cbe8)}
 .recChar.gold .frameTag{color:#5a3a08;background:linear-gradient(180deg,#ffe9a8,#f2b63d)}
-.recStats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.recStat{border-radius:14px;padding:12px 8px;text-align:center;
+.recStats{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:1fr;gap:10px;flex:1 1 auto;min-height:0;overflow-y:auto;scrollbar-gutter:stable;align-content:stretch}
+.recStat{border-radius:14px;padding:12px 8px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:0;
   background:rgba(24,44,110,.45);box-shadow:inset 0 0 0 1.5px rgba(140,175,255,.14)}
 .recStat .ri{font-size:26px;line-height:1.2}
 .recStat b{display:block;font-size:clamp(18px,3.6vmin,24px);color:#ffe9a8}
 .recStat span{display:block;font-size:12px;color:#9fb6e8;font-weight:700}
-.recNote{text-align:center;color:#9fb6e8;font-size:12px;margin-top:9px;font-weight:600}
+.recNote{text-align:center;color:#9fb6e8;font-size:12px;margin-top:9px;font-weight:600;flex:none;min-height:18px;line-height:18px}
 @media (max-height:430px){
-  .recWall{padding:8px 12px;max-height:calc(100% - 98px)}
+  .recWall{padding:8px 12px}
   .recGrid{gap:7px}.recBar{margin:3px 2px 2px;height:6px}
   .recReward{margin-top:2px;padding:0 8px}.recNote{margin-top:6px;font-size:11px}
   .recHead{margin-bottom:6px}.recNote{display:none}.recHead span{font-size:12.5px;padding:3px 11px}
@@ -332,7 +334,7 @@ body.rotated h2.screenTitle{font-size:28px}
 <script>
 /* 自動更新：比對 version.txt（不吃快取），有新版就帶版號參數重新載入；
    已帶該版號參數就不再跳，避免無限重整。之後每批版號三處同步：此處 CUR、開始畫面小字、version.txt */
-(function(){var CUR='v2026.12.31z16';try{
+(function(){var CUR='v2026.12.31z17';try{
   fetch('version.txt?t='+Date.now(),{cache:'no-store'})
     .then(function(r){return r.ok?r.text():null})
     .then(function(t){if(!t)return;var v=t.trim();if(!v||v===CUR)return;
@@ -382,7 +384,7 @@ body.rotated h2.screenTitle{font-size:28px}
     </div>
     <p class="ctrlNote">左下拖動移動、右下攻擊，靠近門點「！」互動</p>
     <p class="iosHint" id="iosHint" hidden>📱 iPhone：點分享 → 加入主畫面，可全螢幕橫式玩</p>
-    <div class="ver">v2026.12.31z16</div>
+    <div class="ver">v2026.12.31z17</div>
   </div>
 
 
@@ -461,14 +463,14 @@ body.rotated h2.screenTitle{font-size:28px}
   </div>
 </div></div>
 <!-- 模組（角色/武器/技能/天賦/敵人定義）：主程式前載入，版號與遊戲同步，改版必同步 ?v= -->
-<script src="js/effects.js?v=v2026.12.31z16"></script>
-<script src="js/characters.js?v=v2026.12.31z16"></script>
-<script src="js/records.js?v=v2026.12.31z16"></script>
-<script src="js/meta.js?v=v2026.12.31z16"></script>
-<script src="js/weapons.js?v=v2026.12.31z16"></script>
-<script src="js/skills.js?v=v2026.12.31z16"></script>
-<script src="js/talents.js?v=v2026.12.31z16"></script>
-<script src="js/enemies.js?v=v2026.12.31z16"></script>
+<script src="js/effects.js?v=v2026.12.31z17"></script>
+<script src="js/characters.js?v=v2026.12.31z17"></script>
+<script src="js/records.js?v=v2026.12.31z17"></script>
+<script src="js/meta.js?v=v2026.12.31z17"></script>
+<script src="js/weapons.js?v=v2026.12.31z17"></script>
+<script src="js/skills.js?v=v2026.12.31z17"></script>
+<script src="js/talents.js?v=v2026.12.31z17"></script>
+<script src="js/enemies.js?v=v2026.12.31z17"></script>
 <script>
 "use strict";
 /* ================= 基本 ================= */
@@ -1486,7 +1488,7 @@ function renderRecords(){
       ['👑',rush?rush.grade+'・'+Math.floor(rush.time/60)+':'+String(rush.time%60).padStart(2,'0'):'—','Boss 連戰最佳'],
       ['🔐','Lv.'+safe.lv+'・開局 '+safe.coins+' 金','保險箱'],
     ];
-    h+='<div class="recStats">'+tiles.map(t=>'<div class="recStat"><div class="ri">'+t[0]+'</div><b>'+t[1]+'</b><span>'+t[2]+'</span></div>').join('')+'</div>';
+    h+='<div class="recStats">'+tiles.map(t=>'<div class="recStat"><div class="ri">'+t[0]+'</div><b>'+t[1]+'</b><span>'+t[2]+'</span></div>').join('')+'</div><div class="recNote">紀錄保存在這台裝置，通關與成就會自動更新</div>';
   }
   $('recordsBody').innerHTML=h;
 }

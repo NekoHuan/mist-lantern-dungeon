@@ -1,0 +1,52 @@
+/* 紀錄地窖固定面板檢查：三頁籤面板/標題/頁籤/統計列/按鈕同位置同尺寸
+   用法：node tools/records-panel-test.mjs */
+import {chromium} from 'playwright-core';
+const exe=process.argv[2]||'/home/hatch/.cache/ms-playwright/chromium-1260/chrome-linux64/chrome';
+const browser=await chromium.launch({executablePath:exe,args:['--no-sandbox']});
+const errs=[];
+async function run(viewport,label,shots){
+  const page=await browser.newPage({viewport,hasTouch:label==='phone',isMobile:label==='phone'});
+  page.on('pageerror',e=>errs.push(label+':'+String(e)));
+  await page.goto(new URL('../index.html',import.meta.url).href);
+  await page.waitForTimeout(600);
+  await page.evaluate(()=>{
+    localStorage.setItem('mistLanternRecordsV1',JSON.stringify({kills:707,clears:1,charClears:{knight:1}}));
+  });
+  await page.reload();await page.waitForTimeout(600);
+  await page.click('#btnEnter');await page.waitForTimeout(400);
+  await page.evaluate(()=>{const s=__game.lobbySpots().find(s=>s.kind==='lobbyRecords');
+    __game.player.x=s.x;__game.player.y=s.y+60;__game.snapCam();});
+  await page.waitForTimeout(400);
+  await page.evaluate(()=>__game.doPickup());
+  await page.waitForTimeout(500);
+  const out={};
+  for(const tab of ['ach','chars','stats']){
+    await page.click(`#recTabs .recTab[data-tab="${tab}"]`);
+    await page.waitForTimeout(300);
+    out[tab]=await page.evaluate(()=>{
+      const r=sel=>{const b=document.querySelector(sel).getBoundingClientRect();
+        return [b.x,b.y,b.width,b.height].map(v=>Math.round(v*10)/10)};
+      const cards=[...document.querySelectorAll('#recordsBody .recCard,#recordsBody .recChar,#recordsBody .recStat')]
+        .map(c=>{const b=c.getBoundingClientRect();return [Math.round(b.width),Math.round(b.height)]});
+      return {title:r('#scrRecords .screenTitle'),tabs:r('#recTabs'),panel:r('#recordsBody'),
+        head:r('.recHead'),btn:r('#btnRecordsClose'),cards,
+        on:document.getElementById('scrRecords').classList.contains('on')};
+    });
+    if(shots)await page.screenshot({path:`/home/hatch/workspace/mist-lantern-screenshots/18${tab==='ach'?1:tab==='chars'?2:3}-records-${tab}-fixed.png`});
+  }
+  await page.close();
+  return out;
+}
+const phone=await run({width:852,height:393},'phone',true);
+const desk=await run({width:1280,height:720},'desk',false);
+function same(a,b){return JSON.stringify(a)===JSON.stringify(b)}
+const checks={};
+for(const [name,res] of [['phone',phone],['desk',desk]]){
+  for(const k of ['title','tabs','panel','head','btn'])
+    checks[name+'_'+k]=same(res.ach[k],res.chars[k])&&same(res.ach[k],res.stats[k]);
+  checks[name+'_on']=res.ach.on&&res.chars.on&&res.stats.on;
+  checks[name+'_cardH']=Object.values(res).every(t=>new Set(t.cards.map(c=>c[1])).size===1);
+}
+console.log(JSON.stringify({checks,phone,desk,errs},null,1));
+await browser.close();
+if(errs.length||Object.values(checks).some(v=>!v))process.exit(1);
