@@ -320,7 +320,7 @@ body.rotated h2.screenTitle{font-size:28px}
 <script>
 /* 自動更新：比對 version.txt（不吃快取），有新版就帶版號參數重新載入；
    已帶該版號參數就不再跳，避免無限重整。之後每批版號三處同步：此處 CUR、開始畫面小字、version.txt */
-(function(){var CUR='v2026.12.31z12';try{
+(function(){var CUR='v2026.12.31z13';try{
   fetch('version.txt?t='+Date.now(),{cache:'no-store'})
     .then(function(r){return r.ok?r.text():null})
     .then(function(t){if(!t)return;var v=t.trim();if(!v||v===CUR)return;
@@ -370,7 +370,7 @@ body.rotated h2.screenTitle{font-size:28px}
     </div>
     <p class="ctrlNote">左下拖動移動、右下攻擊，靠近門點「！」互動</p>
     <p class="iosHint" id="iosHint" hidden>📱 iPhone：點分享 → 加入主畫面，可全螢幕橫式玩</p>
-    <div class="ver">v2026.12.31z12</div>
+    <div class="ver">v2026.12.31z13</div>
   </div>
 
   <div class="screen" id="scrDiff">
@@ -454,14 +454,14 @@ body.rotated h2.screenTitle{font-size:28px}
   </div>
 </div></div>
 <!-- 模組（角色/武器/技能/天賦/敵人定義）：主程式前載入，版號與遊戲同步，改版必同步 ?v= -->
-<script src="js/effects.js?v=v2026.12.31z12"></script>
-<script src="js/characters.js?v=v2026.12.31z12"></script>
-<script src="js/records.js?v=v2026.12.31z12"></script>
-<script src="js/meta.js?v=v2026.12.31z12"></script>
-<script src="js/weapons.js?v=v2026.12.31z12"></script>
-<script src="js/skills.js?v=v2026.12.31z12"></script>
-<script src="js/talents.js?v=v2026.12.31z12"></script>
-<script src="js/enemies.js?v=v2026.12.31z12"></script>
+<script src="js/effects.js?v=v2026.12.31z13"></script>
+<script src="js/characters.js?v=v2026.12.31z13"></script>
+<script src="js/records.js?v=v2026.12.31z13"></script>
+<script src="js/meta.js?v=v2026.12.31z13"></script>
+<script src="js/weapons.js?v=v2026.12.31z13"></script>
+<script src="js/skills.js?v=v2026.12.31z13"></script>
+<script src="js/talents.js?v=v2026.12.31z13"></script>
+<script src="js/enemies.js?v=v2026.12.31z13"></script>
 <script>
 "use strict";
 /* ================= 基本 ================= */
@@ -2141,6 +2141,8 @@ function tryShoot(dt){
     beep(950,300,.13,'sine',.08);return}
   // 貼身新按攻擊（約1.2個身位內）：提燈揮擊取代武器，不耗能（有能量也一樣）
   // 從遠處按住連射、敵人貼上來：繼續射子彈不切近戰（照元氣騎士）
+  // 貼木箱/桶子不觸發揮擊（2026-12-31 查證：原作手刀只在貼近敵人時觸發，
+  // 空房打木箱用射擊耗能、近戰武器才揮砍；tools/crate-melee-test.mjs 把關）
   if(freshPress&&player.target&&dist(player,player.target)<player.target.r+player.r+40){
     meleeSwing(ang);return;
   }
