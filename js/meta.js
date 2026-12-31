@@ -3,7 +3,8 @@
    保險箱花星屑升級、每局開局帶初始金幣；成就里程碑給星屑。
    金幣/武器/天賦維持局內資源、每局重置（照元氣騎士）。主程式只呼叫本模組入口。 */
 const META_KEY='mistLanternMetaV1';
-const GACHA_COST=50; /* 對照原作扭蛋 200 藍幣，映射本作結算量：通關約 150 星屑≈3 抽 */
+const GACHA_COST=50;
+const SKILL_UP_COST=300; /* 對照原作技能升級 2500 寶石，映射本作結算量（通關約150-190星屑）：約兩局通關買一個角色 */ /* 對照原作扭蛋 200 藍幣，映射本作結算量：通關約 150 星屑≈3 抽 */
 const SAFE_COSTS=[40,80,140,220,320];        /* 保險箱升級費（星屑），共 5 級 */
 const SAFE_COINS=[0,10,20,35,55,80];         /* 各級開局初始金幣 */
 const MILESTONE_REWARDS={kills100:30,kills1000:120,kills10000:600,
@@ -13,11 +14,13 @@ function loadMeta(){
   if(_meta)return _meta;
   let m=null;
   try{m=JSON.parse(localStorage.getItem(META_KEY)||'null')}catch(e){}
-  _meta={stardust:0,safeLv:0,claimed:[],pending:null};
+  _meta={stardust:0,safeLv:0,claimed:[],pending:null,skillUps:{}};
   if(m&&typeof m==='object'){
     _meta.stardust=Math.max(0,Math.floor(m.stardust)||0);
     _meta.safeLv=Math.min(SAFE_COSTS.length,Math.max(0,Math.floor(m.safeLv)||0));
     if(Array.isArray(m.claimed))_meta.claimed=m.claimed.filter(x=>typeof x==='string');
+    if(m.skillUps&&typeof m.skillUps==='object')
+      for(const k of Object.keys(m.skillUps))if(m.skillUps[k])_meta.skillUps[k]=true;
     if(m.pending&&typeof m.pending==='object')
       _meta.pending={weapon:typeof m.pending.weapon==='string'?m.pending.weapon:null,
         coins:Math.max(0,Math.floor(m.pending.coins)||0),potion:!!m.pending.potion};
@@ -134,4 +137,16 @@ function applyRunStart(player,weaponNames){
     m.pending=null;saveMeta();
   }
   return notes;
+}
+
+/* 角色技能升級（照元氣騎士角色升級第 5 級技能升級骨架）：每角色獨立、花星屑、永久保存 */
+function skillUpOwned(charId){return !!loadMeta().skillUps[charId]}
+function skillUpCount(){return Object.keys(loadMeta().skillUps).length}
+function buySkillUp(charId,charName){
+  const m=loadMeta();
+  if(m.skillUps[charId])return{ok:false,msg:charName+'的技能已經升級過了'};
+  if(!spendStardust(SKILL_UP_COST))
+    return{ok:false,msg:'星屑不足：技能升級需要 '+SKILL_UP_COST+'，你有 '+metaStardust()+'，打完一局結算帶回星屑'};
+  m.skillUps[charId]=true;saveMeta();
+  return{ok:true,msg:'⚡ '+charName+'技能升級完成！（剩 '+metaStardust()+' 星屑）'};
 }

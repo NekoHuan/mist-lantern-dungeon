@@ -208,6 +208,18 @@ h1.title{margin:0;font-size:clamp(34px,9vmin,64px);font-weight:900;letter-spacin
 .helpList b{color:#ffe9a8}
 #scrRecords{gap:6px}
 #scrRecords .screenTitle{font-size:clamp(24px,6vmin,36px)}
+.skillUpGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:min(920px,96%)}
+.skillUpCard{border:none;cursor:pointer;font-family:inherit;border-radius:14px;padding:10px 12px;text-align:left;
+  background:rgba(24,44,110,.55);color:#dbe7ff;box-shadow:inset 0 0 0 1.5px rgba(140,175,255,.16);transition:transform .12s}
+.skillUpCard:active{transform:scale(.97)}
+.skillUpCard b{display:block;font-size:15px;color:#ffe9a8}
+.skillUpCard span{display:block;font-size:12px;line-height:1.45;color:#bcd2ff;margin-top:2px}
+.skillUpCard .price{display:inline-block;margin-top:6px;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:900;
+  color:#5a3a08;background:linear-gradient(180deg,#ffe9a8,#f2b63d)}
+.skillUpCard.owned{background:linear-gradient(180deg,rgba(120,84,16,.55),rgba(70,48,8,.5));
+  box-shadow:inset 0 0 0 2px rgba(242,193,78,.8),0 0 16px rgba(242,182,61,.3);cursor:default}
+.skillUpCard.cant{opacity:.62}
+@media (max-height:480px){.skillUpGrid{gap:7px}.skillUpCard{padding:7px 9px}.skillUpCard b{font-size:13px}.skillUpCard span{font-size:11px}}
 .gachaCapsule{font-size:clamp(56px,14vmin,92px);line-height:1.1;filter:drop-shadow(0 10px 28px rgba(255,190,90,.5))}
 .gachaCapsule.spin{animation:gachaShake .12s linear infinite}
 @keyframes gachaShake{0%{transform:rotate(-7deg) translateY(0)}50%{transform:rotate(7deg) translateY(-7px)}100%{transform:rotate(-7deg) translateY(0)}}
@@ -320,7 +332,7 @@ body.rotated h2.screenTitle{font-size:28px}
 <script>
 /* 自動更新：比對 version.txt（不吃快取），有新版就帶版號參數重新載入；
    已帶該版號參數就不再跳，避免無限重整。之後每批版號三處同步：此處 CUR、開始畫面小字、version.txt */
-(function(){var CUR='v2026.12.31z14';try{
+(function(){var CUR='v2026.12.31z15';try{
   fetch('version.txt?t='+Date.now(),{cache:'no-store'})
     .then(function(r){return r.ok?r.text():null})
     .then(function(t){if(!t)return;var v=t.trim();if(!v||v===CUR)return;
@@ -370,7 +382,7 @@ body.rotated h2.screenTitle{font-size:28px}
     </div>
     <p class="ctrlNote">左下拖動移動、右下攻擊，靠近門點「！」互動</p>
     <p class="iosHint" id="iosHint" hidden>📱 iPhone：點分享 → 加入主畫面，可全螢幕橫式玩</p>
-    <div class="ver">v2026.12.31z14</div>
+    <div class="ver">v2026.12.31z15</div>
   </div>
 
   <div class="screen" id="scrDiff">
@@ -443,6 +455,13 @@ body.rotated h2.screenTitle{font-size:28px}
     </div>
   </div>
 
+  <div class="screen" id="scrSkillUp">
+    <h2 class="screenTitle">⚡ 技能升級</h2>
+    <p class="subtitle" id="skillUpText"></p>
+    <div class="skillUpGrid" id="skillUpCards"></div>
+    <div class="btnRow"><button class="bigBtn" id="btnSkillUpClose">回小屋</button></div>
+  </div>
+
   <div class="screen" id="scrEnd">
     <div class="icon" style="font-size:clamp(46px,11vmin,76px)" id="endEmoji">🏮</div>
     <h2 class="screenTitle" id="endTitle">霧散了</h2>
@@ -454,14 +473,14 @@ body.rotated h2.screenTitle{font-size:28px}
   </div>
 </div></div>
 <!-- 模組（角色/武器/技能/天賦/敵人定義）：主程式前載入，版號與遊戲同步，改版必同步 ?v= -->
-<script src="js/effects.js?v=v2026.12.31z14"></script>
-<script src="js/characters.js?v=v2026.12.31z14"></script>
-<script src="js/records.js?v=v2026.12.31z14"></script>
-<script src="js/meta.js?v=v2026.12.31z14"></script>
-<script src="js/weapons.js?v=v2026.12.31z14"></script>
-<script src="js/skills.js?v=v2026.12.31z14"></script>
-<script src="js/talents.js?v=v2026.12.31z14"></script>
-<script src="js/enemies.js?v=v2026.12.31z14"></script>
+<script src="js/effects.js?v=v2026.12.31z15"></script>
+<script src="js/characters.js?v=v2026.12.31z15"></script>
+<script src="js/records.js?v=v2026.12.31z15"></script>
+<script src="js/meta.js?v=v2026.12.31z15"></script>
+<script src="js/weapons.js?v=v2026.12.31z15"></script>
+<script src="js/skills.js?v=v2026.12.31z15"></script>
+<script src="js/talents.js?v=v2026.12.31z15"></script>
+<script src="js/enemies.js?v=v2026.12.31z15"></script>
 <script>
 "use strict";
 /* ================= 基本 ================= */
@@ -1105,8 +1124,9 @@ function newPlayer(charId){
     critPierce:!!c.critPierce,magicCritDmg:c.magicCritDmg||0,poisonMul:c.poisonMul||1,slowImmune:!!c.slowImmune,turretBonus:c.turretBonus||0,armorBlock:!!c.armorBlock,fireImmune:!!c.fireImmune,
     fireRateMul:1,extraPellets:0,pierceBonus:0,bounce:0,lifesteal:0,bulletSizeMul:1,meleeReachMul:c.meleeReachMul||1,magicDmgMul:1,
     potionMul:1,healthOrb:0,energyOrb:0,slowBullet:1,stardustMul:1,crateLoot:false,shieldBlast:false,meleeReflect:false,chargeMul:1,
-    skill:c.skill};
+    skill:c.skill,skillUp:skillUpOwned(cid),shadowCombo:0}; /* 技能升級每角色獨立永久（js/meta.js） */
 }
+function skillUpOn(){return !!(player&&player.skillUp&&CHARACTERS[player.char]&&CHARACTERS[player.char].skill===player.skill)}
 function stageSeq(){return stage===5?['start','combat','combat','boss']:['start','combat','combat','special','portal']}
 const OBS_TEMPLATES=[
   [[372,104,64,64,'rock'],[372,446,64,64,'rock'],[664,104,64,64,'crate']],
@@ -1239,7 +1259,7 @@ function continueGame(){
   difficulty=sv.difficulty==='hard'?'hard':'normal';setSelectedDiff(difficulty);
   player=newPlayer();Object.assign(player,sv.player);
   player.target=null;player.invuln=.6;player.fireCd=0;player.dashT=0;player.dualT=0;player.critBoostT=0;player.rollCritPending=false;
-  player.char=normalizeChar(player.char);player.skill=sv.player.char?normalizeSkill(player.skill):CHARACTERS[player.char].skill;
+  player.char=normalizeChar(player.char);player.skill=sv.player.char?normalizeSkill(player.skill):CHARACTERS[player.char].skill;player.skillUp=skillUpOwned(player.char);player.shadowCombo=0;
   {const c=CHARACTERS[player.char];player.killEnergy=player.killEnergy||0;player.potionMul=player.potionMul||1;player.healthOrb=player.healthOrb||0;player.energyOrb=player.energyOrb||0;player.slowBullet=player.slowBullet||1;player.stardustMul=player.stardustMul||1;player.chargeMul=player.chargeMul||1;player.critDmg=2;player.critPierce=!!c.critPierce;player.magicCritDmg=c.magicCritDmg||0;player.poisonMul=c.poisonMul||1;player.slowImmune=!!c.slowImmune;player.turretBonus=c.turretBonus||0;player.armorBlock=!!c.armorBlock;player.fireImmune=!!c.fireImmune} /* 舊存檔被動遷移：以角色模組為準 */player.maxHp=clamp(Math.round(player.maxHp)||6,1,15);player.hp=clamp(Math.round(player.hp)||player.maxHp,0,player.maxHp);
   player.skillCd=0;player.skillCdMax=skillBaseCd()*(player.skillCdMul||1);
   sceneIdx=sv.sceneIdx||[0,0,0];bossPick=sv.bossPick||[0,0,0];
@@ -1426,6 +1446,8 @@ function lobbySpots(){
     {kind:'lobbyHelp',x:LOBBY_W-150,y:575,label:'說明書櫃：玩法說明'},
     {kind:'lobbyGacha',x:262,y:845,
      label:'星屑扭蛋機：50 星屑抽下一局獎勵（你有 '+metaStardust()+' 星屑'+(pendingText(weaponNames())?'，待領：'+pendingText(weaponNames()):'')+'）'},
+    {kind:'lobbySkillUp',x:1655,y:675,
+     label:'技能升級台：花 '+SKILL_UP_COST+' 星屑升級角色技能（已升級 '+skillUpCount()+'/6，你有 '+metaStardust()+' 星屑）'},
     {kind:'lobbySafe',x:1655,y:845,
      label:'保險箱 Lv.'+safeInfo().lv+'：開局金幣 '+safeInfo().coins+(safeInfo().nextCost!==null?'，點「！」花 '+safeInfo().nextCost+' 星屑升級':'（已滿級）')+'（你有 '+metaStardust()+' 星屑）'},
     {kind:'lobbyEndless',x:520,y:882,label:'古代傳送門・無盡模式：一波比一波強（'+diffName(selectedDiff)+'）'},
@@ -1738,7 +1760,8 @@ function spawnFoe(type,x,y,elite){
 }
 function killFoe(e){
   kills++;recordKill(); /* 累計成就紀錄 */
-  if(player.dualT>0)player.dualT=Math.min(SKILLS.dual.maxDuration,player.dualT+SKILLS.dual.killExtend); /* 雙持擊殺延長 */
+  if(player.dualT>0){const DU=skillUpOn()?SKILLS.dual.up:SKILLS.dual;
+    player.dualT=Math.min(DU.maxDuration,player.dualT+DU.killExtend)} /* 雙持擊殺延長（升級延長更多） */
   if(player.killEnergy)player.energy=Math.min(player.maxEnergy,player.energy+player.killEnergy);
   if(player.lifesteal&&Math.random()<player.lifesteal&&player.hp<player.maxHp){
     player.hp++;floatText(player.x,player.y-40,'+1 生命','#ff8fa0');updateHUD()}
@@ -1781,7 +1804,7 @@ function damageFoe(e,dmg,ang,opts){
     }
   }
   let total=scaledDamage(dmg,opts&&opts.wid,act,player.dmgBonus||0); /* 大關加成+傷害天賦按武器強度比例，手銃只小幅（js/weapons.js） */
-  const critBoost=player.critBoostT>0?SKILLS.roll.critBoost:0;
+  const critBoost=player.critBoostT>0?(skillUpOn()?SKILLS.roll.up.critBoost:SKILLS.roll.critBoost):0;
   const crit=!(opts&&opts.noCrit)&&Math.random()<((player.crit||0)+critBoost);
   if(critBoost)player.critBoostT=0; /* 翻滾暴擊只作用下一擊，照元氣騎士 */
   if(crit)total*=((opts&&opts.wid&&(opts.wid==='staff'||opts.wid==='orb')&&player.magicCritDmg)?player.magicCritDmg:(player.critDmg||2)); /* 法師被動：元素暴擊更痛 */
@@ -2223,7 +2246,7 @@ function showSkillPick(){
   $('skillCards').innerHTML=Object.keys(SKILLS).map(k=>{
     const sk=SKILLS[k],cur=player.skill===k;
     return '<button class="card talentCard" data-skill="'+k+'"'+(cur?' style="outline:3px solid #f2c14e"':'')+
-      '><div class="big">'+sk.icon+'</div><h3>'+sk.name+(cur?'（目前）':'')+'</h3><p>'+sk.desc+'</p></button>';
+      '><div class="big">'+sk.icon+'</div><h3>'+sk.name+(cur?'（目前）':'')+'</h3><p>'+sk.desc+(skillUpOn()&&player.skill===k?'<br>'+sk.upDesc:'')+'</p></button>';
   }).join('');
   document.querySelectorAll('[data-skill]').forEach(c=>
     c.addEventListener('click',()=>{
@@ -2269,8 +2292,8 @@ function trySkill(){
     seq.forEach((e,i)=>{
       chainFx.push({x1:prev.x,y1:prev.y,x2:e.x,y2:e.y,t:.32,seed:Math.random()*100});
       burst(e.x,e.y,'#a8ecff',16,220);
-      e.stunT=Math.max(e.stunT||0,S.stun);
-      let dmg=S.dmgBase+act*S.dmgPerAct+i*(S.jumpBonus||0);
+      e.stunT=Math.max(e.stunT||0,skillUpOn()?S.up.stun:S.stun);
+      let dmg=(S.dmgBase+act*S.dmgPerAct+i*(S.jumpBonus||0))*(skillUpOn()?S.up.dmgMul:1); /* 升級閃電增傷 */
       if(i===seq.length-1&&seq.length>1)dmg*=S.lastMul||1;
       damageFoe(e,dmg,Math.atan2(e.y-prev.y,e.x-prev.x),{pierce:true});
       prev={x:e.x,y:e.y};
@@ -2298,8 +2321,10 @@ function trySkill(){
     player.meleeT=.22;player.meleeAng=ang;player.meleeReach=96;player.meleeColor='#b48cff';
     player.face=Math.cos(ang)>=0?1:-1;
     let killedAny=false;
+    const upDmg=skillUpOn()?S.up.dmgBonus+Math.min(S.up.comboMax,player.shadowCombo||0)*S.up.comboDmg:0; /* 升級斬擊增傷+連擊累積 */
+    if(skillUpOn())player.shadowCombo=Math.min(S.up.comboMax,(player.shadowCombo||0)+1);
     for(const o of targets){
-      damageFoe(o.e,S.dmgBase+act*S.dmgPerAct,ang,{melee:true,wid:'sword',shadow:true});
+      damageFoe(o.e,S.dmgBase+act*S.dmgPerAct+upDmg,ang,{melee:true,wid:'sword',shadow:true});
       if(o.e.dead)killedAny=true;
       else if(!o.e.type.startsWith('boss')){o.e.x+=Math.cos(ang)*26;o.e.y+=Math.sin(ang)*26}
     }
@@ -2316,7 +2341,7 @@ function trySkill(){
     startSkillCd();const S=SKILLS.poison;
     const cx=clamp(player.x+Math.cos(player.aim)*S.throwDist,110,worldW()-110),
           cy=clamp(player.y+Math.sin(player.aim)*S.throwDist,110,worldH()-110);
-    const bottles=S.bottles+(player.extraPellets||0); /* 散射天賦：毒霧瓶 3→4/5 瓶（照元氣騎士煉金術士） */
+    const bottles=S.bottles+(player.extraPellets||0)+(skillUpOn()?S.up.bottlesBonus:0); /* 散射天賦/技能升級：毒霧瓶增加（照元氣騎士煉金術士，升級+2瓶） */
     for(let i=0;i<bottles;i++){
       const a=player.aim+(i-(bottles-1)/2)*.85,off=i===(bottles-1)/2?0:72;
       const tx=clamp(cx+Math.cos(a)*off,90,worldW()-90),ty=clamp(cy+Math.sin(a)*off,90,worldH()-90);
@@ -2333,7 +2358,7 @@ function trySkill(){
     turrets.push({x:clamp(player.x+Math.cos(player.aim)*56,WALL+24,worldW()-WALL-24),
       y:clamp(player.y+Math.sin(player.aim)*56,WALL+24,worldH()-WALL-24),
       t:S.duration,tMax:S.duration,hp:S.hp,maxHp:S.hp,flash:0,cd:0,ang:player.aim,range:S.range,rate:S.rate,
-      dmg:S.dmgBase+act*S.dmgPerAct});
+      up:skillUpOn(),dmg:S.dmgBase+act*S.dmgPerAct+(skillUpOn()?S.up.dmgBonus:0)}); /* 升級炮台火箭彈增傷 */
     while(turrets.length>S.max){const old=turrets.shift();burst(old.x,old.y,'#ff9a3c',22,240);floatText(old.x,old.y-42,'舊炮台被擠掉','#ffb84d')} /* 照元氣騎士：最多3座，第4座擠掉最舊 */
     burst(player.x,player.y,'#ffb84d',18,180);SFX.pickup();
     floatText(player.x,player.y-52,'炮台部署！','#ffb84d');
@@ -2405,7 +2430,7 @@ function updateAtkBtn(){
     card.innerHTML='<div class="ccLine1"><span class="ccName">'+c.name+'</span>'
       +(cur?'<span class="ccNow">目前</span>':'')
       +'　❤️'+c.hp+' 🛡️'+c.shield+' 🔷'+c.energy+extra+'</div>'
-      +'<div class="ccLine2">'+sk.icon+' '+sk.name+'（冷卻 '+sk.cd+' 秒）・'+WEAPONS[c.weapon].name
+      +'<div class="ccLine2">'+sk.icon+' '+sk.name+(skillUpOwned(ia.char)?' ⚡已升級':'')+'（冷卻 '+sk.cd+' 秒）・'+WEAPONS[c.weapon].name
       +(cur?'':'　・　點「！」選用')+'</div>';
     card.classList.add('on');$('toast').classList.remove('on');
     hint.textContent='';hint.classList.remove('on');
@@ -2461,6 +2486,26 @@ function doGachaRoll(){
     updateHUD();updateAtkBtn._k=null;updateAtkBtn();
   },900);
 }
+function openSkillUp(){
+  state='pause';$('scrSkillUp').classList.add('on');renderSkillUp();
+}
+function renderSkillUp(){
+  $('skillUpText').textContent='花 '+SKILL_UP_COST+' 星屑永久升級一個角色的技能（你有 '+metaStardust()+' 星屑）';
+  $('skillUpCards').innerHTML=Object.keys(CHARACTERS).map(cid=>{
+    const c=CHARACTERS[cid],sk=SKILLS[c.skill],owned=skillUpOwned(cid),cant=!owned&&metaStardust()<SKILL_UP_COST;
+    return '<button class="skillUpCard'+(owned?' owned':cant?' cant':'')+'" data-skillup="'+cid+'">'
+      +'<b>'+sk.icon+' '+c.name+'・'+sk.name+(owned?' ⚡已升級':'')+'</b>'
+      +'<span>'+sk.upDesc+'</span>'
+      +'<span class="price">'+(owned?'✓ 已升級':'✨ '+SKILL_UP_COST+' 星屑升級')+'</span></button>';
+  }).join('');
+  document.querySelectorAll('[data-skillup]').forEach(b=>b.addEventListener('click',()=>{
+    const cid=b.dataset.skillup,r=buySkillUp(cid,CHARACTERS[cid].name);
+    toast(r.msg);
+    if(r.ok){SFX.pickup();burst(player.x,player.y,'#ffd97a',30,240);
+      if(player.char===cid)player.skillUp=true;}
+    renderSkillUp();updateHUD();updateAtkBtn._k=null;
+  }));
+}
 function doPickup(){
   if(interactCdUntil>timeNow+2)interactCdUntil=0; /* 時間歸零後舊時間戳失效，不可擋互動 */
   if(timeNow<interactCdUntil)return; /* 按住連射/連點/E鍵重複都不反覆觸發 */
@@ -2492,6 +2537,7 @@ function doPickup(){
       toast('選角「'+CHARACTERS[act2.char].name+'」：'+CHARACTERS[act2.char].desc);
       updateAtkBtn._k=null;updateAtkBtn();
     }
+    else if(act2.kind==='lobbySkillUp'){openSkillUp()}
     else if(act2.kind==='lobbyGacha'){openGacha()}
     else if(act2.kind==='lobbySafe'){const r=upgradeSafe();toast(r.msg);
       if(r.ok){SFX.pickup();burst(player.x,player.y,'#ffd97a',26,210)}updateHUD();updateAtkBtn._k=null;updateAtkBtn()}
@@ -2536,9 +2582,10 @@ function updatePlayer(dt){
   const speed=372*player.speedMul*(inSlow?.55:1); /* 0.62倍畫面高/秒，冰圈內減速 */
   if(player.dashT>0){
     player.dashT-=dt;
-    if(player.dashT<=0&&player.rollCritPending){player.rollCritPending=false;player.critBoostT=SKILLS.roll.critWindow;
+    if(player.dashT<=0&&player.rollCritPending){player.rollCritPending=false;player.critBoostT=skillUpOn()?SKILLS.roll.up.critWindow:SKILLS.roll.critWindow;
       floatText(player.x,player.y-52,'暴擊提升！','#ffd23c')}
-    player.x+=player.dashDx*SKILLS.roll.dashSpeed*dt;player.y+=player.dashDy*SKILLS.roll.dashSpeed*dt;
+    const _ds=skillUpOn()?SKILLS.roll.up.dashSpeed:SKILLS.roll.dashSpeed; /* 升級翻滾更遠 */
+    player.x+=player.dashDx*_ds*dt;player.y+=player.dashDy*_ds*dt;
     rollGhosts.push({x:player.x,y:player.y,face:player.face,char:player.char,t:.26});
     if(rollGhosts.length>14)rollGhosts.splice(0,rollGhosts.length-14);
     parts.push({x:player.x,y:player.y+14,vx:-player.dashDx*60,vy:20,t:.35,max:.35,color:'#ffd97a',size:5});
@@ -2591,7 +2638,9 @@ function updatePlayer(dt){
       floatText(player.x,player.y-40,'護盾回復','#9ff5e4');updateHUD();}
   }
   player.invuln=Math.max(0,player.invuln-dt);
-  player.skillCd=Math.max(0,player.skillCd-dt);player.dualT=Math.max(0,(player.dualT||0)-dt);player.critBoostT=Math.max(0,(player.critBoostT||0)-dt);updateSkillCdUI();
+  player.skillCd=Math.max(0,player.skillCd-dt);player.dualT=Math.max(0,(player.dualT||0)-dt);
+  if(player.dualT>0&&skillUpOn()&&player.energy<player.maxEnergy){ /* 升級雙持：持續回復能量（照元氣騎士） */
+    player.energy=Math.min(player.maxEnergy,player.energy+SKILLS.dual.up.energyRegen*dt);updateHUD()}player.critBoostT=Math.max(0,(player.critBoostT||0)-dt);updateSkillCdUI();
   player.recoil=Math.max(0,player.recoil-dt*46);
   player.muzzle=Math.max(0,player.muzzle-dt);
   // 走進門洞換房間（分支地圖，可回頭）：夾限/掩體推出後重算對齊、每幀持續判定，
@@ -2651,8 +2700,9 @@ function explodeBullet(b){
   burst(b.x,b.y,'#ff9a3c',34,320);burst(b.x,b.y,'#ffd23c',18,220);
   shake=Math.max(shake,6);beep(150,50,.3,'sawtooth',.12);
   for(const e of[...enemies])
-    if(Math.hypot(e.x-b.x,e.y-b.y)<b.boom+e.r*.5)
-      damageFoe(e,b.dmg,Math.atan2(e.y-b.y,e.x-b.x),{wid:b.wid});
+    if(Math.hypot(e.x-b.x,e.y-b.y)<b.boom+e.r*.5){
+      if(b.burnChance&&Math.random()<b.burnChance)e.burnUntil=timeNow+SKILLS.turret.burnTime;
+      damageFoe(e,b.dmg,Math.atan2(e.y-b.y,e.x-b.x),{wid:b.wid,noCrit:!!b.noCrit})}
   for(const o of roomObs)if(!o.dead&&o.type==='crate'&&
     Math.hypot(o.x+o.w/2-b.x,o.y+o.h/2-b.y)<b.boom)damageObs(o,b.dmg,b.x,b.y,b.wid);
 }
@@ -2808,7 +2858,7 @@ function update(dt){
         bullets.push({x:t.x+Math.cos(t.ang)*26,y:t.y+Math.sin(t.ang)*26,
           vx:Math.cos(t.ang)*bs,vy:Math.sin(t.ang)*bs,r:7,sizeMul:1,
           dmg:t.dmg||(S.dmgBase+act*S.dmgPerAct),pierce:0,bounce:0,t:.8,life:.8,age:0,
-          boom:0,slow:0,ret:false,returned:false,color:'#ffb84d',wid:'turret',noCrit:true,burnChance:S.burnChance||0,hitSet:new Set(),
+          boom:t.up?S.up.boom:0,slow:0,ret:false,returned:false,color:t.up?'#ff7a3c':'#ffb84d',wid:'turret',noCrit:true,burnChance:t.up?S.up.burnChance:(S.burnChance||0),hitSet:new Set(), /* 升級火箭彈爆炸+燃燒機率提高 */
           homingTarget:best,homingTurn:S.homingTurn||0,homingT:S.homingTime||0}); /* 炮台不能暴擊，照元氣騎士 */
         beep(900,500,.06,'square',.03)}}}
   turrets=turrets.filter(t=>t.t>0);
@@ -3054,6 +3104,17 @@ function drawLobby(){
       ctx.fillStyle='#ffd23c';ctx.beginPath();ctx.arc(sp.x+34,sp.y+22,11,0,TAU);ctx.fill();
       ctx.fillStyle='#5a3a08';ctx.font='900 13px sans-serif';ctx.textAlign='center';ctx.fillText('50',sp.x+34,sp.y+27);
       sign('🎰 星屑扭蛋機','你有 '+metaStardust()+' 星屑','rgba(94,33,71,.9)');
+    }else if(sp.kind==='lobbySkillUp'){ /* 東側技能升級台（原作角色升級技能） */
+      softGlow(ctx,sp.x,sp.y-16,92,'255,217,122',isNear?.55:.3);
+      ctx.fillStyle='#5a3a22';ctx.beginPath();ctx.roundRect(sp.x-62,sp.y+18,124,40,10);ctx.fill();
+      ctx.fillStyle='#8a5a34';ctx.beginPath();ctx.roundRect(sp.x-70,sp.y+6,140,22,9);ctx.fill();
+      ctx.fillStyle='#3a2a4e';ctx.beginPath();ctx.roundRect(sp.x-34,sp.y-72,68,84,12);ctx.fill();
+      if(isNear){ctx.strokeStyle='rgba(255,243,196,'+STYLE.borderHiA+')';ctx.lineWidth=STYLE.borderW;
+        ctx.beginPath();ctx.roundRect(sp.x-34,sp.y-72,68,84,12);ctx.stroke()}
+      ctx.font='44px sans-serif';ctx.textAlign='center';ctx.fillText('⚡',sp.x,sp.y-16);
+      for(let i=0;i<6;i++){ctx.fillStyle=i<skillUpCount()?'#ffd23c':'rgba(255,255,255,.22)';
+        ctx.beginPath();ctx.arc(sp.x-45+i*18,sp.y+40,5.5,0,TAU);ctx.fill()}
+      sign('⚡ 技能升級','已升級 '+skillUpCount()+'/6・'+SKILL_UP_COST+' 星屑','rgba(74,44,110,.92)');
     }else if(sp.kind==='lobbySafe'){ /* 東南保險箱（原作保險箱帶初始金幣） */
       softGlow(ctx,sp.x,sp.y-10,88,'255,217,122',isNear?.5:.26);
       ctx.fillStyle='#3d4a5e';ctx.beginPath();ctx.roundRect(sp.x-56,sp.y-58,112,112,14);ctx.fill();
@@ -4084,6 +4145,7 @@ $('btnHelpClose').addEventListener('click',()=>{audio();$('scrHelp').classList.r
 $('recTabs').addEventListener('click',e=>{const b=e.target.closest('.recTab');if(!b)return;audio();recTab=b.dataset.tab;renderRecords()});
 $('btnRecordsClose').addEventListener('click',()=>{audio();$('scrRecords').classList.remove('on');state='play'});
 $('btnGachaRoll').addEventListener('click',()=>{audio();doGachaRoll()});
+$('btnSkillUpClose').addEventListener('click',()=>{audio();$('scrSkillUp').classList.remove('on');state='play';updateAtkBtn._k=null;updateAtkBtn()});
 $('btnGachaClose').addEventListener('click',()=>{audio();$('scrGacha').classList.remove('on');state='play';updateAtkBtn._k=null;updateAtkBtn()});
 $('btnSkillCancel').addEventListener('click',()=>{audio();$('scrSkill').classList.remove('on');state='play'});
 $('btnResume').addEventListener('click',()=>setPause(false));
@@ -4167,7 +4229,7 @@ window.__game={get state(){return state},get player(){return player},
   get talentChoices(){return talentChoices},CHARACTERS,normalizeChar,
   goto:(a,st,seq)=>{act=a;stage=st;seqIdx=seq||0;buildRoom()},
   gotoFloor:(f,idx)=>{act=f;stage=(idx||0)+1;seqIdx=0;buildRoom()},
-  start:startGame,continueGame,enterLobby,metaStardust,addStardust,loadMeta,safeInfo,upgradeSafe,rollGacha,openGacha,settleStardust,claimMilestones,pendingText:()=>pendingText(weaponNames()),get runBossKills(){return runBossKills},startBossRush,startDaily,startEndless,showBuff,get rushOrder(){return rushOrder},rushGrade,dailyFactorsFor,dailyDateStr,hasFactor,FACTORS,BOSS_MOVES,get isDailyRun(){return isDailyRun},get dailyFactors(){return dailyFactors},get endlessWave(){return endlessWave},buildSupply,buildRushBoss,get mode(){return mode},get rushIdx(){return rushIdx},lobbySpots,rollRun,sceneOf,bossOf,SKILLS,showSkillPick,get sceneIdx(){return sceneIdx},get mapRooms(){return mapRooms},get curRoom(){return curRoom},setCurRoom:v=>curRoom=v,genMap,neighborsOf,doorsUnlocked,buildRoom,get bossPick(){return bossPick},setScene:(a,i)=>{sceneIdx[a-1]=i},setBossPick:(a,i)=>{bossPick[a-1]=i},enterSeq,enterStage,enterPortal,chooseTalent,showTalent,TALENTS,drawTalents,talentPool,buyItem,endGame,dropCoins,
+  start:startGame,continueGame,enterLobby,metaStardust,addStardust,loadMeta,safeInfo,upgradeSafe,rollGacha,openGacha,skillUpOwned,skillUpCount,buySkillUp,openSkillUp,skillUpOn,SKILL_UP_COST,settleStardust,claimMilestones,pendingText:()=>pendingText(weaponNames()),get runBossKills(){return runBossKills},startBossRush,startDaily,startEndless,showBuff,get rushOrder(){return rushOrder},rushGrade,dailyFactorsFor,dailyDateStr,hasFactor,FACTORS,BOSS_MOVES,get isDailyRun(){return isDailyRun},get dailyFactors(){return dailyFactors},get endlessWave(){return endlessWave},buildSupply,buildRushBoss,get mode(){return mode},get rushIdx(){return rushIdx},lobbySpots,rollRun,sceneOf,bossOf,SKILLS,showSkillPick,get sceneIdx(){return sceneIdx},get mapRooms(){return mapRooms},get curRoom(){return curRoom},setCurRoom:v=>curRoom=v,genMap,neighborsOf,doorsUnlocked,buildRoom,get bossPick(){return bossPick},setScene:(a,i)=>{sceneIdx[a-1]=i},setBossPick:(a,i)=>{bossPick[a-1]=i},enterSeq,enterStage,enterPortal,chooseTalent,showTalent,TALENTS,drawTalents,talentPool,buyItem,endGame,dropCoins,
   damageFoe,trySkill,doPickup,normalizeSkill,loadRecords,renderRecords,get chainFx(){return chainFx},setPause,swapWeapon,hurtPlayer,spawnFoe,saveGame,loadSave,
   setJoy:v=>joyVec=v,setAtk:v=>atkHeld=v,get joyVec(){return joyVec},get joyPointer(){return joyPointer},
   get camX(){return camX},get camY(){return camY},get lobbyWorld(){return lobbyWorld},LOBBY_W,LOBBY_H,get W(){return W},get H(){return H},snapCam,shoot:()=>{atkHeld=true;atkPrev=false;player.fireCd=0;tryShoot(.016);atkHeld=false},WALL,get roomObs(){return roomObs},setObs:v=>roomObs=v};
