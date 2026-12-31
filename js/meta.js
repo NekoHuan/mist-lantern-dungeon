@@ -46,6 +46,7 @@ function settleStardust(o){
   }
   let gain=parts.reduce((s,p)=>s+p.v,0);
   if(o.hard&&gain>0){const bonus=Math.round(gain*.5);parts.push({label:'挑戰加成',v:bonus});gain+=bonus}
+  if(o.mul&&o.mul>1&&gain>0){const bonus=Math.round(gain*(o.mul-1));parts.push({label:'星屑豐收',v:bonus});gain+=bonus}
   const total=addStardust(gain);
   return{gain,total,parts};
 }

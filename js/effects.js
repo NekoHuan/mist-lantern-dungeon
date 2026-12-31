@@ -72,6 +72,12 @@ function hurtPlayer(dmg,fromX,fromY,opts){
   if(player.shield>0){
     const over=dmg-player.shield;
     player.shield=Math.max(0,player.shield-dmg);
+    if(player.shield<=0&&player.shieldBlast){ /* 護盾衝擊（照元氣騎士）：護盾打空釋放衝擊波清敵彈 */
+      for(const b of eBullets)if(Math.hypot(b.x-player.x,b.y-player.y)<200)b.t=0;
+      for(const e of[...enemies])if(Math.hypot(e.x-player.x,e.y-player.y)<200+e.r)
+        damageFoe(e,5,Math.atan2(e.y-player.y,e.x-player.x),{noCrit:true});
+      rings.push({x:player.x,y:player.y,r:30,t:.35,max:.35,color:'126,232,216',w:6});
+      floatText(player.x,player.y-52,'護盾衝擊！','#7ee8d8');beep(300,900,.2,'sine',.1)}
     if(over>0&&!player.armorBlock)player.hp-=over; /* 騎士被動：單次傷害大於護盾時護盾全抵、不扣血 */
     floatText(player.x,player.y-40,'護盾擋下','#9ff5e4');
     burst(player.x,player.y,'#7fe8d8',14,170);beep(900,520,.14,'sine',.09);
