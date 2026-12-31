@@ -336,7 +336,7 @@ body.rotated h2.screenTitle{font-size:28px}
 <script>
 /* 自動更新：比對 version.txt（不吃快取），有新版就帶版號參數重新載入；
    已帶該版號參數就不再跳，避免無限重整。之後每批版號三處同步：此處 CUR、開始畫面小字、version.txt */
-(function(){var CUR='v2026.12.31z20';try{
+(function(){var CUR='v2026.12.31z21';try{
   fetch('version.txt?t='+Date.now(),{cache:'no-store'})
     .then(function(r){return r.ok?r.text():null})
     .then(function(t){if(!t)return;var v=t.trim();if(!v||v===CUR)return;
@@ -386,7 +386,7 @@ body.rotated h2.screenTitle{font-size:28px}
     </div>
     <p class="ctrlNote">左下拖動移動、右下攻擊，靠近門點「！」互動</p>
     <p class="iosHint" id="iosHint" hidden>📱 iPhone：點分享 → 加入主畫面，可全螢幕橫式玩</p>
-    <div class="ver">v2026.12.31z20</div>
+    <div class="ver">v2026.12.31z21</div>
   </div>
 
 
@@ -465,14 +465,14 @@ body.rotated h2.screenTitle{font-size:28px}
   </div>
 </div></div>
 <!-- 模組（角色/武器/技能/天賦/敵人定義）：主程式前載入，版號與遊戲同步，改版必同步 ?v= -->
-<script src="js/effects.js?v=v2026.12.31z20"></script>
-<script src="js/characters.js?v=v2026.12.31z20"></script>
-<script src="js/records.js?v=v2026.12.31z20"></script>
-<script src="js/meta.js?v=v2026.12.31z20"></script>
-<script src="js/weapons.js?v=v2026.12.31z20"></script>
-<script src="js/skills.js?v=v2026.12.31z20"></script>
-<script src="js/talents.js?v=v2026.12.31z20"></script>
-<script src="js/enemies.js?v=v2026.12.31z20"></script>
+<script src="js/effects.js?v=v2026.12.31z21"></script>
+<script src="js/characters.js?v=v2026.12.31z21"></script>
+<script src="js/records.js?v=v2026.12.31z21"></script>
+<script src="js/meta.js?v=v2026.12.31z21"></script>
+<script src="js/weapons.js?v=v2026.12.31z21"></script>
+<script src="js/skills.js?v=v2026.12.31z21"></script>
+<script src="js/talents.js?v=v2026.12.31z21"></script>
+<script src="js/enemies.js?v=v2026.12.31z21"></script>
 <script>
 "use strict";
 /* ================= 基本 ================= */
@@ -1185,7 +1185,7 @@ function buildRoom(entryDir){
   }else if(roomType==='chest'||roomType==='special'){
     if(!(mr&&mr.chestOpened)){
       const pool=WEAPON_POOL.filter(w=>!player.weapons.includes(w));
-      if(pool.length)pickups.push({x:W/2,y:H/2,weapon:pool[Math.floor(Math.random()*pool.length)],chest:true,bob:0,opened:false});
+      if(pool.length)pickups.push({x:W/2,y:H/2,weapon:rollWeapon(pool,.25),chest:true,bob:0,opened:false}); /* 寶箱稀有度權重 */
       else{drops.push({x:W/2,y:H/2,kind:'potion',bob:0,vx:0,vy:0});
         for(let i=0;i<3;i++)drops.push({x:W/2-50+i*50,y:H/2+60,kind:'coin',val:8,bob:0,vx:0,vy:0});}
     }
@@ -1318,14 +1318,14 @@ function refreshContinueBtn(){ /* 繼續冒險改小屋門，靠 loadSave 亮暗
 /* ===== 商店：販賣機三件商品（只在商店房），靠近後攻擊鈕變「！」購買 ===== */
 function makeShopItems(){
   const pool=WEAPON_POOL.filter(w=>!player.weapons.includes(w));
-  const wpn=pool.length?pool[Math.floor(Math.random()*pool.length)]:'staff';
+  const wpn=pool.length?rollWeapon(pool,.4):'staff'; /* 商店稀有度權重，價格隨稀有度 */
   const disc=1-(player.discount||0);
   /* 商店置中比例排版：三件商品以畫面中央等距排列，右件不進右下按鈕區 */
   const cx=W/2,sp=clamp(W*.17,150,205);
   shopItems=[
     {kind:'heal',name:'回復藥水',desc:'回 2 顆心',price:Math.round(25*disc),x:cx-sp,y:H/2-6,sold:false},
     {kind:'energy',name:'能量藥水',desc:'回 60 能量',price:Math.round(20*disc),x:cx,y:H/2-6,sold:false},
-    {kind:'weapon',name:WEAPONS[wpn].name,desc:costText(WEAPONS[wpn]),price:Math.round(55*disc),weapon:wpn,x:cx+sp,y:H/2-6,sold:false},
+    {kind:'weapon',name:WEAPONS[wpn].name,desc:costText(WEAPONS[wpn]),price:Math.round(weaponPrice(wpn)*disc),weapon:wpn,x:cx+sp,y:H/2-6,sold:false},
   ];
 }
 function buyItem(it){
@@ -1611,7 +1611,7 @@ function startBossRush(diff){
   setSelectedDiff(difficulty,true);
   player=newPlayer();timeNow=0;shake=0;kills=0;runTime=0;
   const pool=WEAPON_POOL.filter(w=>w!==player.weapon);
-  player.weapons=[player.weapon,player.weapon==='pistol'?pool[Math.floor(Math.random()*pool.length)]:'pistol'];
+  player.weapons=[player.weapon,player.weapon==='pistol'?rollWeapon(pool,.3):'pistol'];
   player.wi=0;beginRunMeta();
   rushOrder=[1,2,3].sort(()=>Math.random()-.5); /* Boss 隨機順序 */
   showGameUI();buildRushBoss(0);
@@ -1640,7 +1640,7 @@ function buildSupply(){
   player.x=170;player.y=H/2;player.invuln=Math.max(player.invuln,.8);
   player.hp=player.maxHp;player.shield=player.maxShield;player.energy=player.maxEnergy;
   const pool=WEAPON_POOL.filter(w=>!player.weapons.includes(w));
-  if(pool.length)pickups.push({x:W*.45,y:H/2,weapon:pool[Math.floor(Math.random()*pool.length)],chest:true,bob:0,opened:false});
+  if(pool.length)pickups.push({x:W*.45,y:H/2,weapon:rollWeapon(pool,.7),chest:true,bob:0,opened:false}); /* 補給房高稀有率 */
   drops.push({x:W*.45,y:H/2+90,kind:'heart',bob:0});
   drops.push({x:W*.45+60,y:H/2+90,kind:'potion',bob:0,vx:0,vy:0});
   toast('補給房：狀態回復！拿寶箱後靠近右邊傳送門點「！」，選增益打下一隻 Boss');
@@ -1767,7 +1767,7 @@ function killFoe(e){
   if(isBoss){ /* Boss 打贏：傳送門出現（3-5 進星核之心房） */
     portal={x:W/2,y:H/2};
     const bpool=WEAPON_POOL.filter(w=>!player.weapons.includes(w));
-    if(bpool.length)pickups.push({x:W/2,y:H/2+158,weapon:bpool[Math.floor(Math.random()*bpool.length)],chest:true,bob:0,opened:false}); /* Boss金箱在傳送門下方（照元氣騎士），與傳送門分開不誤觸 */
+    if(bpool.length)pickups.push({x:W/2,y:H/2+158,weapon:rollWeapon(bpool,1),chest:true,bob:0,opened:false}); /* Boss金箱高稀有率 */ /* Boss金箱在傳送門下方（照元氣騎士），與傳送門分開不誤觸 */
     drops.push({x:e.x-40,y:e.y+50,kind:'potion',bob:0,vx:0,vy:0});
     drops.push({x:e.x+40,y:e.y+50,kind:'heart',bob:0});
     SFX.door();
@@ -2157,8 +2157,12 @@ function tryShoot(dt){
   const w=WEAPONS[player.weapon];
   const ang=player.aim;
   /* 月紋長劍：近戰武器，按住連揮弧形劍氣，不耗能、打掉敵彈 */
-  if(w.melee){meleeSwing(ang,{dmg:w.dmg,wid:w.id,reach:142,cd:w.rate,color:'#bfe0ff',knock:46});
-    if(player.dualT>0)meleeSwing(ang+.35,{dmg:w.dmg,wid:w.id,reach:142,cd:w.rate,color:'#ffe9a8',knock:46}); /* 雙持第二把同時揮 */
+  if(w.melee){const mo={dmg:w.dmg,wid:w.id,reach:w.meleeReach||142,cd:w.rate,color:w.color,knock:w.meleeKnock||46};
+    meleeSwing(ang,mo);
+    if(w.wave)bullets.push({x:player.x+Math.cos(ang)*40,y:player.y+8+Math.sin(ang)*40,
+      vx:Math.cos(ang)*760,vy:Math.sin(ang)*760,r:14,sizeMul:1,dmg:Math.round(w.dmg*.7),pierce:99,bounce:0,
+      t:.55,life:.55,age:0,boom:0,slow:0,ret:false,returned:false,rangeLife:.55,color:w.color,wid:'skyblade',hitSet:new Set()}); /* 裂空劍氣 */
+    if(player.dualT>0)meleeSwing(ang+.35,Object.assign({},mo,{color:'#ffe9a8'})); /* 雙持第二把同時揮 */
     beep(950,300,.13,'sine',.08);return}
   // 貼身新按攻擊（約1.2個身位內）：提燈揮擊取代武器，不耗能（有能量也一樣）
   // 從遠處按住連射、敵人貼上來：繼續射子彈不切近戰（照元氣騎士）
@@ -2198,9 +2202,9 @@ function tryShoot(dt){
        不可生成在牆內被牆碰撞立刻刪除（2026-12-31 左上角打不出子彈） */
     bullets.push({x:clamp(player.x+Math.cos(ang)*34-Math.sin(ang)*gunOff,WALL+3,worldW()-WALL-3),
       y:clamp(player.y+8+Math.sin(ang)*34+Math.cos(ang)*gunOff,WALL+3,worldH()-WALL-3),
-      vx:Math.cos(a)*spd,vy:Math.sin(a)*spd,r:(w.boom?11:w.id==='staff'?9:6)*(player.bulletSizeMul||1),sizeMul:player.bulletSizeMul||1, /* 巨星彈頭：判定與視覺同步放大，疊加累積 */
+      vx:Math.cos(a)*spd,vy:Math.sin(a)*spd,r:(w.bulletR||(w.boom?11:w.id==='staff'?9:6))*(player.bulletSizeMul||1),sizeMul:player.bulletSizeMul||1, /* 巨星彈頭：判定與視覺同步放大，疊加累積 */
       dmg:w.dmg,pierce:w.pierce+(player.pierceBonus||0),bounce:(w.bounce||0)+((w.id==='bow'||w.id==='cannon')?0:(player.bounce||0)), /* 弓/爆炸型不反彈（照元氣騎士） */t:w.range/spd*1.14,life:w.range/spd*1.14,age:0,
-      boom:w.boom||0,slow:w.slow||0,ret:!!w.ret,returned:false,rangeLife:w.range/spd,
+      boom:w.boom||0,slow:w.slow||0,ret:!!w.ret,returned:false,rangeLife:w.range/spd,homingTarget:w.homing?player.target:null,homingT:w.homing?1.2:0,homingTurn:w.homing||0,chain:w.chain||0,burnChance:w.burn||0,
       color:w.color,wid:w.id,hitSet:new Set()});
   }
   updateHUD();
@@ -2445,7 +2449,7 @@ function grantWeapon(got,swapInPlace){
   burst(player.x,player.y,'#ffe9a8',16,160);
   if(empty>=0){
     player.weapons[empty]=got;player.wi=empty;player.weapon=got;
-    toast('拿到「'+WEAPONS[got].name+'」，切換鈕可換回另一把');
+    toast('拿到【'+rarityOf(got).name+'】「'+WEAPONS[got].name+'」，切換鈕可換回另一把');
   }else{
     const old=player.weapon;
     player.weapons[player.wi]=got;player.weapon=got;
@@ -2471,7 +2475,7 @@ function doGachaRoll(){
   $('gachaText').textContent='扭蛋轉動中…';
   beep(900,1400,.5,'sine',.07);
   setTimeout(()=>{
-    const r=rollGacha(WEAPON_POOL,weaponNames());
+    const r=rollGacha(WEAPON_POOL,weaponNames(),pool=>rollWeapon(pool,.4));
     cap.classList.remove('spin');
     if(r){cap.textContent=r.icon;$('gachaText').textContent=r.title+' '+r.desc+'（剩 '+metaStardust()+' 星屑）';
       SFX.pickup();burst(player.x,player.y,'#ffd97a',30,240)}
@@ -2750,6 +2754,13 @@ function updateBullets(dt){
         if(b.boom){b.t=0;break}
         if(b.slow)e.slowT=Math.max(e.slowT||0,b.slow*(player.immuneFreeze?1.8:1)); /* 霜雪護符：敵人冰凍時間增加 */
         if(b.burnChance&&Math.random()<b.burnChance){e.burnUntil=timeNow+SKILLS.turret.burnTime;burst(e.x,e.y,'#ff7a2a',8,160)} /* 炮台飛彈有機率燃燒，照元氣騎士 */
+        if(b.chain>0){let from=e;const hitC=new Set([e]); /* 電弧連鎖：跳向附近敵人遞減傷害 */
+          for(let ci=0;ci<b.chain;ci++){let bestC=null,bdC=240;
+            for(const e2 of enemies){if(hitC.has(e2)||e2.dead)continue;const d2=Math.hypot(e2.x-from.x,e2.y-from.y);if(d2<bdC){bdC=d2;bestC=e2}}
+            if(!bestC)break;hitC.add(bestC);
+            chainFx.push({x1:from.x,y1:from.y,x2:bestC.x,y2:bestC.y,t:.32,seed:Math.random()*100});
+            damageFoe(bestC,Math.max(1,Math.round(b.dmg*.6)),Math.atan2(bestC.y-from.y,bestC.x-from.x),{wid:b.wid,noCrit:true});
+            from=bestC}}
         const wasCrit=damageFoe(e,b.dmg,Math.atan2(b.vy,b.vx),{pierce:b.pierce>0,wid:b.wid,noCrit:b.noCrit});
         if(wasCrit&&player.critPierce&&b.pierce<=0)b.pierce=1; /* 暴擊子彈穿透：遊俠被動或穿透天賦，照元氣騎士 */
         if(b.pierce>0)b.pierce--;else b.t=0;
@@ -2877,10 +2888,10 @@ function updateHUD(){
   $('energyNum').textContent=Math.floor(player.energy);
   $('coinNum').textContent=player.coins;
   const cw=WEAPONS[player.weapon];
-  $('weaponName').textContent=cw.name;
+  $('weaponName').textContent=cw.name;$('weaponName').style.color=rarityColor(cw.id);
   const other=(()=>{for(let k=1;k<=player.weapons.length;k++){const j=(player.wi+k)%player.weapons.length;if(player.weapons[j])return player.weapons[j]}return null})();
   $('swapTag').classList.toggle('on',!!other);
-  if(other)$('swapName').textContent=WEAPONS[other].name;
+  if(other){$('swapName').textContent=WEAPONS[other].name;$('swapName').style.color=rarityColor(other)}
   const bs=$('btnSwap');
   bs.classList.toggle('disabled',!other);
   bs.setAttribute('aria-label',other?'換武器：'+WEAPONS[other].name:'換武器');
@@ -3512,6 +3523,7 @@ function drawPortal(){
   ctx.fillStyle='rgba('+col+',.95)';
   ctx.beginPath();ctx.moveTo(portal.x-11,ty+18);ctx.lineTo(portal.x+11,ty+18);ctx.lineTo(portal.x,ty+34);ctx.closePath();ctx.fill();
 }
+function hexRgb(hex){const n=parseInt(hex.slice(1),16);return ((n>>16)&255)+','+((n>>8)&255)+','+(n&255)}
 function drawCoin(x,y,r){
   ctx.fillStyle='rgba(0,0,0,.28)';ctx.beginPath();ctx.ellipse(x,y+r*.85,r*.9,r*.32,0,0,TAU);ctx.fill();
   const g=ctx.createRadialGradient(x-r*.35,y-r*.4,r*.15,x,y,r);
@@ -3540,7 +3552,7 @@ function drawShop(){
     ctx.globalAlpha=it.sold?.35:1;
     ctx.fillStyle='rgba(255,217,122,.16)';
     ctx.beginPath();ctx.ellipse(it.x,it.y+34,46,13,0,0,TAU);ctx.fill();
-    if(it.kind==='weapon')drawWeaponShape(it.weapon,it.x,it.y+bobY,-.5,1.5);
+    if(it.kind==='weapon'){softGlow(ctx,it.x,it.y+bobY,52,hexRgb(rarityColor(it.weapon)),.4+.25*(WEAPONS[it.weapon].rarity||0)/5);drawWeaponShape(it.weapon,it.x,it.y+bobY,-.5,1.5)}
     else{
       ctx.fillStyle=it.kind==='heal'?'#d84a5e':'#2b6fd8';
       ctx.beginPath();ctx.roundRect(it.x-13,it.y-16+bobY,26,34,8);ctx.fill();
@@ -3548,7 +3560,7 @@ function drawShop(){
       ctx.beginPath();ctx.roundRect(it.x-13,it.y-4+bobY,26,22,8);ctx.fill();
       ctx.fillStyle='#f2c14e';ctx.fillRect(it.x-6,it.y-24+bobY,12,9);
     }
-    ctx.font='800 16px sans-serif';ctx.fillStyle=it.sold?'#aebfee':'#fff';
+    ctx.font='800 16px sans-serif';ctx.fillStyle=it.sold?'#aebfee':(it.kind==='weapon'?rarityColor(it.weapon):'#fff');
     ctx.fillText(it.sold?'已售出':it.name,it.x,it.y+58);
     if(!it.sold){
       ctx.font='700 14px sans-serif';ctx.fillStyle='#cfe0ff';
@@ -3658,14 +3670,109 @@ function drawWeaponShape(id,x,y,ang,scale){
     ctx.fillStyle='#8a3ffc';ctx.beginPath();ctx.arc(12,0,11,0,TAU);ctx.fill();
     ctx.fillStyle='#e8d8ff';ctx.beginPath();ctx.arc(8,-4,4.5,0,TAU);ctx.fill();
     ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(12,0,3,0,TAU);ctx.fill();
+  }else if(id==='radish'){ /* 霧芽蘿蔔：白蘿蔔身＋粉紅芽葉 */
+    ctx.fillStyle='#fff5f8';ctx.beginPath();ctx.moveTo(-6,-7);ctx.quadraticCurveTo(26,-8,44,0);ctx.quadraticCurveTo(26,8,-6,7);ctx.closePath();ctx.fill();
+    ctx.fillStyle='#ffb8d9';ctx.fillRect(8,-7,5,14);ctx.fillRect(20,-5,4,10);
+    ctx.fillStyle='#5ee08a';for(let i=0;i<3;i++){ctx.save();ctx.translate(-8,0);ctx.rotate(-.7+i*.7);
+      ctx.beginPath();ctx.ellipse(-9,0,10,4,0,0,TAU);ctx.fill();ctx.restore()}
+  }else if(id==='twin'){ /* 雙星手槍：雙槍管 */
+    ctx.fillStyle='#8a93b8';ctx.fillRect(0,-9,26,7);ctx.fillRect(0,2,26,7);
+    ctx.fillStyle='#f2c14e';ctx.fillRect(20,-10,8,9);ctx.fillRect(20,1,8,9);
+    ctx.fillStyle='#5a3a08';ctx.fillRect(-5,4,8,11);
+  }else if(id==='bubble'){ /* 泡泡法槍：圓筒＋大泡泡口 */
+    ctx.fillStyle='#4a7ab8';ctx.beginPath();ctx.roundRect(-10,-8,30,16,7);ctx.fill();
+    ctx.strokeStyle='#a8e8ff';ctx.lineWidth=3;ctx.beginPath();ctx.arc(28,0,11,0,TAU);ctx.stroke();
+    ctx.fillStyle='rgba(168,232,255,.35)';ctx.beginPath();ctx.arc(28,0,10,0,TAU);ctx.fill();
+    ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(24,-4,3,0,TAU);ctx.fill();
+    ctx.fillStyle='#2c4a72';ctx.fillRect(-6,6,8,11);
+  }else if(id==='frostshot'){ /* 霜花霰彈：冰藍寬口 */
+    ctx.fillStyle='#3a6a9a';ctx.fillRect(-8,-6,34,12);
+    ctx.fillStyle='#bffcff';ctx.beginPath();ctx.moveTo(24,-11);ctx.lineTo(40,-7);ctx.lineTo(40,7);ctx.lineTo(24,11);ctx.closePath();ctx.fill();
+    ctx.fillStyle='#fff';ctx.fillRect(34,-7,4,14);
+    ctx.fillStyle='#2c4a72';ctx.fillRect(-10,4,9,12);
+  }else if(id==='flamethrower'){ /* 燼火噴燈：燈籠油箱＋噴口 */
+    ctx.fillStyle='#8a3a1a';ctx.beginPath();ctx.roundRect(-14,-11,24,22,8);ctx.fill();
+    ctx.fillStyle='#ff9a3c';ctx.beginPath();ctx.arc(-2,0,7,0,TAU);ctx.fill();
+    ctx.fillStyle='#ffd23c';ctx.beginPath();ctx.arc(-2,0,3.5,0,TAU);ctx.fill();
+    ctx.fillStyle='#5a3a1a';ctx.fillRect(8,-4,20,8);
+    ctx.fillStyle='#ff7a2a';ctx.beginPath();ctx.moveTo(28,-6);ctx.lineTo(42,0);ctx.lineTo(28,6);ctx.closePath();ctx.fill();
+  }else if(id==='homing'){ /* 螢火追蹤槍：螢光圓倉＋小翼 */
+    ctx.fillStyle='#3a5a2c';ctx.fillRect(-8,-5,30,10);
+    ctx.fillStyle='#d8ffb0';ctx.beginPath();ctx.arc(8,0,9,0,TAU);ctx.fill();
+    ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(5,-3,3.5,0,TAU);ctx.fill();
+    ctx.fillStyle='#5ee08a';ctx.beginPath();ctx.moveTo(16,-5);ctx.lineTo(30,-14);ctx.lineTo(28,-3);ctx.closePath();ctx.fill();
+    ctx.beginPath();ctx.moveTo(16,5);ctx.lineTo(30,14);ctx.lineTo(28,3);ctx.closePath();ctx.fill();
+    ctx.fillStyle='#2c421e';ctx.fillRect(-10,4,8,11);
+  }else if(id==='arc'){ /* 雷紋電弧槍：雙電極叉 */
+    ctx.fillStyle='#4a426e';ctx.fillRect(-12,-6,26,12);
+    ctx.strokeStyle='#ffe97a';ctx.lineWidth=4;ctx.lineCap='round';
+    ctx.beginPath();ctx.moveTo(12,-5);ctx.lineTo(30,-11);ctx.moveTo(12,5);ctx.lineTo(30,11);ctx.stroke();
+    ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(31,-11,4,0,TAU);ctx.arc(31,11,4,0,TAU);ctx.fill();
+    ctx.strokeStyle='#ffe97a';ctx.lineWidth=2;ctx.beginPath();
+    ctx.moveTo(18,0);ctx.lineTo(24,-4);ctx.lineTo(27,2);ctx.lineTo(34,0);ctx.stroke();
+    ctx.fillStyle='#2c2848';ctx.fillRect(-8,5,8,11);
+  }else if(id==='pumpkin'){ /* 南瓜爆彈：南瓜炮身 */
+    ctx.fillStyle='#e87a1e';ctx.beginPath();ctx.ellipse(4,0,20,16,0,0,TAU);ctx.fill();
+    ctx.strokeStyle='#b85a0e';ctx.lineWidth=2.5;
+    for(const ox of[-10,0,10]){ctx.beginPath();ctx.ellipse(4+ox*.6,0,7,15,0,0,TAU);ctx.stroke()}
+    ctx.fillStyle='#5a8a2c';ctx.fillRect(-4,-20,7,8);
+    ctx.fillStyle='#3a2410';ctx.beginPath();ctx.ellipse(22,0,6,9,0,0,TAU);ctx.fill();
+    ctx.fillStyle='#ffb84d';ctx.beginPath();ctx.ellipse(23,0,3.5,6,0,0,TAU);ctx.fill();
+  }else if(id==='boomerang'){ /* 月牙回力刃：雙月牙 */
+    for(let i=0;i<2;i++){ctx.save();ctx.rotate(i*Math.PI);
+      ctx.fillStyle='#c9e8ff';ctx.beginPath();
+      ctx.moveTo(0,0);ctx.quadraticCurveTo(24,-20,40,-6);ctx.quadraticCurveTo(20,2,0,6);ctx.closePath();ctx.fill();
+      ctx.fillStyle='#fff';ctx.beginPath();
+      ctx.moveTo(4,0);ctx.quadraticCurveTo(20,-12,32,-5);ctx.quadraticCurveTo(18,1,4,2);ctx.closePath();ctx.fill();
+      ctx.restore()}
+    ctx.fillStyle='#4db8ff';ctx.beginPath();ctx.arc(0,0,5.5,0,TAU);ctx.fill();
+  }else if(id==='poisonflask'){ /* 毒霧投瓶：綠藥瓶 */
+    ctx.fillStyle='rgba(90,220,140,.85)';ctx.beginPath();ctx.arc(10,2,15,0,TAU);ctx.fill();
+    ctx.fillStyle='#2c7a4a';ctx.fillRect(4,-18,12,10);
+    ctx.fillStyle='#c9a86a';ctx.fillRect(5,-22,10,6);
+    ctx.fillStyle='#d8ffe8';ctx.beginPath();ctx.arc(4,-3,4.5,0,TAU);ctx.arc(16,7,3,0,TAU);ctx.fill();
+    ctx.fillStyle='#8affa8';ctx.font='900 13px sans-serif';ctx.textAlign='center';ctx.fillText('☠',10,7);
+  }else if(id==='laser'){ /* 星軌激光槍：細長槍身＋紅晶 */
+    ctx.fillStyle='#3a3a5e';ctx.fillRect(-14,-4,44,8);
+    ctx.fillStyle='#ff6b9a';ctx.beginPath();ctx.moveTo(30,-7);ctx.lineTo(42,0);ctx.lineTo(30,7);ctx.lineTo(24,0);ctx.closePath();ctx.fill();
+    ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(31,0,3,0,TAU);ctx.fill();
+    ctx.strokeStyle='#ff6b9a';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(2,0,14,7,-.4,0,TAU);ctx.stroke();
+    ctx.fillStyle='#22223c';ctx.fillRect(-10,4,8,12);
+  }else if(id==='sniper'){ /* 長夜狙擊槍：長管＋瞄準鏡 */
+    ctx.fillStyle='#2c3248';ctx.fillRect(-16,-3.5,58,7);
+    ctx.fillStyle='#8a93b8';ctx.fillRect(34,-2.5,14,5);
+    ctx.fillStyle='#4a526e';ctx.beginPath();ctx.roundRect(-2,-13,20,8,3);ctx.fill();
+    ctx.fillStyle='#a8ecff';ctx.beginPath();ctx.arc(15,-9,3.4,0,TAU);ctx.fill();
+    ctx.fillStyle='#5a3a08';ctx.beginPath();ctx.moveTo(-18,2);ctx.lineTo(-6,2);ctx.lineTo(-10,14);ctx.lineTo(-18,12);ctx.closePath();ctx.fill();
+  }else if(id==='hammer'){ /* 星核重錘：大錘頭＋星核 */
+    ctx.strokeStyle='#6e4a21';ctx.lineWidth=7;ctx.lineCap='round';
+    ctx.beginPath();ctx.moveTo(-16,10);ctx.lineTo(16,-8);ctx.stroke();
+    ctx.save();ctx.translate(22,-12);ctx.rotate(-.5);
+    ctx.fillStyle='#8a93b8';ctx.beginPath();ctx.roundRect(-13,-15,26,30,6);ctx.fill();
+    ctx.fillStyle='#ffd23c';ctx.fillRect(-13,-15,26,6);ctx.fillRect(-13,9,26,6);
+    ctx.fillStyle='#fff3c4';ctx.font='900 15px sans-serif';ctx.textAlign='center';ctx.fillText('★',0,5);
+    ctx.restore();
+  }else if(id==='stargun'){ /* 霧燈神槍：紅金三管＋燈芯 */
+    ctx.fillStyle='#7a1e2e';ctx.fillRect(-12,-11,36,22);
+    ctx.fillStyle='#f2c14e';ctx.fillRect(16,-12,10,7);ctx.fillRect(16,-3.5,12,7);ctx.fillRect(16,5,10,7);
+    ctx.fillStyle='#ff4d5e';ctx.beginPath();ctx.arc(2,0,8,0,TAU);ctx.fill();
+    ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(2,0,3.5,0,TAU);ctx.fill();
+    ctx.fillStyle='#4a0e18';ctx.fillRect(-8,9,9,13);
+  }else if(id==='skyblade'){ /* 蒼穹裂空劍：紅刃大劍 */
+    ctx.fillStyle='#ffd8de';ctx.beginPath();
+    ctx.moveTo(2,-5);ctx.lineTo(42,-3);ctx.lineTo(54,0);ctx.lineTo(42,3);ctx.lineTo(2,5);ctx.fill();
+    ctx.fillStyle='#ff4d5e';ctx.fillRect(10,-1.8,34,3.6);
+    ctx.fillStyle='#f2c14e';ctx.fillRect(-3,-10,6,20);
+    ctx.fillStyle='#4a0e18';ctx.fillRect(-15,-3.5,12,7);
+    ctx.fillStyle='#ff4d5e';ctx.beginPath();ctx.arc(-17,0,4.5,0,TAU);ctx.fill();
   }
   ctx.restore();
 }
 function drawPickup(p){
   const bobY=Math.sin(p.bob)*4;
   // 光圈
-  ctx.fillStyle='rgba(255,217,122,'+(0.16+Math.sin(p.bob*1.4)*0.06)+')';
-  ctx.beginPath();ctx.ellipse(p.x,p.y+20,52,16,0,0,TAU);ctx.fill();
+  const rc=rarityColor(p.weapon),rr=WEAPONS[p.weapon].rarity||0;
+  softGlow(ctx,p.x,p.y+14+bobY*.4,58+rr*13,hexRgb(rc),.30+rr*.11); /* 稀有度羽化光暈：越高階越亮越大，無硬邊色片 */
   if(p.chest&&!p.opened){
     ctx.drawImage(SPR.chest,p.x-36,p.y-24+bobY*.4,72,36);
   }else if(p.chest&&p.opened){
@@ -3679,8 +3786,7 @@ function drawPickup(p){
   const label=WEAPONS[p.weapon].name;
   const tw=ctx.measureText(label).width+20;
   softCapsule(ctx,p.x,p.y-54+bobY,tw,25);
-  ctx.fillStyle=near?'#ffe9a8':'#dbe7ff';
-  ctx.fillText(label,p.x,p.y-49+bobY);
+  ctx.fillStyle=rc;ctx.fillText(label,p.x,p.y-49+bobY); /* 名稱顏色=稀有度 */
   if(near){ /* 數值只在靠近時小字一行，不常駐 */
     ctx.font='600 12px sans-serif';ctx.fillStyle='rgba(205,220,255,.85)';
     ctx.fillText(weaponInfo(WEAPONS[p.weapon]),p.x,p.y+52);
@@ -3975,8 +4081,45 @@ function draw(){
       ctx.beginPath();ctx.moveTo(-13,0);ctx.lineTo(10,0);ctx.stroke();
       ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(10,-4);ctx.lineTo(19,0);ctx.lineTo(10,4);ctx.closePath();ctx.fill();
       ctx.fillStyle=b.color;ctx.beginPath();ctx.moveTo(-13,-5);ctx.lineTo(-7,0);ctx.lineTo(-13,5);ctx.closePath();ctx.fill();
+    }else if(b.wid==='bubble'){ /* 大泡泡 */
+      ctx.strokeStyle='#a8e8ff';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(0,0,12,0,TAU);ctx.stroke();
+      ctx.fillStyle='rgba(168,232,255,.28)';ctx.beginPath();ctx.arc(0,0,12,0,TAU);ctx.fill();
+      ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(-4,-4,3,0,TAU);ctx.fill();
+    }else if(b.wid==='laser'){ /* 激光束 */
+      softGlow(ctx,-10,0,26,'255,107,154',.55);
+      ctx.strokeStyle='#ff6b9a';ctx.lineWidth=6;ctx.lineCap='round';
+      ctx.beginPath();ctx.moveTo(-34,0);ctx.lineTo(14,0);ctx.stroke();
+      ctx.strokeStyle='#fff';ctx.lineWidth=2.4;
+      ctx.beginPath();ctx.moveTo(-34,0);ctx.lineTo(16,0);ctx.stroke();
+    }else if(b.wid==='homing'||b.wid==='stargun'){ /* 追蹤螢火/神槍星彈 */
+      softGlow(ctx,0,0,24,b.wid==='stargun'?'255,77,94':'180,255,140',.5);
+      ctx.fillStyle=b.color;ctx.beginPath();ctx.arc(0,0,7,0,TAU);ctx.fill();
+      ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(1,-1,3,0,TAU);ctx.fill();
+      ctx.strokeStyle=b.color;ctx.lineWidth=3;ctx.lineCap='round';
+      ctx.beginPath();ctx.moveTo(-16,0);ctx.lineTo(-6,0);ctx.stroke();
+    }else if(b.wid==='arc'){ /* 電弧彈 */
+      softGlow(ctx,0,0,24,'255,233,122',.5);
+      ctx.strokeStyle='#ffe97a';ctx.lineWidth=3;ctx.lineJoin='round';ctx.beginPath();
+      ctx.moveTo(-16,0);ctx.lineTo(-8,-6);ctx.lineTo(-2,4);ctx.lineTo(6,-4);ctx.lineTo(14,0);ctx.stroke();
+      ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(14,0,3.4,0,TAU);ctx.fill();
+    }else if(b.wid==='pumpkin'||b.wid==='poisonflask'){ /* 爆彈/毒瓶 */
+      softGlow(ctx,0,0,26,b.wid==='pumpkin'?'255,150,60':'120,255,160',.5);
+      ctx.fillStyle=b.wid==='pumpkin'?'#e87a1e':'rgba(90,220,140,.9)';
+      ctx.beginPath();ctx.arc(0,0,11,0,TAU);ctx.fill();
+      ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(-3,-3,3.6,0,TAU);ctx.fill();
+    }else if(b.wid==='boomerang'||b.wid==='skyblade'){ /* 回力刃/劍氣 */
+      ctx.rotate(timeNow*18);
+      ctx.fillStyle=b.color;ctx.beginPath();
+      ctx.moveTo(0,0);ctx.quadraticCurveTo(18,-15,30,-4);ctx.quadraticCurveTo(15,2,0,5);ctx.closePath();ctx.fill();
+      ctx.save();ctx.rotate(Math.PI);ctx.beginPath();
+      ctx.moveTo(0,0);ctx.quadraticCurveTo(18,-15,30,-4);ctx.quadraticCurveTo(15,2,0,5);ctx.closePath();ctx.fill();ctx.restore();
+      ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(0,0,3.4,0,TAU);ctx.fill();
+    }else if(b.wid==='flamethrower'){ /* 火焰 */
+      softGlow(ctx,0,0,22,'255,140,50',.55);
+      ctx.fillStyle='#ff7a2a';ctx.beginPath();ctx.moveTo(-12,-6);ctx.quadraticCurveTo(8,0,-12,6);ctx.quadraticCurveTo(-4,0,-12,-6);ctx.fill();
+      ctx.fillStyle='#ffd23c';ctx.beginPath();ctx.arc(-2,0,4,0,TAU);ctx.fill();
     }else{ /* 手銃金色曳光／霰彈橘色彈丸 */
-      ctx.strokeStyle=b.color;ctx.lineWidth=b.wid==='shotgun'?5:3.5;ctx.lineCap='round';
+      ctx.strokeStyle=b.color;ctx.lineWidth=(b.wid==='shotgun'||b.wid==='frostshot')?5:b.wid==='sniper'?2.6:3.5;ctx.lineCap='round';
       ctx.beginPath();ctx.moveTo(-12,0);ctx.lineTo(4,0);ctx.stroke();
       ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(5,0,b.wid==='shotgun'?3.4:2.6,0,TAU);ctx.fill();
     }
@@ -4216,7 +4359,7 @@ window.__game={get state(){return state},get player(){return player},
   get kills(){return kills},get difficulty(){return difficulty},get selectedDiff(){return selectedDiff},setSelectedDiff,hardUnlocked,get portal(){return portal},get emberCircles(){return emberCircles},
   get slowZones(){return slowZones},get shopItems(){return shopItems},get npc(){return npc},
   get warnings(){return warnings},get pickups(){return pickups},get eBullets(){return eBullets},get poisonZones(){return poisonZones},get turrets(){return turrets},
-  get drops(){return drops},get bullets(){return bullets},WEAPONS,FOE,TALENTS,
+  get drops(){return drops},get bullets(){return bullets},WEAPONS,WEAPON_POOL,RARITIES,rollWeapon,rarityOf,weaponPrice,drawWeaponShape,FOE,TALENTS,
   get talentChoices(){return talentChoices},CHARACTERS,normalizeChar,
   goto:(a,st,seq)=>{act=a;stage=st;seqIdx=seq||0;buildRoom()},
   gotoFloor:(f,idx)=>{act=f;stage=(idx||0)+1;seqIdx=0;buildRoom()},

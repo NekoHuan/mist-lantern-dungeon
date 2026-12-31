@@ -69,14 +69,14 @@ function claimMilestones(records,milestones){
 function milestoneReward(id){return MILESTONE_REWARDS[id]||0}
 function milestoneClaimed(id){return loadMeta().claimed.includes(id)}
 /* 扭蛋：花星屑抽下一局開局獎勵（武器 40%/金幣 25%/星能藥水 15%/星屑返還 20%） */
-function rollGacha(weaponPool,weaponNames){
+function rollGacha(weaponPool,weaponNames,pickFn){
   if(!spendStardust(GACHA_COST))return null;
   const m=loadMeta();
   if(!m.pending)m.pending={weapon:null,coins:0,potion:false};
   const roll=Math.random();
   let r;
   if(roll<.40&&weaponPool&&weaponPool.length&&!m.pending.weapon){
-    const w=weaponPool[Math.floor(Math.random()*weaponPool.length)];
+    const w=pickFn?pickFn(weaponPool):weaponPool[Math.floor(Math.random()*weaponPool.length)];
     m.pending.weapon=w;
     r={kind:'weapon',icon:'⚔️',title:'抽到武器！',
        desc:'下一局開局帶「'+(weaponNames[w]||w)+'」進地牢'};
