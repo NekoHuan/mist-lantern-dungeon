@@ -67,8 +67,11 @@ function floatText(x,y,txt,color){
 function hurtPlayer(dmg,fromX,fromY,opts){
   if(isHard())dmg+=1; /* 挑戰照吊炸天：玩家受到所有傷害 +1（敵彈/接觸/地面/Boss 統一入口） */
   if(player.invuln>0||player.dashT>0||state!=='play')return;
-  if(opts&&opts.fire&&player.fireImmune){ /* 機關師被動照元氣騎士工程師：免疫火焰/爆炸傷害 */
+  if(opts&&opts.fire&&(player.fireImmune||player.immuneFire)){ /* 機關師被動/燼火護符照元氣騎士：免疫火焰 */
     floatText(player.x,player.y-40,'火焰免疫','#ffb84d');player.invuln=Math.max(player.invuln,.5);return}
+  if(opts&&opts.poison&&player.immunePoison){floatText(player.x,player.y-40,'毒氣免疫','#9fe870');player.invuln=Math.max(player.invuln,.5);return}
+  if(opts&&opts.contact&&player.immuneTrap){floatText(player.x,player.y-40,'碰撞免疫','#ffd97a');player.invuln=Math.max(player.invuln,.5);return}
+  if(opts&&opts.explosion&&player.immuneFire)dmg=Math.max(1,Math.ceil(dmg*.4)); /* 防爆：爆炸傷害降低（原作 5→2） */
   player.lastHurtT=timeNow;player.shieldRegenT=0;
   if(player.shield>0){
     const over=dmg-player.shield;

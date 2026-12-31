@@ -30,10 +30,10 @@ out.draw=await page.evaluate(()=>{
   __game.player.char='mage';__game.player.weapon='staff';const mageStaff=dist();
   __game.player.char='alchemist';__game.player.weapon='orb';const alch=dist();
   /* 已達上限不再出現 */
-  __game.player.talents=['discount','dash','extraWeapon','dmg','dmg','dmg'];
+  __game.player.talents=['discount','dash','extraWeapon','frostGuard'];
   const pool=__game.talentPool().map(t=>t.id);
   return{knight,mageStaff,alch,
-    cappedGone:['discount','dash','extraWeapon','dmg'].every(id=>!pool.includes(id))};
+    cappedGone:['discount','dash','extraWeapon','frostGuard'].every(id=>!pool.includes(id))};
 });
 /* 射速含法杖：實射量 fireCd；散射不含法杖、含霰彈 */
 out.fire=await page.evaluate(()=>{
@@ -91,6 +91,18 @@ out.audit=await page.evaluate(()=>{
   return{noParen,hpKept:p.hp===hp0&&p.maxHp===maxHp0+1,shieldPlus:p.maxShield===shield0+1,
     energyPlus:p.maxEnergy===en0+55,dualCd,pellets:p.extraPellets,critPierce:p.critPierce,killEnergy:p.killEnergy};
 });
+/* 原作免疫天賦效果＋舊存檔遷移 */
+out.guards=await page.evaluate(()=>{
+  __game.start('normal');const p=__game.player;
+  const apply=id=>__game.TALENTS.find(t=>t.id===id).apply();
+  const oldGone=['speed','dmg','bspd','bigbullet','sregen'].every(id=>!__game.TALENTS.some(t=>t.id===id));
+  apply('fireGuard');apply('frostGuard');apply('poisonGuard');apply('shieldGuard');apply('trapGuard');
+  p.shield=2;p.hp=5;p.invuln=0;__game.hurtPlayer(1,0,0,{fire:true});const fireHp=p.hp,fireShield=p.shield;
+  p.invuln=0;__game.hurtPlayer(1,0,0,{contact:true});const contactShield=p.shield;
+  p.invuln=0;p.shield=1;p.hp=5;__game.hurtPlayer(3,0,0);const overflowHp=p.hp; /* 護盾破裂溢傷不扣血 */
+  const migrated=__game.migrateTalents(['speed','dmg','bspd','sregen','bigbullet','hp']);
+  return{oldGone,flags:[p.immuneFire,p.immuneFreeze,p.immunePoison,p.immuneTrap,p.armorBlock],fireHp,fireShield,contactShield,overflowHp,migrated,poisonMul:p.poisonMul};
+});
 out.errs=errs;
 const ok=!errs.length
   &&out.draw.knight.dup===0&&out.draw.cappedGone
@@ -100,7 +112,7 @@ const ok=!errs.length
   &&out.effects.slots===3&&out.effects.swap2==='bow'
   &&out.effects.blastCleared&&out.effects.reflectBullets>=1
   &&out.audit.noParen&&out.audit.hpKept&&out.audit.shieldPlus&&out.audit.energyPlus
-  &&out.audit.dualCd===7&&out.audit.pellets===2&&out.audit.critPierce&&out.audit.killEnergy===2;
+  &&out.guards.oldGone&&out.guards.flags.every(Boolean)&&out.guards.fireShield===2&&out.guards.contactShield===2&&out.guards.overflowHp===5&&out.guards.migrated.join()=='fireGuard,frostGuard,poisonGuard,shieldGuard,trapGuard,hp'&&out.audit.dualCd===7&&out.audit.pellets===2&&out.audit.critPierce&&out.audit.killEnergy===2;
 console.log(JSON.stringify({...out,ok},null,1));
 await browser.close();
 process.exit(ok?0:1);

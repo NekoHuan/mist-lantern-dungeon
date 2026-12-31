@@ -8,23 +8,23 @@
    生命/能量尺度映射（原作生命+4→+1心、能量+100→+55、冷卻-2秒、散彈+2）。 */
 /* ===== 天賦三選一（每大關 x-1、x-3 小關結束）===== */
 const TALENTS=[
-  {id:'speed',max:2,icon:'💨',name:'疾風步',desc:'移動速度提升',apply:()=>player.speedMul*=1.1},
+  {id:'fireGuard',max:1,icon:'🔥',name:'燼火護符',desc:'降低爆炸傷害並免疫火焰，對敵人火焰傷害提升',apply:()=>{player.immuneFire=true;player.fireDmgMul=(player.fireDmgMul||1)*1.5}},
   {id:'hp',max:1,icon:'❤️',name:'強健體魄',desc:'提升生命值上限',apply:()=>{player.maxHp++}},
   {id:'shield',max:1,icon:'🛡️',name:'厚重護盾',desc:'護盾 +1',apply:()=>{player.maxShield++;player.shield++}},
   {id:'energy',max:1,icon:'🔷',name:'星能擴充',desc:'能量上限 +55',apply:()=>{player.maxEnergy+=55;player.energy+=55}},
   {id:'crit',max:2,icon:'💥',name:'致命一擊',desc:'子彈更容易暴擊',apply:()=>player.crit+=.1},
-  {id:'dmg',max:3,icon:'⚔️',name:'武器精通',desc:'武器傷害提升',apply:()=>player.dmgBonus+=1},
+  {id:'frostGuard',max:1,icon:'❄️',name:'霜雪護符',desc:'免疫冰凍，對敵人的冰凍時間增加',apply:()=>player.immuneFreeze=true},
   {id:'dash',max:1,icon:'⚡',name:'技能精通',desc:'減少技能冷卻時間',apply:()=>{const b=skillBaseCd();player.skillCdMul*=(b>3?Math.max(3,b-2)/b:1);player.skillCdMax=skillBaseCd()*player.skillCdMul}},
-  {id:'bspd',max:1,req:'ranged',icon:'🚀',name:'疾風彈',desc:'子彈速度提升',apply:()=>player.bulletSpdMul*=1.3},
+  {id:'poisonGuard',max:1,icon:'☠️',name:'毒霧護符',desc:'免疫毒氣及減速，對敵人毒氣傷害提升',apply:()=>{player.immunePoison=true;player.slowImmune=true;player.poisonMul=(player.poisonMul||1)*1.5}},
   {id:'kenergy',max:1,icon:'🔋',name:'星能回收',desc:'擊殺敵人回復能量',apply:()=>player.killEnergy+=2},
-  {id:'sregen',max:1,icon:'💠',name:'護盾再生',desc:'護盾回復加快',apply:()=>{player.shieldDelay=Math.max(2,player.shieldDelay-2.5);player.shieldRate*=2}},
+  {id:'shieldGuard',max:1,icon:'🔵',name:'霧藍護符',desc:'護盾被破壞時將不受到任何額外傷害',apply:()=>player.armorBlock=true},
   {id:'discount',max:1,icon:'🏷️',name:'熟客折扣',desc:'商店打 5 折',apply:()=>player.discount=.5},
   {id:'firerate',max:2,icon:'🔥',name:'連射精通',desc:'攻擊速度提升',apply:()=>player.fireRateMul*=1.15},
   {id:'multishot',max:1,req:'scatter',icon:'✨',name:'散射星塵',desc:'增加散射武器的子彈數量',apply:()=>player.extraPellets+=2},
   {id:'pierce',max:1,req:'ranged',icon:'🎯',name:'穿透箭心',desc:'子彈暴擊會穿透敵人',apply:()=>player.critPierce=true},
   {id:'bounce',max:2,req:'ranged',icon:'🪃',name:'彈跳星軌',desc:'子彈擁有彈射效果',apply:()=>player.bounce++},
   {id:'vampire',max:3,icon:'🌹',name:'星露汲取',desc:'擊殺敵人機率回復生命',apply:()=>player.lifesteal+=.08},
-  {id:'bigbullet',max:2,req:'ranged',icon:'🔮',name:'巨星彈頭',desc:'子彈變大',apply:()=>player.bulletSizeMul*=1.35},
+  {id:'trapGuard',max:1,icon:'🗡️',name:'尖刺護符',desc:'免疫陷阱及碰撞傷害',apply:()=>player.immuneTrap=true},
   {id:'meleeReach',max:1,req:'melee',icon:'🗡️',name:'劍氣縱橫',desc:'提升近戰武器的攻擊範圍',apply:()=>{player.meleeReachMul=(player.meleeReachMul||1)*1.35}},
   {id:'magicDmg',max:1,req:'magic',icon:'🪄',name:'星紋共鳴',desc:'加強法杖武器',apply:()=>player.magicDmgMul=(player.magicDmgMul||1)*1.25},
   /* 以下為本批對照元氣騎士天賦池補齊（原作有、本作缺） */
@@ -50,4 +50,18 @@ function drawTalents(n){
   while(out.length<(n||3)&&pool.length)
     out.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0]);
   return out;
+}
+
+/* 舊自創天賦遷移：舊存檔 id 對應原作天賦，效果旗標補上、舊數值加成保留不遺失 */
+const TALENT_MIGRATE={speed:'fireGuard',dmg:'frostGuard',bspd:'poisonGuard',sregen:'shieldGuard',bigbullet:'trapGuard'};
+function migrateTalents(list){
+  const out=[];for(const id of (list||[])){const m=TALENT_MIGRATE[id]||id;if(!out.includes(m))out.push(m)}return out;
+}
+function applyTalentFlags(){
+  const has=id=>(player.talents||[]).includes(id);
+  if(has('fireGuard')){player.immuneFire=true;player.fireDmgMul=Math.max(player.fireDmgMul||1,1.5)}
+  if(has('frostGuard'))player.immuneFreeze=true;
+  if(has('poisonGuard')){player.immunePoison=true;player.slowImmune=true}
+  if(has('shieldGuard'))player.armorBlock=true;
+  if(has('trapGuard'))player.immuneTrap=true;
 }
