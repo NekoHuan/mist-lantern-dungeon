@@ -245,7 +245,7 @@ body.rotated h2.screenTitle{font-size:28px}
 <script>
 /* 自動更新：比對 version.txt（不吃快取），有新版就帶版號參數重新載入；
    已帶該版號參數就不再跳，避免無限重整。之後每批版號三處同步：此處 CUR、開始畫面小字、version.txt */
-(function(){var CUR='v2026.12.31y';try{
+(function(){var CUR='v2026.12.31z';try{
   fetch('version.txt?t='+Date.now(),{cache:'no-store'})
     .then(function(r){return r.ok?r.text():null})
     .then(function(t){if(!t)return;var v=t.trim();if(!v||v===CUR)return;
@@ -295,7 +295,7 @@ body.rotated h2.screenTitle{font-size:28px}
     </div>
     <p class="ctrlNote">左下拖動移動、右下攻擊，靠近門點「！」互動</p>
     <p class="iosHint" id="iosHint" hidden>📱 iPhone：點分享 → 加入主畫面，可全螢幕橫式玩</p>
-    <div class="ver">v2026.12.31y</div>
+    <div class="ver">v2026.12.31z</div>
   </div>
 
   <div class="screen" id="scrDiff">
@@ -358,12 +358,12 @@ body.rotated h2.screenTitle{font-size:28px}
   </div>
 </div></div>
 <!-- 模組（角色/武器/技能/天賦/敵人定義）：主程式前載入，版號與遊戲同步，改版必同步 ?v= -->
-<script src="js/effects.js?v=v2026.12.31y"></script>
-<script src="js/characters.js?v=v2026.12.31y"></script>
-<script src="js/weapons.js?v=v2026.12.31y"></script>
-<script src="js/skills.js?v=v2026.12.31y"></script>
-<script src="js/talents.js?v=v2026.12.31y"></script>
-<script src="js/enemies.js?v=v2026.12.31y"></script>
+<script src="js/effects.js?v=v2026.12.31z"></script>
+<script src="js/characters.js?v=v2026.12.31z"></script>
+<script src="js/weapons.js?v=v2026.12.31z"></script>
+<script src="js/skills.js?v=v2026.12.31z"></script>
+<script src="js/talents.js?v=v2026.12.31z"></script>
+<script src="js/enemies.js?v=v2026.12.31z"></script>
 <script>
 "use strict";
 /* ================= 基本 ================= */
@@ -1925,7 +1925,7 @@ function tryShoot(dt){
     const a=ang+rand(-w.spread,w.spread)+(pellets>1?(i/(pellets-1)-.5)*Math.max(w.spread,.09)*1.5:0);
     const spd=w.speed*(player.bulletSpdMul||1);
     bullets.push({x:player.x+Math.cos(ang)*32,y:player.y+Math.sin(ang)*32,
-      vx:Math.cos(a)*spd,vy:Math.sin(a)*spd,r:(w.boom?11:w.id==='staff'?9:6)*(player.bulletSizeMul||1),
+      vx:Math.cos(a)*spd,vy:Math.sin(a)*spd,r:(w.boom?11:w.id==='staff'?9:6)*(player.bulletSizeMul||1),sizeMul:player.bulletSizeMul||1, /* 巨星彈頭：判定與視覺同步放大，疊加累積 */
       dmg:w.dmg,pierce:w.pierce+(player.pierceBonus||0),bounce:(w.bounce||0)+(player.bounce||0),t:w.range/spd,life:w.range/spd,age:0,
       boom:w.boom||0,slow:w.slow||0,ret:!!w.ret,returned:false,
       color:w.color,wid:w.id,hitSet:new Set()});
@@ -2424,7 +2424,7 @@ function update(dt){
     if(best){t.ang=Math.atan2(best.y-t.y,best.x-t.x);
       if(t.cd<=0){t.cd=t.rate||SKILLS.turret.rate;
         bullets.push({x:t.x+Math.cos(t.ang)*26,y:t.y+Math.sin(t.ang)*26,
-          vx:Math.cos(t.ang)*860,vy:Math.sin(t.ang)*860,r:6,
+          vx:Math.cos(t.ang)*860,vy:Math.sin(t.ang)*860,r:6,sizeMul:1,
           dmg:t.dmg||(SKILLS.turret.dmgBase+act*SKILLS.turret.dmgPerAct),pierce:0,bounce:0,t:.8,life:.8,age:0,
           boom:0,slow:0,ret:false,returned:false,color:'#ffb84d',wid:'smg',hitSet:new Set()});
         beep(900,500,.06,'square',.03)}}}
@@ -3348,8 +3348,8 @@ function draw(){
   for(const e of sorted)if(e.y<=player.y+10)drawFoe(e);
   drawPlayer();
   for(const e of sorted)if(e.y>player.y+10)drawFoe(e);
-  for(const b of bullets){ /* 彈道依武器區分：一眼看出哪把武器 */
-    const ba=Math.atan2(b.vy,b.vx);ctx.save();ctx.translate(b.x,b.y);ctx.rotate(ba);
+  for(const b of bullets){ /* 彈道依武器區分；巨星彈頭 sizeMul 統一縮放視覺，與判定半徑同步 */
+    const ba=Math.atan2(b.vy,b.vx);ctx.save();ctx.translate(b.x,b.y);ctx.rotate(ba);ctx.scale(b.sizeMul||1,b.sizeMul||1);
     if(b.wid==='blade'){ctx.rotate(timeNow*22);
       for(let i=0;i<3;i++){ctx.save();ctx.rotate(i*TAU/3);ctx.fillStyle='#f2c14e';
         ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(13,-9,22,-2);ctx.quadraticCurveTo(11,3,0,3);ctx.closePath();ctx.fill();ctx.restore()}
@@ -3362,6 +3362,11 @@ function draw(){
       ctx.fillStyle='#8fe3ff';ctx.beginPath();
       ctx.moveTo(16,0);ctx.lineTo(0,-7);ctx.lineTo(-12,0);ctx.lineTo(0,7);ctx.closePath();ctx.fill();
       ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(9,0);ctx.lineTo(0,-3.5);ctx.lineTo(-6,0);ctx.lineTo(0,3.5);ctx.closePath();ctx.fill();
+    }else if(b.wid==='orb'){ /* 迴聲法球專屬紫色法球彈體 */
+      softGlow(ctx,0,0,24,'180,140,255',.5);
+      ctx.fillStyle='#8a5cf6';ctx.beginPath();ctx.arc(0,0,9,0,TAU);ctx.fill();
+      ctx.fillStyle='#c9a8ff';ctx.beginPath();ctx.arc(-2,-2,5,0,TAU);ctx.fill();
+      ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(-3,-3,2.2,0,TAU);ctx.fill();
     }else if(b.wid==='bow'||b.wid==='crossbow'){
       ctx.strokeStyle=b.color;ctx.lineWidth=3;ctx.lineCap='round';
       ctx.beginPath();ctx.moveTo(-13,0);ctx.lineTo(10,0);ctx.stroke();
