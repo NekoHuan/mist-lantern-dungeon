@@ -73,7 +73,7 @@ const ELITE_FORM={
 function foeBullet(e,ang,speed,color,r,A,extra){
   const sp=speed*(A.isHard()?1.14:1)*(A.hasFactor('ebulletFast')?1.25:1);
   A.eBullets.push(Object.assign({x:e.x,y:e.y,vx:Math.cos(ang)*sp*(A.player.slowBullet||1),vy:Math.sin(ang)*sp*(A.player.slowBullet||1),
-    r:r||8,dmg:(A.isHard()&&e.elite)?2:1,t:3.4,color},extra||{}));
+    r:r||8,dmg:1,t:3.4,color},extra||{}));
 }
 function foeFan(e,n,spread,speed,color,A){
   const base=Math.atan2(A.player.y-e.y,A.player.x-e.x);

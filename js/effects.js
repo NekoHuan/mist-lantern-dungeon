@@ -65,6 +65,7 @@ function floatText(x,y,txt,color){
   floats.push({x,y,txt,color:color||'#fff',t:.8});
 }
 function hurtPlayer(dmg,fromX,fromY,opts){
+  if(isHard())dmg+=1; /* 挑戰照吊炸天：玩家受到所有傷害 +1（敵彈/接觸/地面/Boss 統一入口） */
   if(player.invuln>0||player.dashT>0||state!=='play')return;
   if(opts&&opts.fire&&player.fireImmune){ /* 機關師被動照元氣騎士工程師：免疫火焰/爆炸傷害 */
     floatText(player.x,player.y-40,'火焰免疫','#ffb84d');player.invuln=Math.max(player.invuln,.5);return}
