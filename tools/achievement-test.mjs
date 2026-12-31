@@ -50,4 +50,4 @@ const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 const panelFixed=['title','tabs','panel','head','btn'].every(k=>same(panel.ach[k],panel.chars[k])&&same(panel.ach[k],panel.stats[k]));
 console.log(JSON.stringify({out,panel,panelFixed,errs},null,1));
 await browser.close();
-if(errs.length||!panelFixed||out.milestoneCount!==19||out.weaponsSeen!==24||out.statuesSeen!==10)process.exit(1);
+if(errs.length||!panelFixed||out.milestoneCount!==22||out.weaponsSeen!==39||out.statuesSeen!==10)process.exit(1);

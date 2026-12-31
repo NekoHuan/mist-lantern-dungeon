@@ -15,7 +15,7 @@ out.lobbySpot=await page.evaluate(()=>__game.lobbySpots().map(s=>s.kind));
 /* 星屑不足不能買；給足後買騎士，扣300、重複買不扣 */
 out.buy=await page.evaluate(()=>{
   const poor=__game.buySkillUp('knight','提燈騎士');
-  __game.addStardust(2000);
+  __game.addStardust(5000);
   const before=__game.metaStardust();
   const r1=__game.buySkillUp('knight','提燈騎士');
   const mid=__game.metaStardust();
@@ -25,8 +25,9 @@ out.buy=await page.evaluate(()=>{
 });
 /* 買齊六角色，介面顯示已升級 */
 out.buyAll=await page.evaluate(()=>{
-  for(const c of['ranger','mage','assassin','alchemist','engineer'])
-    __game.buySkillUp(c,__game.CHARACTERS[c].name);
+  for(const c of['ranger','mage','assassin','alchemist','engineer']){
+    __game.buyCharUnlock(c,__game.CHARACTERS[c].name);
+    __game.buySkillUp(c,__game.CHARACTERS[c].name);}
   __game.openSkillUp();
   return{count:__game.skillUpCount(),stardust:__game.metaStardust(),
     cards:document.querySelectorAll('.skillUpCard.owned').length,

@@ -45,12 +45,12 @@ const chain=await page.evaluate(async()=>{
 await page.evaluate(()=>{
   const G=__game;G.enemies.length=0;G.bullets.length=0;G.pickups.length=0;
   const ids=Object.keys(G.WEAPONS).sort((a,b)=>(G.WEAPONS[a].rarity||0)-(G.WEAPONS[b].rarity||0));
-  ids.forEach((id,i)=>{const col=i%7,row=Math.floor(i/7);
-    G.pickups.push({x:125+col*148,y:118+row*122,weapon:id,bob:i,lockUntil:1e9})});
-  G.player.x=640;G.player.y=560;
+  ids.forEach((id,i)=>{const col=i%10,row=Math.floor(i/10);
+    G.pickups.push({x:82+col*118,y:104+row*112,weapon:id,bob:i,lockUntil:1e9})});
+  G.player.x=640;G.player.y=548;G.player.invuln=99;
 });
 await page.waitForTimeout(500);
-await page.screenshot({path:new URL('../../mist-lantern-screenshots/187-weapons-lineup.png',import.meta.url).pathname});
+await page.screenshot({path:new URL('../../mist-lantern-screenshots/190-weapons-40-lineup.png',import.meta.url).pathname});
 /* 截圖2：稀有度掉落（紅/橙/紫武器+玩家持紅武 HUD） */
 await page.evaluate(()=>{
   const G=__game;G.pickups.length=0;
@@ -63,7 +63,7 @@ await page.waitForTimeout(500);
 await page.screenshot({path:new URL('../../mist-lantern-screenshots/188-rarity-drops.png',import.meta.url).pathname});
 await browser.close();
 const firedOk=Object.entries(fired).every(([id,v])=>v.bullets>0||v.meleeT>0||v.fireCd>0||v.foeHp<9999);
-const ok=base.total>=24&&base.pool>=23&&base.byRarity.every(v=>v>0)&&base.costsOk
+const ok=base.total===40&&base.pool===39&&base.byRarity.every(v=>v>0)&&base.costsOk
   &&base.boss[4]+base.boss[5]>base.chest[4]+base.chest[5]&&firedOk
   &&chain.filter(h=>h<999).length>=2&&errs.length===0;
 console.log(JSON.stringify({base,fired,chain,errs,ok},null,1));

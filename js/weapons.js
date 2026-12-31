@@ -30,6 +30,21 @@ const WEAPONS={ /* 平衡原則（照元氣騎士）：初始手銃傷害最低�
   hammer:{id:'hammer',rarity:4,tags:['melee'],name:'星核重錘',melee:true,rate:.68,dmg:13,cost:0,speed:0,range:205,spread:0,pellets:0,pierce:0,color:'#ffd23c',sfx:'shotgun',kick:0,meleeReach:152,meleeKnock:110},
   stargun:{id:'stargun',rarity:5,tags:['gun'],name:'霧燈神槍',rate:.34,dmg:6,cost:5,speed:860,range:980,spread:.09,pellets:3,pierce:1,color:'#ff5e6e',sfx:'shoot',kick:5,homing:2.2},
   skyblade:{id:'skyblade',rarity:5,tags:['melee'],name:'蒼穹裂空劍',melee:true,rate:.44,dmg:14,cost:0,speed:0,range:220,spread:0,pellets:0,pierce:0,color:'#ff8a9a',sfx:'staff',kick:0,meleeReach:168,meleeKnock:72,wave:true},
+  woodfish:{id:'woodfish',rarity:0,tags:['melee'],name:'木魚槌',melee:true,rate:.3,dmg:5,cost:0,speed:0,range:180,spread:0,pellets:0,pierce:0,color:'#d9a45e',sfx:'shoot',kick:0,meleeReach:126,meleeKnock:74},
+  paperplane:{id:'paperplane',rarity:0,tags:['gun'],name:'紙飛機槍',rate:.3,dmg:3,cost:1,speed:620,range:760,spread:.05,pellets:1,pierce:0,bounce:1,color:'#ffffff',sfx:'shoot',kick:1,bulletR:9},
+  honey:{id:'honey',rarity:1,tags:['gun'],name:'蜂蜜噴槍',rate:.16,dmg:2,cost:1,speed:700,range:620,spread:.08,pellets:1,pierce:0,color:'#ffb62e',sfx:'shoot',kick:1,slow:.55,bulletR:8},
+  springfist:{id:'springfist',rarity:1,tags:['melee'],name:'彈簧拳套',melee:true,rate:.46,dmg:8,cost:0,speed:0,range:205,spread:0,pellets:0,pierce:0,color:'#ff7a9a',sfx:'shotgun',kick:0,meleeReach:158,meleeKnock:132},
+  candycannon:{id:'candycannon',rarity:1,tags:['gun','scatter'],name:'彩虹糖炮',rate:.62,dmg:2,cost:3,speed:760,range:660,spread:.28,pellets:4,pierce:0,color:'#ff8ad8',sfx:'shotgun',kick:5},
+  snowcannon:{id:'snowcannon',rarity:2,tags:['gun','explosive'],name:'雪球炮',rate:.72,dmg:7,cost:3,speed:620,range:780,spread:.03,pellets:1,pierce:0,color:'#e8fbff',sfx:'shotgun',kick:5,boom:76,slow:1.2,bulletR:13},
+  magnetgun:{id:'magnetgun',rarity:2,tags:['gun'],name:'吸鐵石槍',rate:.38,dmg:5,cost:3,speed:680,range:900,spread:.12,pellets:1,pierce:0,color:'#ff6b6b',sfx:'shoot',kick:2,homing:2.6},
+  bobatea:{id:'bobatea',rarity:2,tags:['gun','scatter'],name:'珍珠奶茶炮',rate:.5,dmg:3,cost:3,speed:720,range:720,spread:.18,pellets:3,pierce:0,color:'#c98a4b',sfx:'shotgun',kick:4,bulletR:9},
+  frisbee:{id:'frisbee',rarity:2,tags:['melee','thrown'],name:'飛盤刃',rate:.58,dmg:8,cost:2,speed:760,range:700,spread:0,pellets:1,pierce:99,color:'#5ee0c8',sfx:'staff',kick:2,ret:true,bulletR:13},
+  dragonlamp:{id:'dragonlamp',rarity:3,tags:['gun','scatter','explosive'],name:'龍息提燈',rate:.9,dmg:6,cost:5,speed:560,range:620,spread:.24,pellets:3,pierce:0,color:'#ff7a2a',sfx:'shotgun',kick:7,boom:66,burn:.7},
+  clockstaff:{id:'clockstaff',rarity:3,tags:['magic'],name:'時鐘法杖',rate:.66,dmg:9,cost:4,speed:700,range:940,spread:.01,pellets:1,pierce:99,color:'#ffd97a',sfx:'staff',kick:3,slow:1.8,bulletR:11},
+  meteorhammer:{id:'meteorhammer',rarity:3,tags:['melee'],name:'流星錘',melee:true,rate:.58,dmg:12,cost:0,speed:0,range:225,spread:0,pellets:0,pierce:0,color:'#c9a8ff',sfx:'shotgun',kick:0,meleeReach:176,meleeKnock:96,wave:true},
+  comet:{id:'comet',rarity:4,tags:['gun','explosive'],name:'彗星狙擊炮',rate:1.05,dmg:20,cost:5,speed:1250,range:1120,spread:0,pellets:1,pierce:99,color:'#8fe3ff',sfx:'shotgun',kick:9,boom:64,bulletR:9},
+  rainbowlaser:{id:'rainbowlaser',rarity:4,tags:['gun','laser','scatter'],name:'彩虹激光炮',rate:.2,dmg:2,cost:3,speed:1500,range:940,spread:.14,pellets:3,pierce:99,color:'#ff8ad8',sfx:'staff',kick:3,bulletR:5},
+  starcannon:{id:'starcannon',rarity:5,tags:['gun'],name:'星核機關炮',rate:.3,dmg:5,cost:5,speed:900,range:980,spread:.1,pellets:3,pierce:1,color:'#ff4d5e',sfx:'shoot',kick:6,homing:1.8,chain:1},
 };
 const WEAPON_POOL=Object.keys(WEAPONS).filter(id=>!WEAPONS[id].starter);
 
@@ -44,7 +59,7 @@ const RARITIES=[
 function rarityOf(id){const w=WEAPONS[id];return RARITIES[w&&w.rarity!=null?w.rarity:0]}
 function rarityColor(id){return rarityOf(id).color}
 function weaponPrice(id){return rarityOf(id).price}
-/* 武器稀有度分布表（照元氣騎士查證骨架，配合本作24把池）：
+/* 武器稀有度分布表（照元氣騎士查證骨架，配合本作39把掉落池）：
    普通寶箱以綠/藍為主、紫少、橙紅極少；藍箱白~藍；Boss紅/金箱藍色以上必出；
    武器販賣機高機率橙/紅。百分比為白/綠/藍/紫/橙/紅 */
 const RARITY_TABLES={
