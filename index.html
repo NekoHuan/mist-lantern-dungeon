@@ -235,22 +235,22 @@ h1.title{margin:0;font-size:clamp(34px,9vmin,64px);font-weight:900;letter-spacin
 .recTab:active{transform:scale(.96)}
 .recTab.on{color:#5a3a08;background:linear-gradient(180deg,#ffe9a8,#f2b63d);
   box-shadow:0 6px 20px rgba(242,182,61,.35)}
-.recWall{width:min(980px,100%);max-width:none;text-align:left;padding:10px 14px;
+.recWall{width:min(980px,100%);max-width:none;text-align:left;padding:10px 14px;line-height:1.35;
   flex:0 1 500px;min-height:0;max-height:none;display:flex;flex-direction:column;overflow:hidden;
   background:linear-gradient(180deg,rgba(16,30,78,.78),rgba(8,16,46,.82))}
 .recHead{display:flex;gap:8px;flex-wrap:nowrap;justify-content:center;margin-bottom:8px;flex:none;min-height:24px;align-items:center}
 .recHead span{padding:3px 12px;border-radius:99px;font-weight:900;color:#fff3c4;font-size:12.5px;
   background:rgba(255,217,122,.14);box-shadow:inset 0 0 0 1px rgba(255,217,122,.25)}
-.recGrid{display:grid;grid-template-columns:repeat(6,1fr);grid-auto-rows:104px;gap:8px;flex:1 1 auto;min-height:0;overflow-y:auto;scrollbar-gutter:stable;align-content:stretch}
+.recGrid{display:grid;grid-template-columns:repeat(6,1fr);grid-auto-rows:124px;gap:8px;flex:1 1 auto;min-height:0;overflow-y:auto;scrollbar-gutter:stable;align-content:stretch}
 .recCard{position:relative;border-radius:12px;padding:7px 7px 6px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:0;
   background:rgba(24,44,110,.45);box-shadow:inset 0 0 0 1.5px rgba(140,175,255,.14)}
-.recCard .ri{font-size:22px;line-height:1.15;filter:grayscale(.7);opacity:.55}
-.recCard b{display:block;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;color:#dbe7ff;margin-top:2px}
-.recCard .rd{display:block;font-size:10.5px;color:#c3d4f5;line-height:1.3;min-height:2.6em;overflow:hidden}
+.recCard .ri{font-size:20px;line-height:1.25;filter:grayscale(.7);opacity:.55}
+.recCard b{display:block;font-size:12px;line-height:1.3;white-space:normal;overflow-wrap:anywhere;text-wrap:balance;max-width:100%;color:#dbe7ff;margin-top:1px}
+.recCard .rd{display:block;font-size:10px;color:#c3d4f5;line-height:1.3;overflow-wrap:anywhere;text-wrap:balance}
 .recBar{height:6px;width:100%;border-radius:99px;background:rgba(190,210,255,.16);overflow:hidden;margin:5px 2px 4px}
 .recBar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#f2b63d,#ffe9a8)}
-.recNum{font-size:11px;font-weight:800;color:#ffe9a8}
-.recReward{display:inline-block;margin-top:3px;padding:1px 9px;border-radius:99px;font-size:11px;
+.recNum{font-size:10.5px;line-height:1.3;white-space:normal;overflow-wrap:anywhere;font-weight:800;color:#ffe9a8}
+.recReward{display:inline-block;margin-top:2px;padding:1px 8px;border-radius:99px;font-size:10.5px;line-height:1.35;white-space:normal;overflow-wrap:anywhere;text-wrap:balance;
   font-weight:800;color:#bcd2ff;background:rgba(140,175,255,.16)}
 .recCard.done{background:linear-gradient(180deg,rgba(120,84,16,.5),rgba(70,48,8,.45));
   box-shadow:inset 0 0 0 2px rgba(242,193,78,.75),0 0 18px rgba(242,182,61,.28)}
@@ -261,12 +261,12 @@ h1.title{margin:0;font-size:clamp(34px,9vmin,64px);font-weight:900;letter-spacin
 .recCheck{position:absolute;top:5px;right:6px;width:17px;height:17px;border-radius:50%;
   background:linear-gradient(180deg,#ffe9a8,#f2b63d);color:#5a3a08;font-size:13px;font-weight:900;
   display:flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(242,182,61,.5)}
-.recChars{display:grid;grid-template-columns:repeat(6,1fr);grid-auto-rows:118px;gap:8px;align-content:center;flex:1 1 auto;min-height:0;overflow-y:auto;scrollbar-gutter:stable;align-content:stretch}
+.recChars{display:grid;grid-template-columns:repeat(6,1fr);grid-auto-rows:124px;gap:8px;align-content:center;flex:1 1 auto;min-height:0;overflow-y:auto;scrollbar-gutter:stable;align-content:stretch}
 .recChar{border-radius:12px;padding:8px 4px 7px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:0;
   background:rgba(24,44,110,.45);box-shadow:inset 0 0 0 1.5px rgba(140,175,255,.14)}
 .recChar img{width:44px;height:44px;image-rendering:pixelated;filter:grayscale(.8);opacity:.5}
-.recChar b{display:block;font-size:12.5px;white-space:nowrap;color:#dbe7ff}
-.recChar span{display:block;font-size:11px;white-space:nowrap;color:#9fb6e8;font-weight:700}
+.recChar b{display:block;font-size:12px;line-height:1.3;white-space:normal;overflow-wrap:anywhere;text-wrap:balance;color:#dbe7ff}
+.recChar span{display:block;font-size:10.5px;line-height:1.3;white-space:normal;overflow-wrap:anywhere;text-wrap:balance;color:#9fb6e8;font-weight:700}
 .recChar.silver{box-shadow:inset 0 0 0 2px rgba(205,220,245,.8),0 0 14px rgba(190,210,255,.3)}
 .recChar.silver img,.recChar.gold img{filter:none;opacity:1}
 .recChar.silver b{color:#eef4ff}
@@ -276,27 +276,27 @@ h1.title{margin:0;font-size:clamp(34px,9vmin,64px);font-weight:900;letter-spacin
 .recChar .frameTag{display:inline-block;margin-top:3px;padding:0 8px;border-radius:99px;
   font-size:10.5px;font-weight:900;color:#33415e;background:linear-gradient(180deg,#eef4ff,#b9cbe8)}
 .recChar.gold .frameTag{color:#5a3a08;background:linear-gradient(180deg,#ffe9a8,#f2b63d)}
-.recStats{display:grid;grid-template-columns:repeat(6,1fr);grid-auto-rows:104px;gap:8px;align-content:center;flex:1 1 auto;min-height:0;overflow-y:auto;scrollbar-gutter:stable;align-content:stretch}
+.recStats{display:grid;grid-template-columns:repeat(6,1fr);grid-auto-rows:124px;gap:8px;align-content:center;flex:1 1 auto;min-height:0;overflow-y:auto;scrollbar-gutter:stable;align-content:stretch}
 .recStat{border-radius:12px;padding:9px 6px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:0;
   background:rgba(24,44,110,.45);box-shadow:inset 0 0 0 1.5px rgba(140,175,255,.14)}
 .recStat .ri{font-size:21px;line-height:1.2}
-.recStat b{display:block;font-size:clamp(15px,3vmin,20px);white-space:nowrap;color:#ffe9a8}
-.recStat span{display:block;font-size:11px;white-space:nowrap;color:#9fb6e8;font-weight:700}
+.recStat b{display:block;font-size:clamp(14px,2.6vmin,18px);line-height:1.3;white-space:normal;overflow-wrap:anywhere;text-wrap:balance;color:#ffe9a8}
+.recStat span{display:block;font-size:10.5px;line-height:1.3;white-space:normal;overflow-wrap:anywhere;text-wrap:balance;color:#9fb6e8;font-weight:700}
 .recNote{text-align:center;color:#9fb6e8;font-size:12px;margin-top:9px;font-weight:600;flex:none;min-height:18px;line-height:18px}
 @media (max-height:430px){
   .recWall{padding:8px 12px}
-  .recGrid{gap:6px;grid-auto-rows:88px}
-  .recChars{grid-auto-rows:104px;gap:6px}.recStats{grid-auto-rows:92px;gap:6px}.recBar{margin:3px 2px 2px;height:6px}
+  .recGrid{gap:6px;grid-auto-rows:102px}
+  .recChars{grid-auto-rows:102px;gap:6px}.recStats{grid-auto-rows:102px;gap:6px}.recBar{margin:3px 2px 2px;height:5px}
   .recReward{margin-top:2px;padding:0 8px}.recNote{margin-top:6px;font-size:11px}
   .recHead{margin-bottom:6px}.recNote{display:none}.recHead span{font-size:12.5px;padding:3px 11px}
-  .recCard{padding:6px 5px 5px}.recCard .ri{font-size:19px}
-  .recCard b{font-size:12px}.recCard .rd{display:none}
-  .recChar img{width:38px;height:38px}
+  .recCard{padding:5px 5px 4px}.recCard .ri{font-size:17px}
+  .recCard b{font-size:11.5px}.recCard .rd{font-size:9.5px;line-height:1.25}
+  .recChar{padding:6px 4px 5px}.recChar img{width:34px;height:34px}.recChar b{font-size:11.5px}.recChar span{font-size:10px}
   .recStat{padding:7px 4px}.recStat .ri{font-size:18px}
   .recTab{padding:4px 16px;font-size:13px}
   #scrRecords{gap:4px;padding-top:6px;padding-bottom:6px}#scrRecords .screenTitle{font-size:20px}
   #scrRecords .bigBtn{padding:6px 30px;font-size:15px}
-  .recNum{font-size:10.5px}.recReward{font-size:10px;padding:0 7px}
+  .recNum{font-size:10px}.recReward{font-size:9.5px;padding:0 7px}
   .recHead span{font-size:11.5px}
 }
 h2.screenTitle{margin:0;font-size:clamp(28px,7vmin,46px);font-weight:900;letter-spacing:6px;
@@ -338,7 +338,7 @@ body.rotated h2.screenTitle{font-size:28px}
 <script>
 /* 自動更新：比對 version.txt（不吃快取），有新版就帶版號參數重新載入；
    已帶該版號參數就不再跳，避免無限重整。之後每批版號三處同步：此處 CUR、開始畫面小字、version.txt */
-(function(){var CUR='v2026.12.31z26';try{
+(function(){var CUR='v2026.12.31z27';try{
   fetch('version.txt?t='+Date.now(),{cache:'no-store'})
     .then(function(r){return r.ok?r.text():null})
     .then(function(t){if(!t)return;var v=t.trim();if(!v||v===CUR)return;
@@ -389,7 +389,7 @@ body.rotated h2.screenTitle{font-size:28px}
     </div>
     <p class="ctrlNote">左下拖動移動、右下攻擊，靠近門點「！」互動</p>
     <p class="iosHint" id="iosHint" hidden>📱 iPhone：點分享 → 加入主畫面，可全螢幕橫式玩</p>
-    <div class="ver">v2026.12.31z26</div>
+    <div class="ver">v2026.12.31z27</div>
   </div>
 
 
@@ -468,15 +468,15 @@ body.rotated h2.screenTitle{font-size:28px}
   </div>
 </div></div>
 <!-- 模組（角色/武器/技能/天賦/敵人定義）：主程式前載入，版號與遊戲同步，改版必同步 ?v= -->
-<script src="js/effects.js?v=v2026.12.31z26"></script>
-<script src="js/characters.js?v=v2026.12.31z26"></script>
-<script src="js/records.js?v=v2026.12.31z26"></script>
-<script src="js/meta.js?v=v2026.12.31z26"></script>
-<script src="js/weapons.js?v=v2026.12.31z26"></script>
-<script src="js/skills.js?v=v2026.12.31z26"></script>
-<script src="js/talents.js?v=v2026.12.31z26"></script>
-<script src="js/enemies.js?v=v2026.12.31z26"></script>
-<script src="js/statues.js?v=v2026.12.31z26"></script>
+<script src="js/effects.js?v=v2026.12.31z27"></script>
+<script src="js/characters.js?v=v2026.12.31z27"></script>
+<script src="js/records.js?v=v2026.12.31z27"></script>
+<script src="js/meta.js?v=v2026.12.31z27"></script>
+<script src="js/weapons.js?v=v2026.12.31z27"></script>
+<script src="js/skills.js?v=v2026.12.31z27"></script>
+<script src="js/talents.js?v=v2026.12.31z27"></script>
+<script src="js/enemies.js?v=v2026.12.31z27"></script>
+<script src="js/statues.js?v=v2026.12.31z27"></script>
 <script>
 "use strict";
 /* ================= 基本 ================= */

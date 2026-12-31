@@ -34,17 +34,21 @@ async function run(viewport,label,shots){
         return b.top>=gr.top-1&&b.bottom<=gr.bottom+1}).length;
       const firstRowY=cards.length?Math.min(...[...grid.children].map(c=>c.getBoundingClientRect().top)):0;
       const inFirstRow=[...grid.children].filter(c=>Math.abs(c.getBoundingClientRect().top-firstRowY)<2).length;
-      return {title:r('#scrRecords .screenTitle'),tabs:r('#recTabs'),panel:r('#recordsBody'),
+      const clipped=[...document.querySelectorAll('#recordsBody .recCard,#recordsBody .recChar,#recordsBody .recStat')]
+        .flatMap(c=>[c,...c.querySelectorAll('b,span,.recNum,.recReward')])
+        .filter(e=>e.scrollWidth>e.clientWidth+1||e.scrollHeight>e.clientHeight+1)
+        .map(e=>e.className+':'+e.textContent+' '+e.scrollWidth+'x'+e.scrollHeight+'/'+e.clientWidth+'x'+e.clientHeight);
+      return {clipped,title:r('#scrRecords .screenTitle'),tabs:r('#recTabs'),panel:r('#recordsBody'),
         head:r('.recHead'),btn:r('#btnRecordsClose'),cards,visible,inFirstRow,
         on:document.getElementById('scrRecords').classList.contains('on')};
     });
-    if(shots)await page.screenshot({path:`/home/hatch/workspace/mist-lantern-screenshots/19${tab==='ach'?2:tab==='chars'?3:4}-records-${tab}-small.png`});
+    if(shots)await page.screenshot({path:`/home/hatch/workspace/mist-lantern-screenshots/${label==='phone'?'195':'198'}-records-${tab}-${label}.png`});
   }
   await page.close();
   return out;
 }
 const phone=await run({width:852,height:393},'phone',true);
-const desk=await run({width:1280,height:720},'desk',false);
+const desk=await run({width:1280,height:720},'desk',true);
 function same(a,b){return JSON.stringify(a)===JSON.stringify(b)}
 const checks={};
 for(const [name,res] of [['phone',phone],['desk',desk]]){
@@ -55,6 +59,7 @@ for(const [name,res] of [['phone',phone],['desk',desk]]){
   checks[name+'_achVisible12']=res.ach.visible>=12;
   checks[name+'_chars6row']=res.chars.inFirstRow===6&&res.chars.visible===6;
   checks[name+'_stats6row']=res.stats.inFirstRow===6;
+  checks[name+'_noClippedText']=Object.values(res).every(t=>t.clipped.length===0);
 }
 console.log(JSON.stringify({checks,phone,desk,errs},null,1));
 await browser.close();
