@@ -67,6 +67,10 @@ function floatText(x,y,txt,color){
 function hurtPlayer(dmg,fromX,fromY,opts){
   if(isHard())dmg+=1; /* 挑戰照吊炸天：玩家受到所有傷害 +1（敵彈/接觸/地面/Boss 統一入口） */
   if(player.invuln>0||player.dashT>0||state!=='play')return;
+  if(player.statueShieldT>0){ /* 聖盾雕像力場：擋下一次傷害（照元氣騎士聖騎士雕像） */
+    player.statueShieldT=0;player.invuln=Math.max(player.invuln,.6);
+    floatText(player.x,player.y-44,'力場擋下！','#fff3c4');
+    burst(player.x,player.y,'#fff3c4',20,220);beep(1000,1400,.14,'sine',.09);updateHUD();return}
   if(opts&&opts.fire&&(player.fireImmune||player.immuneFire)){ /* 機關師被動/燼火護符照元氣騎士：免疫火焰 */
     floatText(player.x,player.y-40,'火焰免疫','#ffb84d');player.invuln=Math.max(player.invuln,.5);return}
   if(opts&&opts.poison&&player.immunePoison){floatText(player.x,player.y-40,'毒氣免疫','#9fe870');player.invuln=Math.max(player.invuln,.5);return}
