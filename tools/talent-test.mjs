@@ -78,6 +78,19 @@ out.effects=await page.evaluate(()=>{
   return{slots,swap1,swap2,potionMul:p.potionMul,settleGain:settle.gain,
     slowBullet:p.slowBullet,blastCleared,reflectBullets:__game.bullets.length-bb};
 });
+/* 文案稽核：照原作短句直述，無括號標示；效果對齊抽查 */
+out.audit=await page.evaluate(()=>{
+  __game.start('normal');const p=__game.player;
+  const noParen=__game.TALENTS.every(t=>!/[（）()]/.test(t.name+t.desc));
+  const apply=id=>__game.TALENTS.find(t=>t.id===id).apply();
+  const hp0=p.hp,maxHp0=p.maxHp;apply('hp');
+  const shield0=p.maxShield;apply('shield');
+  const en0=p.maxEnergy;apply('energy');
+  p.skill='dual';apply('dash');const dualCd=p.skillCdMax;
+  apply('multishot');apply('pierce');apply('kenergy');
+  return{noParen,hpKept:p.hp===hp0&&p.maxHp===maxHp0+1,shieldPlus:p.maxShield===shield0+1,
+    energyPlus:p.maxEnergy===en0+55,dualCd,pellets:p.extraPellets,critPierce:p.critPierce,killEnergy:p.killEnergy};
+});
 out.errs=errs;
 const ok=!errs.length
   &&out.draw.knight.dup===0&&out.draw.cappedGone
@@ -85,7 +98,9 @@ const ok=!errs.length
   &&out.fire.staffScatter.bullets===1&&out.fire.shotgunScatter.bullets===6
   &&out.poison.bottles===4
   &&out.effects.slots===3&&out.effects.swap2==='bow'
-  &&out.effects.blastCleared&&out.effects.reflectBullets>=1;
+  &&out.effects.blastCleared&&out.effects.reflectBullets>=1
+  &&out.audit.noParen&&out.audit.hpKept&&out.audit.shieldPlus&&out.audit.energyPlus
+  &&out.audit.dualCd===7&&out.audit.pellets===2&&out.audit.critPierce&&out.audit.killEnergy===2;
 console.log(JSON.stringify({...out,ok},null,1));
 await browser.close();
 process.exit(ok?0:1);
