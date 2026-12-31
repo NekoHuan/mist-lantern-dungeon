@@ -245,7 +245,7 @@ body.rotated h2.screenTitle{font-size:28px}
 <script>
 /* 自動更新：比對 version.txt（不吃快取），有新版就帶版號參數重新載入；
    已帶該版號參數就不再跳，避免無限重整。之後每批版號三處同步：此處 CUR、開始畫面小字、version.txt */
-(function(){var CUR='v2026.12.31z';try{
+(function(){var CUR='v2026.12.31z2';try{
   fetch('version.txt?t='+Date.now(),{cache:'no-store'})
     .then(function(r){return r.ok?r.text():null})
     .then(function(t){if(!t)return;var v=t.trim();if(!v||v===CUR)return;
@@ -295,7 +295,7 @@ body.rotated h2.screenTitle{font-size:28px}
     </div>
     <p class="ctrlNote">左下拖動移動、右下攻擊，靠近門點「！」互動</p>
     <p class="iosHint" id="iosHint" hidden>📱 iPhone：點分享 → 加入主畫面，可全螢幕橫式玩</p>
-    <div class="ver">v2026.12.31z</div>
+    <div class="ver">v2026.12.31z2</div>
   </div>
 
   <div class="screen" id="scrDiff">
@@ -358,12 +358,12 @@ body.rotated h2.screenTitle{font-size:28px}
   </div>
 </div></div>
 <!-- 模組（角色/武器/技能/天賦/敵人定義）：主程式前載入，版號與遊戲同步，改版必同步 ?v= -->
-<script src="js/effects.js?v=v2026.12.31z"></script>
-<script src="js/characters.js?v=v2026.12.31z"></script>
-<script src="js/weapons.js?v=v2026.12.31z"></script>
-<script src="js/skills.js?v=v2026.12.31z"></script>
-<script src="js/talents.js?v=v2026.12.31z"></script>
-<script src="js/enemies.js?v=v2026.12.31z"></script>
+<script src="js/effects.js?v=v2026.12.31z2"></script>
+<script src="js/characters.js?v=v2026.12.31z2"></script>
+<script src="js/weapons.js?v=v2026.12.31z2"></script>
+<script src="js/skills.js?v=v2026.12.31z2"></script>
+<script src="js/talents.js?v=v2026.12.31z2"></script>
+<script src="js/enemies.js?v=v2026.12.31z2"></script>
 <script>
 "use strict";
 /* ================= 基本 ================= */
@@ -985,8 +985,9 @@ function newPlayer(charId){
     dashT:0,dashDx:1,dashDy:0,invuln:0,dualT:0,critBoostT:0,rollCritPending:false,walkT:0,moving:false,recoil:0,muzzle:0,
     target:null,moveDx:1,moveDy:0,lastHurtT:-99,shieldRegenT:0,meleeT:0,meleeAng:0,
     coins:0,speedMul:c.speedMul,crit:c.crit,dmgBonus:0,skillCdMul:1,skillCdMax:10,talents:[],
-    bulletSpdMul:1,killEnergy:cid==='mage'?2:0,shieldDelay:cid==='knight'?2.5:5,shieldRate:cid==='knight'?1.8:1,discount:0,critDmg:cid==='ranger'?2.5:2,
-    fireRateMul:1,extraPellets:0,pierceBonus:0,bounce:0,lifesteal:0,bulletSizeMul:1,meleeReachMul:1,magicDmgMul:1,
+    bulletSpdMul:1,killEnergy:0,shieldDelay:c.shieldDelay||5,shieldRate:c.shieldRate||1,discount:0,critDmg:2,
+    critPierce:!!c.critPierce,magicCritDmg:c.magicCritDmg||0,poisonMul:c.poisonMul||1,slowImmune:!!c.slowImmune,turretBonus:c.turretBonus||0,
+    fireRateMul:1,extraPellets:0,pierceBonus:0,bounce:0,lifesteal:0,bulletSizeMul:1,meleeReachMul:c.meleeReachMul||1,magicDmgMul:1,
     skill:c.skill};
 }
 function stageSeq(){return stage===5?['start','combat','combat','boss']:['start','combat','combat','special','portal']}
@@ -1109,7 +1110,8 @@ function continueGame(){
   difficulty=sv.difficulty==='hard'?'hard':'normal';setSelectedDiff(difficulty);
   player=newPlayer();Object.assign(player,sv.player);
   player.target=null;player.invuln=.6;player.fireCd=0;player.dashT=0;player.dualT=0;player.critBoostT=0;player.rollCritPending=false;
-  player.char=normalizeChar(player.char);player.skill=sv.player.char?normalizeSkill(player.skill):CHARACTERS[player.char].skill;player.maxHp=clamp(Math.round(player.maxHp)||6,1,15);player.hp=clamp(Math.round(player.hp)||player.maxHp,0,player.maxHp);
+  player.char=normalizeChar(player.char);player.skill=sv.player.char?normalizeSkill(player.skill):CHARACTERS[player.char].skill;
+  {const c=CHARACTERS[player.char];player.killEnergy=0;player.critDmg=2;player.critPierce=!!c.critPierce;player.magicCritDmg=c.magicCritDmg||0;player.poisonMul=c.poisonMul||1;player.slowImmune=!!c.slowImmune;player.turretBonus=c.turretBonus||0} /* 舊存檔被動遷移：以角色模組為準 */player.maxHp=clamp(Math.round(player.maxHp)||6,1,15);player.hp=clamp(Math.round(player.hp)||player.maxHp,0,player.maxHp);
   player.skillCd=0;player.skillCdMax=skillBaseCd()*(player.skillCdMul||1);
   sceneIdx=sv.sceneIdx||[0,0,0];bossPick=sv.bossPick||[0,0,0];
   mapRooms=sv.mapRooms||[];curRoom=sv.curRoom||0;
@@ -1156,7 +1158,7 @@ function buyItem(it){
   player.coins-=it.price;it.sold=true;SFX.pickup();
   if(mode==='main'&&mapRooms.length){const mr=mapRooms[curRoom];mr.shopSold=mr.shopSold||[];mr.shopSold.push(it.kind)}
   burst(it.x,it.y,'#ffd97a',18,180);
-  if(it.kind==='heal'){player.hp=clamp(player.hp+2+(player.char==='alchemist'?1:0),0,player.maxHp);floatText(player.x,player.y-44,'+2 生命','#ff8fa0')}
+  if(it.kind==='heal'){player.hp=clamp(player.hp+2,0,player.maxHp);floatText(player.x,player.y-44,'+2 生命','#ff8fa0')}
   else if(it.kind==='energy'){player.energy=clamp(player.energy+60,0,player.maxEnergy);floatText(player.x,player.y-44,'+60 能量','#8fe3ff')}
   else grantWeapon(it.weapon);
   toast('買了「'+it.name+'」');updateHUD();return true;
@@ -1553,9 +1555,9 @@ function damageFoe(e,dmg,ang,opts){
   }
   let total=scaledDamage(dmg,opts&&opts.wid,act,player.dmgBonus||0); /* 大關加成+傷害天賦按武器強度比例，手銃只小幅（js/weapons.js） */
   const critBoost=player.critBoostT>0?SKILLS.roll.critBoost:0;
-  const crit=Math.random()<((player.crit||0)+critBoost);
+  const crit=!(opts&&opts.noCrit)&&Math.random()<((player.crit||0)+critBoost);
   if(critBoost)player.critBoostT=0; /* 翻滾暴擊只作用下一擊，照元氣騎士 */
-  if(crit)total*=(player.critDmg||2);
+  if(crit)total*=((opts&&opts.wid&&(opts.wid==='staff'||opts.wid==='orb')&&player.magicCritDmg)?player.magicCritDmg:(player.critDmg||2)); /* 法師被動：元素暴擊更痛 */
   e.hp-=total;e.flash=.12;SFX.hit();if(crit)SFX.crit();
   hitstopT=Math.max(hitstopT,crit?.04:(e.type.startsWith('boss')?.015:0));
   sparks(e.x,e.y,ang,crit?'#ffd23c':'#fff3c4',crit?10:5);
@@ -1572,6 +1574,7 @@ function damageFoe(e,dmg,ang,opts){
   if(!e.type.startsWith('boss')){const kb=e.elite?4:(crit?15:8);e.x+=Math.cos(ang)*kb;e.y+=Math.sin(ang)*kb}
   burst(e.x,e.y,'#c9b3ff',crit?8:4,crit?190:120);
   if(e.hp<=0&&!e.dead){e.dead=true;killFoe(e)}
+  return crit;
 }
 function updateFoes(dt){
   for(const e of enemies)if(e.slowT>0)e.slowT-=dt;
@@ -2059,7 +2062,7 @@ function trySkill(){
       const a=player.aim+(i-1)*.85,off=i===1?0:72;
       const tx=clamp(cx+Math.cos(a)*off,90,W-90),ty=clamp(cy+Math.sin(a)*off,90,H-90);
       poisonZones.push({x:tx,y:ty,r:S.radius,t:S.duration,tick:0,tickEvery:S.tick,
-        dmg:S.dmgBase+act*S.dmgPerAct,slow:S.slow});
+        dmg:(S.dmgBase+act*S.dmgPerAct)*(player.poisonMul||1),slow:S.slow,linger:S.linger||0});
       burst(tx,ty,'#7ae88a',18,200);
     }
     beep(700,300,.25,'sine',.09);
@@ -2070,7 +2073,7 @@ function trySkill(){
     startSkillCd();const S=SKILLS.turret;
     turrets.push({x:player.x+Math.cos(player.aim)*56,y:player.y+Math.sin(player.aim)*56,
       t:S.duration,cd:0,ang:player.aim,range:S.range,rate:S.rate,
-      dmg:S.dmgBase+act*S.dmgPerAct+(player.char==='engineer'?S.engineerBonus:0)});
+      dmg:S.dmgBase+act*S.dmgPerAct+(player.turretBonus||0)});
     while(turrets.length>S.max)turrets.shift();
     burst(player.x,player.y,'#ffb84d',18,180);SFX.pickup();
     floatText(player.x,player.y-52,'炮台部署！','#ffb84d');
@@ -2227,7 +2230,7 @@ function updatePlayer(dt){
   player.moving=Math.hypot(dx,dy)>.12;
   if(player.moving){player.walkT+=dt*11;
     const mm=Math.hypot(dx,dy);player.moveDx=dx/mm;player.moveDy=dy/mm;}
-  const inSlow=slowZones.some(z=>z.warn<=0&&Math.hypot(player.x-z.x,player.y-z.y)<z.r);
+  const inSlow=!player.slowImmune&&slowZones.some(z=>z.warn<=0&&Math.hypot(player.x-z.x,player.y-z.y)<z.r); /* 藥劑師被動免疫減速 */
   const speed=372*player.speedMul*(inSlow?.55:1); /* 0.62倍畫面高/秒，冰圈內減速 */
   if(player.dashT>0){
     player.dashT-=dt;
@@ -2344,7 +2347,8 @@ function updateBullets(dt){
         b.hitSet.add(e);
         if(b.boom){b.t=0;break}
         if(b.slow)e.slowT=Math.max(e.slowT||0,b.slow);
-        damageFoe(e,b.dmg,Math.atan2(b.vy,b.vx),{pierce:b.pierce>0,wid:b.wid});
+        const wasCrit=damageFoe(e,b.dmg,Math.atan2(b.vy,b.vx),{pierce:b.pierce>0,wid:b.wid,noCrit:b.noCrit});
+        if(wasCrit&&player.critPierce&&b.pierce<=0)b.pierce=1; /* 遊俠被動：暴擊子彈穿透 */
         if(b.pierce>0)b.pierce--;else b.t=0;
       }
     }
@@ -2414,9 +2418,13 @@ function update(dt){
     if(z.tick<=0){z.tick=z.tickEvery||SKILLS.poison.tick;
       for(const e of[...enemies])if(!e.dead&&Math.hypot(e.x-z.x,e.y-z.y)<z.r+e.r*.5){
         e.slowT=Math.max(e.slowT||0,z.slow||SKILLS.poison.slow);
+        e.poisonUntil=timeNow+(z.linger||0);e.poisonDmg=z.dmg; /* 離開毒霧後中毒延續 */
         if((e.poisonCd||0)<=timeNow){e.poisonCd=timeNow+(z.tickEvery||SKILLS.poison.tick); /* 三瓶重疊不疊傷 */
-          damageFoe(e,z.dmg||(SKILLS.poison.dmgBase+act*SKILLS.poison.dmgPerAct),Math.atan2(e.y-z.y,e.x-z.x),{pierce:true})}}}}
+          damageFoe(e,z.dmg,Math.atan2(e.y-z.y,e.x-z.x),{pierce:true,noCrit:true})}}}}
   poisonZones=poisonZones.filter(z=>z.t>0);
+  for(const e of[...enemies])if(!e.dead&&(e.poisonUntil||0)>timeNow&&(e.poisonCd||0)<=timeNow){
+    e.poisonCd=timeNow+SKILLS.poison.tick;e.slowT=Math.max(e.slowT||0,.6);
+    damageFoe(e,e.poisonDmg||1,Math.atan2(e.y-player.y,e.x-player.x),{pierce:true,noCrit:true})}
   /* 炮台：自動射擊最近敵人（機關師被動傷害更高） */
   for(const t of turrets){t.t-=dt;t.cd-=dt;
     let best=null,bd=t.range||SKILLS.turret.range;
@@ -2426,7 +2434,7 @@ function update(dt){
         bullets.push({x:t.x+Math.cos(t.ang)*26,y:t.y+Math.sin(t.ang)*26,
           vx:Math.cos(t.ang)*860,vy:Math.sin(t.ang)*860,r:6,sizeMul:1,
           dmg:t.dmg||(SKILLS.turret.dmgBase+act*SKILLS.turret.dmgPerAct),pierce:0,bounce:0,t:.8,life:.8,age:0,
-          boom:0,slow:0,ret:false,returned:false,color:'#ffb84d',wid:'smg',hitSet:new Set()});
+          boom:0,slow:0,ret:false,returned:false,color:'#ffb84d',wid:'smg',noCrit:true,hitSet:new Set()}); /* 炮台不能暴擊，照元氣騎士 */
         beep(900,500,.06,'square',.03)}}}
   turrets=turrets.filter(t=>t.t>0);
   /* 冰面：預警→生效→到期移除 */

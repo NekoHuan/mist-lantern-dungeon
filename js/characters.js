@@ -1,11 +1,23 @@
-/* 霧燈地牢模組：三角色職業定義（數值/技能/初始武器，照元氣騎士骨架，名稱原創） */
-/* ===== 三角色（小屋站台選角，技能綁角色） ===== */
+/* 霧燈地牢模組：六角色職業定義（數值/技能/初始武器/被動參數）
+   平衡架構照元氣騎士對應職業（騎士/遊俠/法師/刺客/煉金術士/工程師）映射：
+   生存總量（生命+護盾）與原作相同：騎士13、遊俠/法師/刺客10、藥劑師/機關師12；
+   能量原作多數200、法師260，本作尺度約×0.55（110/法師145）；
+   暴擊原作騎士/煉金/工程5、遊俠/刺客10、法師0，照此映射。
+   被動照原作定位：遊俠暴擊穿透、法師元素暴擊更痛、刺客近戰掃彈範圍大、
+   藥劑師毒傷提高＋免疫減速、騎士護盾回復快、機關師炮台強化。
+   名稱美術原創；改職業數值只改這裡，index newPlayer 只讀參數。 */
 const CHARACTERS={
-  knight:{name:'提燈騎士',hp:7,shield:5,energy:100,speedMul:1,crit:0,skill:'dual',weapon:'pistol',spr:'player',passive:'護盾回復快',desc:'生命7・雙持連射・被動：護盾回復快'},
-  ranger:{name:'霧原遊俠',hp:5,shield:4,energy:110,speedMul:1.12,crit:.10,skill:'roll',weapon:'crossbow',spr:'ranger',passive:'暴擊傷害 2.5 倍',desc:'速度+12%暴擊+10%・翻滾暴擊・被動：暴傷2.5倍'},
-  mage:{name:'星紋法師',hp:4,shield:5,energy:160,speedMul:1,crit:0,skill:'chain',weapon:'staff',spr:'mage',passive:'擊殺回能量',desc:'能量160・連鎖閃電・被動：擊殺回能量'},
-  assassin:{name:'霧影刺客',hp:4,shield:3,energy:90,speedMul:1.18,crit:.15,skill:'shadow',weapon:'blade',spr:'assassin',passive:'技能擊殺刷新（上限4次）',desc:'速度+18%暴擊+15%・暗影突進・被動：技能擊殺刷新'},
-  alchemist:{name:'藥劑師',hp:5,shield:4,energy:130,speedMul:1,crit:.05,skill:'poison',weapon:'orb',spr:'alchemist',passive:'藥水回復+1',desc:'能量130・毒霧瓶・被動：藥水回復+1'},
-  engineer:{name:'機關師',hp:6,shield:6,energy:110,speedMul:.95,crit:0,skill:'turret',weapon:'smg',spr:'engineer',passive:'炮台強化',desc:'護盾6・放置炮台・被動：炮台強化'},
+  knight:{name:'提燈騎士',hp:7,shield:6,energy:110,speedMul:1,crit:.05,skill:'dual',weapon:'pistol',spr:'player',
+    shieldDelay:2.5,shieldRate:1.8,passive:'護盾回復快',desc:'生命7護盾6・雙持連射・被動：護盾回復快'},
+  ranger:{name:'霧原遊俠',hp:6,shield:4,energy:110,speedMul:1.08,crit:.10,skill:'roll',weapon:'crossbow',spr:'ranger',
+    critPierce:true,passive:'暴擊子彈穿透',desc:'速度+8%暴擊+10%・翻滾暴擊・被動：暴擊子彈穿透'},
+  mage:{name:'星紋法師',hp:4,shield:6,energy:145,speedMul:1,crit:0,skill:'chain',weapon:'staff',spr:'mage',
+    magicCritDmg:2.6,passive:'法杖類暴擊更痛',desc:'能量145・連鎖閃電・被動：法杖類暴擊更痛'},
+  assassin:{name:'霧影刺客',hp:5,shield:5,energy:105,speedMul:1.12,crit:.10,skill:'shadow',weapon:'blade',spr:'assassin',
+    meleeReachMul:1.15,passive:'近戰掃彈範圍+15%',desc:'速度+12%暴擊+10%・暗影突進・被動：近戰掃彈範圍+15%'},
+  alchemist:{name:'藥劑師',hp:6,shield:6,energy:120,speedMul:1,crit:.05,skill:'poison',weapon:'orb',spr:'alchemist',
+    poisonMul:1.5,slowImmune:true,passive:'毒傷+50%、免疫減速',desc:'生命6護盾6・毒霧瓶・被動：毒傷+50%、免疫減速'},
+  engineer:{name:'機關師',hp:6,shield:6,energy:110,speedMul:.97,crit:.05,skill:'turret',weapon:'smg',spr:'engineer',
+    turretBonus:1,passive:'炮台強化',desc:'護盾6・放置炮台・被動：炮台強化'},
 };
 function normalizeChar(k){return CHARACTERS[k]?k:'knight'}
