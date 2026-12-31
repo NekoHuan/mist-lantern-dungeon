@@ -245,7 +245,7 @@ body.rotated h2.screenTitle{font-size:28px}
 <script>
 /* 自動更新：比對 version.txt（不吃快取），有新版就帶版號參數重新載入；
    已帶該版號參數就不再跳，避免無限重整。之後每批版號三處同步：此處 CUR、開始畫面小字、version.txt */
-(function(){var CUR='v2026.12.31z3';try{
+(function(){var CUR='v2026.12.31z4';try{
   fetch('version.txt?t='+Date.now(),{cache:'no-store'})
     .then(function(r){return r.ok?r.text():null})
     .then(function(t){if(!t)return;var v=t.trim();if(!v||v===CUR)return;
@@ -295,7 +295,7 @@ body.rotated h2.screenTitle{font-size:28px}
     </div>
     <p class="ctrlNote">左下拖動移動、右下攻擊，靠近門點「！」互動</p>
     <p class="iosHint" id="iosHint" hidden>📱 iPhone：點分享 → 加入主畫面，可全螢幕橫式玩</p>
-    <div class="ver">v2026.12.31z3</div>
+    <div class="ver">v2026.12.31z4</div>
   </div>
 
   <div class="screen" id="scrDiff">
@@ -358,12 +358,12 @@ body.rotated h2.screenTitle{font-size:28px}
   </div>
 </div></div>
 <!-- 模組（角色/武器/技能/天賦/敵人定義）：主程式前載入，版號與遊戲同步，改版必同步 ?v= -->
-<script src="js/effects.js?v=v2026.12.31z3"></script>
-<script src="js/characters.js?v=v2026.12.31z3"></script>
-<script src="js/weapons.js?v=v2026.12.31z3"></script>
-<script src="js/skills.js?v=v2026.12.31z3"></script>
-<script src="js/talents.js?v=v2026.12.31z3"></script>
-<script src="js/enemies.js?v=v2026.12.31z3"></script>
+<script src="js/effects.js?v=v2026.12.31z4"></script>
+<script src="js/characters.js?v=v2026.12.31z4"></script>
+<script src="js/weapons.js?v=v2026.12.31z4"></script>
+<script src="js/skills.js?v=v2026.12.31z4"></script>
+<script src="js/talents.js?v=v2026.12.31z4"></script>
+<script src="js/enemies.js?v=v2026.12.31z4"></script>
 <script>
 "use strict";
 /* ================= 基本 ================= */
@@ -1618,6 +1618,9 @@ function updateFoes(dt){
     clampFoe(e);resolveObs(e,e.r*.8);clampFoe(e);
     // 接觸傷害
     if(e.harmless<=0&&e.touchCd<=0&&d<e.r+player.r-4){e.touchCd=.8;hurtPlayer((isHard()&&e.type.startsWith('boss'))?2:1,e.x,e.y)}
+    if(e.harmless<=0&&(e.turretTouchUntil||0)<=timeNow)for(const t of turrets){
+      if(t.hp>0&&Math.hypot(e.x-t.x,e.y-t.y)<e.r+22){e.turretTouchUntil=timeNow+.8;
+        damageTurret(t,(isHard()&&e.type.startsWith('boss'))?2:1);break}}
   }
   // 敵人彼此推開，不擠成一團
   for(let i=0;i<enemies.length;i++)for(let j=i+1;j<enemies.length;j++){
@@ -1931,7 +1934,10 @@ function tryShoot(dt){
   for(let i=0;i<pellets;i++){
     const a=ang+rand(-w.spread,w.spread)+(pellets>1?(i/(pellets-1)-.5)*Math.max(w.spread,.09)*1.5:0);
     const spd=w.speed*(player.bulletSpdMul||1);
-    bullets.push({x:player.x+Math.cos(ang)*32,y:player.y+Math.sin(ang)*32,
+    /* 貼牆/角落射擊：槍口生成點夾回房內，朝牆或沿牆射子彈也看得見飛到牆上，
+       不可生成在牆內被牆碰撞立刻刪除（2026-12-31 左上角打不出子彈） */
+    bullets.push({x:clamp(player.x+Math.cos(ang)*32,WALL+3,W-WALL-3),
+      y:clamp(player.y+Math.sin(ang)*32,WALL+3,H-WALL-3),
       vx:Math.cos(a)*spd,vy:Math.sin(a)*spd,r:(w.boom?11:w.id==='staff'?9:6)*(player.bulletSizeMul||1),sizeMul:player.bulletSizeMul||1, /* 巨星彈頭：判定與視覺同步放大，疊加累積 */
       dmg:w.dmg,pierce:w.pierce+(player.pierceBonus||0),bounce:(w.bounce||0)+(player.bounce||0),t:w.range/spd,life:w.range/spd,age:0,
       boom:w.boom||0,slow:w.slow||0,ret:!!w.ret,returned:false,
@@ -2079,8 +2085,9 @@ function trySkill(){
   }
   if(player.skill==='turret'){ /* 放置炮台：自動射擊最近敵人，持續短於冷卻，不常駐 */
     startSkillCd();const S=SKILLS.turret;
-    turrets.push({x:player.x+Math.cos(player.aim)*56,y:player.y+Math.sin(player.aim)*56,
-      t:S.duration,cd:0,ang:player.aim,range:S.range,rate:S.rate,
+    turrets.push({x:clamp(player.x+Math.cos(player.aim)*56,WALL+24,W-WALL-24),
+      y:clamp(player.y+Math.sin(player.aim)*56,WALL+24,H-WALL-24),
+      t:S.duration,tMax:S.duration,hp:S.hp,maxHp:S.hp,flash:0,cd:0,ang:player.aim,range:S.range,rate:S.rate,
       dmg:S.dmgBase+act*S.dmgPerAct+(player.turretBonus||0)});
     while(turrets.length>S.max)turrets.shift();
     burst(player.x,player.y,'#ffb84d',18,180);SFX.pickup();
@@ -2263,6 +2270,12 @@ function updatePlayer(dt){
   player.x=clamp(player.x,minX,maxX);
   player.y=clamp(player.y,minY,maxY);
   resolveObs(player,player.r);
+  /* 掩體推出後再夾一次牆界（推擠不可把玩家塞進牆/角落），再解一次掩體避免重疊 */
+  player.x=clamp(player.x,minX,maxX);
+  player.y=clamp(player.y,minY,maxY);
+  resolveObs(player,player.r);
+  player.x=clamp(player.x,minX,maxX);
+  player.y=clamp(player.y,minY,maxY);
   player.meleeT=Math.max(0,player.meleeT-dt);
   if(!hasFactor('noShieldRegen')&&player.shield<player.maxShield&&timeNow-player.lastHurtT>(player.shieldDelay||5)){
     player.shieldRegenT+=dt*(player.shieldRate||1);
@@ -2325,6 +2338,13 @@ function explodeBullet(b){
   for(const o of roomObs)if(!o.dead&&o.type==='crate'&&
     Math.hypot(o.x+o.w/2-b.x,o.y+o.h/2-b.y)<b.boom)damageObs(o,b.dmg,b.x,b.y,b.wid);
 }
+/* 炮台血量（照元氣騎士：12血10秒、會被打死）：敵彈/接觸/地面圈都扣血，歸零爆炸消失 */
+function damageTurret(t,dmg){
+  if(!t||t.hp<=0)return;
+  t.hp-=dmg;t.flash=.15;sparks(t.x,t.y,-Math.PI/2,'#ffb84d',5);
+  if(t.hp<=0){t.t=0;burst(t.x,t.y,'#ff9a3c',30,280);burst(t.x,t.y,'#5a6b7a',18,200);
+    floatText(t.x,t.y-42,'炮台被摧毀！','#ffb84d');beep(160,50,.3,'sawtooth',.12)}
+}
 function updateBullets(dt){
   for(const b of bullets){
     b.age=(b.age||0)+dt;
@@ -2354,7 +2374,9 @@ function updateBullets(dt){
       if(b.bounce>0&&!b.boom){b.bounce--;b.hitSet.clear();
         if(b.x<WALL||b.x>W-WALL)b.vx*=-1;if(b.y<WALL||b.y>H-WALL)b.vy*=-1;
         b.x=clamp(b.x,WALL+2,W-WALL-2);b.y=clamp(b.y,WALL+2,H-WALL-2);sparks(b.x,b.y,Math.atan2(b.vy,b.vx),'#ffe9a8',3)}
-      else b.t=0}
+      else{ /* 打牆要有火花回饋，不可憑空消失（照元氣騎士貼牆射擊） */
+        b.x=clamp(b.x,WALL+2,W-WALL-2);b.y=clamp(b.y,WALL+2,H-WALL-2);
+        sparks(b.x,b.y,Math.atan2(b.vy,b.vx),'#ffe9a8',4);b.t=0}}
     for(const e of enemies){
       if(b.t<=0)break;
       if(b.hitSet.has(e))continue;
@@ -2382,6 +2404,8 @@ function updateBullets(dt){
     }
     b.t-=dt;
     if(b.x<WALL||b.x>W-WALL||b.y<WALL||b.y>H-WALL)b.t=0;
+    if(b.t>0)for(const t of turrets){ /* 炮台擋彈扣血（可被打死） */
+      if(t.hp>0&&Math.hypot(b.x-t.x,b.y-t.y)<24+b.r){b.t=0;damageTurret(t,b.dmg||1);break}}
     if(b.t>0&&Math.hypot(b.x-player.x,b.y-player.y)<player.r+b.r-3){
       b.t=0;hurtPlayer(b.dmg,b.x-b.vx*.05,b.y-b.vy*.05);
     }
@@ -2443,7 +2467,7 @@ function update(dt){
   /* 炮台：自動火力支援（照元氣騎士工程炮台，玩家專心躲避，命中須可靠）。
      鎖定射程內最近且視線未被掩體擋住的敵人；依敵人實際速度解攔截預判，
      子彈再帶有限追蹤修正（參數在 js/skills.js，不穿牆、不無限追）。 */
-  for(const t of turrets){t.t-=dt;t.cd-=dt;const S=SKILLS.turret;
+  for(const t of turrets){t.t-=dt;t.cd-=dt;t.flash=Math.max(0,(t.flash||0)-dt);const S=SKILLS.turret;
     let best=null,bd=t.range||S.range;
     for(const e of enemies){if(e.dead)continue;const d=Math.hypot(e.x-t.x,e.y-t.y);
       if(d<bd&&!losBlocked(t.x,t.y,e.x,e.y)){bd=d;best=e}}
@@ -3379,7 +3403,14 @@ function draw(){
     ctx.fillStyle='#5a6b7a';ctx.beginPath();ctx.roundRect(-18,-8,36,26,7);ctx.fill();
     ctx.fillStyle='#e8862a';ctx.beginPath();ctx.arc(0,-8,13,0,TAU);ctx.fill();
     ctx.rotate(t.ang);ctx.fillStyle='#2c3248';ctx.fillRect(6,-4,30,8);
-    ctx.fillStyle='#ffb84d';ctx.fillRect(32,-5,6,10);ctx.restore()}
+    ctx.fillStyle='#ffb84d';ctx.fillRect(32,-5,6,10);ctx.restore();
+    /* 血條（綠）＋持續時間小條（橘）：炮台12血10秒、會被打死，玩家看得懂 */
+    const tw=52;ctx.fillStyle='rgba(6,13,42,.72)';ctx.fillRect(t.x-tw/2,t.y-38,tw,7);
+    ctx.fillStyle=(t.flash>0?'#fff':'#7ae88a');
+    ctx.fillRect(t.x-tw/2+1,t.y-37,(tw-2)*clamp((t.hp||0)/(t.maxHp||SKILLS.turret.hp),0,1),5);
+    ctx.fillStyle='rgba(6,13,42,.55)';ctx.fillRect(t.x-tw/2,t.y-29,tw,4);
+    ctx.fillStyle='#ffb84d';
+    ctx.fillRect(t.x-tw/2+1,t.y-28,(tw-2)*clamp(t.t/(t.tMax||SKILLS.turret.duration),0,1),2)}
   for(const e of sorted)if(e.y<=player.y+10)drawFoe(e);
   drawPlayer();
   for(const e of sorted)if(e.y>player.y+10)drawFoe(e);

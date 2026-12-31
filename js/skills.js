@@ -15,9 +15,9 @@ const SKILLS={
     desc:'沿途斬擊最多 3 隻，技能擊殺刷新（最多連刷 4 次），冷卻 5 秒'},
   poison:{name:'毒霧瓶',icon:'🧪',cd:5,bottles:3,throwDist:280,radius:92,duration:5,tick:.5,dmgBase:1,dmgPerAct:1,slow:1.2,linger:2,
     desc:'丟出 3 瓶毒霧 5 秒，持續傷害＋減速，離開後中毒 2 秒，冷卻 5 秒'},
-  turret:{name:'放置炮台',icon:'⚙️',cd:10,duration:9,range:560,rate:.45,dmgBase:3,dmgPerAct:1,engineerBonus:1,max:1, /* 單發5/6/7（大關1/2/3，含機關師被動）、9秒約20發總傷約100：技能要有存在感，小怪血9-20約2-4發收一隻 */
+  turret:{name:'放置炮台',icon:'⚙️',cd:10,duration:10,hp:12,range:560,rate:.45,dmgBase:3,dmgPerAct:1,engineerBonus:1,max:1, /* 照元氣騎士工程炮台：持續10秒、12血、可被打死會拉仇恨；單發5/6/7約22發總傷約110 */
     bulletSpeed:1250,lead:1,homingTurn:2.4,homingTime:.55, /* 預判攔截＋有限追蹤：打得到移動敵人，不穿牆不無限追 */
-    desc:'放置炮台自動射擊 9 秒（預判追蹤移動敵人），冷卻 10 秒'},
+    desc:'放置炮台自動射擊 10 秒（12 血，可被打死），冷卻 10 秒'},
 };
 /* 舊技能（閃身/星爆/治療）存檔遷移：預設雙持連射 */
 function normalizeSkill(k){return SKILLS[k]?k:'dual'}
