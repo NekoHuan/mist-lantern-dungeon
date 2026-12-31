@@ -211,19 +211,76 @@ h1.title{margin:0;font-size:clamp(34px,9vmin,64px);font-weight:900;letter-spacin
 .gachaCapsule{font-size:clamp(56px,14vmin,92px);line-height:1.1;filter:drop-shadow(0 10px 28px rgba(255,190,90,.5))}
 .gachaCapsule.spin{animation:gachaShake .12s linear infinite}
 @keyframes gachaShake{0%{transform:rotate(-7deg) translateY(0)}50%{transform:rotate(7deg) translateY(-7px)}100%{transform:rotate(-7deg) translateY(0)}}
-.recWall{width:min(760px,94%);text-align:left;display:grid;grid-template-columns:1fr 1fr;column-gap:22px;padding:10px 20px;max-height:calc(100% - 104px)}
-.recWall .recHead{grid-column:1/-1;display:flex;gap:18px;flex-wrap:wrap;justify-content:center;font-weight:900;color:#fff3c4;margin-bottom:4px}
-.recWall .recRow{display:flex;align-items:center;gap:8px;padding:2px;font-size:13.5px;line-height:1.3}
-.recWall .recRow .rn span{white-space:nowrap}
-.recWall .recRow .ri{font-size:20px;width:28px;text-align:center}
-.recWall .recRow .rn{flex:1;min-width:0}
-.recWall .recRow .rn b{display:block}
-.recWall .recRow .rn span{font-size:.85em;opacity:.85}
-.recWall .recBar{flex:.9;min-width:44px;height:8px;border-radius:99px;background:rgba(190,210,255,.16);overflow:hidden}
-.recWall .recBar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#f2b63d,#ffe9a8)}
-.recWall .recNum{font-weight:800;color:#ffe9a8;white-space:nowrap}
-.recWall .recDone{opacity:.55}
-.recWall .recChars{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 14px;justify-content:center;margin-top:6px;font-weight:700;font-size:13.5px}
+/* 紀錄地窖（照元氣騎士地窖分區：成就/角色/總覽分頁，圖示格子、銀框金框） */
+.recTabs{display:flex;gap:8px;justify-content:center}
+.recTab{border:none;cursor:pointer;font-family:inherit;border-radius:99px;font-weight:900;
+  padding:7px 22px;font-size:clamp(14px,2.8vmin,17px);color:#bcd2ff;
+  background:rgba(20,38,96,.55);box-shadow:inset 0 0 0 1.5px rgba(140,175,255,.16);transition:transform .12s}
+.recTab:active{transform:scale(.96)}
+.recTab.on{color:#5a3a08;background:linear-gradient(180deg,#ffe9a8,#f2b63d);
+  box-shadow:0 6px 20px rgba(242,182,61,.35)}
+.recWall{width:min(880px,96%);max-width:none;text-align:left;padding:12px 16px;max-height:calc(100% - 150px);
+  background:linear-gradient(180deg,rgba(16,30,78,.78),rgba(8,16,46,.82))}
+.recHead{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-bottom:10px}
+.recHead span{padding:4px 14px;border-radius:99px;font-weight:900;color:#fff3c4;font-size:14px;
+  background:rgba(255,217,122,.14);box-shadow:inset 0 0 0 1px rgba(255,217,122,.25)}
+.recGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.recCard{position:relative;border-radius:14px;padding:10px 10px 9px;text-align:center;
+  background:rgba(24,44,110,.45);box-shadow:inset 0 0 0 1.5px rgba(140,175,255,.14)}
+.recCard .ri{font-size:30px;line-height:1.15;filter:grayscale(.7);opacity:.55}
+.recCard b{display:block;font-size:14.5px;color:#dbe7ff;margin-top:2px}
+.recCard .rd{display:block;font-size:11.5px;color:#9fb6e8;line-height:1.35;min-height:2.7em}
+.recBar{height:7px;border-radius:99px;background:rgba(190,210,255,.16);overflow:hidden;margin:5px 2px 4px}
+.recBar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#f2b63d,#ffe9a8)}
+.recNum{font-size:12px;font-weight:800;color:#ffe9a8}
+.recReward{display:inline-block;margin-top:3px;padding:1px 9px;border-radius:99px;font-size:11px;
+  font-weight:800;color:#bcd2ff;background:rgba(140,175,255,.16)}
+.recCard.done{background:linear-gradient(180deg,rgba(120,84,16,.5),rgba(70,48,8,.45));
+  box-shadow:inset 0 0 0 2px rgba(242,193,78,.75),0 0 18px rgba(242,182,61,.28)}
+.recCard.done .ri{filter:none;opacity:1}
+.recCard.done b{color:#ffe9a8}
+.recCard.done .rd{color:#e8d9ae}
+.recCard.done .recReward{color:#5a3a08;background:linear-gradient(180deg,#ffe9a8,#f2b63d)}
+.recCheck{position:absolute;top:6px;right:8px;width:20px;height:20px;border-radius:50%;
+  background:linear-gradient(180deg,#ffe9a8,#f2b63d);color:#5a3a08;font-size:13px;font-weight:900;
+  display:flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(242,182,61,.5)}
+.recChars{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+.recChar{border-radius:14px;padding:10px 4px 8px;text-align:center;
+  background:rgba(24,44,110,.45);box-shadow:inset 0 0 0 1.5px rgba(140,175,255,.14)}
+.recChar img{width:52px;height:52px;image-rendering:pixelated;filter:grayscale(.8);opacity:.5}
+.recChar b{display:block;font-size:13.5px;color:#dbe7ff}
+.recChar span{display:block;font-size:11.5px;color:#9fb6e8;font-weight:700}
+.recChar.silver{box-shadow:inset 0 0 0 2px rgba(205,220,245,.8),0 0 14px rgba(190,210,255,.3)}
+.recChar.silver img,.recChar.gold img{filter:none;opacity:1}
+.recChar.silver b{color:#eef4ff}
+.recChar.gold{background:linear-gradient(180deg,rgba(120,84,16,.5),rgba(70,48,8,.45));
+  box-shadow:inset 0 0 0 2px rgba(242,193,78,.85),0 0 18px rgba(242,182,61,.32)}
+.recChar.gold b{color:#ffe9a8}
+.recChar .frameTag{display:inline-block;margin-top:3px;padding:0 8px;border-radius:99px;
+  font-size:10.5px;font-weight:900;color:#33415e;background:linear-gradient(180deg,#eef4ff,#b9cbe8)}
+.recChar.gold .frameTag{color:#5a3a08;background:linear-gradient(180deg,#ffe9a8,#f2b63d)}
+.recStats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.recStat{border-radius:14px;padding:12px 8px;text-align:center;
+  background:rgba(24,44,110,.45);box-shadow:inset 0 0 0 1.5px rgba(140,175,255,.14)}
+.recStat .ri{font-size:26px;line-height:1.2}
+.recStat b{display:block;font-size:clamp(18px,3.6vmin,24px);color:#ffe9a8}
+.recStat span{display:block;font-size:12px;color:#9fb6e8;font-weight:700}
+.recNote{text-align:center;color:#9fb6e8;font-size:12px;margin-top:9px;font-weight:600}
+@media (max-height:430px){
+  .recWall{padding:8px 12px;max-height:calc(100% - 98px)}
+  .recGrid{gap:7px}.recBar{margin:3px 2px 2px;height:6px}
+  .recReward{margin-top:2px;padding:0 8px}.recNote{margin-top:6px;font-size:11px}
+  .recHead{margin-bottom:6px}.recNote{display:none}.recHead span{font-size:12.5px;padding:3px 11px}
+  .recCard{padding:7px 7px 6px}.recCard .ri{font-size:23px}
+  .recCard b{font-size:13px}.recCard .rd{display:none}
+  .recChar img{width:40px;height:40px}
+  .recStat{padding:8px 6px}.recStat .ri{font-size:20px}
+  .recTab{padding:4px 18px;font-size:13.5px}
+  #scrRecords{gap:4px;padding-top:6px;padding-bottom:6px}#scrRecords .screenTitle{font-size:23px}
+  #scrRecords .bigBtn{padding:7px 34px;font-size:16px}
+  .recCard .ri{font-size:19px}.recNum{font-size:11px}.recReward{font-size:10px}
+  .recHead span{font-size:11.5px}
+}
 h2.screenTitle{margin:0;font-size:clamp(28px,7vmin,46px);font-weight:900;letter-spacing:6px;
   text-shadow:0 0 22px rgba(255,190,90,.5)}
 .iosHint{margin:0;color:#ffe9a8;font-size:clamp(12px,2.5vmin,15px);font-weight:700}
@@ -263,7 +320,7 @@ body.rotated h2.screenTitle{font-size:28px}
 <script>
 /* 自動更新：比對 version.txt（不吃快取），有新版就帶版號參數重新載入；
    已帶該版號參數就不再跳，避免無限重整。之後每批版號三處同步：此處 CUR、開始畫面小字、version.txt */
-(function(){var CUR='v2026.12.31z10';try{
+(function(){var CUR='v2026.12.31z11';try{
   fetch('version.txt?t='+Date.now(),{cache:'no-store'})
     .then(function(r){return r.ok?r.text():null})
     .then(function(t){if(!t)return;var v=t.trim();if(!v||v===CUR)return;
@@ -313,7 +370,7 @@ body.rotated h2.screenTitle{font-size:28px}
     </div>
     <p class="ctrlNote">左下拖動移動、右下攻擊，靠近門點「！」互動</p>
     <p class="iosHint" id="iosHint" hidden>📱 iPhone：點分享 → 加入主畫面，可全螢幕橫式玩</p>
-    <div class="ver">v2026.12.31z10</div>
+    <div class="ver">v2026.12.31z11</div>
   </div>
 
   <div class="screen" id="scrDiff">
@@ -336,7 +393,12 @@ body.rotated h2.screenTitle{font-size:28px}
   </div>
 
   <div class="screen" id="scrRecords">
-    <h2 class="screenTitle">🏅 紀錄牆</h2>
+    <h2 class="screenTitle">🏅 紀錄地窖</h2>
+    <div class="recTabs" id="recTabs">
+      <button class="recTab on" data-tab="ach">成就</button>
+      <button class="recTab" data-tab="chars">角色</button>
+      <button class="recTab" data-tab="stats">總覽</button>
+    </div>
     <div class="helpList recWall" id="recordsBody"></div>
     <div class="btnRow"><button class="bigBtn" id="btnRecordsClose">回小屋</button></div>
   </div>
@@ -392,14 +454,14 @@ body.rotated h2.screenTitle{font-size:28px}
   </div>
 </div></div>
 <!-- 模組（角色/武器/技能/天賦/敵人定義）：主程式前載入，版號與遊戲同步，改版必同步 ?v= -->
-<script src="js/effects.js?v=v2026.12.31z10"></script>
-<script src="js/characters.js?v=v2026.12.31z10"></script>
-<script src="js/records.js?v=v2026.12.31z10"></script>
-<script src="js/meta.js?v=v2026.12.31z10"></script>
-<script src="js/weapons.js?v=v2026.12.31z10"></script>
-<script src="js/skills.js?v=v2026.12.31z10"></script>
-<script src="js/talents.js?v=v2026.12.31z10"></script>
-<script src="js/enemies.js?v=v2026.12.31z10"></script>
+<script src="js/effects.js?v=v2026.12.31z11"></script>
+<script src="js/characters.js?v=v2026.12.31z11"></script>
+<script src="js/records.js?v=v2026.12.31z11"></script>
+<script src="js/meta.js?v=v2026.12.31z11"></script>
+<script src="js/weapons.js?v=v2026.12.31z11"></script>
+<script src="js/skills.js?v=v2026.12.31z11"></script>
+<script src="js/talents.js?v=v2026.12.31z11"></script>
+<script src="js/enemies.js?v=v2026.12.31z11"></script>
 <script>
 "use strict";
 /* ================= 基本 ================= */
@@ -1381,19 +1443,48 @@ function lobbySpots(){
   ];
 }
 
+let recTab='ach';
 function renderRecords(){
   const r=loadRecords();
+  document.querySelectorAll('#recTabs .recTab').forEach(b=>b.classList.toggle('on',b.dataset.tab===recTab));
   let h='<div class="recHead"><span>✨ 星屑 '+metaStardust()+'</span><span>⚔️ 累計擊殺 '+r.kills.toLocaleString()+'</span>'
     +'<span>🏮 主線通關 '+r.clears+' 次</span></div>';
-  for(const m of RECORD_MILESTONES){
-    const v=Math.min(m.get(r),m.goal),done=v>=m.goal;
-    h+='<div class="recRow'+(done?' recDone':'')+'"><div class="ri">'+m.icon+'</div>'
-      +'<div class="rn"><b>'+m.name+(done?' ✓':'')+'</b><span>'+m.desc+'・獎勵 '+milestoneReward(m.id)+' 星屑'+(milestoneClaimed(m.id)?'（已領）':'')+'</span></div>'
-      +'<div class="recBar"><i style="width:'+Math.round(v/m.goal*100)+'%"></i></div>'
-      +'<div class="recNum">'+v.toLocaleString()+' / '+m.goal.toLocaleString()+'</div></div>';
+  if(recTab==='ach'){
+    h+='<div class="recGrid">';
+    for(const m of RECORD_MILESTONES){
+      const v=Math.min(m.get(r),m.goal),done=v>=m.goal;
+      h+='<div class="recCard'+(done?' done':'')+'">'+(done?'<div class="recCheck">✓</div>':'')
+        +'<div class="ri">'+m.icon+'</div><b>'+m.name+'</b><span class="rd">'+m.desc+'</span>'
+        +'<div class="recBar"><i style="width:'+Math.round(v/m.goal*100)+'%"></i></div>'
+        +'<div class="recNum">'+v.toLocaleString()+' / '+m.goal.toLocaleString()+'</div>'
+        +'<span class="recReward">✨ '+milestoneReward(m.id)+' 星屑'+(milestoneClaimed(m.id)?'・已領':'')+'</span></div>';
+    }
+    h+='</div><div class="recNote">成就達成自動領星屑，金框代表已完成</div>';
+  }else if(recTab==='chars'){
+    h+='<div class="recChars">';
+    for(const c of Object.keys(CHARACTERS)){
+      const n=r.charClears[c]||0,frame=n>=3?'gold':n>=1?'silver':'';
+      let img='';try{img=SPR[CHARACTERS[c].spr].toDataURL()}catch(e){}
+      h+='<div class="recChar '+frame+'">'+(img?'<img src="'+img+'" alt="">':'')
+        +'<b>'+CHARACTERS[c].name+'</b><span>通關 '+n+' 次</span>'
+        +(frame?'<span class="frameTag">'+(frame==='gold'?'金框':'銀框')+'</span>':'<span class="frameTag" style="visibility:hidden">銀框</span>')
+        +'</div>';
+    }
+    h+='</div><div class="recNote">角色通關 1 次鑲銀框、3 次鑲金框（照元氣騎士地窖）</div>';
+  }else{
+    const db=dailyBadge();let rush=null;
+    try{rush=JSON.parse(localStorage.getItem('mistRushBadge')||'null')}catch(e){}
+    const safe=safeInfo();
+    const tiles=[
+      ['⚔️',r.kills.toLocaleString(),'累計擊殺'],
+      ['🏮',r.clears+' 次','主線通關'],
+      ['✨',metaStardust(),'星屑'],
+      ['📜',(db?db.count||0:0)+' 枚','每日挑戰徽記'],
+      ['👑',rush?rush.grade+'・'+Math.floor(rush.time/60)+':'+String(rush.time%60).padStart(2,'0'):'—','Boss 連戰最佳'],
+      ['🔐','Lv.'+safe.lv+'・開局 '+safe.coins+' 金','保險箱'],
+    ];
+    h+='<div class="recStats">'+tiles.map(t=>'<div class="recStat"><div class="ri">'+t[0]+'</div><b>'+t[1]+'</b><span>'+t[2]+'</span></div>').join('')+'</div>';
   }
-  h+='<div class="recChars">'+Object.keys(CHARACTERS).map(c=>
-    '<span>'+CHARACTERS[c].name+' 通關 '+(r.charClears[c]||0)+' 次</span>').join('')+'</div>';
   $('recordsBody').innerHTML=h;
 }
 /* ===== 每日挑戰因子（照元氣騎士挑戰因子骨架：日期種子、每天固定 2-3 個正負組合）===== */
@@ -3983,6 +4074,7 @@ $('btnStart').addEventListener('click',()=>{audio();goFullscreen();startGame(sel
 $('btnEnter').addEventListener('click',()=>{audio();goFullscreen();enterLobby()});
 $('btnDiffCancel').addEventListener('click',()=>{audio();$('scrDiff').classList.remove('on');state='play'});
 $('btnHelpClose').addEventListener('click',()=>{audio();$('scrHelp').classList.remove('on');state='play'});
+$('recTabs').addEventListener('click',e=>{const b=e.target.closest('.recTab');if(!b)return;audio();recTab=b.dataset.tab;renderRecords()});
 $('btnRecordsClose').addEventListener('click',()=>{audio();$('scrRecords').classList.remove('on');state='play'});
 $('btnGachaRoll').addEventListener('click',()=>{audio();doGachaRoll()});
 $('btnGachaClose').addEventListener('click',()=>{audio();$('scrGacha').classList.remove('on');state='play';updateAtkBtn._k=null;updateAtkBtn()});
