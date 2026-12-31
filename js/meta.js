@@ -8,7 +8,7 @@ const SKILL_UP_COST=300; /* 對照原作技能升級 2500 寶石，映射本作�
 const SAFE_COSTS=[40,80,140,220,320];        /* 保險箱升級費（星屑），共 5 級 */
 const SAFE_COINS=[0,10,20,35,55,80];         /* 各級開局初始金幣 */
 const MILESTONE_REWARDS={kills100:30,kills1000:120,kills10000:600,
-  clear1:50,clear5:200,clear10:400,allChars:300};
+  clear1:50,clear5:200,clear10:400,allChars:300,weapons10:60,weaponsAll:500,rarityPurple:40,rarityOrange:100,rarityRed:250,rarityAll:200,statue1:30,statue5:120,statueAll:400,hardClear:300,dailyClear:80,rushClear:150};
 let _meta=null;
 function loadMeta(){
   if(_meta)return _meta;
@@ -130,7 +130,7 @@ function applyRunStart(player,weaponNames){
       const empty=player.weapons.indexOf(null);
       if(empty>=0)player.weapons[empty]=p.weapon;
       else player.weapons[1-player.wi]=p.weapon;
-      notes.push('扭蛋武器「'+weaponNames[p.weapon]+'」');
+      notes.push('扭蛋武器「'+weaponNames[p.weapon]+'」');if(typeof recordWeapon==='function'&&typeof WEAPONS!=='undefined')recordWeapon(p.weapon,WEAPONS[p.weapon].rarity);
     }
     if(p.coins>0){player.coins+=p.coins;notes.push('扭蛋金幣 +'+p.coins)}
     if(p.potion){player.maxEnergy+=40;player.energy=player.maxEnergy;notes.push('星能藥水：能量上限 +40')}

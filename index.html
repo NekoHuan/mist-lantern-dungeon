@@ -241,12 +241,12 @@ h1.title{margin:0;font-size:clamp(34px,9vmin,64px);font-weight:900;letter-spacin
 .recHead{display:flex;gap:10px;flex-wrap:nowrap;justify-content:center;margin-bottom:10px;flex:none;min-height:28px;align-items:center}
 .recHead span{padding:4px 14px;border-radius:99px;font-weight:900;color:#fff3c4;font-size:14px;
   background:rgba(255,217,122,.14);box-shadow:inset 0 0 0 1px rgba(255,217,122,.25)}
-.recGrid{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:1fr;gap:10px;flex:1 1 auto;min-height:0;overflow-y:auto;scrollbar-gutter:stable;align-content:stretch}
+.recGrid{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:minmax(122px,1fr);gap:10px;flex:1 1 auto;min-height:0;overflow-y:auto;scrollbar-gutter:stable;align-content:stretch}
 .recCard{position:relative;border-radius:14px;padding:10px 10px 9px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:0;
   background:rgba(24,44,110,.45);box-shadow:inset 0 0 0 1.5px rgba(140,175,255,.14)}
 .recCard .ri{font-size:30px;line-height:1.15;filter:grayscale(.7);opacity:.55}
 .recCard b{display:block;font-size:14.5px;color:#dbe7ff;margin-top:2px}
-.recCard .rd{display:block;font-size:11.5px;color:#9fb6e8;line-height:1.35;min-height:2.7em}
+.recCard .rd{display:block;font-size:11.5px;color:#c3d4f5;line-height:1.35;min-height:2.7em}
 .recBar{height:7px;border-radius:99px;background:rgba(190,210,255,.16);overflow:hidden;margin:5px 2px 4px}
 .recBar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#f2b63d,#ffe9a8)}
 .recNum{font-size:12px;font-weight:800;color:#ffe9a8}
@@ -337,7 +337,7 @@ body.rotated h2.screenTitle{font-size:28px}
 <script>
 /* 自動更新：比對 version.txt（不吃快取），有新版就帶版號參數重新載入；
    已帶該版號參數就不再跳，避免無限重整。之後每批版號三處同步：此處 CUR、開始畫面小字、version.txt */
-(function(){var CUR='v2026.12.31z23';try{
+(function(){var CUR='v2026.12.31z24';try{
   fetch('version.txt?t='+Date.now(),{cache:'no-store'})
     .then(function(r){return r.ok?r.text():null})
     .then(function(t){if(!t)return;var v=t.trim();if(!v||v===CUR)return;
@@ -388,7 +388,7 @@ body.rotated h2.screenTitle{font-size:28px}
     </div>
     <p class="ctrlNote">左下拖動移動、右下攻擊，靠近門點「！」互動</p>
     <p class="iosHint" id="iosHint" hidden>📱 iPhone：點分享 → 加入主畫面，可全螢幕橫式玩</p>
-    <div class="ver">v2026.12.31z23</div>
+    <div class="ver">v2026.12.31z24</div>
   </div>
 
 
@@ -467,15 +467,15 @@ body.rotated h2.screenTitle{font-size:28px}
   </div>
 </div></div>
 <!-- 模組（角色/武器/技能/天賦/敵人定義）：主程式前載入，版號與遊戲同步，改版必同步 ?v= -->
-<script src="js/effects.js?v=v2026.12.31z23"></script>
-<script src="js/characters.js?v=v2026.12.31z23"></script>
-<script src="js/records.js?v=v2026.12.31z23"></script>
-<script src="js/meta.js?v=v2026.12.31z23"></script>
-<script src="js/weapons.js?v=v2026.12.31z23"></script>
-<script src="js/skills.js?v=v2026.12.31z23"></script>
-<script src="js/talents.js?v=v2026.12.31z23"></script>
-<script src="js/enemies.js?v=v2026.12.31z23"></script>
-<script src="js/statues.js?v=v2026.12.31z23"></script>
+<script src="js/effects.js?v=v2026.12.31z24"></script>
+<script src="js/characters.js?v=v2026.12.31z24"></script>
+<script src="js/records.js?v=v2026.12.31z24"></script>
+<script src="js/meta.js?v=v2026.12.31z24"></script>
+<script src="js/weapons.js?v=v2026.12.31z24"></script>
+<script src="js/skills.js?v=v2026.12.31z24"></script>
+<script src="js/talents.js?v=v2026.12.31z24"></script>
+<script src="js/enemies.js?v=v2026.12.31z24"></script>
+<script src="js/statues.js?v=v2026.12.31z24"></script>
 <script>
 "use strict";
 /* ================= 基本 ================= */
@@ -2360,7 +2360,7 @@ function buyStatue(){
   if(player.coins<price){toast('金幣不足（需要 '+price+'，你有 '+player.coins+'）');beep(200,140,.12,'square',.06);return false}
   player.coins-=price;statueObj.used=true;
   if(mode==='main'&&mapRooms.length)mapRooms[curRoom].statueUsed=true;
-  player.statue=statueObj.id;player.statueCd=0; /* 一次一個，拜新的取代舊的（照元氣騎士） */
+  player.statue=statueObj.id;player.statueCd=0;recordStatue(statueObj.id); /* 一次一個，拜新的取代舊的（照元氣騎士） */
   SFX.pickup();burst(statueObj.x,statueObj.y-40,st.color,34,260);
   toast(st.icon+' 獲得「'+st.name+'」：'+st.desc);
   saveGame();updateHUD();updateAtkBtn._k=null;updateAtkBtn();return true;
@@ -2547,6 +2547,7 @@ function updateAtkBtn(){
 }
 function trimGroundWeapons(){const g=pickups.filter(q=>!q.chest);while(g.length>3){const old=g.shift();pickups=pickups.filter(q=>q!==old)}} /* 地上武器上限3把，舊的清理 */
 function grantWeapon(got,swapInPlace){
+  recordWeapon(got,WEAPONS[got]?WEAPONS[got].rarity:0);
   if(player.weapons.includes(got)){
     const i=player.weapons.indexOf(got);
     if(i!==player.wi){player.wi=i;player.weapon=got;updateHUD()}
@@ -3027,7 +3028,8 @@ function endGame(win){
   state='end';if(mode==='main'&&!isDailyRun)clearSave(); /* 連戰/每日不動主線存檔 */
   if(win&&mode==='bossrush'){try{const b=JSON.parse(localStorage.getItem('mistRushBadge')||'null');
     if(!b||runTime<b.time)localStorage.setItem('mistRushBadge',JSON.stringify({time:Math.round(runTime),grade:rushGrade(),difficulty}))}catch(e){}}
-  if(win&&mode==='main')recordClear(player.char); /* 累計通關＋角色通關（每日挑戰同屬主線流程） */
+  if(win&&mode==='main'){recordClear(player.char);if(isHard())recordModeClear('hard');if(isDailyRun)recordModeClear('daily')}
+  if(win&&mode==='bossrush')recordModeClear('rush'); /* 累計通關＋角色通關（每日挑戰同屬主線流程） */
   let settleTxt='';
   if(!runSettled){runSettled=true; /* 星屑結算只發一次（照元氣騎士寶石結算帶回大廳） */
     const st=settleStardust({win,mode,kills,act,stage,bossKills:runBossKills,wave:endlessWave,hard:isHard(),daily:isDailyRun,mul:player.stardustMul||1});

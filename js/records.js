@@ -11,20 +11,44 @@ const RECORD_MILESTONES=[
   {id:'clear10',icon:'💫',name:'提燈大師',desc:'主線通關 10 次',goal:10,get:r=>r.clears},
   {id:'allChars',icon:'🎭',name:'六燈齊亮',desc:'六位角色各通關 1 次',goal:6,
    get:r=>Object.keys(CHARACTERS).filter(c=>(r.charClears[c]||0)>0).length},
+  {id:'weapons10',icon:'⚔️',name:'武器收藏家',desc:'撿過 10 種武器',goal:10,get:r=>Object.keys(r.weaponsSeen).length},
+  {id:'weaponsAll',icon:'🗡️',name:'霧燈武器庫',desc:'撿齊全部 24 種武器',goal:24,get:r=>Object.keys(r.weaponsSeen).length},
+  {id:'rarityPurple',icon:'🟣',name:'紫光乍現',desc:'撿到史詩武器',goal:1,get:r=>r.bestRarity>=3?1:0},
+  {id:'rarityOrange',icon:'🟠',name:'傳說入手',desc:'撿到傳說武器',goal:1,get:r=>r.bestRarity>=4?1:0},
+  {id:'rarityRed',icon:'🔴',name:'神話降臨',desc:'撿到神話武器',goal:1,get:r=>r.bestRarity>=5?1:0},
+  {id:'rarityAll',icon:'🌈',name:'六色齊全',desc:'撿過六種稀有度武器',goal:6,get:r=>Object.keys(r.raritiesSeen).length},
+  {id:'statue1',icon:'🗿',name:'初拜雕像',desc:'拜過 1 座雕像',goal:1,get:r=>Object.keys(r.statuesSeen).length},
+  {id:'statue5',icon:'🙏',name:'虔誠提燈人',desc:'拜過 5 種雕像',goal:5,get:r=>Object.keys(r.statuesSeen).length},
+  {id:'statueAll',icon:'🏛️',name:'十像巡禮',desc:'拜齊全部 10 座雕像',goal:10,get:r=>Object.keys(r.statuesSeen).length},
+  {id:'hardClear',icon:'🔥',name:'挑戰征服者',desc:'挑戰難度通關 1 次',goal:1,get:r=>r.hardClears},
+  {id:'dailyClear',icon:'📅',name:'懸賞獵人',desc:'每日挑戰通關 1 次',goal:1,get:r=>r.dailyClears},
+  {id:'rushClear',icon:'👑',name:'連戰王者',desc:'Boss 連戰通關 1 次',goal:1,get:r=>r.rushClears},
 ];
 let _records=null;
 function loadRecords(){
   if(_records)return _records;
   let r=null;
   try{r=JSON.parse(localStorage.getItem(RECORDS_KEY)||'null')}catch(e){}
-  _records={kills:0,clears:0,charClears:{}};
+  _records={kills:0,clears:0,charClears:{},weaponsSeen:{},raritiesSeen:{},bestRarity:-1,statuesSeen:{},hardClears:0,dailyClears:0,rushClears:0};
   if(r&&typeof r==='object'){
     _records.kills=Math.max(0,Math.floor(r.kills)||0);
     _records.clears=Math.max(0,Math.floor(r.clears)||0);
     if(r.charClears&&typeof r.charClears==='object')
       for(const c of Object.keys(CHARACTERS))
         _records.charClears[c]=Math.max(0,Math.floor(r.charClears[c])||0);
+    for(const k of ['weaponsSeen','raritiesSeen','statuesSeen'])
+      if(r[k]&&typeof r[k]==='object')for(const id of Object.keys(r[k]))if(r[k][id])_records[k][id]=true;
+    _records.bestRarity=Math.min(5,Math.max(-1,Math.floor(r.bestRarity)||0));
+    if(!Object.keys(_records.raritiesSeen).length&&_records.bestRarity>=0)
+      for(let i=0;i<=_records.bestRarity;i++)_records.raritiesSeen[i]=true;
+    _records.hardClears=Math.max(0,Math.floor(r.hardClears)||0);
+    _records.dailyClears=Math.max(0,Math.floor(r.dailyClears)||0);
+    _records.rushClears=Math.max(0,Math.floor(r.rushClears)||0);
   }
+  /* 舊徽記遷移：每日/Boss連戰既有紀錄補進成就，不遺失 */
+  try{const db=JSON.parse(localStorage.getItem('mistDailyBadge')||'null');
+    if(db&&db.count)_records.dailyClears=Math.max(_records.dailyClears,db.count)}catch(e){}
+  try{if(localStorage.getItem('mistRushBadge'))_records.rushClears=Math.max(_records.rushClears,1)}catch(e){}
   return _records;
 }
 function saveRecords(){
@@ -34,5 +58,26 @@ function recordKill(){const r=loadRecords();r.kills++;saveRecords()}
 function recordClear(charId){
   const r=loadRecords();r.clears++;
   const c=normalizeChar(charId);r.charClears[c]=(r.charClears[c]||0)+1;
+  saveRecords();
+}
+
+function recordWeapon(id,rarity){
+  if(!id)return;const r=loadRecords();let changed=false;
+  if(!r.weaponsSeen[id]){r.weaponsSeen[id]=true;changed=true}
+  const tier=Math.min(5,Math.max(0,Math.floor(rarity)||0));
+  if(!r.raritiesSeen[tier]){r.raritiesSeen[tier]=true;changed=true}
+  if(tier>r.bestRarity){r.bestRarity=tier;changed=true}
+  if(changed)saveRecords();
+}
+function recordStatue(id){
+  if(!id)return;const r=loadRecords();
+  if(!r.statuesSeen[id]){r.statuesSeen[id]=true;saveRecords()}
+}
+function recordModeClear(kind){
+  const r=loadRecords();
+  if(kind==='hard')r.hardClears++;
+  else if(kind==='daily')r.dailyClears++;
+  else if(kind==='rush')r.rushClears++;
+  else return;
   saveRecords();
 }
