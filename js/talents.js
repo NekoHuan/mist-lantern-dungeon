@@ -29,8 +29,8 @@ const TALENTS=[
   {id:'magicDmg',max:1,req:'magic',icon:'🪄',name:'星紋共鳴',desc:'加強法杖武器',apply:()=>player.magicDmgMul=(player.magicDmgMul||1)*1.25},
   /* 以下為本批對照元氣騎士天賦池補齊（原作有、本作缺） */
   {id:'potionBoost',max:1,icon:'🧪',name:'藥劑精通',desc:'提升藥水恢復能力',apply:()=>player.potionMul=2},
-  {id:'healthOrb',max:1,icon:'🩸',name:'血珠凝結',desc:'擊殺敵人可能掉落愛心',apply:()=>player.healthOrb=.12},
-  {id:'energyOrb',max:1,icon:'🔵',name:'能量珠凝結',desc:'擊殺敵人可能掉落能量晶',apply:()=>player.energyOrb=.25},
+  {id:'healthOrb',max:1,icon:'🩸',name:'血珠凝結',desc:'擊殺敵人可能掉落愛心',apply:()=>player.healthOrb=.15},
+  {id:'energyOrb',max:1,icon:'🔵',name:'能量珠凝結',desc:'擊殺敵人可能掉落能量晶',apply:()=>player.energyOrb=.20},
   {id:'slowBullet',max:1,icon:'🧲',name:'緩彈磁場',desc:'敵人子彈變慢，拾取範圍提升',apply:()=>player.slowBullet=.75},
   {id:'stardustGain',max:1,icon:'✨',name:'星屑豐收',desc:'結算時獲得更多星屑',apply:()=>player.stardustMul=1.3},
   {id:'crateLoot',max:1,icon:'📦',name:'補給木箱',desc:'打破木箱可能掉落恢復藥水',apply:()=>player.crateLoot=true},

@@ -6,14 +6,14 @@
 const WEAPONS={ /* 平衡原則（照元氣騎士）：初始手銃傷害最低只當應急（DPS 5.6）；
   耗能武器 DPS 為手銃 2 倍以上，後期吃天賦後仍維持（見 scaledDamage）；慢射速必高單發。耗能照元氣騎士多數 1-4 點、強力燈炮 5 點（2026-12-31 使用者實機：一次 7-8 點太高怪多難打），擊殺掉藍晶+12、清房藥水+40 續航。數值表見 README */
   pistol:{id:'pistol',rarity:0,tags:['gun'],name:'星火手銃',starter:true,rate:.18,dmg:1,cost:0,speed:900,range:820,spread:.04,pellets:1,pierce:0,color:'#ffd97a',sfx:'shoot',kick:2},
-  shotgun:{id:'shotgun',rarity:1,tags:['gun','scatter'],name:'散星霰彈',rate:.85,dmg:2,cost:3,speed:780,range:520,spread:.32,pellets:5,pierce:0,color:'#ffb84d',sfx:'shotgun',kick:7},
+  shotgun:{id:'shotgun',rarity:0,tags:['gun','scatter'],name:'散星霰彈',rate:.85,dmg:2,cost:3,speed:780,range:520,spread:.32,pellets:5,pierce:0,color:'#ffb84d',sfx:'shotgun',kick:7},
   staff:{id:'staff',rarity:3,tags:['magic'],name:'霜紋法杖',rate:.75,dmg:10,cost:4,speed:760,range:980,spread:.012,pellets:1,pierce:99,color:'#8fe3ff',sfx:'staff',kick:3},
-  sword:{id:'sword',rarity:1,tags:['melee'],name:'月紋長劍',melee:true,rate:.38,dmg:5,cost:0,speed:0,range:195,spread:0,pellets:0,pierce:0,color:'#bfe0ff',sfx:'shoot',kick:0},
-  crossbow:{id:'crossbow',rarity:1,tags:['gun'],name:'連星弩',rate:.16,dmg:2,cost:1,speed:980,range:900,spread:.03,pellets:1,pierce:0,color:'#c9ffb0',sfx:'shoot',kick:1},
+  sword:{id:'sword',rarity:0,tags:['melee'],name:'月紋長劍',melee:true,rate:.38,dmg:5,cost:0,speed:0,range:195,spread:0,pellets:0,pierce:0,color:'#bfe0ff',sfx:'shoot',kick:0},
+  crossbow:{id:'crossbow',rarity:0,tags:['gun'],name:'連星弩',rate:.16,dmg:2,cost:1,speed:980,range:900,spread:.03,pellets:1,pierce:0,color:'#c9ffb0',sfx:'shoot',kick:1},
   cannon:{id:'cannon',rarity:4,tags:['gun','explosive'],name:'爆裂燈炮',rate:1.1,dmg:16,cost:5,speed:540,range:780,spread:.02,pellets:1,pierce:0,color:'#ff9a3c',sfx:'shotgun',kick:8,boom:98},
   bow:{id:'bow',rarity:2,tags:['gun','charge'],name:'冰晶短弓',rate:.26,dmg:3,cost:2,speed:920,range:880,spread:.025,pellets:1,pierce:0,color:'#a8ecff',sfx:'shoot',kick:1,slow:1.4},
   blade:{id:'blade',rarity:3,tags:['melee','thrown'],name:'回旋飛刃',rate:.6,dmg:7,cost:3,speed:720,range:660,spread:0,pellets:1,pierce:99,color:'#ffe9a8',sfx:'staff',kick:2,ret:true},
-  smg:{id:'smg',rarity:2,tags:['gun'],name:'星屑衝鋒槍',rate:.09,dmg:1,cost:1,speed:920,range:760,spread:.09,pellets:1,pierce:0,color:'#ffe9a8',sfx:'shoot',kick:1},
+  smg:{id:'smg',rarity:1,tags:['gun'],name:'星屑衝鋒槍',rate:.09,dmg:1,cost:1,speed:920,range:760,spread:.09,pellets:1,pierce:0,color:'#ffe9a8',sfx:'shoot',kick:1},
   orb:{id:'orb',rarity:2,tags:['magic'],name:'迴聲法球',rate:.5,dmg:5,cost:3,speed:620,range:900,spread:.02,pellets:1,pierce:0,bounce:2,color:'#c9a8ff',sfx:'staff',kick:2},
   radish:{id:'radish',rarity:1,tags:['melee'],name:'霧芽蘿蔔',melee:true,rate:.34,dmg:6,cost:0,speed:0,range:185,spread:0,pellets:0,pierce:0,color:'#ffb8d9',sfx:'shoot',kick:0,meleeReach:132,meleeKnock:58},
   twin:{id:'twin',rarity:1,tags:['gun'],name:'雙星手槍',rate:.24,dmg:2,cost:2,speed:920,range:800,spread:.05,pellets:2,pierce:0,color:'#ffe9a8',sfx:'shoot',kick:3},
@@ -44,15 +44,34 @@ const RARITIES=[
 function rarityOf(id){const w=WEAPONS[id];return RARITIES[w&&w.rarity!=null?w.rarity:0]}
 function rarityColor(id){return rarityOf(id).color}
 function weaponPrice(id){return rarityOf(id).price}
-/* 加權抽武器：luck 越高高稀有度權重放大越多（Boss金箱 luck 最高） */
-function rollWeapon(pool,luck){
+/* 武器稀有度分布表（照元氣騎士查證骨架，配合本作24把池）：
+   普通寶箱以綠/藍為主、紫少、橙紅極少；藍箱白~藍；Boss紅/金箱藍色以上必出；
+   武器販賣機高機率橙/紅。百分比為白/綠/藍/紫/橙/紅 */
+const RARITY_TABLES={
+  chest:[18,40,28,11,2.5,.5],      /* 普通寶箱房 */
+  shop:[5,30,36,20,7,2],      /* 商店武器機：橙紅機率明顯較高 */
+  boss:[0,0,34,36,21,9],          /* Boss金箱：藍色以上 */
+  supply:[0,12,36,33,14,5],       /* 連戰補給房 */
+  gacha:[15,40,30,12,2.5,.5],         /* 扭蛋武器 */
+  rush:[15,40,30,12,2.5,.5]};         /* 連戰開局第二把 */
+function rollWeapon(pool,table){
   if(!pool||!pool.length)return null;
-  const L=luck||0;let total=0;const ws=pool.map(id=>{const r=WEAPONS[id].rarity||0;
-    const w=RARITIES[r].weight*Math.pow(1+L*1.6,r);total+=w;return w});
-  let roll=Math.random()*total;
-  for(let i=0;i<pool.length;i++){roll-=ws[i];if(roll<=0)return pool[i]}
-  return pool[pool.length-1];
+  const t=RARITY_TABLES[table]||RARITY_TABLES.chest;
+  const avail=[0,1,2,3,4,5].filter(r=>t[r]>0&&pool.some(id=>(WEAPONS[id].rarity||0)===r));
+  if(!avail.length)return pool[Math.floor(Math.random()*pool.length)];
+  let total=avail.reduce((a,r)=>a+t[r],0),roll=Math.random()*total,tier=avail[avail.length-1];
+  for(const r of avail){roll-=t[r];if(roll<=0){tier=r;break}}
+  const inTier=pool.filter(id=>(WEAPONS[id].rarity||0)===tier);
+  return inTier[Math.floor(Math.random()*inTier.length)];
 }
+/* 掉落機率（照元氣騎士查證：小怪15-30%掉金幣+能量球、精英/冠軍必掉更多、
+   木箱能量球10%、清房白箱固定少量能量+金幣；金額依本作經濟縮放） */
+const DROP_RATES={
+  foeBundle:.25,        /* 小怪：金幣+藍晶一起掉 */
+  foeCoins:[3,6],eliteCoins:[12,20],bossCoins:40,
+  foeHeart:.02,eliteHeart:.12,   /* 愛心基礎掉率低，靠天賦/商店/寶箱 */
+  crateCrystal:.10,crateCoin:.25,crateHeart:.04,bossCrateHeart:.18,
+  chestPotion:.4};      /* 開寶箱額外能量藥水機率 */
 function costText(w){return w.cost===0?'不耗能':'每發耗能 '+w.cost}
 /* 傷害天賦整局全域（player.dmgBonus，存檔保存、可疊加），但按武器強度比例套用：
    固定 +1 每發會讓快射速初始手銃吃滿、追上甚至超過慢速耗能武器（2026-12-31 使用者實機：

@@ -10,9 +10,9 @@ await page.click('#btnEnter');await page.waitForTimeout(400);
 const base=await page.evaluate(()=>{
   const G=__game,ids=Object.keys(G.WEAPONS);
   const byRarity=[0,0,0,0,0,0];ids.forEach(id=>byRarity[G.WEAPONS[id].rarity||0]++);
-  const dist=luck=>{const d=[0,0,0,0,0,0];for(let i=0;i<20000;i++)d[G.WEAPONS[G.rollWeapon(G.WEAPON_POOL,luck)].rarity]++;return d.map(v=>+(v/200).toFixed(1))};
+  const dist=t=>{const d=[0,0,0,0,0,0];for(let i=0;i<20000;i++)d[G.WEAPONS[G.rollWeapon(G.WEAPON_POOL,t)].rarity]++;return d.map(v=>+(v/200).toFixed(1))};
   return{total:ids.length,pool:G.WEAPON_POOL.length,byRarity,
-    chest:dist(.25),boss:dist(1),
+    chest:dist('chest'),boss:dist('boss'),
     prices:[0,1,2,3,4,5].map(r=>G.RARITIES[r].price),
     costsOk:ids.every(id=>G.WEAPONS[id].cost>=0&&G.WEAPONS[id].cost<=5),
     names:ids.map(id=>G.WEAPONS[id].name)};

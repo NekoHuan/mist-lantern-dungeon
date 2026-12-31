@@ -336,7 +336,7 @@ body.rotated h2.screenTitle{font-size:28px}
 <script>
 /* 自動更新：比對 version.txt（不吃快取），有新版就帶版號參數重新載入；
    已帶該版號參數就不再跳，避免無限重整。之後每批版號三處同步：此處 CUR、開始畫面小字、version.txt */
-(function(){var CUR='v2026.12.31z21';try{
+(function(){var CUR='v2026.12.31z22';try{
   fetch('version.txt?t='+Date.now(),{cache:'no-store'})
     .then(function(r){return r.ok?r.text():null})
     .then(function(t){if(!t)return;var v=t.trim();if(!v||v===CUR)return;
@@ -386,7 +386,7 @@ body.rotated h2.screenTitle{font-size:28px}
     </div>
     <p class="ctrlNote">左下拖動移動、右下攻擊，靠近門點「！」互動</p>
     <p class="iosHint" id="iosHint" hidden>📱 iPhone：點分享 → 加入主畫面，可全螢幕橫式玩</p>
-    <div class="ver">v2026.12.31z21</div>
+    <div class="ver">v2026.12.31z22</div>
   </div>
 
 
@@ -465,14 +465,14 @@ body.rotated h2.screenTitle{font-size:28px}
   </div>
 </div></div>
 <!-- 模組（角色/武器/技能/天賦/敵人定義）：主程式前載入，版號與遊戲同步，改版必同步 ?v= -->
-<script src="js/effects.js?v=v2026.12.31z21"></script>
-<script src="js/characters.js?v=v2026.12.31z21"></script>
-<script src="js/records.js?v=v2026.12.31z21"></script>
-<script src="js/meta.js?v=v2026.12.31z21"></script>
-<script src="js/weapons.js?v=v2026.12.31z21"></script>
-<script src="js/skills.js?v=v2026.12.31z21"></script>
-<script src="js/talents.js?v=v2026.12.31z21"></script>
-<script src="js/enemies.js?v=v2026.12.31z21"></script>
+<script src="js/effects.js?v=v2026.12.31z22"></script>
+<script src="js/characters.js?v=v2026.12.31z22"></script>
+<script src="js/records.js?v=v2026.12.31z22"></script>
+<script src="js/meta.js?v=v2026.12.31z22"></script>
+<script src="js/weapons.js?v=v2026.12.31z22"></script>
+<script src="js/skills.js?v=v2026.12.31z22"></script>
+<script src="js/talents.js?v=v2026.12.31z22"></script>
+<script src="js/enemies.js?v=v2026.12.31z22"></script>
 <script>
 "use strict";
 /* ================= 基本 ================= */
@@ -1185,7 +1185,7 @@ function buildRoom(entryDir){
   }else if(roomType==='chest'||roomType==='special'){
     if(!(mr&&mr.chestOpened)){
       const pool=WEAPON_POOL.filter(w=>!player.weapons.includes(w));
-      if(pool.length)pickups.push({x:W/2,y:H/2,weapon:rollWeapon(pool,.25),chest:true,bob:0,opened:false}); /* 寶箱稀有度權重 */
+      if(pool.length)pickups.push({x:W/2,y:H/2,weapon:rollWeapon(pool,'chest'),chest:true,bob:0,opened:false}); /* 寶箱稀有度權重 */
       else{drops.push({x:W/2,y:H/2,kind:'potion',bob:0,vx:0,vy:0});
         for(let i=0;i<3;i++)drops.push({x:W/2-50+i*50,y:H/2+60,kind:'coin',val:8,bob:0,vx:0,vy:0});}
     }
@@ -1318,7 +1318,7 @@ function refreshContinueBtn(){ /* 繼續冒險改小屋門，靠 loadSave 亮暗
 /* ===== 商店：販賣機三件商品（只在商店房），靠近後攻擊鈕變「！」購買 ===== */
 function makeShopItems(){
   const pool=WEAPON_POOL.filter(w=>!player.weapons.includes(w));
-  const wpn=pool.length?rollWeapon(pool,.4):'staff'; /* 商店稀有度權重，價格隨稀有度 */
+  const wpn=pool.length?rollWeapon(pool,'shop'):'staff'; /* 商店稀有度權重，價格隨稀有度 */
   const disc=1-(player.discount||0);
   /* 商店置中比例排版：三件商品以畫面中央等距排列，右件不進右下按鈕區 */
   const cx=W/2,sp=clamp(W*.17,150,205);
@@ -1611,7 +1611,7 @@ function startBossRush(diff){
   setSelectedDiff(difficulty,true);
   player=newPlayer();timeNow=0;shake=0;kills=0;runTime=0;
   const pool=WEAPON_POOL.filter(w=>w!==player.weapon);
-  player.weapons=[player.weapon,player.weapon==='pistol'?rollWeapon(pool,.3):'pistol'];
+  player.weapons=[player.weapon,player.weapon==='pistol'?rollWeapon(pool,'rush'):'pistol'];
   player.wi=0;beginRunMeta();
   rushOrder=[1,2,3].sort(()=>Math.random()-.5); /* Boss 隨機順序 */
   showGameUI();buildRushBoss(0);
@@ -1640,7 +1640,7 @@ function buildSupply(){
   player.x=170;player.y=H/2;player.invuln=Math.max(player.invuln,.8);
   player.hp=player.maxHp;player.shield=player.maxShield;player.energy=player.maxEnergy;
   const pool=WEAPON_POOL.filter(w=>!player.weapons.includes(w));
-  if(pool.length)pickups.push({x:W*.45,y:H/2,weapon:rollWeapon(pool,.7),chest:true,bob:0,opened:false}); /* 補給房高稀有率 */
+  if(pool.length)pickups.push({x:W*.45,y:H/2,weapon:rollWeapon(pool,'supply'),chest:true,bob:0,opened:false}); /* 補給房高稀有率 */
   drops.push({x:W*.45,y:H/2+90,kind:'heart',bob:0});
   drops.push({x:W*.45+60,y:H/2+90,kind:'potion',bob:0,vx:0,vy:0});
   toast('補給房：狀態回復！拿寶箱後靠近右邊傳送門點「！」，選增益打下一隻 Boss');
@@ -1712,11 +1712,11 @@ function damageObs(o,dmg,bx,by,wid){
     if(o.hp<=0&&!o.dead){
       o.dead=true;burst(o.x+o.w/2,o.y+o.h/2,'#c98d4e',26,220);
       burst(o.x+o.w/2,o.y+o.h/2,'#8a5a2b',14,150);beep(160,60,.2,'triangle',.1);
-      const roll=Math.random();
-      if(roll<(isHard()?.48:.4))drops.push({x:o.x+o.w/2,y:o.y+o.h/2,kind:'crystal',bob:0,vx:0,vy:0});
-      else if(roll<(roomType==='boss'?.78:isHard()?.72:.6))drops.push({x:o.x+o.w/2,y:o.y+o.h/2,kind:'heart',bob:0}); /* Boss房木箱回血機會更高，戰中補給 */
-      else drops.push({x:o.x+o.w/2,y:o.y+o.h/2,kind:'coin',val:Math.round(rand(4,9)*(isHard()?1.5:1)),bob:0,vx:0,vy:0});
-      if(player.crateLoot)drops.push({x:o.x+o.w/2+30,y:o.y+o.h/2+18,kind:Math.random()<.5?'potion':'crystal',bob:0,vx:0,vy:0}); /* 補給木箱天賦額外掉落 */
+      const roll=Math.random(),heartCh=roomType==='boss'?DROP_RATES.bossCrateHeart:DROP_RATES.crateHeart;
+      if(roll<DROP_RATES.crateCrystal+(player.crateLoot?.02:0))drops.push({x:o.x+o.w/2,y:o.y+o.h/2,kind:'crystal',bob:0,vx:0,vy:0}); /* 木箱能量10%（照原作），天賦+2% */
+      else if(roll<DROP_RATES.crateCrystal+heartCh)drops.push({x:o.x+o.w/2,y:o.y+o.h/2,kind:'heart',bob:0}); /* Boss房木箱回血機會更高，戰中補給 */
+      else if(roll<DROP_RATES.crateCrystal+heartCh+DROP_RATES.crateCoin)drops.push({x:o.x+o.w/2,y:o.y+o.h/2,kind:'coin',val:Math.round(rand(3,7)*(isHard()?1.5:1)),bob:0,vx:0,vy:0});
+      if(player.crateLoot&&Math.random()<.25)drops.push({x:o.x+o.w/2+30,y:o.y+o.h/2+18,kind:'heart',bob:0}); /* 補給木箱天賦：額外25%恢復藥水 */
       floatText(o.x+o.w/2,o.y-8,'木箱碎了','#ffd9a0');
     }
   }else{
@@ -1763,11 +1763,16 @@ function killFoe(e){
   SFX.die();burst(e.x,e.y,isBoss?'#ffb84d':'#9a7fe0',isBoss?70:26,isBoss?340:230);
   rings.push({x:e.x,y:e.y,r:e.r*.6,t:.32,max:.32,color:isBoss?'255,184,77':'190,160,255',w:isBoss?7:4});
   hitstopT=Math.max(hitstopT,isBoss?.12:.045);if(isBoss)shake=Math.max(shake,9);
-  dropCoins(e.x,e.y,isBoss?40:e.elite?Math.round(rand(15,25)):Math.round(rand(3,7)));
+  const coinMul=isHard()?1.5:1;
+  if(isBoss){dropCoins(e.x,e.y,Math.round(DROP_RATES.bossCoins*coinMul));
+    for(let i=0;i<3;i++)drops.push({x:e.x-24+i*24,y:e.y+86,kind:'crystal',bob:0,vx:0,vy:0})} /* Boss必掉金幣+3藍晶 */
+  else if(e.elite){dropCoins(e.x,e.y,Math.round(rand(DROP_RATES.eliteCoins[0],DROP_RATES.eliteCoins[1])*coinMul));
+    drops.push({x:e.x-12,y:e.y,kind:'crystal',bob:0,vx:0,vy:0});
+    drops.push({x:e.x+14,y:e.y+12,kind:'crystal',bob:0,vx:0,vy:0})} /* 精英必掉金幣+2藍晶（照原作冠軍） */
   if(isBoss){ /* Boss 打贏：傳送門出現（3-5 進星核之心房） */
     portal={x:W/2,y:H/2};
     const bpool=WEAPON_POOL.filter(w=>!player.weapons.includes(w));
-    if(bpool.length)pickups.push({x:W/2,y:H/2+158,weapon:rollWeapon(bpool,1),chest:true,bob:0,opened:false}); /* Boss金箱高稀有率 */ /* Boss金箱在傳送門下方（照元氣騎士），與傳送門分開不誤觸 */
+    if(bpool.length)pickups.push({x:W/2,y:H/2+158,weapon:rollWeapon(bpool,'boss'),chest:true,bob:0,opened:false}); /* Boss金箱高稀有率 */ /* Boss金箱在傳送門下方（照元氣騎士），與傳送門分開不誤觸 */
     drops.push({x:e.x-40,y:e.y+50,kind:'potion',bob:0,vx:0,vy:0});
     drops.push({x:e.x+40,y:e.y+50,kind:'heart',bob:0});
     SFX.door();
@@ -1776,10 +1781,11 @@ function killFoe(e){
   if(e.type==='splitter'){
     const nMini=e.elite?3:2;for(let i=0;i<nMini;i++){const m=spawnFoe('mini',e.x+(i-(nMini-1)/2)*34,e.y+rand(-16,16));m.harmless=.35}
     floatText(e.x,e.y-40,'分裂了！','#d9b8ff');}
-  if(Math.random()<((isHard()?.22:.15)+(hasFactor('heartDrop')?.25:0)+(player.healthOrb||0)))drops.push({x:e.x-14,y:e.y,kind:'heart',bob:0});
+  if(!e.elite&&Math.random()<DROP_RATES.foeBundle){ /* 小怪25%掉金幣+藍晶（原作15-30%） */
+    dropCoins(e.x,e.y,Math.round(rand(DROP_RATES.foeCoins[0],DROP_RATES.foeCoins[1])*coinMul));
+    drops.push({x:e.x+10,y:e.y,kind:'crystal',bob:0,vx:0,vy:0});}
+  if(Math.random()<((e.elite?DROP_RATES.eliteHeart:DROP_RATES.foeHeart)+(hasFactor('heartDrop')?.25:0)+(player.healthOrb||0)))drops.push({x:e.x-14,y:e.y,kind:'heart',bob:0});
   if(player.energyOrb&&Math.random()<player.energyOrb)drops.push({x:e.x+22,y:e.y+10,kind:'crystal',bob:0,vx:0,vy:0});
-  drops.push({x:e.x+10,y:e.y,kind:'crystal',bob:0,vx:0,vy:0});
-  if(Math.random()<(isHard()?.55:.4))drops.push({x:e.x-6,y:e.y+16,kind:'crystal',bob:0,vx:0,vy:0});
   /* 小怪/精英/Boss召喚物不掉武器（照元氣騎士）：只金幣/能量/愛心，武器只來自寶箱/商店/Boss金箱/特殊房 */
   if(doorOpenSoon()){SFX.door();toast('門打開了，往右走 ➜')}
 }
@@ -2475,7 +2481,7 @@ function doGachaRoll(){
   $('gachaText').textContent='扭蛋轉動中…';
   beep(900,1400,.5,'sine',.07);
   setTimeout(()=>{
-    const r=rollGacha(WEAPON_POOL,weaponNames(),pool=>rollWeapon(pool,.4));
+    const r=rollGacha(WEAPON_POOL,weaponNames(),pool=>rollWeapon(pool,'gacha'));
     cap.classList.remove('spin');
     if(r){cap.textContent=r.icon;$('gachaText').textContent=r.title+' '+r.desc+'（剩 '+metaStardust()+' 星屑）';
       SFX.pickup();burst(player.x,player.y,'#ffd97a',30,240)}
@@ -2560,7 +2566,7 @@ function doPickup(){
   const p=act2.p,got=p.weapon;
   SFX.pickup();
   if(p.chest){p.opened=true;if(mode==='main'&&mapRooms.length)mapRooms[curRoom].chestOpened=true;
-    drops.push({x:p.x+44,y:p.y+30,kind:'potion',bob:0,vx:0,vy:0});}
+    if(Math.random()<DROP_RATES.chestPotion)drops.push({x:p.x+44,y:p.y+30,kind:'potion',bob:0,vx:0,vy:0});}
   else if(!player.weapons.includes(got)&&player.weapons.indexOf(null)<0){
     /* 雙欄滿：放下的武器留在原地 */
     const old=player.weapon;grantWeapon(got,true);p.weapon=old;p.lockUntil=timeNow+1.2;updateHUD();return;
@@ -2807,10 +2813,10 @@ function update(dt){
   if(!roomRewardGiven&&(roomType==='combat'||roomType==='elite')&&doorOpen()){
     roomRewardGiven=true;
     if(mode==='main'&&mapRooms.length)mapRooms[curRoom].rewarded=true;
-    drops.push({x:W/2,y:H/2,kind:'potion',bob:0,vx:0,vy:0});
-    drops.push({x:W/2-46,y:H/2+30,kind:'crystal',bob:0,vx:0,vy:0});
-    drops.push({x:W/2+46,y:H/2+30,kind:'crystal',bob:0,vx:0,vy:0});
-    toast('清房獎勵：能量藥水出現了');
+    drops.push({x:W/2-30,y:H/2+24,kind:'crystal',bob:0,vx:0,vy:0});
+    drops.push({x:W/2+30,y:H/2+24,kind:'crystal',bob:0,vx:0,vy:0});
+    drops.push({x:W/2,y:H/2+52,kind:'coin',val:5,bob:0,vx:0,vy:0});
+    toast('清房獎勵：藍晶和金幣出現了'); /* 照原作清房白箱：少量能量+金幣 */
   }
   if(mode==='endless'&&enemies.length===0&&warnings.length===0&&state==='play'){
     if(endlessWave%5===0){player.hp=clamp(player.hp+2,0,player.maxHp);player.energy=player.maxEnergy;
@@ -4359,7 +4365,7 @@ window.__game={get state(){return state},get player(){return player},
   get kills(){return kills},get difficulty(){return difficulty},get selectedDiff(){return selectedDiff},setSelectedDiff,hardUnlocked,get portal(){return portal},get emberCircles(){return emberCircles},
   get slowZones(){return slowZones},get shopItems(){return shopItems},get npc(){return npc},
   get warnings(){return warnings},get pickups(){return pickups},get eBullets(){return eBullets},get poisonZones(){return poisonZones},get turrets(){return turrets},
-  get drops(){return drops},get bullets(){return bullets},WEAPONS,WEAPON_POOL,RARITIES,rollWeapon,rarityOf,weaponPrice,drawWeaponShape,FOE,TALENTS,
+  get drops(){return drops},get bullets(){return bullets},WEAPONS,WEAPON_POOL,RARITIES,RARITY_TABLES,DROP_RATES,rollWeapon,rarityOf,weaponPrice,drawWeaponShape,killFoe,FOE,TALENTS,
   get talentChoices(){return talentChoices},CHARACTERS,normalizeChar,
   goto:(a,st,seq)=>{act=a;stage=st;seqIdx=seq||0;buildRoom()},
   gotoFloor:(f,idx)=>{act=f;stage=(idx||0)+1;seqIdx=0;buildRoom()},
