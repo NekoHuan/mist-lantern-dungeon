@@ -5,7 +5,7 @@ import {readFileSync} from 'node:fs';
 /* 重複函式定義檢查（2026-12-31 HUD/結算等 6 函式各兩份、後者蓋前者致連戰評級從未生效，防重演） */
 {
   const files=['../index.html','../js/effects.js','../js/characters.js','../js/records.js',
-    '../js/weapons.js','../js/skills.js','../js/talents.js','../js/enemies.js'];
+    '../js/meta.js','../js/weapons.js','../js/skills.js','../js/talents.js','../js/enemies.js'];
   const seen=new Map(),dups=[];
   for(const f of files){
     const src=readFileSync(new URL(f,import.meta.url),'utf8');

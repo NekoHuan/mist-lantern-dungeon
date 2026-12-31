@@ -1,0 +1,136 @@
+/* 霧燈地牢模組：局外資源「星屑」（骨架照元氣騎士寶石/扭蛋機/保險箱，名稱美術原創）
+   星屑每局結算（死亡/通關）帶回小屋本機保存；扭蛋花星屑抽下一局開局獎勵；
+   保險箱花星屑升級、每局開局帶初始金幣；成就里程碑給星屑。
+   金幣/武器/天賦維持局內資源、每局重置（照元氣騎士）。主程式只呼叫本模組入口。 */
+const META_KEY='mistLanternMetaV1';
+const GACHA_COST=50; /* 對照原作扭蛋 200 藍幣，映射本作結算量：通關約 150 星屑≈3 抽 */
+const SAFE_COSTS=[40,80,140,220,320];        /* 保險箱升級費（星屑），共 5 級 */
+const SAFE_COINS=[0,10,20,35,55,80];         /* 各級開局初始金幣 */
+const MILESTONE_REWARDS={kills100:30,kills1000:120,kills10000:600,
+  clear1:50,clear5:200,clear10:400,allChars:300};
+let _meta=null;
+function loadMeta(){
+  if(_meta)return _meta;
+  let m=null;
+  try{m=JSON.parse(localStorage.getItem(META_KEY)||'null')}catch(e){}
+  _meta={stardust:0,safeLv:0,claimed:[],pending:null};
+  if(m&&typeof m==='object'){
+    _meta.stardust=Math.max(0,Math.floor(m.stardust)||0);
+    _meta.safeLv=Math.min(SAFE_COSTS.length,Math.max(0,Math.floor(m.safeLv)||0));
+    if(Array.isArray(m.claimed))_meta.claimed=m.claimed.filter(x=>typeof x==='string');
+    if(m.pending&&typeof m.pending==='object')
+      _meta.pending={weapon:typeof m.pending.weapon==='string'?m.pending.weapon:null,
+        coins:Math.max(0,Math.floor(m.pending.coins)||0),potion:!!m.pending.potion};
+  }
+  return _meta;
+}
+function saveMeta(){try{localStorage.setItem(META_KEY,JSON.stringify(loadMeta()))}catch(e){}}
+function metaStardust(){return loadMeta().stardust}
+function addStardust(n){const m=loadMeta();m.stardust=Math.max(0,m.stardust+Math.floor(n||0));saveMeta();return m.stardust}
+function spendStardust(n){
+  const m=loadMeta();if(m.stardust<n)return false;
+  m.stardust-=n;saveMeta();return true;
+}
+/* 結算星屑：擊殺/進度/Boss/通關，挑戰 x1.5。回傳明細，主程式負責只發一次 */
+function settleStardust(o){
+  const parts=[];
+  const add=(label,v)=>{if(v>0)parts.push({label,v})};
+  add('擊殺',Math.floor((o.kills||0)/4));
+  if(o.mode==='bossrush'){add('擊敗 Boss',(o.bossKills||0)*15);if(o.win)add('連戰通關',30)}
+  else if(o.mode==='endless'){add('無盡波次',(o.wave||0)*3)}
+  else{
+    add('到達關卡',((o.act-1)*5+o.stage)*4);
+    add('擊敗 Boss',(o.bossKills||0)*12);
+    if(o.win)add('通關',40);
+    if(o.win&&o.daily)add('每日挑戰',20);
+  }
+  let gain=parts.reduce((s,p)=>s+p.v,0);
+  if(o.hard&&gain>0){const bonus=Math.round(gain*.5);parts.push({label:'挑戰加成',v:bonus});gain+=bonus}
+  const total=addStardust(gain);
+  return{gain,total,parts};
+}
+/* 成就里程碑領星屑（只領一次，claimed 保存） */
+function claimMilestones(records,milestones){
+  const m=loadMeta(),got=[];
+  for(const ms of milestones){
+    const reward=MILESTONE_REWARDS[ms.id]||0;
+    if(reward&&!m.claimed.includes(ms.id)&&ms.get(records)>=ms.goal){
+      m.claimed.push(ms.id);m.stardust+=reward;
+      got.push({name:ms.name,reward});
+    }
+  }
+  if(got.length)saveMeta();
+  return got;
+}
+function milestoneReward(id){return MILESTONE_REWARDS[id]||0}
+function milestoneClaimed(id){return loadMeta().claimed.includes(id)}
+/* 扭蛋：花星屑抽下一局開局獎勵（武器 40%/金幣 25%/星能藥水 15%/星屑返還 20%） */
+function rollGacha(weaponPool,weaponNames){
+  if(!spendStardust(GACHA_COST))return null;
+  const m=loadMeta();
+  if(!m.pending)m.pending={weapon:null,coins:0,potion:false};
+  const roll=Math.random();
+  let r;
+  if(roll<.40&&weaponPool&&weaponPool.length&&!m.pending.weapon){
+    const w=weaponPool[Math.floor(Math.random()*weaponPool.length)];
+    m.pending.weapon=w;
+    r={kind:'weapon',icon:'⚔️',title:'抽到武器！',
+       desc:'下一局開局帶「'+(weaponNames[w]||w)+'」進地牢'};
+  }else if(roll<.65||m.pending.weapon){
+    const coins=30+Math.floor(Math.random()*31);
+    m.pending.coins+=coins;
+    r={kind:'coins',icon:'🪙',title:'抽到金幣！',desc:'下一局開局金幣 +'+coins};
+  }else if(roll<.80){
+    m.pending.potion=true;
+    r={kind:'potion',icon:'🧪',title:'抽到星能藥水！',desc:'下一局能量上限 +40'};
+  }else{
+    const back=20+Math.floor(Math.random()*21);
+    m.stardust+=back;
+    r={kind:'refund',icon:'✨',title:'星屑返還',desc:'返還 '+back+' 星屑'};
+  }
+  saveMeta();
+  return r;
+}
+function pendingText(weaponNames){
+  const p=loadMeta().pending;if(!p)return'';
+  const bits=[];
+  if(p.weapon)bits.push('武器「'+(weaponNames[p.weapon]||p.weapon)+'」');
+  if(p.coins)bits.push('金幣 +'+p.coins);
+  if(p.potion)bits.push('能量上限 +40');
+  return bits.join('・');
+}
+/* 保險箱升級：花星屑，每局開局初始金幣遞增（照元氣騎士保險箱） */
+function safeInfo(){
+  const m=loadMeta();
+  return{lv:m.safeLv,maxLv:SAFE_COSTS.length,coins:SAFE_COINS[m.safeLv],
+    nextCost:m.safeLv<SAFE_COSTS.length?SAFE_COSTS[m.safeLv]:null,
+    nextCoins:m.safeLv<SAFE_COSTS.length?SAFE_COINS[m.safeLv+1]:null};
+}
+function upgradeSafe(){
+  const info=safeInfo();
+  if(info.nextCost===null)return{ok:false,msg:'保險箱已滿級（開局金幣 '+info.coins+'）'};
+  if(!spendStardust(info.nextCost))
+    return{ok:false,msg:'星屑不足：升級需要 '+info.nextCost+'，你有 '+metaStardust()};
+  loadMeta().safeLv++;saveMeta();
+  const now=safeInfo();
+  return{ok:true,msg:'保險箱升到 Lv.'+now.lv+'！每局開局金幣 '+now.coins};
+}
+/* 開局套用：保險箱初始金幣＋扭蛋待領獎勵（只套一次，套完清空 pending） */
+function applyRunStart(player,weaponNames){
+  const m=loadMeta(),notes=[];
+  const safeCoins=SAFE_COINS[m.safeLv];
+  if(safeCoins>0){player.coins+=safeCoins;notes.push('保險箱金幣 +'+safeCoins)}
+  const p=m.pending;
+  if(p){
+    if(p.weapon&&weaponNames[p.weapon]&&!player.weapons.includes(p.weapon)){
+      const empty=player.weapons.indexOf(null);
+      if(empty>=0)player.weapons[empty]=p.weapon;
+      else player.weapons[1-player.wi]=p.weapon;
+      notes.push('扭蛋武器「'+weaponNames[p.weapon]+'」');
+    }
+    if(p.coins>0){player.coins+=p.coins;notes.push('扭蛋金幣 +'+p.coins)}
+    if(p.potion){player.maxEnergy+=40;player.energy=player.maxEnergy;notes.push('星能藥水：能量上限 +40')}
+    m.pending=null;saveMeta();
+  }
+  return notes;
+}
