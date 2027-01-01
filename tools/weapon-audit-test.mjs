@@ -20,7 +20,7 @@ const R=await page.evaluate(async()=>{
   const reset=()=>{G.enemies.length=0;G.bullets.length=0;G.eBullets.length=0;G.setObs([]);
     P.x=320;P.y=360;P.hp=99;P.maxHp=99;P.energy=999;P.maxEnergy=999;P.invuln=99;
     P.crit=0;P.dmgBonus=0;P.fireRateMul=1;P.extraPellets=0;P.bounce=0;P.bulletSizeMul=1;
-    P.meleeReachMul=1;P.magicDmgMul=1;P.chargeMul=1;P.fireDmgMul=1;P.poisonMul=1;
+    P.meleeReachMul=1;P.magicDmgMul=1;P.chargeMul=1;P.charging=false;P.chargeT=0;G.setAtk(false);P.fireDmgMul=1;P.poisonMul=1;
     P.immuneFreeze=false;P.critPierce=false;P.magicCritDmg=0;P.dualT=0;P.weaponBoostT=0;
     P.moveDx=1;P.moveDy=0;P.aim=0;P.target=null};
   const foe=(x,y)=>{const e=G.spawnFoe('chaser',x,y);e.hp=99999;e.maxHp=99999;e.harmless=0;e.speed=0;return e};
@@ -69,9 +69,9 @@ const R=await page.evaluate(async()=>{
     else{
       ok(id+'彈數',bs.length===w.pellets,{got:bs.length,want:w.pellets});
       const b=bs[0];
-      if(b){ok(id+'子彈欄位',b.wid===id&&b.dmg===w.dmg&&(b.boom||0)===(w.boom||0)&&(b.slow||0)===(w.slow||0)
+      if(b){ok(id+'子彈欄位',b.wid===id&&Math.abs(b.dmg-(w.chargeTime?w.dmg*w.chargeDmg[0]:w.dmg))<1e-9&&(b.boom||0)===(w.boom||0)
         &&(b.chain||0)===(w.chain||0)&&(b.burnChance||0)===(w.burn||0)&&(b.elem||null)===(w.elem||null)
-        &&(b.poison||0)===(w.poison||0)&&!!b.ret===!!w.ret,b);
+        &&(b.poison||0)===(w.poison||0)&&!!b.ret===!!w.ret&&Math.abs((b.slow||0)-(w.slow||0)*(w.chargeTime?.7:1))<1e-9,b);
         ok(id+'射程壽命',w.ret?b.life>=w.range/w.speed*2:b.life>=w.range/w.speed,{life:b.life,range:w.range});
         if(w.homing)ok(id+'追蹤時間涵蓋射程',b.homingTurn===w.homing&&b.homingT>=w.range/w.speed-.01,b.homingT);
         if(w.pierce>=99)ok(id+'穿透',b.pierce>=99,b.pierce);}
@@ -88,10 +88,29 @@ const R=await page.evaluate(async()=>{
   ok('射速天賦',Math.abs(P.fireCd-G.WEAPONS.pistol.rate/2)<.02,P.fireCd);
   reset();foe(430,360);P.fireRateMul=2;equip('sword');G.shoot();
   ok('射速天賦含近戰揮速',Math.abs(P.fireCd-G.WEAPONS.sword.rate/2)<.02,P.fireCd);
-  reset();foe(620,360);P.chargeMul=1.35;equip('bow');G.shoot();
-  ok('蓄力天賦套冰晶短弓',Math.abs(P.fireCd-G.WEAPONS.bow.rate/1.35)<.02,P.fireCd);
-  reset();foe(620,360);P.chargeMul=1.35;equip('pistol');G.shoot();
-  ok('蓄力天賦不套手銃',Math.abs(P.fireCd-G.WEAPONS.pistol.rate)<.02,P.fireCd);
+  /* 真蓄力：按住不連射、放開強擊、輕點弱射、滿蓄按住不放、切換取消、雙持兩發 */
+  const hold=(sec)=>{G.setAtk(true);for(let t=0;t<sec;t+=.05)G.tryShoot(.05)};
+  const release=()=>{G.setAtk(false);G.tryShoot(.016)};
+  reset();foe(900,360);equip('bow');hold(.4);
+  ok('蓄力中不射擊',G.bullets.length===0&&P.charging&&G.chargeRatio()>.4,{b:G.bullets.length,k:G.chargeRatio()});
+  release();ok('蓄力放開一發',G.bullets.length===1&&G.bullets[0].dmg>G.WEAPONS.bow.dmg*.7&&G.bullets[0].critBonus>0,G.bullets[0]);
+  reset();foe(900,360);equip('bow');hold(2);
+  ok('滿蓄按住不放',G.bullets.length===0&&G.chargeRatio()===1,G.chargeRatio());
+  release();ok('冰弓滿蓄傷害x3暴擊+45穿透+1',Math.abs(G.bullets[0].dmg-9)<1e-9&&Math.abs(G.bullets[0].critBonus-.45)<1e-9&&G.bullets[0].pierce===1,G.bullets[0]);
+  reset();foe(900,360);equip('sniper');G.shoot();
+  ok('狙擊輕點弱射',Math.abs(G.bullets[0].dmg-24*.35)<1e-9,G.bullets[0].dmg);
+  reset();foe(900,360);equip('sniper');hold(1.3);release();
+  ok('狙擊滿蓄全傷暴擊+35',Math.abs(G.bullets[0].dmg-24)<1e-9&&Math.abs(G.bullets[0].critBonus-.35)<1e-9,G.bullets[0]);
+  reset();foe(900,360);P.chargeMul=2;equip('bow');hold(.46);
+  ok('蓄力精通兩倍速度',G.chargeRatio()>=.99,G.chargeRatio());release();
+  reset();foe(900,360);equip('bow');hold(.3);P.weapons=['bow','pistol'];G.swapWeapon();release();
+  ok('切換武器取消蓄力',!P.charging&&G.bullets.length===0,G.bullets.length);
+  reset();foe(900,360);P.dualT=5;equip('bow');hold(.9);release();
+  ok('雙持蓄力兩發',G.bullets.length===2&&G.bullets.every(b=>Math.abs(b.dmg-9)<1e-9),G.bullets.map(b=>b.dmg));
+  reset();equip('bow');hold(.9);release();
+  ok('空房可蓄力射',G.bullets.length===1,G.bullets.length);
+  reset();foe(900,360);equip('pistol');G.shoot();
+  ok('蓄力不套手銃',G.bullets.length===1&&!P.charging,G.bullets.length);
   reset();foe(620,360);P.bulletSizeMul=1.35;equip('pistol');G.shoot();
   ok('子彈大小判定',Math.abs(G.bullets[0].r-6*1.35)<.01,G.bullets[0].r);
   reset();foe(430,360);P.bulletSizeMul=1.35;equip('skyblade');G.shoot();

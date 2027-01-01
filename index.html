@@ -217,6 +217,30 @@ h1.title{margin:0;font-size:clamp(34px,9vmin,64px);font-weight:900;letter-spacin
 /* 小屋設施畫面：背景近不透明，小屋文字不透出干擾（照紀錄地窖） */
 #scrHelp,#scrGacha,#scrSkillUp{gap:8px;background:linear-gradient(180deg,rgba(5,10,34,.95),rgba(5,10,34,.98))}
 #scrHelp .screenTitle,#scrGacha .screenTitle,#scrSkillUp .screenTitle{font-size:clamp(22px,5vmin,32px);letter-spacing:4px;line-height:1.2}
+
+/* 結算（照元氣騎士事跡分行）：置中面板、數據對齊、明細分區捲動 */
+#scrEnd{gap:8px}
+.endPanel{width:min(640px,94%);max-height:calc(100% - 8px);display:flex;flex-direction:column;
+  background:linear-gradient(180deg,rgba(13,26,69,.82),rgba(8,16,48,.88));border-radius:20px;
+  padding:clamp(12px,3vmin,22px) clamp(16px,4vmin,30px);text-align:center;
+  box-shadow:inset 0 0 0 1.5px rgba(140,175,255,.16),0 12px 34px rgba(0,0,0,.35)}
+#endEmoji{font-size:clamp(30px,7vmin,46px);line-height:1.05}
+#scrEnd .screenTitle{margin:2px 0}
+#endText{margin:2px 0 10px}
+.endStats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 auto 10px;max-width:560px}
+.endStat{background:rgba(255,255,255,.06);border-radius:12px;padding:7px 4px}
+.endStat .k{display:block;font-size:12px;color:#aebfee;font-weight:700}
+.endStat .v{display:block;font-size:clamp(16px,3.4vmin,21px);color:#fff;font-weight:900;line-height:1.25}
+.endSec{text-align:left;max-width:560px;margin:8px auto 0}
+.endSec h3{margin:0 0 5px;font-size:14px;color:#ffe9a8;letter-spacing:2px;text-align:center}
+.endRow{display:flex;justify-content:space-between;gap:16px;padding:4px 10px;border-radius:8px;
+  color:#dbe7ff;font-size:clamp(13px,2.7vmin,16px);font-weight:600}
+.endRow:nth-child(even){background:rgba(255,255,255,.045)}
+.endRow .amt{color:#ffd97a;font-weight:900;white-space:nowrap}
+.endRow.total{margin-top:4px;background:rgba(242,193,78,.14);color:#fff3c4;font-weight:900}
+#scrEnd .btnRow{margin-top:10px;justify-content:center;flex:none}
+.endScroll{overflow-y:auto;overscroll-behavior:contain;min-height:0;padding-right:2px}
+@media (max-height:460px){.endStats{grid-template-columns:repeat(4,1fr)}#endEmoji{font-size:34px}}
 /* 技能升級（照元氣騎士選角色→看說明→按升級確認）：左角色清單只選中，右詳情才升級 */
 .skillUpMain{display:flex;gap:12px;width:min(920px,100%);flex:1 1 auto;min-height:0;align-items:stretch}
 .skillUpList{display:flex;flex-direction:column;gap:7px;width:min(300px,38%);flex:none;min-height:0}
@@ -383,7 +407,7 @@ body.rotated h2.screenTitle{font-size:28px}
 <script>
 /* 自動更新：比對 version.txt（不吃快取），有新版就帶版號參數重新載入；
    已帶該版號參數就不再跳，避免無限重整。之後每批版號三處同步：此處 CUR、開始畫面小字、version.txt */
-(function(){var CUR='v2026.12.31z35';try{
+(function(){var CUR='v2026.12.31z36';try{
   fetch('version.txt?t='+Date.now(),{cache:'no-store'})
     .then(function(r){return r.ok?r.text():null})
     .then(function(t){if(!t)return;var v=t.trim();if(!v||v===CUR)return;
@@ -434,7 +458,7 @@ body.rotated h2.screenTitle{font-size:28px}
     </div>
     <p class="ctrlNote">左下拖動移動、右下攻擊，靠近門點「！」互動</p>
     <p class="iosHint" id="iosHint" hidden>📱 iPhone：點分享 → 加入主畫面，可全螢幕橫式玩</p>
-    <div class="ver">v2026.12.31z35</div>
+    <div class="ver">v2026.12.31z36</div>
   </div>
 
 
@@ -518,25 +542,30 @@ body.rotated h2.screenTitle{font-size:28px}
   </div>
 
   <div class="screen" id="scrEnd">
-    <div class="icon" style="font-size:clamp(46px,11vmin,76px)" id="endEmoji">🏮</div>
-    <h2 class="screenTitle" id="endTitle">霧散了</h2>
-    <p class="subtitle" id="endText"></p>
-    <div class="btnRow">
-      <button class="bigBtn" id="btnAgain">再來一次</button>
-      <button class="ghostBtn" id="btnEndHome">回提燈小屋</button>
+    <div class="endPanel">
+      <div id="endEmoji">🏮</div>
+      <h2 class="screenTitle" id="endTitle">霧散了</h2>
+      <p class="subtitle" id="endText"></p>
+      <div class="endScroll"><div class="endStats" id="endStats"></div>
+      <div class="endSec" id="endStardust"></div>
+      <div class="endSec" id="endAch"></div></div>
+      <div class="btnRow">
+        <button class="bigBtn" id="btnAgain">再來一次</button>
+        <button class="ghostBtn" id="btnEndHome">回提燈小屋</button>
+      </div>
     </div>
   </div>
 </div></div>
 <!-- 模組（角色/武器/技能/天賦/敵人定義）：主程式前載入，版號與遊戲同步，改版必同步 ?v= -->
-<script src="js/effects.js?v=v2026.12.31z35"></script>
-<script src="js/characters.js?v=v2026.12.31z35"></script>
-<script src="js/records.js?v=v2026.12.31z35"></script>
-<script src="js/meta.js?v=v2026.12.31z35"></script>
-<script src="js/weapons.js?v=v2026.12.31z35"></script>
-<script src="js/skills.js?v=v2026.12.31z35"></script>
-<script src="js/talents.js?v=v2026.12.31z35"></script>
-<script src="js/enemies.js?v=v2026.12.31z35"></script>
-<script src="js/statues.js?v=v2026.12.31z35"></script>
+<script src="js/effects.js?v=v2026.12.31z36"></script>
+<script src="js/characters.js?v=v2026.12.31z36"></script>
+<script src="js/records.js?v=v2026.12.31z36"></script>
+<script src="js/meta.js?v=v2026.12.31z36"></script>
+<script src="js/weapons.js?v=v2026.12.31z36"></script>
+<script src="js/skills.js?v=v2026.12.31z36"></script>
+<script src="js/talents.js?v=v2026.12.31z36"></script>
+<script src="js/enemies.js?v=v2026.12.31z36"></script>
+<script src="js/statues.js?v=v2026.12.31z36"></script>
 <script>
 "use strict";
 /* ================= 基本 ================= */
@@ -1233,7 +1262,7 @@ function newPlayer(charId){
     energy:c.energy,maxEnergy:c.energy,
     weapons:[c.weapon,null],wi:0,weapon:c.weapon,face:1,aim:0,fireCd:0,skillCd:0,
     dashT:0,dashDx:1,dashDy:0,invuln:0,dualT:0,critBoostT:0,rollCritPending:false,walkT:0,moving:false,recoil:0,muzzle:0,
-    target:null,moveDx:1,moveDy:0,lastHurtT:-99,shieldRegenT:0,meleeT:0,meleeAng:0,
+    target:null,charging:false,chargeT:0,moveDx:1,moveDy:0,lastHurtT:-99,shieldRegenT:0,meleeT:0,meleeAng:0,
     coins:0,speedMul:c.speedMul,crit:c.crit,dmgBonus:0,skillCdMul:1,skillCdMax:10,talents:[],
     bulletSpdMul:1,killEnergy:0,shieldDelay:c.shieldDelay||5,shieldRate:c.shieldRate||1,discount:0,critDmg:2,
     critPierce:!!c.critPierce,magicCritDmg:c.magicCritDmg||0,poisonMul:c.poisonMul||1,slowImmune:!!c.slowImmune,turretBonus:c.turretBonus||0,armorBlock:!!c.armorBlock,fireImmune:!!c.fireImmune,
@@ -1353,7 +1382,7 @@ function showGameUI(){
   /* 進小屋/主線/連戰/繼續冒險的統一入口：完整重置上一局的暫停與互動狀態。
      真因（2026-12-31）：interactCdUntil 是用舊局 timeNow 算的絕對時間戳，
      回小屋/開新局 timeNow 歸零後，冷卻變成要等舊局秒數，主線門與繼續冒險門按了沒反應。 */
-  interactCdUntil=0;interactNow=null;atkHeld=false;atkPrev=false;mouse.down=false;keys={};skillBufferUntil=0;
+  interactCdUntil=0;interactNow=null;cancelCharge();atkHeld=false;atkPrev=false;mouse.down=false;keys={};skillBufferUntil=0;
   portalCd=0;portalTrans=null;portalFade=0;pendingAdvance=null;shake=0;rollGhosts=[];hitstopT=0;hurtFlashT=0;rings=[];
   if(typeof joyRelease==='function')joyRelease(); /* 搖桿手指被暫停畫面吃掉 pointerup 時不卡死 */
   document.querySelectorAll('.actBtn.pressed').forEach(b=>b.classList.remove('pressed'));
@@ -1390,7 +1419,7 @@ function continueGame(){
   mode='main';
   difficulty=sv.difficulty==='hard'?'hard':'normal';setSelectedDiff(difficulty,true);
   player=newPlayer();Object.assign(player,sv.player);
-  player.target=null;player.invuln=.6;player.fireCd=0;player.dashT=0;player.dualT=0;player.critBoostT=0;player.rollCritPending=false;
+  player.target=null;player.charging=false;player.chargeT=0;player.invuln=.6;player.fireCd=0;player.dashT=0;player.dualT=0;player.critBoostT=0;player.rollCritPending=false;
   player.char=normalizeChar(player.char);grantCharUnlock(player.char);player.skill=sv.player.char?normalizeSkill(player.skill):CHARACTERS[player.char].skill;player.skillUp=skillUpOwned(player.char);player.shadowCombo=0;player.statue=STATUES[player.statue]?player.statue:null;player.statueCd=0;player.statueShieldT=0;player.weaponBoostT=0;
   {const c=CHARACTERS[player.char];player.killEnergy=player.killEnergy||0;player.potionMul=player.potionMul||1;player.healthOrb=player.healthOrb||0;player.energyOrb=player.energyOrb||0;player.slowBullet=player.slowBullet||1;player.stardustMul=player.stardustMul||1;player.chargeMul=player.chargeMul||1;player.critDmg=2;player.critPierce=!!c.critPierce||!!player.critPierce||(player.pierceBonus>0);player.magicCritDmg=c.magicCritDmg||0;player.poisonMul=c.poisonMul||1;player.slowImmune=!!c.slowImmune;player.turretBonus=c.turretBonus||0;player.armorBlock=!!c.armorBlock;player.fireImmune=!!c.fireImmune;player.talents=migrateTalents(player.talents);applyTalentFlags()} /* 舊存檔被動遷移：以角色模組為準 */player.maxHp=clamp(Math.round(player.maxHp)||6,1,15);player.hp=clamp(Math.round(player.hp)||player.maxHp,0,player.maxHp);
   player.skillCd=0;player.skillCdMax=skillBaseCd()*(player.skillCdMul||1);
@@ -1983,7 +2012,7 @@ function damageFoe(e,dmg,ang,opts){
   }
   let total=scaledDamage(dmg,opts&&opts.wid,act,player.dmgBonus||0)*(player.weaponBoostT>0?1.5:1); /* 狂戰雕像武器強化 */ /* 大關加成+傷害天賦按武器強度比例，手銃只小幅（js/weapons.js） */
   const critBoost=player.critBoostT>0?(skillUpOn()?SKILLS.roll.up.critBoost:SKILLS.roll.critBoost):0;
-  const crit=!(opts&&opts.noCrit)&&Math.random()<((player.crit||0)+critBoost);
+  const crit=!(opts&&opts.noCrit)&&Math.random()<((player.crit||0)+critBoost+((opts&&opts.critBonus)||0)); /* 蓄力暴擊加成 */
   if(critBoost&&!(opts&&opts.noCrit))player.critBoostT=0; /* 翻滾暴擊只作用下一擊；燃燒/中毒/連鎖等不暴擊傷害不可吃掉暴擊窗 */
   if(crit)total*=((opts&&opts.wid&&weaponHasTag(opts.wid,'magic')&&player.magicCritDmg)?player.magicCritDmg:(player.critDmg||2)); /* 法師被動：元素暴擊更痛 */
   const _wasAbove=e.hp>=e.maxHp/2;e.hp-=total;e.flash=.12;SFX.hit();
@@ -2290,6 +2319,7 @@ function swapWeapon(){
   let ni=-1;for(let k=1;k<=player.weapons.length;k++){const j=(player.wi+k)%player.weapons.length;
     if(player.weapons[j]){ni=j;break}}
   if(ni<0||ni===player.wi)return false;
+  cancelCharge(); /* 切換武器取消蓄力，不偷射 */
   player.wi=ni;player.weapon=player.weapons[player.wi];
   player.fireCd=Math.max(player.fireCd,.12);
   SFX.pickup();toast('換上「'+WEAPONS[player.weapon].name+'」');
@@ -2335,13 +2365,27 @@ function meleeSwing(ang,opt){
   if(deflected)floatText(player.x,player.y-52,player.meleeReflect?'反彈子彈！':'打掉子彈！','#fff3c4');
   burst(player.x+Math.cos(ang)*56,player.y+Math.sin(ang)*56,player.meleeColor,hitAny?12:6,170);
 }
+function cancelCharge(){if(typeof player!=='undefined'&&player){player.charging=false;player.chargeT=0}}
+function chargeRatio(){const w=WEAPONS[player.weapon];return w&&w.chargeTime?clamp((player.chargeT||0)/w.chargeTime,0,1):0}
 function tryShoot(dt){
   const firing=atkHeld||mouse.down;
   const freshPress=firing&&!atkPrev;atkPrev=firing;
   player.fireCd-=dt;
-  if(!firing||player.fireCd>0)return;
   const w=WEAPONS[player.weapon];
   const ang=player.aim;
+  /* 真蓄力（照元氣騎士弓/軌道炮）：按住累積不連射、放開強擊、輕點弱射；
+     滿蓄可按住等時機；空房也可蓄力射；互動在按鈕層優先、切換武器取消 */
+  let chargeK=null;
+  if(w.chargeTime&&!w.melee){
+    if(player.charging){
+      if(firing){player.chargeT=Math.min(w.chargeTime,(player.chargeT||0)+dt*(player.chargeMul||1));return}
+      chargeK=chargeRatio();cancelCharge();
+    }else{
+      if(!freshPress||player.fireCd>0)return;
+      if(player.target&&dist(player,player.target)<player.target.r+player.r+40){meleeSwing(ang);return} /* 貼身新按揮擊優先 */
+      player.charging=true;player.chargeT=0;return;
+    }
+  }else if(!firing||player.fireCd>0)return;
   /* 月紋長劍：近戰武器，按住連揮弧形劍氣，不耗能、打掉敵彈 */
   if(w.melee){const mo={dmg:w.dmg,wid:w.id,sfx:w.sfx,reach:w.meleeReach||142,cd:w.rate,color:w.color,knock:w.meleeKnock||46};
     meleeSwing(ang,mo);
@@ -2374,8 +2418,8 @@ function tryShoot(dt){
     }else player.fireCd=.18;
     return;
   }
-  player.energy-=wcost;player.fireCd=w.rate/((player.fireRateMul||1)*(weaponHasTag(w.id,'charge')?(player.chargeMul||1):1)); /* 射速含法杖；蓄力天賦只蓄力武器 */ /* 雙持兩槍同時出彈，射速不變、彈量雙倍 */
-  player.recoil=w.kick;player.muzzle=.07; /* 普通射擊不震屏 */
+  player.energy-=wcost;player.fireCd=w.rate/(player.fireRateMul||1); /* 蓄力武器放開後冷卻；蓄力速度由chargeMul管 */ /* 雙持兩槍同時出彈，射速不變、彈量雙倍 */
+  player.recoil=w.kick*(chargeK===null?1:.6+.7*chargeK);player.muzzle=.07; /* 普通射擊不震屏 */
   if(w.kick>=7){player.x-=Math.cos(ang)*3;player.y-=Math.sin(ang)*3} /* 重武器後座推人 */
   if(parts.length<=220)parts.push({x:player.x,y:player.y+4,vx:-Math.sin(ang)*rand(60,110)-Math.cos(ang)*30,
     vy:-rand(90,150),t:.55,max:.55,color:'#e8b64c',size:3,g:1}); /* 彈殼拋出 */
@@ -2383,15 +2427,16 @@ function tryShoot(dt){
   const pellets=w.pellets+(weaponHasTag(w.id,'scatter')?(player.extraPellets||0):0); /* 散射天賦只對散射型武器生效（照元氣騎士） */
   const gunOffsets=dual?[-16,16]:[0]; /* 左右手兩槍口，子彈流分開看得見 */
   for(const gunOff of gunOffsets)for(let i=0;i<pellets;i++){
-    const a=ang+rand(-w.spread,w.spread)+(pellets>1?(i/(pellets-1)-.5)*Math.max(w.spread,.09)*1.5:0);
-    const spd=w.speed*(player.bulletSpdMul||1);
+    const cSpread=chargeK===null?w.spread:(w.chargeSpread*(1-chargeK)+w.spread*chargeK);
+    const a=ang+rand(-cSpread,cSpread)+(pellets>1?(i/(pellets-1)-.5)*Math.max(cSpread,.09)*1.5:0);
+    const spd=w.speed*(player.bulletSpdMul||1)*(chargeK===null?1:.85+.3*chargeK);
     /* 貼牆/角落射擊：槍口生成點夾回房內，朝牆或沿牆射子彈也看得見飛到牆上，
        不可生成在牆內被牆碰撞立刻刪除（2026-12-31 左上角打不出子彈） */
     bullets.push({x:clamp(player.x+Math.cos(ang)*34-Math.sin(ang)*gunOff,WALL+3,worldW()-WALL-3),
       y:clamp(player.y+8+Math.sin(ang)*34+Math.cos(ang)*gunOff,WALL+3,worldH()-WALL-3),
-      vx:Math.cos(a)*spd,vy:Math.sin(a)*spd,r:(w.bulletR||(w.boom?11:w.id==='staff'?9:6))*(player.bulletSizeMul||1),sizeMul:player.bulletSizeMul||1, /* 巨星彈頭：判定與視覺同步放大，疊加累積 */
-      dmg:w.dmg,pierce:w.pierce+(player.pierceBonus||0),bounce:(w.bounce||0)+((w.id==='bow'||w.ret||weaponHasTag(w.id,'explosive'))?0:(player.bounce||0)), /* 弓/爆炸型/回旋不反彈（照元氣騎士） */t:w.ret?w.range/spd*2.1:w.range/spd*1.14,life:w.ret?w.range/spd*2.1:w.range/spd*1.14,age:0, /* 回旋：去程+回程，去程要飛滿射程才折返 */
-      boom:w.boom||0,slow:w.slow||0,ret:!!w.ret,returned:false,rangeLife:w.range/spd,homingTarget:w.homing?player.target:null,homingT:w.homing?w.range/spd:0,homingTurn:w.homing||0,chain:w.chain||0,burnChance:w.burn||0,elem:w.elem||null,poison:w.poison||0,
+      vx:Math.cos(a)*spd,vy:Math.sin(a)*spd,r:(w.bulletR||(w.boom?11:w.id==='staff'?9:6))*(player.bulletSizeMul||1)*(chargeK===null?1:1+.5*chargeK),sizeMul:(player.bulletSizeMul||1)*(chargeK===null?1:1+.5*chargeK),critBonus:chargeK===null?0:(w.chargeCrit||0)*chargeK,chargeK:chargeK, /* 巨星彈頭：判定與視覺同步放大，疊加累積 */
+      dmg:chargeK===null?w.dmg:w.dmg*(w.chargeDmg[0]+(w.chargeDmg[1]-w.chargeDmg[0])*chargeK),pierce:w.pierce+(player.pierceBonus||0)+(chargeK!==null&&chargeK>=.99&&w.id==='bow'?1:0),bounce:(w.bounce||0)+((w.id==='bow'||w.ret||weaponHasTag(w.id,'explosive'))?0:(player.bounce||0)), /* 弓/爆炸型/回旋不反彈（照元氣騎士） */t:w.ret?w.range/spd*2.1:w.range/spd*1.14,life:w.ret?w.range/spd*2.1:w.range/spd*1.14,age:0, /* 回旋：去程+回程，去程要飛滿射程才折返 */
+      boom:w.boom||0,slow:(w.slow||0)*(chargeK===null?1:.7+.6*chargeK),ret:!!w.ret,returned:false,rangeLife:w.range/spd,homingTarget:w.homing?player.target:null,homingT:w.homing?w.range/spd:0,homingTurn:w.homing||0,chain:w.chain||0,burnChance:w.burn||0,elem:w.elem||null,poison:w.poison||0,
       color:w.color,wid:w.id,hitSet:new Set()});
   }
   updateHUD();
@@ -2742,6 +2787,7 @@ function updateAtkBtn(){
 }
 function trimGroundWeapons(){const g=pickups.filter(q=>!q.chest);while(g.length>3){const old=g.shift();pickups=pickups.filter(q=>q!==old)}} /* 地上武器上限3把，舊的清理 */
 function grantWeapon(got,swapInPlace){
+  cancelCharge(); /* 互動撿換優先，取消蓄力 */
   recordWeapon(got,WEAPONS[got]?WEAPONS[got].rarity:0);
   if(WEAPONS[got]&&(WEAPONS[got].rarity||0)>=3)SFX.rareDrop(); /* 史詩以上掉落強調音 */
   if(player.weapons.includes(got)){
@@ -2959,7 +3005,7 @@ function updatePlayer(dt){
   if(player.moving){player.walkT+=dt*11;
     const mm=Math.hypot(dx,dy);player.moveDx=dx/mm;player.moveDy=dy/mm;}
   const inSlow=!player.slowImmune&&!player.immuneFreeze&&slowZones.some(z=>z.warn<=0&&Math.hypot(player.x-z.x,player.y-z.y)<z.r); /* 藥劑師被動免疫減速 */
-  const speed=372*player.speedMul*(inSlow?.55:1); /* 0.62倍畫面高/秒，冰圈內減速 */
+  const speed=372*player.speedMul*(inSlow?.55:1)*(player.charging?.72:1); /* 蓄力可移動、移速略慢（照元氣騎士） */ /* 0.62倍畫面高/秒，冰圈內減速 */
   if(player.dashT>0){
     player.dashT-=dt;
     if(player.dashT<=0&&player.rollCritPending){player.rollCritPending=false;player.critBoostT=skillUpOn()?SKILLS.roll.up.critWindow:SKILLS.roll.critWindow;
@@ -3087,7 +3133,7 @@ function explodeBullet(b){
       if(b.burnChance&&Math.random()<b.burnChance)e.burnUntil=timeNow+SKILLS.turret.burnTime;
       if(b.slow)e.slowT=Math.max(e.slowT||0,b.slow*(b.elem==='ice'&&player.immuneFreeze?1.8:1)); /* 爆炸型冰武（雪球炮）減速要在範圍內套，舊版只在直擊套但爆炸先攔截、永遠沒生效 */
       if(b.poison){e.poisonUntil=timeNow+b.poison;e.poisonDmg=1*(player.poisonMul||1)} /* 毒霧投瓶：中毒持續傷害，不再誤觸燃燒 */
-      damageFoe(e,b.dmg,Math.atan2(e.y-b.y,e.x-b.x),{wid:b.wid,noCrit:!!b.noCrit})}
+      damageFoe(e,b.dmg,Math.atan2(e.y-b.y,e.x-b.x),{wid:b.wid,noCrit:!!b.noCrit,critBonus:b.critBonus||0})}
   for(const o of roomObs)if(!o.dead&&o.type==='crate'&&
     Math.hypot(o.x+o.w/2-b.x,o.y+o.h/2-b.y)<b.boom)damageObs(o,b.dmg,b.x,b.y,b.wid);
 }
@@ -3150,7 +3196,7 @@ function updateBullets(dt){
             chainFx.push({x1:from.x,y1:from.y,x2:bestC.x,y2:bestC.y,t:.32,seed:Math.random()*100});
             damageFoe(bestC,Math.max(1,Math.round(b.dmg*.6)),Math.atan2(bestC.y-from.y,bestC.x-from.x),{wid:b.wid,noCrit:true});
             from=bestC}}
-        const wasCrit=damageFoe(e,b.dmg,Math.atan2(b.vy,b.vx),{pierce:b.pierce>0,wid:b.wid,noCrit:b.noCrit});
+        const wasCrit=damageFoe(e,b.dmg,Math.atan2(b.vy,b.vx),{pierce:b.pierce>0,wid:b.wid,noCrit:b.noCrit,critBonus:b.critBonus||0});
         if(wasCrit&&player.critPierce&&b.pierce<=0)b.pierce=1; /* 暴擊子彈穿透：遊俠被動或穿透天賦，照元氣騎士 */
         if(b.pierce>0)b.pierce--;else b.t=0;
       }
@@ -3334,25 +3380,38 @@ function endGame(win){
   if(win&&mode==='bossrush'){recordModeClear('rush');
     if(isHard())recordFlag('rushHardClear');
     if(rushGrade()==='S')recordFlag('rushS')} /* 累計通關＋角色通關（每日挑戰同屬主線流程） */
-  let settleTxt='';
+  let settleData=null,achGot=[];
   if(!runSettled){runSettled=true; /* 星屑結算只發一次（照元氣騎士寶石結算帶回大廳） */
     const st=settleStardust({win,mode,kills,act,stage,bossKills:runBossKills,wave:endlessWave,hard:isHard(),daily:isDailyRun,mul:player.stardustMul||1});
     const got=claimMilestones(loadRecords(),RECORD_MILESTONES);
-    settleTxt='・✨ 星屑 +'+st.gain+'（'+st.parts.map(p=>p.label+' '+p.v).join('、')+'）共 '+st.total
-      +(got.length?'・🏅 成就 '+got.map(g=>g.name+' +'+g.reward).join('、'):'');}
+    settleData=st;achGot=got;}
   if(win&&isDailyRun){try{const b=dailyBadge()||{count:0};localStorage.setItem('mistDailyBadge',JSON.stringify({date:dailyDateStr(),factors:dailyFactors,count:(b.date===dailyDateStr()?b.count:(b.count||0)+1)}))}catch(e){}}
   $('touchUI').classList.remove('on');
   $('bossBar').classList.remove('on');
   const mm=Math.floor(runTime/60),ss=String(Math.floor(runTime%60)).padStart(2,'0');
+  const stat=(k,v)=>'<div class="endStat"><span class="k">'+k+'</span><span class="v">'+v+'</span></div>';
+  let stats=stat('⏱ 用時',mm+':'+ss)+stat('⚔ 擊殺',kills)+stat('🪙 金幣',player.coins)+stat('🎚 難度',diffName(difficulty));
+  if(mode==='endless')stats+=stat('🌊 波次',endlessWave);
+  if(mode==='bossrush')stats+=stat('🏅 評級',rushGrade());
+  if(!win&&mode==='main')stats+=stat('📍 到達',act+'-'+stage);
+  if(isDailyRun)stats+=stat('📅 每日',dailyDateStr().slice(5));
+  $('endStats').innerHTML=stats;
+  $('endStardust').innerHTML=settleData?('<h3>✨ 星屑結算</h3>'
+    +settleData.parts.map(p=>'<div class="endRow"><span>'+p.label+'</span><span class="amt">+'+p.v+'</span></div>').join('')
+    +'<div class="endRow total"><span>本次獲得</span><span class="amt">+'+settleData.gain+'</span></div>'
+    +'<div class="endRow"><span>星屑總量</span><span class="amt">'+settleData.total+'</span></div>'):'';
+  $('endAch').innerHTML=achGot.length?('<h3>🏅 新成就</h3>'
+    +achGot.map(g=>'<div class="endRow"><span>'+g.name+'</span><span class="amt">+'+g.reward+' ✨</span></div>').join('')):'';
   if(win){SFX.win();burst(player.x,player.y,'#ffd97a',60,300);
     $('endEmoji').textContent=isHard()?'🏆':'🏮';
-    $('endTitle').textContent=isDailyRun?'每日挑戰通關！🏅':mode==='bossrush'?('Boss 連戰通關！評級 '+rushGrade()+' 🏅'):(isHard()?'挑戰通關！🏅':'地牢通關！');
-    $('endText').textContent=(isDailyRun?('今日因子：'+factorText()+'，每日徽記已存檔 🏅。'):mode==='bossrush'?('評級 '+rushGrade()+'，最佳時間已存檔 🏅。'):'你拿到了星核之心，3 大關地牢重新亮了起來。')+'難度：'+diffName(difficulty)+(isHard()?'・獲得挑戰徽記 🏅':'')+'・用時 '+mm+':'+ss+'・擊殺 '+kills+' 隻・金幣 '+player.coins+settleTxt;}
+    $('endTitle').textContent=isDailyRun?'每日挑戰通關！':mode==='bossrush'?('Boss 連戰通關！評級 '+rushGrade()):(isHard()?'挑戰通關！':'地牢通關！');
+    $('endText').textContent=isDailyRun?('今日因子：'+factorText()):mode==='bossrush'?'最佳時間已存檔':mode==='endless'?('無盡模式撐到第 '+endlessWave+' 波'):'你拿到了星核之心，3 大關地牢重新亮了起來';}
   else{SFX.lose();$('endEmoji').textContent='🌫️';$('endTitle').textContent='燈滅了…';
-    $('endText').textContent='難度：'+diffName(difficulty)+'。'+(mode==='endless'?('無盡模式撐到第 '+endlessWave+' 波'):mode==='bossrush'?('你在 Boss 連戰第 '+(rushIdx+1)+' 場「'+bossOf(rushIdx+1).name+'」倒下了'):('你在 '+act+'-'+stage+'「'+sceneOf(act).name+'・'+ROOM_TYPE_NAMES[roomType]+'」倒下了'))+'（擊殺 '+kills+' 隻）'+settleTxt+'，回小屋再試一次吧。';}
+    $('endText').textContent=mode==='endless'?('無盡模式撐到第 '+endlessWave+' 波'):mode==='bossrush'?('你在 Boss 連戰第 '+(rushIdx+1)+' 場「'+bossOf(rushIdx+1).name+'」倒下了'):('你在 '+act+'-'+stage+'「'+sceneOf(act).name+'・'+ROOM_TYPE_NAMES[roomType]+'」倒下了');}
   setTimeout(()=>$('scrEnd').classList.add('on'),win?900:650);
 }
 function setPause(on){
+  if(on)cancelCharge();
   if(on&&roomType==='lobby')return; /* 小屋大廳不跳暫停 */
   if(on&&state==='play'){state='pause';$('scrPause').classList.add('on');
     const pw=$('pauseWeapon'),oth=player.weapons.filter((w,i)=>w&&i!==player.wi);
@@ -4427,6 +4486,14 @@ function drawPlayer(){
   for(const go of gunOffs)
     drawWeaponShape(p.weapon,wx-Math.sin(p.aim)*go,wy+Math.cos(p.aim)*go,p.aim,1.3);
   if(p.dualT>0)softGlow(ctx,p.x,p.y,66,'255,217,122',.16);
+  if(p.charging){ /* 頭頂五格蓄力條（照元氣騎士），滿格金色 */
+    const k=chargeRatio(),bw=64,bx=p.x-bw/2,by=p.y-58-bob;
+    ctx.save();ctx.fillStyle='rgba(8,14,34,.55)';ctx.beginPath();ctx.roundRect(bx-3,by-3,bw+6,13,6);ctx.fill();
+    for(let i=0;i<5;i++){const fill=clamp(k*5-i,0,1);
+      ctx.fillStyle='rgba(255,255,255,.18)';ctx.beginPath();ctx.roundRect(bx+i*13,by,11,7,3);ctx.fill();
+      if(fill>0){ctx.fillStyle=k>=1?'#ffd23c':'#8fe3ff';ctx.beginPath();ctx.roundRect(bx+i*13,by,11*fill,7,3);ctx.fill()}}
+    if(k>=1)softGlow(ctx,p.x,p.y-54,44,'255,210,60',.35);
+    ctx.restore();}
   if(p.muzzle>0){
     for(const go of gunOffs){
       const ox=-Math.sin(p.aim)*go,oy=Math.cos(p.aim)*go;
@@ -4886,9 +4953,9 @@ window.__game={get state(){return state},get player(){return player},
   goto:(a,st,seq)=>{act=a;stage=st;seqIdx=seq||0;buildRoom()},
   gotoFloor:(f,idx)=>{act=f;stage=(idx||0)+1;seqIdx=0;buildRoom()},
   start:startGame,continueGame,enterLobby,metaStardust,addStardust,loadMeta,safeInfo,upgradeSafe,rollGacha,openGacha,skillUpOwned,skillUpCount,buySkillUp,charUnlocked,charUnlockCost,buyCharUnlock,unlockedCharCount,grantCharUnlock,openSkillUp,skillUpOn,SKILL_UP_COST,showConfirm,hideConfirm,renderSkillUp,get skillUpSel(){return skillUpSel},settleStardust,claimMilestones,pendingText:()=>pendingText(weaponNames()),get runBossKills(){return runBossKills},get runTrack(){return ensureRunTrack()},setRunTrack:v=>runTrack=Object.assign(freshRunTrack(),v||{}),startBossRush,startDaily,startEndless,showBuff,get rushOrder(){return rushOrder},rushGrade,dailyFactorsFor,dailyDateStr,hasFactor,FACTORS,BOSS_MOVES,get isDailyRun(){return isDailyRun},get dailyFactors(){return dailyFactors},get endlessWave(){return endlessWave},buildSupply,buildRushBoss,get mode(){return mode},get rushIdx(){return rushIdx},lobbySpots,rollRun,sceneOf,bossOf,SKILLS,showSkillPick,get sceneIdx(){return sceneIdx},get mapRooms(){return mapRooms},get curRoom(){return curRoom},setCurRoom:v=>curRoom=v,genMap,neighborsOf,doorsUnlocked,buildRoom,get bossPick(){return bossPick},setScene:(a,i)=>{sceneIdx[a-1]=i},setBossPick:(a,i)=>{bossPick[a-1]=i},enterSeq,enterStage,enterPortal,chooseTalent,showTalent,TALENTS,drawTalents,talentPool,migrateTalents,applyTalentFlags,buyItem,endGame,dropCoins,
-  damageFoe,trySkill,doPickup,scaledDamage,weaponDmg,weaponInfo,weaponElem,elemDmgMul,weaponHasTag,explodeBullet,normalizeSkill,loadRecords,renderRecords,get chainFx(){return chainFx},setPause,swapWeapon,hurtPlayer,spawnFoe,saveGame,loadSave,
+  damageFoe,trySkill,tryShoot,cancelCharge,chargeRatio,doPickup,scaledDamage,weaponDmg,weaponInfo,weaponElem,elemDmgMul,weaponHasTag,explodeBullet,normalizeSkill,loadRecords,renderRecords,get chainFx(){return chainFx},setPause,swapWeapon,hurtPlayer,spawnFoe,saveGame,loadSave,
   setJoy:v=>joyVec=v,setAtk:v=>atkHeld=v,get joyVec(){return joyVec},get joyPointer(){return joyPointer},
-  get camX(){return camX},get camY(){return camY},get lobbyWorld(){return lobbyWorld},LOBBY_W,LOBBY_H,get W(){return W},get H(){return H},get RW(){return RW},get RH(){return RH},get roomTiles(){return roomTiles},TILE,snapCam,updateCam,shoot:()=>{atkHeld=true;atkPrev=false;player.fireCd=0;tryShoot(.016);atkHeld=false},WALL,get roomObs(){return roomObs},setObs:v=>roomObs=v};
+  get camX(){return camX},get camY(){return camY},get lobbyWorld(){return lobbyWorld},LOBBY_W,LOBBY_H,get W(){return W},get H(){return H},get RW(){return RW},get RH(){return RH},get roomTiles(){return roomTiles},TILE,snapCam,updateCam,shoot:()=>{atkHeld=true;atkPrev=false;player.fireCd=0;tryShoot(.016);atkHeld=false;tryShoot(0)} /* 蓄力武器輕點放開弱射 */,WALL,get roomObs(){return roomObs},setObs:v=>roomObs=v};
 </script>
 </body>
 </html>

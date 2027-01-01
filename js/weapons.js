@@ -11,7 +11,7 @@ const WEAPONS={ /* 平衡原則（照元氣騎士）：初始手銃傷害最低�
   sword:{id:'sword',rarity:0,tags:['melee'],name:'月紋長劍',melee:true,rate:.38,dmg:5,cost:0,speed:0,range:195,spread:0,pellets:0,pierce:0,color:'#bfe0ff',sfx:'melee',kick:0},
   crossbow:{id:'crossbow',rarity:0,tags:['gun'],name:'連星弩',rate:.16,dmg:2,cost:1,speed:980,range:900,spread:.03,pellets:1,pierce:0,color:'#c9ffb0',sfx:'bow',kick:1},
   cannon:{id:'cannon',elem:'fire',rarity:4,tags:['gun','explosive'],name:'爆裂燈炮',rate:1.1,dmg:16,cost:5,speed:540,range:780,spread:.02,pellets:1,pierce:0,color:'#ff9a3c',sfx:'cannon',kick:8,boom:98},
-  bow:{id:'bow',elem:'ice',rarity:2,tags:['gun','charge'],name:'冰晶短弓',rate:.26,dmg:3,cost:2,speed:920,range:880,spread:.025,pellets:1,pierce:0,color:'#a8ecff',sfx:'bow',kick:1,slow:1.4},
+  bow:{id:'bow',elem:'ice',rarity:2,tags:['gun','charge'],name:'冰晶短弓',rate:.26,dmg:3,cost:2,speed:920,range:880,spread:.025,pellets:1,pierce:0,color:'#a8ecff',sfx:'bow',kick:1,slow:1.4,chargeTime:.85,chargeDmg:[.7,3],chargeCrit:.45,chargeSpread:.07},
   blade:{id:'blade',rarity:3,tags:['melee','thrown'],name:'回旋飛刃',rate:.6,dmg:7,cost:3,speed:720,range:660,spread:0,pellets:1,pierce:99,color:'#ffe9a8',sfx:'thrown',kick:2,ret:true},
   smg:{id:'smg',rarity:1,tags:['gun'],name:'星屑衝鋒槍',rate:.09,dmg:1,cost:1,speed:920,range:760,spread:.09,pellets:1,pierce:0,color:'#ffe9a8',sfx:'smg',kick:1},
   orb:{id:'orb',rarity:2,tags:['magic'],name:'迴聲法球',rate:.5,dmg:5,cost:3,speed:620,range:900,spread:.02,pellets:1,pierce:0,bounce:2,color:'#c9a8ff',sfx:'staff',kick:2},
@@ -26,7 +26,7 @@ const WEAPONS={ /* 平衡原則（照元氣騎士）：初始手銃傷害最低�
   boomerang:{id:'boomerang',rarity:3,tags:['melee','thrown'],name:'月牙回力刃',rate:.72,dmg:10,cost:3,speed:680,range:720,spread:0,pellets:1,pierce:99,color:'#c9e8ff',sfx:'thrown',kick:2,ret:true,bulletR:12},
   poisonflask:{id:'poisonflask',elem:'poison',rarity:3,tags:['magic','explosive'],name:'毒霧投瓶',rate:.7,dmg:6,cost:3,speed:560,range:760,spread:.03,pellets:1,pierce:0,color:'#8affa8',sfx:'staff',kick:2,boom:84,poison:2.5},
   laser:{id:'laser',rarity:4,tags:['gun','laser'],name:'星軌激光槍',rate:.13,dmg:2,cost:2,speed:1700,range:980,spread:0,pellets:1,pierce:99,color:'#ff6b9a',sfx:'laser',kick:1,bulletR:5},
-  sniper:{id:'sniper',rarity:4,tags:['gun','charge'],name:'長夜狙擊槍',rate:1.25,dmg:24,cost:5,speed:1550,range:1150,spread:0,pellets:1,pierce:99,color:'#c9d8ff',sfx:'sniper',kick:9,bulletR:5},
+  sniper:{id:'sniper',rarity:4,tags:['gun','charge'],name:'長夜狙擊槍',rate:.35,dmg:24,cost:5,speed:1550,range:1150,spread:0,pellets:1,pierce:99,color:'#c9d8ff',sfx:'sniper',kick:9,bulletR:5,chargeTime:1.25,chargeDmg:[.35,1],chargeCrit:.35,chargeSpread:.035},
   hammer:{id:'hammer',rarity:4,tags:['melee'],name:'星核重錘',melee:true,rate:.68,dmg:13,cost:0,speed:0,range:205,spread:0,pellets:0,pierce:0,color:'#ffd23c',sfx:'melee',kick:0,meleeReach:152,meleeKnock:110},
   stargun:{id:'stargun',rarity:5,tags:['gun'],name:'霧燈神槍',rate:.34,dmg:6,cost:5,speed:860,range:980,spread:.09,pellets:3,pierce:1,color:'#ff5e6e',sfx:'pistol',kick:5,homing:2.2},
   skyblade:{id:'skyblade',rarity:5,tags:['melee'],name:'蒼穹裂空劍',melee:true,rate:.44,dmg:14,cost:0,speed:0,range:220,spread:0,pellets:0,pierce:0,color:'#ff8a9a',sfx:'melee',kick:0,meleeReach:168,meleeKnock:72,wave:true},
@@ -119,7 +119,7 @@ function weaponDmg(w){
   const v=scaledDamage(w.dmg,w.id,typeof act!=='undefined'?act:1,player?player.dmgBonus||0:0);
   return Math.round(v*10)/10;
 }
-function weaponInfo(w){const el=w.elem?({fire:'火焰',ice:'冰霜',poison:'毒霧'}[w.elem]+' · '):'';const pel=w.pellets+((w.tags||[]).includes('scatter')&&typeof player!=='undefined'&&player?(player.extraPellets||0):0);return rarityOf(w.id).name+' · '+el+(w.melee?'每揮傷害 ':'每發傷害 ')+weaponDmg(w)+(pel>1?'×'+pel:'')+' · '+costText(w)+' · 射速 '+(1/w.rate).toFixed(1)+'/秒'}
+function weaponInfo(w){const el=w.elem?({fire:'火焰',ice:'冰霜',poison:'毒霧'}[w.elem]+' · '):'';const pel=w.pellets+((w.tags||[]).includes('scatter')&&typeof player!=='undefined'&&player?(player.extraPellets||0):0);if(w.chargeTime)return rarityOf(w.id).name+' · '+el+'蓄力傷害 '+Math.round(weaponDmg(w)*w.chargeDmg[0]*10)/10+'～'+Math.round(weaponDmg(w)*w.chargeDmg[1]*10)/10+' · '+costText(w)+' · 按住蓄力放開射擊';return rarityOf(w.id).name+' · '+el+(w.melee?'每揮傷害 ':'每發傷害 ')+weaponDmg(w)+(pel>1?'×'+pel:'')+' · '+costText(w)+' · 射速 '+(1/w.rate).toFixed(1)+'/秒'}
 
 /* 武器類型標籤（天賦適用性照元氣騎士：散射只散射武器、近戰只近戰、元素只法杖類） */
 function weaponHasTag(id,tag){

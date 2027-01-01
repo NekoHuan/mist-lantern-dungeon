@@ -36,7 +36,7 @@ const TALENTS=[
   {id:'crateLoot',max:1,icon:'📦',name:'補給木箱',desc:'打破木箱可能掉落恢復藥水',apply:()=>player.crateLoot=true},
   {id:'shieldBlast',max:1,icon:'💫',name:'護盾衝擊',desc:'護盾破壞時釋放衝擊波',apply:()=>player.shieldBlast=true},
   {id:'meleeReflect',max:1,req:'melee',icon:'🪞',name:'近戰反彈',desc:'使用近戰武器反彈子彈',apply:()=>player.meleeReflect=true},
-  {id:'charge',max:1,req:'charge',icon:'🏹',name:'蓄力精通',desc:'蓄力武器蓄力加快',apply:()=>player.chargeMul=1.35},
+  {id:'charge',max:1,req:'charge',icon:'🏹',name:'蓄力精通',desc:'蓄力速度變為兩倍',apply:()=>player.chargeMul=2},
   {id:'extraWeapon',max:1,icon:'🎒',name:'三武器欄',desc:'能額外攜帶一把武器',apply:()=>{while(player.weapons.length<3)player.weapons.push(null)}},
 ];
 /* 抽取規則（照元氣騎士）：純隨機三選一、不依職業/武器加權或過濾；
@@ -69,4 +69,5 @@ function applyTalentFlags(){
   if(has('poisonGuard')){player.immunePoison=true;player.slowImmune=true}
   if(has('shieldGuard'))player.armorBlock=true;
   if(has('trapGuard'))player.immuneTrap=true;
+  player.chargeMul=has('charge')?2:1; /* 蓄力精通照原作兩倍，舊存檔1.35自動升級 */
 }

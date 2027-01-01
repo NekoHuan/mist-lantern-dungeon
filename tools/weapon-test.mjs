@@ -30,7 +30,7 @@ const fired=await page.evaluate(async()=>{
     G.setAtk(true);
     await new Promise(r=>setTimeout(r,420));
     G.setAtk(false);
-    out[id]={bullets:G.bullets.length,meleeT:+G.player.meleeT.toFixed(2),fireCd:+G.player.fireCd.toFixed(2),foeHp:Math.round(e.hp)};
+    out[id]={bullets:G.bullets.length,meleeT:+G.player.meleeT.toFixed(2),fireCd:+G.player.fireCd.toFixed(2),foeHp:Math.round(e.hp),charging:!!G.player.charging};await new Promise(r=>setTimeout(r,120));
   }
   return out;
 });
@@ -62,7 +62,7 @@ await page.evaluate(()=>{
 await page.waitForTimeout(500);
 await page.screenshot({path:new URL('../../mist-lantern-screenshots/188-rarity-drops.png',import.meta.url).pathname});
 await browser.close();
-const firedOk=Object.entries(fired).every(([id,v])=>v.bullets>0||v.meleeT>0||v.fireCd>0||v.foeHp<9999);
+const firedOk=Object.entries(fired).every(([id,v])=>v.bullets>0||v.meleeT>0||v.fireCd>0||v.foeHp<9999||v.charging); /* 蓄力武器按住蓄力中、放開才射 */
 const ok=base.total===40&&base.pool===39&&base.byRarity.every(v=>v>0)&&base.costsOk
   &&base.boss[4]+base.boss[5]>base.chest[4]+base.chest[5]&&firedOk
   &&chain.filter(h=>h<999).length>=2&&errs.length===0;
