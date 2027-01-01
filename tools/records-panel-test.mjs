@@ -10,7 +10,7 @@ async function run(viewport,label,shots){
   await page.goto(new URL('../index.html',import.meta.url).href);
   await page.waitForTimeout(600);
   await page.evaluate(()=>{
-    localStorage.setItem('mistLanternRecordsV1',JSON.stringify({kills:707,clears:1,charClears:{knight:1}}));
+    localStorage.setItem('mistLanternRecordsV1',JSON.stringify({kills:707,clears:1,charClears:{knight:1},weaponsSeen:{shotgun:true,staff:true,stargun:true}}));
   });
   await page.reload();await page.waitForTimeout(600);
   await page.click('#btnEnter');await page.waitForTimeout(400);
@@ -20,13 +20,13 @@ async function run(viewport,label,shots){
   await page.evaluate(()=>__game.doPickup());
   await page.waitForTimeout(500);
   const out={};
-  for(const tab of ['ach','chars','stats']){
+  for(const tab of ['ach','chars','weapons','stats']){
     await page.click(`#recTabs .recTab[data-tab="${tab}"]`);
     await page.waitForTimeout(300);
     out[tab]=await page.evaluate(()=>{
       const r=sel=>{const b=document.querySelector(sel).getBoundingClientRect();
         return [b.x,b.y,b.width,b.height].map(v=>Math.round(v*10)/10)};
-      const cards=[...document.querySelectorAll('#recordsBody .recCard,#recordsBody .recChar,#recordsBody .recStat')]
+      const cards=[...document.querySelectorAll('#recordsBody .recCard,#recordsBody .recChar,#recordsBody .recStat,#recordsBody .recWep')]
         .map(c=>{const b=c.getBoundingClientRect();return [Math.round(b.width),Math.round(b.height)]});
       const grid=document.querySelector('#recordsBody .recGrid,#recordsBody .recChars,#recordsBody .recStats');
       const gr=grid.getBoundingClientRect();
@@ -34,7 +34,7 @@ async function run(viewport,label,shots){
         return b.top>=gr.top-1&&b.bottom<=gr.bottom+1}).length;
       const firstRowY=cards.length?Math.min(...[...grid.children].map(c=>c.getBoundingClientRect().top)):0;
       const inFirstRow=[...grid.children].filter(c=>Math.abs(c.getBoundingClientRect().top-firstRowY)<2).length;
-      const clipped=[...document.querySelectorAll('#recordsBody .recCard,#recordsBody .recChar,#recordsBody .recStat')]
+      const clipped=[...document.querySelectorAll('#recordsBody .recCard,#recordsBody .recChar,#recordsBody .recStat,#recordsBody .recWep')]
         .flatMap(c=>[c,...c.querySelectorAll('b,span,.recNum,.recReward')])
         .filter(e=>e.scrollWidth>e.clientWidth+1||e.scrollHeight>e.clientHeight+1)
         .map(e=>e.className+':'+e.textContent+' '+e.scrollWidth+'x'+e.scrollHeight+'/'+e.clientWidth+'x'+e.clientHeight);
@@ -53,12 +53,13 @@ function same(a,b){return JSON.stringify(a)===JSON.stringify(b)}
 const checks={};
 for(const [name,res] of [['phone',phone],['desk',desk]]){
   for(const k of ['title','tabs','panel','head','btn'])
-    checks[name+'_'+k]=same(res.ach[k],res.chars[k])&&same(res.ach[k],res.stats[k]);
-  checks[name+'_on']=res.ach.on&&res.chars.on&&res.stats.on;
+    checks[name+'_'+k]=same(res.ach[k],res.chars[k])&&same(res.ach[k],res.weapons[k])&&same(res.ach[k],res.stats[k]);
+  checks[name+'_on']=res.ach.on&&res.chars.on&&res.weapons.on&&res.stats.on;
   checks[name+'_cardH']=Object.values(res).every(t=>new Set(t.cards.map(c=>c[1])).size===1);
   checks[name+'_achVisible12']=res.ach.visible>=12;
   checks[name+'_chars6row']=res.chars.inFirstRow===6&&res.chars.visible===6;
   checks[name+'_stats6row']=res.stats.inFirstRow===6;
+  checks[name+'_weapons39']=res.weapons.cards.length===39&&res.weapons.visible>=12;
   checks[name+'_noClippedText']=Object.values(res).every(t=>t.clipped.length===0);
 }
 console.log(JSON.stringify({checks,phone,desk,errs},null,1));

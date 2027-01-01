@@ -284,6 +284,12 @@ h1.title{margin:0;font-size:clamp(34px,9vmin,64px);font-weight:900;letter-spacin
 .recStat .ri{font-size:21px;line-height:1.2}
 .recStat b{display:block;font-size:clamp(14px,2.6vmin,18px);line-height:1.3;white-space:normal;overflow-wrap:anywhere;text-wrap:balance;color:#ffe9a8}
 .recStat span{display:block;font-size:10.5px;line-height:1.3;white-space:normal;overflow-wrap:anywhere;text-wrap:balance;color:#9fb6e8;font-weight:700}
+.recWep{border-radius:12px;padding:6px 5px 5px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:0;
+  background:rgba(24,44,110,.45);box-shadow:inset 0 0 0 1.5px rgba(140,175,255,.14)}
+.recWep canvas{width:52px;height:34px}
+.recWep b{display:block;font-size:11.5px;line-height:1.3;white-space:normal;overflow-wrap:anywhere;text-wrap:balance;max-width:100%}
+.recWep span{display:block;font-size:10px;line-height:1.3;white-space:normal;overflow-wrap:anywhere;text-wrap:balance;font-weight:800}
+.recWep.locked{opacity:.55}.recWep.locked b{color:#8fb0e8}.recWep.locked span{color:#728fc4}
 .recNote{text-align:center;color:#9fb6e8;font-size:12px;margin-top:9px;font-weight:600;flex:none;min-height:18px;line-height:18px}
 @media (max-height:430px){
   .recWall{padding:8px 12px}
@@ -295,6 +301,7 @@ h1.title{margin:0;font-size:clamp(34px,9vmin,64px);font-weight:900;letter-spacin
   .recCard b{font-size:11.5px}.recCard .rd{font-size:9.5px;line-height:1.25}
   .recChar{padding:6px 4px 5px}.recChar img{width:34px;height:34px}.recChar b{font-size:11.5px}.recChar span{font-size:10px}
   .recStat{padding:7px 4px}.recStat .ri{font-size:18px}
+  .recWep{padding:4px 4px 3px}.recWep canvas{width:44px;height:28px}.recWep b{font-size:11px}.recWep span{font-size:9.5px}
   .recTab{padding:4px 16px;font-size:13px}
   #scrRecords{gap:4px;padding-top:6px;padding-bottom:6px}#scrRecords .screenTitle{font-size:20px}
   #scrRecords .bigBtn{padding:6px 30px;font-size:15px}
@@ -340,7 +347,7 @@ body.rotated h2.screenTitle{font-size:28px}
 <script>
 /* 自動更新：比對 version.txt（不吃快取），有新版就帶版號參數重新載入；
    已帶該版號參數就不再跳，避免無限重整。之後每批版號三處同步：此處 CUR、開始畫面小字、version.txt */
-(function(){var CUR='v2026.12.31z29';try{
+(function(){var CUR='v2026.12.31z30';try{
   fetch('version.txt?t='+Date.now(),{cache:'no-store'})
     .then(function(r){return r.ok?r.text():null})
     .then(function(t){if(!t)return;var v=t.trim();if(!v||v===CUR)return;
@@ -391,7 +398,7 @@ body.rotated h2.screenTitle{font-size:28px}
     </div>
     <p class="ctrlNote">左下拖動移動、右下攻擊，靠近門點「！」互動</p>
     <p class="iosHint" id="iosHint" hidden>📱 iPhone：點分享 → 加入主畫面，可全螢幕橫式玩</p>
-    <div class="ver">v2026.12.31z29</div>
+    <div class="ver">v2026.12.31z30</div>
   </div>
 
 
@@ -406,6 +413,7 @@ body.rotated h2.screenTitle{font-size:28px}
     <div class="recTabs" id="recTabs">
       <button class="recTab on" data-tab="ach">成就</button>
       <button class="recTab" data-tab="chars">角色</button>
+      <button class="recTab" data-tab="weapons">武器</button>
       <button class="recTab" data-tab="stats">總覽</button>
     </div>
     <div class="helpList recWall" id="recordsBody"></div>
@@ -470,19 +478,19 @@ body.rotated h2.screenTitle{font-size:28px}
   </div>
 </div></div>
 <!-- 模組（角色/武器/技能/天賦/敵人定義）：主程式前載入，版號與遊戲同步，改版必同步 ?v= -->
-<script src="js/effects.js?v=v2026.12.31z29"></script>
-<script src="js/characters.js?v=v2026.12.31z29"></script>
-<script src="js/records.js?v=v2026.12.31z29"></script>
-<script src="js/meta.js?v=v2026.12.31z29"></script>
-<script src="js/weapons.js?v=v2026.12.31z29"></script>
-<script src="js/skills.js?v=v2026.12.31z29"></script>
-<script src="js/talents.js?v=v2026.12.31z29"></script>
-<script src="js/enemies.js?v=v2026.12.31z29"></script>
-<script src="js/statues.js?v=v2026.12.31z29"></script>
+<script src="js/effects.js?v=v2026.12.31z30"></script>
+<script src="js/characters.js?v=v2026.12.31z30"></script>
+<script src="js/records.js?v=v2026.12.31z30"></script>
+<script src="js/meta.js?v=v2026.12.31z30"></script>
+<script src="js/weapons.js?v=v2026.12.31z30"></script>
+<script src="js/skills.js?v=v2026.12.31z30"></script>
+<script src="js/talents.js?v=v2026.12.31z30"></script>
+<script src="js/enemies.js?v=v2026.12.31z30"></script>
+<script src="js/statues.js?v=v2026.12.31z30"></script>
 <script>
 "use strict";
 /* ================= 基本 ================= */
-const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+const cv=document.getElementById('cv');let ctx=cv.getContext('2d'); /* let：武器圖鑑卡暫時換畫布畫造型 */
 let W=960;const H=600,WALL=46,DOOR={x:960-WALL,y:H/2-92,w:WALL,h:184}; /* 門洞高184≈角色身高2.7倍，照元氣寬敞走廊門洞 */
 /* 提燈小屋照元氣騎士騎士之家：大廳比一畫面大（1900x1060，約1.75倍畫面高），
    鏡頭平滑跟隨玩家夾限邊界，設施/角色/模式入口分散各區走過去互動；
@@ -555,10 +563,33 @@ function beep(f0,f1,dur,type,vol){
   g.gain.setValueAtTime(vol||.08,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
   o.connect(g).connect(ac.destination);o.start(t);o.stop(t+dur+.02);
 }
+function noiseBurst(dur,vol,fc){ /* 噪聲爆音：槍口/爆炸的顆粒感，純 beep 做不出來 */
+  if(muted)return;const ac=audio();if(!ac)return;
+  const n=Math.floor(ac.sampleRate*dur),buf=ac.createBuffer(1,n,ac.sampleRate),d=buf.getChannelData(0);
+  for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);
+  const src=ac.createBufferSource();src.buffer=buf;
+  const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=fc||2400;
+  const g=ac.createGain();g.gain.value=vol||.08;
+  src.connect(f).connect(g).connect(ac.destination);src.start();
+}
+/* 武器音效分層：依家族不同音色（手槍/衝鋒/霰彈/重炮/法杖/激光/近戰/投擲/弓弩/狙擊/火焰/奇葩），
+   換武器聽得出差別；稀有掉落與暴擊擊殺另有強調音。不改任何武器機制 */
 const SFX={
   shoot:()=>beep(880,320,.09,'square',.05),
-  shotgun:()=>beep(300,70,.18,'sawtooth',.1),
+  pistol:()=>{noiseBurst(.05,.05,3600);beep(940,340,.07,'square',.045)},
+  smg:()=>{noiseBurst(.035,.04,4200);beep(1150,520,.05,'square',.035)},
+  shotgun:()=>{noiseBurst(.16,.11,1500);beep(300,70,.18,'sawtooth',.09)},
+  cannon:()=>{noiseBurst(.3,.13,800);beep(170,45,.32,'sawtooth',.11)},
   staff:()=>beep(1200,1800,.16,'sine',.07),
+  laser:()=>beep(1900,700,.11,'sawtooth',.045),
+  melee:()=>beep(760,190,.14,'sine',.08),
+  thrown:()=>beep(600,1400,.16,'sine',.055),
+  bow:()=>{beep(520,980,.09,'triangle',.06);noiseBurst(.04,.025,3000)},
+  sniper:()=>{noiseBurst(.22,.12,2200);beep(620,90,.26,'square',.09)},
+  flame:()=>noiseBurst(.14,.055,1100),
+  funny:()=>beep(420,860,.13,'sine',.07),
+  rareDrop:()=>[880,1174,1568].forEach((f,i)=>setTimeout(()=>beep(f,f,.16,'sine',.08),i*90)),
+  critKill:()=>{beep(1500,600,.12,'square',.08);setTimeout(()=>beep(2100,1200,.1,'sine',.06),40)},
   hit:()=>beep(500,240,.06,'square',.045),
   die:()=>{beep(420,60,.25,'triangle',.09);beep(180,50,.3,'sawtooth',.06)},
   crit:()=>{beep(1200,500,.1,'square',.07);beep(1800,900,.08,'sine',.05)},
@@ -1497,6 +1528,18 @@ function renderRecords(){
         +'</div>';
     }
     h+='</div><div class="recNote">普通通關鑲銀框、挑戰通關鑲金框（照元氣騎士地窖）</div>';
+  }else if(recTab==='weapons'){
+    /* 武器圖鑑牆（照元氣騎士地窖武器陳列）：39 把掉落池，撿過亮稀有色、沒撿灰階問號 */
+    const seenCount=WEAPON_POOL.filter(id=>r.weaponsSeen[id]).length;
+    h+='<div class="recGrid" id="recWepGrid">';
+    for(const id of WEAPON_POOL){
+      const w=WEAPONS[id],seen=!!r.weaponsSeen[id],rc=rarityColor(id);
+      h+='<div class="recWep'+(seen?'':' locked')+'" data-wid="'+id+'"'+(seen?' style="box-shadow:inset 0 0 0 1.5px '+rc+'66,0 0 12px '+rc+'33"':'')+'>'
+        +(seen?'<canvas width="104" height="68"></canvas>':'<div class="ri" style="font-size:24px;line-height:34px;filter:grayscale(1)">❓</div>')
+        +'<b'+(seen?' style="color:'+rc+'"':'')+'>'+(seen?w.name:'???')+'</b>'
+        +'<span'+(seen?' style="color:'+rc+'"':'')+'>'+(seen?rarityOf(id).name+'武器':'尚未撿到')+'</span></div>';
+    }
+    h+='</div><div class="recNote">武器圖鑑 '+seenCount+' / '+WEAPON_POOL.length+'，撿到過的武器會亮起來</div>';
   }else{
     const db=dailyBadge();let rush=null;
     try{rush=JSON.parse(localStorage.getItem('mistRushBadge')||'null')}catch(e){}
@@ -1512,6 +1555,12 @@ function renderRecords(){
     h+='<div class="recStats">'+tiles.map(t=>'<div class="recStat"><div class="ri">'+t[0]+'</div><b>'+t[1]+'</b><span>'+t[2]+'</span></div>').join('')+'</div><div class="recNote">紀錄保存在這台裝置，通關與成就會自動更新</div>';
   }
   $('recordsBody').innerHTML=h;
+  if(recTab==='weapons')document.querySelectorAll('#recWepGrid .recWep canvas').forEach(cv=>{
+    const id=cv.parentElement.dataset.wid,g=cv.getContext('2d');
+    const keep=ctx;ctx=g; /* drawWeaponShape 用全域 ctx，暫時換成卡片畫布 */
+    try{drawWeaponShape(id,52,34,-.35,2.0)}catch(e){}
+    ctx=keep;
+  });
 }
 /* ===== 每日挑戰因子（照元氣騎士挑戰因子骨架：日期種子、每天固定 2-3 個正負組合）===== */
 const FACTORS=[
@@ -1787,7 +1836,7 @@ function killFoe(e,opts){
     player.hp++;floatText(player.x,player.y-40,'+1 生命','#ff8fa0');updateHUD()}
   const isBoss=e.type.startsWith('boss');
   if(isBoss)runBossKills++;
-  SFX.die();burst(e.x,e.y,isBoss?'#ffb84d':'#9a7fe0',isBoss?70:26,isBoss?340:230);
+  SFX.die();if(opts&&opts.crit)SFX.critKill();burst(e.x,e.y,isBoss?'#ffb84d':'#9a7fe0',isBoss?70:26,isBoss?340:230);
   rings.push({x:e.x,y:e.y,r:e.r*.6,t:.32,max:.32,color:isBoss?'255,184,77':'190,160,255',w:isBoss?7:4});
   hitstopT=Math.max(hitstopT,isBoss?.12:.045);if(isBoss)shake=Math.max(shake,9);
   const coinMul=isHard()?1.5:1;
@@ -2147,7 +2196,7 @@ function meleeSwing(ang,opt){
   player.fireCd=(opt?opt.cd:.25)/(player.fireRateMul||1);player.meleeT=.22; /* 射速天賦含近戰揮速（照元氣騎士 Rapid Fire） */player.meleeAng=ang;
   player.meleeReach=reach;player.meleeColor=opt?opt.color:'#ffd97a';
   player.face=Math.cos(ang)>=0?1:-1;
-  beep(700,180,.16,'sine',.09); /* 揮擊不震屏 */
+  if(opt&&opt.sfx&&SFX[opt.sfx])SFX[opt.sfx]();else beep(700,180,.16,'sine',.09); /* 揮擊不震屏 */
   let hitAny=false;
   for(const e of [...enemies]){
     const d=dist(player,e);
@@ -2190,13 +2239,13 @@ function tryShoot(dt){
   const w=WEAPONS[player.weapon];
   const ang=player.aim;
   /* 月紋長劍：近戰武器，按住連揮弧形劍氣，不耗能、打掉敵彈 */
-  if(w.melee){const mo={dmg:w.dmg,wid:w.id,reach:w.meleeReach||142,cd:w.rate,color:w.color,knock:w.meleeKnock||46};
+  if(w.melee){const mo={dmg:w.dmg,wid:w.id,sfx:w.sfx,reach:w.meleeReach||142,cd:w.rate,color:w.color,knock:w.meleeKnock||46};
     meleeSwing(ang,mo);
     if(w.wave)bullets.push({x:player.x+Math.cos(ang)*40,y:player.y+8+Math.sin(ang)*40,
       vx:Math.cos(ang)*760,vy:Math.sin(ang)*760,r:14,sizeMul:1,dmg:Math.round(w.dmg*.7),pierce:99,bounce:0,
       t:.55,life:.55,age:0,boom:0,slow:0,ret:false,returned:false,rangeLife:.55,color:w.color,wid:w.id,hitSet:new Set()}); /* 裂空劍氣 */
     if(player.dualT>0)meleeSwing(ang+.35,Object.assign({},mo,{color:'#ffe9a8'})); /* 雙持第二把同時揮 */
-    beep(950,300,.13,'sine',.08);return}
+    return}
   // 貼身新按攻擊（約1.2個身位內）：提燈揮擊取代武器，不耗能（有能量也一樣）
   // 從遠處按住連射、敵人貼上來：繼續射子彈不切近戰（照元氣騎士）
   // 貼木箱/桶子不觸發揮擊（2026-12-31 查證：原作手刀只在貼近敵人時觸發，
@@ -2569,6 +2618,7 @@ function updateAtkBtn(){
 function trimGroundWeapons(){const g=pickups.filter(q=>!q.chest);while(g.length>3){const old=g.shift();pickups=pickups.filter(q=>q!==old)}} /* 地上武器上限3把，舊的清理 */
 function grantWeapon(got,swapInPlace){
   recordWeapon(got,WEAPONS[got]?WEAPONS[got].rarity:0);
+  if(WEAPONS[got]&&(WEAPONS[got].rarity||0)>=3)SFX.rareDrop(); /* 史詩以上掉落強調音 */
   if(player.weapons.includes(got)){
     const i=player.weapons.indexOf(got);
     if(i!==player.wi){player.wi=i;player.weapon=got;updateHUD()}

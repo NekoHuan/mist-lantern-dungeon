@@ -14,7 +14,7 @@ const r=await page.evaluate(async()=>{
   g.start('normal');
   /* x-5 地圖保證特殊房（抽20次） */
   let specialOk=0;
-  for(let i=0;i<20;i++){g.goto(1,5,0);g.genMap();g.buildRoom();if(g.mapRooms.some(rm=>['shop','chest','elite'].includes(rm.type)))specialOk++}
+  for(let i=0;i<20;i++){g.goto(1,5,0);g.genMap();g.buildRoom();if(g.mapRooms.some(rm=>['shop','chest','elite','statue'].includes(rm.type)))specialOk++}
   out.specialOk=specialOk;
   out.startNpc=!!g.npc; /* x-5 起點保證提燈人 */
   /* 進 Boss 房佈局 */
