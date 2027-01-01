@@ -89,7 +89,7 @@ await page.waitForTimeout(1500);
 R.endlessNext=await page.evaluate(()=>({wave:__game.endlessWave}));
 assert('endlessConfirmNext',R.endlessNext.wave===waveBefore+1,R.endlessNext);
 R.endlessShop=await page.evaluate(()=>({shop:__game.shopItems.length}));
-assert('endlessShopEachWave',R.endlessShop.shop===3,R.endlessShop);
+assert('endlessShopOnlyOnClear',R.endlessShop.shop===0,R.endlessShop); /* 商店清波安全區才出現，戰鬥中不混 */
 
 // 舊存檔遷移：mapRooms 無 tiles，continue 不丟進度
 await page.evaluate(()=>{__game.start('normal');

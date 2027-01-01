@@ -357,7 +357,7 @@ h1.title{margin:0;font-size:clamp(34px,9vmin,64px);font-weight:900;letter-spacin
 .recStat span{display:block;font-size:10.5px;line-height:1.3;white-space:normal;overflow-wrap:anywhere;text-wrap:balance;color:#9fb6e8;font-weight:700}
 .recWep{border-radius:12px;padding:6px 5px 5px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:0;
   background:rgba(24,44,110,.45);box-shadow:inset 0 0 0 1.5px rgba(140,175,255,.14)}
-.recWep canvas{width:52px;height:34px}
+.recWep canvas{width:66px;height:43px}
 .recWep b{display:block;font-size:11.5px;line-height:1.3;white-space:normal;overflow-wrap:anywhere;text-wrap:balance;max-width:100%}
 .recWep span{display:block;font-size:10px;line-height:1.3;white-space:normal;overflow-wrap:anywhere;text-wrap:balance;font-weight:800}
 .recWep.locked{opacity:.55}.recWep.locked b{color:#8fb0e8}.recWep.locked span{color:#728fc4}
@@ -372,7 +372,7 @@ h1.title{margin:0;font-size:clamp(34px,9vmin,64px);font-weight:900;letter-spacin
   .recCard b{font-size:11.5px}.recCard .rd{font-size:9.5px;line-height:1.25}
   .recChar{padding:6px 4px 5px}.recChar img{width:34px;height:34px}.recChar b{font-size:11.5px}.recChar span{font-size:10px}
   .recStat{padding:7px 4px}.recStat .ri{font-size:18px}
-  .recWep{padding:4px 4px 3px}.recWep canvas{width:44px;height:28px}.recWep b{font-size:11px}.recWep span{font-size:9.5px}
+  .recWep{padding:4px 4px 3px}.recWep canvas{width:58px;height:38px}.recWep b{font-size:11px}.recWep span{font-size:9.5px}
   .recTab{padding:4px 16px;font-size:13px}
   #scrRecords{gap:4px;padding-top:6px;padding-bottom:6px}#scrRecords .screenTitle{font-size:20px}
   #scrRecords .bigBtn{padding:6px 30px;font-size:15px}
@@ -418,7 +418,7 @@ body.rotated h2.screenTitle{font-size:28px}
 <script>
 /* 自動更新：比對 version.txt（不吃快取），有新版就帶版號參數重新載入；
    已帶該版號參數就不再跳，避免無限重整。之後每批版號三處同步：此處 CUR、開始畫面小字、version.txt */
-(function(){var CUR='v2026.12.31z38';try{
+(function(){var CUR='v2026.12.31z39';try{
   fetch('version.txt?t='+Date.now(),{cache:'no-store'})
     .then(function(r){return r.ok?r.text():null})
     .then(function(t){if(!t)return;var v=t.trim();if(!v||v===CUR)return;
@@ -469,7 +469,7 @@ body.rotated h2.screenTitle{font-size:28px}
     </div>
     <p class="ctrlNote">左下拖動移動、右下攻擊，靠近門點「！」互動</p>
     <p class="iosHint" id="iosHint" hidden>📱 iPhone：點分享 → 加入主畫面，可全螢幕橫式玩</p>
-    <div class="ver">v2026.12.31z38</div>
+    <div class="ver">v2026.12.31z39</div>
   </div>
 
 
@@ -568,15 +568,15 @@ body.rotated h2.screenTitle{font-size:28px}
   </div>
 </div></div>
 <!-- 模組（角色/武器/技能/天賦/敵人定義）：主程式前載入，版號與遊戲同步，改版必同步 ?v= -->
-<script src="js/effects.js?v=v2026.12.31z38"></script>
-<script src="js/characters.js?v=v2026.12.31z38"></script>
-<script src="js/records.js?v=v2026.12.31z38"></script>
-<script src="js/meta.js?v=v2026.12.31z38"></script>
-<script src="js/weapons.js?v=v2026.12.31z38"></script>
-<script src="js/skills.js?v=v2026.12.31z38"></script>
-<script src="js/talents.js?v=v2026.12.31z38"></script>
-<script src="js/enemies.js?v=v2026.12.31z38"></script>
-<script src="js/statues.js?v=v2026.12.31z38"></script>
+<script src="js/effects.js?v=v2026.12.31z39"></script>
+<script src="js/characters.js?v=v2026.12.31z39"></script>
+<script src="js/records.js?v=v2026.12.31z39"></script>
+<script src="js/meta.js?v=v2026.12.31z39"></script>
+<script src="js/weapons.js?v=v2026.12.31z39"></script>
+<script src="js/skills.js?v=v2026.12.31z39"></script>
+<script src="js/talents.js?v=v2026.12.31z39"></script>
+<script src="js/enemies.js?v=v2026.12.31z39"></script>
+<script src="js/statues.js?v=v2026.12.31z39"></script>
 <script>
 "use strict";
 /* ================= 基本 ================= */
@@ -1205,6 +1205,15 @@ function freshRunTrack(){return{hurt:0,bossHurt:0,shopBuys:0,skillUses:0,statue:
 function ensureRunTrack(){if(!runTrack)runTrack=freshRunTrack();return runTrack}
 let difficulty='normal',selectedDiff='normal';
 let mode='main',rushIdx=0;
+/* 模式模組分開（2027-01-02 使用者定案）：主線/每日共用地圖流程，無盡/連戰各自引導獎勵進層，
+   不混在一起。各模式規則集中這張表，繪圖/引導/商店只查表，不散寫 mode 判斷。 */
+const MODE_RULES={
+  main:{map:true,doors:true,minimap:true,exitGuide:true,shopRoom:true,shopOnClear:false},
+  daily:{map:true,doors:true,minimap:true,exitGuide:true,shopRoom:true,shopOnClear:false},
+  endless:{map:false,doors:false,minimap:false,exitGuide:false,shopRoom:false,shopOnClear:true},
+  bossrush:{map:false,doors:false,minimap:false,exitGuide:false,shopRoom:false,shopOnClear:false},
+};
+function modeRules(){return MODE_RULES[isDailyRun?'daily':mode]||MODE_RULES.main}
 let mapRooms=[],curRoom=0; /* 分支地圖：每小關隨機房間圖 */
 const DIRS={n:{dx:0,dy:-1,opp:'s'},s:{dx:0,dy:1,opp:'n'},w:{dx:-1,dy:0,opp:'e'},e:{dx:1,dy:0,opp:'w'}};
 function roomAt(gx,gy){return mapRooms.findIndex(r=>r.gx===gx&&r.gy===gy)}
@@ -1350,7 +1359,8 @@ function buildRoom(entryDir){
       if(type==='shield'&&shieldCount>=1)type='chaser'; /* 每房盾傀最多1隻，避免全房打不動 */
       if(type==='shield')shieldCount++;
       let x,y,tries=0;
-      do{x=rand(WALL+110,RW-WALL-110);y=rand(WALL+110,RH-WALL-110);tries++}
+      const Z=endlessZones().combat;
+      do{x=rand(Z.x0,Z.x1);y=rand(Z.y0,Z.y1);tries++} /* 怪物只在中央戰鬥區，不進商店/獎勵區 */
       while(tries<60&&(Math.hypot(x-player.x,y-player.y)<380||hitObs(x,y,48)||
         warnings.some(w2=>Math.hypot(x-w2.x,y-w2.y)<150))); /* 全房分佈、離出生點遠不堵門、彼此不擠 */
       warnings.push({x,y,type,t:.95+i*.28,elite:i===eliteGuarantee||(roomType==='elite'&&i<2)||Math.random()<eliteChance});
@@ -1499,16 +1509,16 @@ function loadSave(){
 function clearSave(){try{localStorage.removeItem(SAVE_KEY);localStorage.removeItem(SAVE_BACKUP_KEY)}catch(e){}refreshContinueBtn()}
 function refreshContinueBtn(){ /* 繼續冒險改小屋門，靠 loadSave 亮暗，不再有按鈕 */ }
 /* ===== 商店：販賣機三件商品（只在商店房），靠近後攻擊鈕變「！」購買 ===== */
-function makeShopItems(){
+function makeShopItems(cx0,cy0){
   const pool=WEAPON_POOL.filter(w=>!player.weapons.includes(w));
   const wpn=pool.length?rollWeapon(pool,'shop'):'staff'; /* 商店稀有度權重，價格隨稀有度 */
   const disc=1-(player.discount||0);
   /* 商店置中比例排版：三件商品以畫面中央等距排列，右件不進右下按鈕區 */
-  const cx=RW/2,sp=190;
+  const cx=cx0!==undefined?cx0:RW/2,cy=cy0!==undefined?cy0:RH/2-6,sp=150;
   shopItems=[
-    {kind:'heal',name:'回復藥水',desc:'回 2 顆心',price:Math.round(25*disc),x:cx-sp,y:RH/2-6,sold:false},
-    {kind:'energy',name:'能量藥水',desc:'回 60 能量',price:Math.round(20*disc),x:cx,y:RH/2-6,sold:false},
-    {kind:'weapon',name:WEAPONS[wpn].name,desc:costText(WEAPONS[wpn]),price:Math.round(weaponPrice(wpn)*disc),weapon:wpn,x:cx+sp,y:RH/2-6,sold:false},
+    {kind:'heal',name:'回復藥水',desc:'回 2 顆心',price:Math.round(25*disc),x:cx-sp,y:cy,sold:false},
+    {kind:'energy',name:'能量藥水',desc:'回 60 能量',price:Math.round(20*disc),x:cx,y:cy,sold:false},
+    {kind:'weapon',name:WEAPONS[wpn].name,desc:costText(WEAPONS[wpn]),price:Math.round(weaponPrice(wpn)*disc),weapon:wpn,x:cx+sp,y:cy,sold:false},
   ];
 }
 function buyItem(it){
@@ -1641,6 +1651,25 @@ function lobbySpots(){
 }
 
 let recTab='ach';
+/* 武器圖鑑圖示（照元氣騎士地窖：完整武器置中、留邊不裁切）：
+   先在大畫布畫造型量實際範圍，再等比縮進卡片置中，39 把長短不一都不切 */
+function drawWeaponIcon(cv,id){
+  const S=360,tmp=document.createElement('canvas');tmp.width=tmp.height=S;
+  const keep=ctx;ctx=tmp.getContext('2d');
+  try{drawWeaponShape(id,S/2,S/2,-.35,3)}catch(e){}
+  ctx=keep;
+  const img=tmp.getContext('2d').getImageData(0,0,S,S).data;
+  let x0=S,y0=S,x1=-1,y1=-1;
+  for(let y=0;y<S;y++)for(let x=0;x<S;x++)
+    if(img[(y*S+x)*4+3]>8){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+  const g=cv.getContext('2d');g.clearRect(0,0,cv.width,cv.height);
+  if(x1<0)return;
+  const bw=x1-x0+1,bh=y1-y0+1,padX=14,padY=10;
+  const k=Math.min((cv.width-padX*2)/bw,(cv.height-padY*2)/bh);
+  const dw=bw*k,dh=bh*k;
+  g.drawImage(tmp,x0,y0,bw,bh,(cv.width-dw)/2,(cv.height-dh)/2,dw,dh);
+  cv.dataset.iconBox=[Math.round((cv.width-dw)/2),Math.round((cv.height-dh)/2),Math.round(dw),Math.round(dh)].join(',');
+}
 function renderRecords(){
   const r=loadRecords();
   document.querySelectorAll('#recTabs .recTab').forEach(b=>b.classList.toggle('on',b.dataset.tab===recTab));
@@ -1676,7 +1705,7 @@ function renderRecords(){
     for(const id of WEAPON_POOL){
       const w=WEAPONS[id],seen=!!r.weaponsSeen[id],rc=rarityColor(id);
       h+='<div class="recWep'+(seen?'':' locked')+'" data-wid="'+id+'"'+(seen?' style="box-shadow:inset 0 0 0 1.5px '+rc+'66,0 0 12px '+rc+'33"':'')+'>'
-        +(seen?'<canvas width="104" height="68"></canvas>':'<div class="ri" style="font-size:24px;line-height:34px;filter:grayscale(1)">❓</div>')
+        +(seen?'<canvas width="156" height="102"></canvas>':'<div class="ri" style="font-size:24px;line-height:34px;filter:grayscale(1)">❓</div>')
         +'<b'+(seen?' style="color:'+rc+'"':'')+'>'+(seen?w.name:'???')+'</b>'
         +'<span'+(seen?' style="color:'+rc+'"':'')+'>'+(seen?rarityOf(id).name+'武器':'尚未撿到')+'</span></div>';
     }
@@ -1697,10 +1726,7 @@ function renderRecords(){
   }
   $('recordsBody').innerHTML=h;
   if(recTab==='weapons')document.querySelectorAll('#recWepGrid .recWep canvas').forEach(cv=>{
-    const id=cv.parentElement.dataset.wid,g=cv.getContext('2d');
-    const keep=ctx;ctx=g; /* drawWeaponShape 用全域 ctx，暫時換成卡片畫布 */
-    try{drawWeaponShape(id,52,34,-.35,2.0)}catch(e){}
-    ctx=keep;
+    drawWeaponIcon(cv,cv.parentElement.dataset.wid);
   });
 }
 /* ===== 每日挑戰因子（照元氣騎士挑戰因子骨架：日期種子、每天固定 2-3 個正負組合）===== */
@@ -1748,17 +1774,23 @@ function startEndless(){
   showGameUI();buildEndlessWave();
   toast('♾️ 無盡模式（'+diffName(difficulty)+'）：一波比一波強，撐越久越好！');
 }
+/* 無盡單一房間分區（照原作古代傳送門佈局）：北邊緣商店/雕像、中央戰鬥、南邊獎勵台+傳送門固定位置，
+   各區不重疊、怪物只在中央戰鬥區生成，不進商店區 */
+function endlessZones(){return{
+  shop:{x:RW/2,y:WALL+210},statue:{x:RW/2-430,y:WALL+210},
+  reward:{x:RW/2,y:RH-WALL-330},portal:{x:RW/2,y:RH-WALL-150},
+  combat:{x0:WALL+130,x1:RW-WALL-130,y0:WALL+380,y1:RH-WALL-430}}}
 function buildEndlessWave(){
   endlessWave++;recordBest('endlessWave',endlessWave);act=Math.min(3,1+Math.floor((endlessWave-1)/5));stage=5;seqIdx=3;
   lobbyWorld=false;
   roomType=endlessWave%10===0?'boss':'combat';setRoomSize(roomType);
+  roomTiles={w:25,h:21};RW=roomTiles.w*TILE+2*WALL;RH=roomTiles.h*TILE+2*WALL; /* 無盡固定大房間分區 */
   roomRewardGiven=true;portal=null;emberCircles=[];slowZones=[];shopItems=[];npc=null;statueObj=null;allies=[];statueBombs=[];statueZones=[];
   const A=sceneOf(act);
   room={floor:A.floors[endlessWave%A.floors.length],rug:A.rug,wall:A.wall,trim:A.trim,decor:A.decor};
   roomObs=genObs(roomType);
   enemies=[];bullets=[];eBullets=[];turrets=[];poisonZones=[];warnings=[];drops=[];pickups=[];parts=[];floats=[];
-  makeShopItems(); /* 無盡每波刷新販賣機（照原作神秘商人每波刷新：藥水＋武器，金幣購買） */
-  if(endlessWave%5===0)statueObj={x:RW/2,y:RH-WALL-150,id:rollStatue(),used:false,bob:0}; /* 每5波一座雕像可拜 */
+  /* 無盡商店/雕像清波後才在安全區出現（照原作每波結束刷新商人），戰鬥中不混商店 */
   player.x=170;player.y=RH/2;player.invuln=Math.max(player.invuln,.8);snapCam();
   roomObs=roomObs.filter(o=>Math.hypot(player.x-clamp(player.x,o.x,o.x+o.w),player.y-clamp(player.y,o.y,o.y+o.h))>76);
   if(endlessWave%10===0){ /* 每 10 波 Boss */
@@ -1772,7 +1804,8 @@ function buildEndlessWave(){
       if(type==='shield'&&shieldCount>=1)type='chaser';
       if(type==='shield')shieldCount++;
       let x,y,tries=0;
-      do{x=rand(WALL+110,RW-WALL-110);y=rand(WALL+110,RH-WALL-110);tries++}
+      const Z=endlessZones().combat;
+      do{x=rand(Z.x0,Z.x1);y=rand(Z.y0,Z.y1);tries++} /* 怪物只在中央戰鬥區，不進商店/獎勵區 */
       while(tries<60&&(Math.hypot(x-player.x,y-player.y)<380||hitObs(x,y,48)||warnings.some(w2=>Math.hypot(x-w2.x,y-w2.y)<150)));
       warnings.push({x,y,type,t:.95+i*.22,elite:endlessWave>=5&&Math.random()<.18});
     }
@@ -3031,7 +3064,7 @@ function updatePlayer(dt){
     player.x+=dx*speed*dt;player.y+=dy*speed*dt;
   }
   // 牆與障礙（門開且該方向有房間時可走進門洞）
-  const nb=(mode==='main'&&mapRooms.length)?neighborsOf(curRoom):{e:0};
+  const nb=(modeRules().doors&&mapRooms.length)?neighborsOf(curRoom):{}; /* 無盡/連戰沒有門，不畫假門引導 */
   const unlocked=doorsUnlocked();
   /* 門洞導正（2026-12-31 門邊卡住修復）：門洞視覺±92、舊通行判定±82，貼門邊斜角衝入
      會撞隱形牆、進凹口又被夾限彈回，要後退重進。現在靠近門牆且朝門推時自動滑向門心，
@@ -3261,14 +3294,16 @@ function update(dt){
   }
   if(mode==='endless'&&enemies.length===0&&warnings.length===0&&state==='play'&&!portal){
     /* 清波不自動跳下一波：傳送門出現，玩家撿完掉落、自己點「！」確認才進下一波 */
-    portal={x:RW/2,y:RH/2+280};SFX.door();
+    const Z=endlessZones();portal={x:Z.portal.x,y:Z.portal.y};SFX.door();
     /* 獎勵台三選一（照原作每波三個台座只能選一個：武器/武器/回復） */
     const pool=WEAPON_POOL.filter(w=>!player.weapons.includes(w));
     for(let i=-1;i<=1;i++){
-      if(i===0){drops.push({x:RW/2-34,y:RH/2+150,kind:'heart',bob:0});
-        drops.push({x:RW/2+34,y:RH/2+150,kind:'potion',bob:0,vx:0,vy:0});}
-      else if(pool.length)pickups.push({x:RW/2+i*190,y:RH/2+150,weapon:rollWeapon(pool,'chest'),chest:true,bob:0,opened:false,group:'endlessReward'});
+      if(i===0){drops.push({x:Z.reward.x-34,y:Z.reward.y,kind:'heart',bob:0});
+        drops.push({x:Z.reward.x+34,y:Z.reward.y,kind:'potion',bob:0,vx:0,vy:0});}
+      else if(pool.length)pickups.push({x:Z.reward.x+i*190,y:Z.reward.y,weapon:rollWeapon(pool,'chest'),chest:true,bob:0,opened:false,group:'endlessReward'});
     }
+    makeShopItems(Z.shop.x,Z.shop.y); /* 清波後北邊商店區出現，與中央戰鬥/南邊獎勵分開 */
+    if(endlessWave%5===0)statueObj={x:Z.statue.x,y:Z.statue.y,id:rollStatue(),used:false,bob:0};
     toast('第 '+endlessWave+' 波清完！獎勵台選一把武器、撿回復，靠近傳送門點「！」進第 '+(endlessWave+1)+' 波');
   }
   updateFoes(dt);
@@ -3843,7 +3878,7 @@ function drawRoom(){
   ctx.fillStyle=room.wall||'#141d42';ctx.fillRect(camX-60,camY-60,W+120,H+120); /* 房外用牆色填滿整個視野，不留深色帶 */
   renderFloor();
   ctx.drawImage(floorCv,0,0);
-  const nb=(mode==='main'&&mapRooms.length)?neighborsOf(curRoom):{e:0};
+  const nb=(modeRules().doors&&mapRooms.length)?neighborsOf(curRoom):{}; /* 無盡/連戰沒有門，不畫假門引導 */
   const open=doorsUnlocked();
   doorAnim+=((open?1:0)-doorAnim)*.1;if(Math.abs(doorAnim-(open?1:0))<.01)doorAnim=open?1:0;
   const span=184,cx=RW/2,cy=RH/2;
@@ -3919,7 +3954,7 @@ function drawObs(){ /* 掩體：石頭/木箱圖面與判定一致（64x64），
   }
 }
 function drawExitGuide(){
-  if(mode!=='main'||roomType==='lobby')return;
+  if(!modeRules().exitGuide||roomType==='lobby')return; /* 無盡只留中央傳送門，不混主線出口引導 */
   if(!doorsUnlocked())return; /* 鎖門戰鬥/Boss戰中不顯示引導膠囊與光點 */
   const g=exitDir();if(!g)return;
   const open=doorsUnlocked();
@@ -3953,7 +3988,7 @@ function drawExitGuide(){
 }
 function drawMinimap(){ /* 照元氣騎士：半透明灰方格＋走廊連線，目前位置白角框，
    只標特殊圖示（起點綠屋/出口藍漩渦/Boss紅盔/寶箱金箱/特殊黃驚嘆號），下方關卡編號 */
-  if(mode!=='main'||!mapRooms.length||roomType==='lobby')return;
+  if(!modeRules().minimap||!mapRooms.length||roomType==='lobby')return;
   const cell=30,pad=6;
   const xs=mapRooms.map(r=>r.gx),ys=mapRooms.map(r=>r.gy);
   const minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys);
@@ -4051,7 +4086,8 @@ function drawPortal(){
     ctx.fillStyle='rgba(255,255,255,'+(.45+.45*Math.sin(timeNow*5+i))+')';
     ctx.beginPath();ctx.arc(sx,sy,3.2,0,TAU);ctx.fill();
   }
-  /* 上方提示膠囊（常駐，不靠 toast） */
+  /* 上方提示膠囊（常駐，不靠 toast）；靠近時互動膠囊已顯示，不重複疊字 */
+  if(player&&Math.hypot(player.x-portal.x,player.y-portal.y)<150)return;
   const label=portalLabel();
   ctx.font='900 22px sans-serif';ctx.textAlign='center';
   const tw=ctx.measureText(label).width+44,ty=portal.y-148+Math.sin(timeNow*4)*3;
@@ -4119,39 +4155,49 @@ function drawStatueFx(){
   if(player&&player.weaponBoostT>0)softGlow(ctx,player.x,player.y,58,'255,90,110',.3);
 }
 function drawShop(){
-  /* 販賣機本體 */
-  const mx=shopItems.length?(shopItems[0].x+shopItems[shopItems.length-1].x)/2:RW/2;
-  const pw=shopItems.length>1?(shopItems[shopItems.length-1].x-shopItems[0].x)+196:420;
-  ctx.fillStyle='rgba(0,0,0,.3)';
-  ctx.beginPath();ctx.ellipse(mx,RH/2+118,pw/2,20,0,0,TAU);ctx.fill();
-  softPanel(ctx,mx-pw/2,RH/2-132,pw,242,18,'rgba(74,58,117,.78)','rgba(44,34,78,.72)');
-  ctx.fillStyle='rgba(120,95,180,.28)';ctx.beginPath();ctx.roundRect(mx-pw/2,RH/2-132,pw,42,18);ctx.fill();
-  ctx.font='900 22px sans-serif';ctx.textAlign='center';ctx.fillStyle='#ffe9a8';
-  drawCoin(mx-104,RH/2-110,13);ctx.fillStyle='#ffe9a8';ctx.fillText('霧燈販賣機',mx+10,RH/2-103);
+  /* 商店照元氣騎士神秘商人/販賣機：商品擺地上小範圍，不開大面板遮畫面。
+     每件商品地面小膠囊（名稱＋價格），靠近才顯示說明與購買提示。 */
+  if(!shopItems.length)return;
+  const mx=(shopItems[0].x+shopItems[shopItems.length-1].x)/2,my=shopItems[0].y;
+  /* 小販賣機本體在商品後方（窄機身，不蓋畫面） */
+  ctx.fillStyle='rgba(0,0,0,.28)';
+  ctx.beginPath();ctx.ellipse(mx,my+46,120,14,0,0,TAU);ctx.fill();
+  softPanel(ctx,mx-52,my-96,104,86,12,'rgba(74,58,117,.72)','rgba(44,34,78,.66)');
+  ctx.fillStyle='rgba(255,217,122,.85)';
+  ctx.beginPath();ctx.roundRect(mx-38,my-84,76,34,8);ctx.fill();
+  ctx.font='900 15px sans-serif';ctx.textAlign='center';ctx.fillStyle='#5a3a08';
+  ctx.fillText('販賣機',mx,my-62);
+  drawCoin(mx-24,my-34,9);ctx.fillStyle='#ffe9a8';ctx.font='800 13px sans-serif';
+  ctx.fillText('金幣購買',mx+12,my-30);
   for(const it of shopItems){
-    const bobY=Math.sin(timeNow*3+it.x)*3;
+    const bobY=Math.sin(timeNow*3+it.x)*2.5,near=Math.hypot(player.x-it.x,player.y-it.y)<105;
     ctx.globalAlpha=it.sold?.35:1;
-    ctx.fillStyle='rgba(255,217,122,.16)';
-    ctx.beginPath();ctx.ellipse(it.x,it.y+34,46,13,0,0,TAU);ctx.fill();
-    if(it.kind==='weapon'){softGlow(ctx,it.x,it.y+bobY,52,hexRgb(rarityColor(it.weapon)),.4+.25*(WEAPONS[it.weapon].rarity||0)/5);drawWeaponShape(it.weapon,it.x,it.y+bobY,-.5,1.5)}
+    ctx.fillStyle='rgba(255,217,122,.15)';
+    ctx.beginPath();ctx.ellipse(it.x,it.y+30,42,11,0,0,TAU);ctx.fill();
+    if(it.kind==='weapon'){softGlow(ctx,it.x,it.y+bobY,44,hexRgb(rarityColor(it.weapon)),.35+.2*(WEAPONS[it.weapon].rarity||0)/5);drawWeaponShape(it.weapon,it.x,it.y+bobY,-.5,1.15)}
     else{
       ctx.fillStyle=it.kind==='heal'?'#d84a5e':'#2b6fd8';
-      ctx.beginPath();ctx.roundRect(it.x-13,it.y-16+bobY,26,34,8);ctx.fill();
+      ctx.beginPath();ctx.roundRect(it.x-11,it.y-14+bobY,22,30,7);ctx.fill();
       ctx.fillStyle=it.kind==='heal'?'#ff8fa0':'#8fe3ff';
-      ctx.beginPath();ctx.roundRect(it.x-13,it.y-4+bobY,26,22,8);ctx.fill();
-      ctx.fillStyle='#f2c14e';ctx.fillRect(it.x-6,it.y-24+bobY,12,9);
+      ctx.beginPath();ctx.roundRect(it.x-11,it.y-3+bobY,22,19,7);ctx.fill();
+      ctx.fillStyle='#f2c14e';ctx.fillRect(it.x-5,it.y-21+bobY,10,8);
     }
-    ctx.font='800 16px sans-serif';ctx.fillStyle=it.sold?'#aebfee':(it.kind==='weapon'?rarityColor(it.weapon):'#fff');
-    ctx.fillText(it.sold?'已售出':it.name,it.x,it.y+58);
+    /* 名稱＋價格小膠囊 */
+    const label=it.sold?'已售出':it.name;
+    ctx.font='800 14px sans-serif';
+    const tw=ctx.measureText(label).width+(it.sold?22:58);
+    softCapsule(ctx,it.x,it.y+52,tw,24);
+    ctx.fillStyle=it.sold?'#aebfee':(it.kind==='weapon'?rarityColor(it.weapon):'#fff');
+    ctx.fillText(label,it.x-(it.sold?0:14),it.y+57);
     if(!it.sold){
-      ctx.font='700 14px sans-serif';ctx.fillStyle='#cfe0ff';
-      if(it.kind!=='weapon'||Math.hypot(player.x-it.x,player.y-it.y)<105)ctx.fillText(it.kind==='weapon'?weaponInfo(WEAPONS[it.weapon]):it.desc,it.x,it.y+78);
-      drawCoin(it.x-24,it.y-48+bobY,11);
-      ctx.font='900 19px sans-serif';ctx.textAlign='left';
+      drawCoin(it.x+tw/2-30,it.y+52,8);
+      ctx.font='900 14px sans-serif';ctx.textAlign='left';
       ctx.fillStyle=player.coins>=it.price?'#ffd97a':'#ff8fa0';
-      ctx.fillText(it.price,it.x-8,it.y-41+bobY);ctx.textAlign='center';
-      if(Math.hypot(player.x-it.x,player.y-it.y)<105){
-        ctx.font='800 14px sans-serif';ctx.fillStyle='#ffe9a8';
+      ctx.fillText(it.price,it.x+tw/2-19,it.y+57);ctx.textAlign='center';
+      if(near){
+        ctx.font='700 13px sans-serif';ctx.fillStyle='#cfe0ff';
+        ctx.fillText(it.kind==='weapon'?weaponInfo(WEAPONS[it.weapon]):it.desc,it.x,it.y+80);
+        ctx.font='800 13px sans-serif';ctx.fillStyle='#ffe9a8';
         ctx.fillText(document.body.classList.contains('touch')?'點「！」購買':'按 E 購買',it.x,it.y+98);
       }
     }
@@ -4994,7 +5040,7 @@ window.__game={get state(){return state},get player(){return player},
   get talentChoices(){return talentChoices},CHARACTERS,normalizeChar,
   goto:(a,st,seq)=>{act=a;stage=st;seqIdx=seq||0;buildRoom()},
   gotoFloor:(f,idx)=>{act=f;stage=(idx||0)+1;seqIdx=0;buildRoom()},
-  start:startGame,continueGame,enterLobby,metaStardust,addStardust,loadMeta,safeInfo,upgradeSafe,rollGacha,openGacha,skillUpOwned,skillUpCount,buySkillUp,charUnlocked,charUnlockCost,buyCharUnlock,unlockedCharCount,grantCharUnlock,openSkillUp,skillUpOn,SKILL_UP_COST,showConfirm,hideConfirm,renderSkillUp,get skillUpSel(){return skillUpSel},settleStardust,claimMilestones,pendingText:()=>pendingText(weaponNames()),get runBossKills(){return runBossKills},get runTrack(){return ensureRunTrack()},setRunTrack:v=>runTrack=Object.assign(freshRunTrack(),v||{}),startBossRush,startDaily,startEndless,showBuff,get rushOrder(){return rushOrder},rushGrade,dailyFactorsFor,dailyDateStr,hasFactor,FACTORS,BOSS_MOVES,get isDailyRun(){return isDailyRun},get dailyFactors(){return dailyFactors},get endlessWave(){return endlessWave},buildSupply,buildRushBoss,get mode(){return mode},get rushIdx(){return rushIdx},lobbySpots,rollRun,sceneOf,bossOf,SKILLS,showSkillPick,get sceneIdx(){return sceneIdx},get mapRooms(){return mapRooms},get curRoom(){return curRoom},setCurRoom:v=>curRoom=v,genMap,neighborsOf,exitDir,drawMinimap,doorsUnlocked,buildRoom,get bossPick(){return bossPick},setScene:(a,i)=>{sceneIdx[a-1]=i},setBossPick:(a,i)=>{bossPick[a-1]=i},enterSeq,enterStage,enterPortal,chooseTalent,showTalent,TALENTS,drawTalents,talentPool,migrateTalents,applyTalentFlags,buyItem,endGame,dropCoins,
+  start:startGame,continueGame,enterLobby,metaStardust,addStardust,loadMeta,safeInfo,upgradeSafe,rollGacha,openGacha,skillUpOwned,skillUpCount,buySkillUp,charUnlocked,charUnlockCost,buyCharUnlock,unlockedCharCount,grantCharUnlock,openSkillUp,skillUpOn,SKILL_UP_COST,showConfirm,hideConfirm,renderSkillUp,get skillUpSel(){return skillUpSel},settleStardust,claimMilestones,pendingText:()=>pendingText(weaponNames()),get runBossKills(){return runBossKills},get runTrack(){return ensureRunTrack()},setRunTrack:v=>runTrack=Object.assign(freshRunTrack(),v||{}),startBossRush,startDaily,startEndless,showBuff,MODE_RULES,modeRules,drawShop,drawExitGuide,endlessZones,get rushOrder(){return rushOrder},rushGrade,dailyFactorsFor,dailyDateStr,hasFactor,FACTORS,BOSS_MOVES,get isDailyRun(){return isDailyRun},get dailyFactors(){return dailyFactors},get endlessWave(){return endlessWave},buildSupply,buildRushBoss,get mode(){return mode},get rushIdx(){return rushIdx},lobbySpots,rollRun,sceneOf,bossOf,SKILLS,showSkillPick,get sceneIdx(){return sceneIdx},get mapRooms(){return mapRooms},get curRoom(){return curRoom},setCurRoom:v=>curRoom=v,genMap,neighborsOf,exitDir,drawMinimap,doorsUnlocked,buildRoom,get bossPick(){return bossPick},setScene:(a,i)=>{sceneIdx[a-1]=i},setBossPick:(a,i)=>{bossPick[a-1]=i},enterSeq,enterStage,enterPortal,chooseTalent,showTalent,TALENTS,drawTalents,talentPool,migrateTalents,applyTalentFlags,buyItem,endGame,dropCoins,
   damageFoe,trySkill,tryShoot,cancelCharge,chargeRatio,doPickup,scaledDamage,weaponDmg,weaponInfo,weaponElem,elemDmgMul,weaponHasTag,explodeBullet,normalizeSkill,loadRecords,renderRecords,get chainFx(){return chainFx},setPause,swapWeapon,hurtPlayer,spawnFoe,saveGame,loadSave,
   setJoy:v=>joyVec=v,setAtk:v=>atkHeld=v,get joyVec(){return joyVec},get joyPointer(){return joyPointer},
   get camX(){return camX},get camY(){return camY},get lobbyWorld(){return lobbyWorld},LOBBY_W,LOBBY_H,get W(){return W},get H(){return H},get RW(){return RW},get RH(){return RH},get roomTiles(){return roomTiles},TILE,snapCam,updateCam,shoot:()=>{atkHeld=true;atkPrev=false;player.fireCd=0;tryShoot(.016);atkHeld=false;tryShoot(0)} /* 蓄力武器輕點放開弱射 */,WALL,get roomObs(){return roomObs},setObs:v=>roomObs=v};
