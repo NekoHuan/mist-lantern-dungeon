@@ -55,7 +55,7 @@ out.endGame=await page.evaluate(()=>{
   const before=__game.metaStardust();
   __game.endGame(false);__game.endGame(false);
   return{before,after:__game.metaStardust(),
-    text:document.getElementById('endText').textContent};
+    text:document.getElementById('endText').textContent+' '+document.getElementById('endStardust').textContent};
 });
 out.errs=errs;
 out.ok=errs.length===0&&out.settle.gain===50+60+36+40&&out.safe.ok&&out.apply.coins1>=10
