@@ -58,8 +58,13 @@ function migrateTalents(list){
   const out=[];for(const id of (list||[])){const m=TALENT_MIGRATE[id]||id;if(!out.includes(m))out.push(m)}return out;
 }
 function applyTalentFlags(){
+  /* 續玩重建：元素倍率=角色被動×天賦，不可只取 max 或漏掉（毒傷/暴擊穿透曾在續玩遺失） */
   const has=id=>(player.talents||[]).includes(id);
-  if(has('fireGuard')){player.immuneFire=true;player.fireDmgMul=Math.max(player.fireDmgMul||1,1.5)}
+  const c=(typeof CHARACTERS!=='undefined'&&CHARACTERS[player.char])||{};
+  player.fireDmgMul=(c.fireDmgMul||1)*(has('fireGuard')?1.5:1);
+  player.poisonMul=(c.poisonMul||1)*(has('poisonGuard')?1.5:1);
+  if(has('pierce'))player.critPierce=true;
+  if(has('fireGuard'))player.immuneFire=true;
   if(has('frostGuard'))player.immuneFreeze=true;
   if(has('poisonGuard')){player.immunePoison=true;player.slowImmune=true}
   if(has('shieldGuard'))player.armorBlock=true;

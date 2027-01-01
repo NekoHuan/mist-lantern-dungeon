@@ -18,6 +18,6 @@ const CHARACTERS={
   alchemist:{name:'藥劑師',unlockCost:300,hp:6,shield:6,energy:120,speedMul:1,crit:.05,skill:'poison',weapon:'orb',spr:'alchemist',
     poisonMul:1.5,slowImmune:true,passive:'毒傷+50%、免疫減速',desc:'生命6護盾6・毒霧瓶・被動：毒傷+50%、免疫減速'},
   engineer:{name:'機關師',unlockCost:360,hp:6,shield:6,energy:110,speedMul:.97,crit:.05,skill:'turret',weapon:'smg',spr:'engineer',
-    fireImmune:true,passive:'火焰傷害提高、免疫火焰/爆炸',desc:'護盾6・放置炮台・被動：免疫火焰爆炸'},
+    fireImmune:true,fireDmgMul:1.5,passive:'火焰傷害提高、免疫火焰/爆炸',desc:'護盾6・放置炮台・被動：免疫火焰爆炸'},
 };
 function normalizeChar(k){return CHARACTERS[k]?k:'knight'}

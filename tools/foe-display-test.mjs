@@ -1,0 +1,22 @@
+import {chromium} from 'playwright-core';
+const b=await chromium.launch({executablePath:'/home/hatch/.cache/ms-playwright/chromium-1260/chrome-linux64/chrome',args:['--no-sandbox']});
+const page=await b.newPage({viewport:{width:852,height:393}});
+const errs=[];page.on('pageerror',e=>errs.push(String(e)));
+await page.goto(new URL('../index.html',import.meta.url).href);await page.waitForTimeout(500);
+await page.click('#btnEnter');await page.waitForTimeout(300);
+await page.evaluate(()=>__game.start('normal'));await page.waitForTimeout(300);
+await page.evaluate(()=>{
+  __game.enemies.length=0;__game.warnings.length=0;
+  const W=__game.W,H=__game.H;
+  const elite=__game.spawnFoe('dasher',W*.62,H/2,true);
+  elite.hp=Math.round(elite.maxHp*.55);elite.poisonUntil=1e9;elite.harmless=99;
+  const hurt=__game.spawnFoe('chaser',W*.38,H/2-90,false);
+  hurt.hp=Math.round(hurt.maxHp*.5);hurt.harmless=99;hurt.slowT=99;
+  const full=__game.spawnFoe('spitter',W*.38,H/2+110,false);
+  full.harmless=99;
+  __game.player.x=W*.2;__game.player.y=H/2;
+});
+await page.waitForTimeout(500);
+await page.screenshot({path:'/home/hatch/workspace/mist-lantern-screenshots/162-foe-overhead.png'});
+console.log(JSON.stringify({errs}));
+await b.close();
