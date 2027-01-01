@@ -51,9 +51,11 @@ out.unlocked=await page.evaluate(async()=>{
   const g=__game.lobbySpots().find(s=>s.kind==='lobbyMain');
   __game.player.x=g.x;__game.player.y=g.y+60;__game.snapCam();
   await new Promise(r=>setTimeout(r,900));__game.doPickup();
-  await new Promise(r=>setTimeout(r,400));
-  return{...before,afterToggle,roomType:__game.roomType,difficulty:__game.difficulty};
+  return{...before,afterToggle,confirm:document.getElementById('scrConfirm').classList.contains('on')};
 });
+/* 有進行中存檔：主線大門先確認覆蓋，確定才進關（難度仍不第二次詢問） */
+if(out.unlocked.confirm){await page.click('#btnConfirmOk');await page.waitForTimeout(500)}
+out.unlocked={...out.unlocked,...await page.evaluate(()=>({roomType:__game.roomType,difficulty:__game.difficulty}))};
 /* 挑戰所有傷害 +1：基礎 1 點打掉護盾 2；Boss 精英型 */
 out.hardRules=await page.evaluate(()=>{
   const p=__game.player;p.shield=6;p.maxShield=6;p.hp=p.maxHp;p.invuln=0;p.dashT=0;

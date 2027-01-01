@@ -126,7 +126,7 @@ body.touch{--btn-r:max(52px,calc(var(--sa-right) + 14px));--btn-b:max(20px,calc(
   bottom:calc(var(--btn-b) + 68px);
   width:72px;height:72px}
 #btnSkill svg{fill:#fff;stroke:none;width:42%;height:42%}
-#btnSkill .cd{position:absolute;inset:0;border-radius:50%;display:none;
+#btnSkill .cd{position:absolute;inset:0;border-radius:50%;display:none;pointer-events:none;
   align-items:center;justify-content:center;font-size:17px;font-weight:800;color:#fff;
   background:conic-gradient(rgba(6,13,42,.55) var(--cdp,100%),rgba(6,13,42,.08) 0)}
 #btnSkill.cooling .cd{display:flex}
@@ -212,18 +212,50 @@ h1.title{margin:0;font-size:clamp(34px,9vmin,64px);font-weight:900;letter-spacin
 #scrRecords{gap:5px;justify-content:center;background:linear-gradient(180deg,rgba(5,10,34,.985),rgba(5,10,34,.99))}
 #scrRecords .screenTitle,#scrRecords .recTabs,#scrRecords .btnRow{flex:none}
 #scrRecords .screenTitle{font-size:clamp(20px,4.6vmin,28px);letter-spacing:4px;line-height:1.2}
-.skillUpGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:min(920px,96%)}
-.skillUpCard{border:none;cursor:pointer;font-family:inherit;border-radius:14px;padding:10px 12px;text-align:left;
-  background:rgba(24,44,110,.55);color:#dbe7ff;box-shadow:inset 0 0 0 1.5px rgba(140,175,255,.16);transition:transform .12s}
-.skillUpCard:active{transform:scale(.97)}
-.skillUpCard b{display:block;font-size:15px;color:#ffe9a8}
-.skillUpCard span{display:block;font-size:12px;line-height:1.45;color:#bcd2ff;margin-top:2px}
-.skillUpCard .price{display:inline-block;margin-top:6px;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:900;
-  color:#5a3a08;background:linear-gradient(180deg,#ffe9a8,#f2b63d)}
-.skillUpCard.owned{background:linear-gradient(180deg,rgba(120,84,16,.55),rgba(70,48,8,.5));
-  box-shadow:inset 0 0 0 2px rgba(242,193,78,.8),0 0 16px rgba(242,182,61,.3);cursor:default}
-.skillUpCard.cant{opacity:.62}
-@media (max-height:480px){.skillUpGrid{gap:7px}.skillUpCard{padding:7px 9px}.skillUpCard b{font-size:13px}.skillUpCard span{font-size:11px}}
+/* 小屋設施畫面：背景近不透明，小屋文字不透出干擾（照紀錄地窖） */
+#scrHelp,#scrGacha,#scrSkillUp{gap:8px;background:linear-gradient(180deg,rgba(5,10,34,.95),rgba(5,10,34,.98))}
+#scrHelp .screenTitle,#scrGacha .screenTitle,#scrSkillUp .screenTitle{font-size:clamp(22px,5vmin,32px);letter-spacing:4px;line-height:1.2}
+/* 技能升級（照元氣騎士選角色→看說明→按升級確認）：左角色清單只選中，右詳情才升級 */
+.skillUpMain{display:flex;gap:12px;width:min(920px,100%);flex:1 1 auto;min-height:0;align-items:stretch}
+.skillUpList{display:flex;flex-direction:column;gap:7px;width:min(300px,38%);flex:none;min-height:0}
+.skillUpCard{border:none;cursor:pointer;font-family:inherit;border-radius:14px;padding:8px 12px;text-align:left;flex:1 1 0;min-height:0;
+  display:flex;align-items:center;gap:9px;background:linear-gradient(180deg,rgba(24,44,110,.42),rgba(13,26,69,.42));
+  color:#dbe7ff;box-shadow:inset 0 0 0 1px rgba(140,175,255,.13);transition:transform .12s}
+.skillUpCard:active{transform:scale(.98)}
+.skillUpCard .suIcon{font-size:22px;line-height:1;flex:none}
+.skillUpCard .suName{display:block;font-size:15px;font-weight:900;color:#ffe9a8;line-height:1.25}
+.skillUpCard .suSkill{display:block;font-size:12px;color:#bcd2ff;line-height:1.3}
+.skillUpCard .suState{margin-left:auto;flex:none;font-size:11px;font-weight:900;padding:2px 9px;border-radius:99px;
+  color:#cfe0ff;background:rgba(140,175,255,.18)}
+.skillUpCard.owned .suState{color:#5a3a08;background:linear-gradient(180deg,#ffe9a8,#f2b63d)}
+.skillUpCard.sel{background:linear-gradient(180deg,rgba(90,64,16,.5),rgba(50,36,10,.45));
+  box-shadow:inset 0 0 0 1.5px rgba(242,193,78,.55),0 0 16px rgba(242,182,61,.22)}
+.skillUpDetail{flex:1 1 auto;min-width:0;min-height:0;overflow-y:auto;border-radius:16px;padding:14px 18px;text-align:left;
+  background:linear-gradient(180deg,rgba(16,30,78,.66),rgba(8,16,46,.7));
+  box-shadow:inset 0 0 0 1px rgba(140,175,255,.13),0 8px 26px rgba(0,0,0,.28);
+  display:flex;flex-direction:column;gap:7px}
+.skillUpDetail .suHead{display:flex;align-items:center;gap:12px}
+.skillUpDetail .suBig{font-size:40px;line-height:1}
+.skillUpDetail h3{margin:0;font-size:clamp(19px,4vmin,25px);color:#ffe9a8;line-height:1.25}
+.skillUpDetail .suSub{font-size:13px;color:#bcd2ff;font-weight:700}
+.skillUpDetail p{margin:0;font-size:clamp(13px,2.7vmin,15.5px);line-height:1.55;color:#dbe7ff}
+.skillUpDetail .suUp{border-radius:12px;padding:9px 13px;background:rgba(242,182,61,.13);
+  box-shadow:inset 0 0 0 1px rgba(242,193,78,.28);color:#fff3c4}
+.skillUpDetail .suFoot{margin-top:auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-top:6px}
+.skillUpDetail .suCost{font-size:15px;font-weight:900;color:#ffd97a}
+.bigBtn:disabled{opacity:.45;cursor:default;box-shadow:none}
+.bigBtn:disabled:active{transform:none}
+@media (max-height:480px){.skillUpList{gap:5px}.skillUpCard{padding:5px 10px}.skillUpCard .suIcon{font-size:18px}
+  .skillUpCard .suName{font-size:13px}.skillUpCard .suSkill{font-size:11px}.skillUpDetail{padding:10px 14px;gap:5px}
+  .skillUpDetail .suBig{font-size:30px}.skillUpDetail p{font-size:12.5px;line-height:1.45}}
+/* 二次確認框（花星屑/覆蓋存檔共用）：半透明霧面、無硬框 */
+#scrConfirm{z-index:9;background:rgba(3,6,22,.62)}
+.confirmBox{width:min(480px,92%);border-radius:18px;padding:20px 22px;text-align:center;
+  background:linear-gradient(180deg,rgba(18,34,86,.92),rgba(8,16,46,.94));
+  box-shadow:inset 0 0 0 1px rgba(140,175,255,.18),0 16px 44px rgba(0,0,0,.45);
+  display:flex;flex-direction:column;gap:10px;align-items:center}
+.confirmBox h3{margin:0;font-size:clamp(19px,4.2vmin,25px);color:#ffe9a8;letter-spacing:2px}
+.confirmBox p{margin:0;font-size:clamp(13.5px,2.9vmin,16px);line-height:1.6;color:#dbe7ff;white-space:pre-line}
 .gachaCapsule{font-size:clamp(56px,14vmin,92px);line-height:1.1;filter:drop-shadow(0 10px 28px rgba(255,190,90,.5))}
 .gachaCapsule.spin{animation:gachaShake .12s linear infinite}
 @keyframes gachaShake{0%{transform:rotate(-7deg) translateY(0)}50%{transform:rotate(7deg) translateY(-7px)}100%{transform:rotate(-7deg) translateY(0)}}
@@ -347,7 +379,7 @@ body.rotated h2.screenTitle{font-size:28px}
 <script>
 /* 自動更新：比對 version.txt（不吃快取），有新版就帶版號參數重新載入；
    已帶該版號參數就不再跳，避免無限重整。之後每批版號三處同步：此處 CUR、開始畫面小字、version.txt */
-(function(){var CUR='v2026.12.31z31';try{
+(function(){var CUR='v2026.12.31z32';try{
   fetch('version.txt?t='+Date.now(),{cache:'no-store'})
     .then(function(r){return r.ok?r.text():null})
     .then(function(t){if(!t)return;var v=t.trim();if(!v||v===CUR)return;
@@ -398,7 +430,7 @@ body.rotated h2.screenTitle{font-size:28px}
     </div>
     <p class="ctrlNote">左下拖動移動、右下攻擊，靠近門點「！」互動</p>
     <p class="iosHint" id="iosHint" hidden>📱 iPhone：點分享 → 加入主畫面，可全螢幕橫式玩</p>
-    <div class="ver">v2026.12.31z31</div>
+    <div class="ver">v2026.12.31z32</div>
   </div>
 
 
@@ -437,7 +469,7 @@ body.rotated h2.screenTitle{font-size:28px}
     <div class="helpList">
       <b>移動</b>　左下按住拖動（搖桿出現在拇指下）／WASD<br>
       <b>攻擊</b>　按住攻擊鈕／滑鼠，自動瞄準射程內最近的敵人，邊走邊射<br>
-      <b>技能</b>　右下技能鈕／空白鍵施放（小屋站台選角色：騎士雙持／遊俠翻滾／法師閃電）<br>
+      <b>技能</b>　右下技能鈕／空白鍵施放（六角色技能不同，小屋客廳選角色）<br>
       <b>互動</b>　靠近門、武器或商品，攻擊鈕變「！」點它（電腦按 E）<br>
       <b>目標</b>　一路打到 3-5，奪回星核<br>
       <span id="pauseWeapon" style="font-size:.85em;opacity:.85"></span>
@@ -463,8 +495,22 @@ body.rotated h2.screenTitle{font-size:28px}
   <div class="screen" id="scrSkillUp">
     <h2 class="screenTitle">⚡ 技能升級</h2>
     <p class="subtitle" id="skillUpText"></p>
-    <div class="skillUpGrid" id="skillUpCards"></div>
-    <div class="btnRow"><button class="bigBtn" id="btnSkillUpClose">回小屋</button></div>
+    <div class="skillUpMain">
+      <div class="skillUpList" id="skillUpCards"></div>
+      <div class="skillUpDetail" id="skillUpDetail"></div>
+    </div>
+    <div class="btnRow"><button class="ghostBtn" id="btnSkillUpClose">回小屋</button></div>
+  </div>
+
+  <div class="screen" id="scrConfirm">
+    <div class="confirmBox">
+      <h3 id="confirmTitle"></h3>
+      <p id="confirmBody"></p>
+      <div class="btnRow">
+        <button class="bigBtn" id="btnConfirmOk">確定</button>
+        <button class="ghostBtn" id="btnConfirmCancel">取消</button>
+      </div>
+    </div>
   </div>
 
   <div class="screen" id="scrEnd">
@@ -478,15 +524,15 @@ body.rotated h2.screenTitle{font-size:28px}
   </div>
 </div></div>
 <!-- 模組（角色/武器/技能/天賦/敵人定義）：主程式前載入，版號與遊戲同步，改版必同步 ?v= -->
-<script src="js/effects.js?v=v2026.12.31z31"></script>
-<script src="js/characters.js?v=v2026.12.31z31"></script>
-<script src="js/records.js?v=v2026.12.31z31"></script>
-<script src="js/meta.js?v=v2026.12.31z31"></script>
-<script src="js/weapons.js?v=v2026.12.31z31"></script>
-<script src="js/skills.js?v=v2026.12.31z31"></script>
-<script src="js/talents.js?v=v2026.12.31z31"></script>
-<script src="js/enemies.js?v=v2026.12.31z31"></script>
-<script src="js/statues.js?v=v2026.12.31z31"></script>
+<script src="js/effects.js?v=v2026.12.31z32"></script>
+<script src="js/characters.js?v=v2026.12.31z32"></script>
+<script src="js/records.js?v=v2026.12.31z32"></script>
+<script src="js/meta.js?v=v2026.12.31z32"></script>
+<script src="js/weapons.js?v=v2026.12.31z32"></script>
+<script src="js/skills.js?v=v2026.12.31z32"></script>
+<script src="js/talents.js?v=v2026.12.31z32"></script>
+<script src="js/enemies.js?v=v2026.12.31z32"></script>
+<script src="js/statues.js?v=v2026.12.31z32"></script>
 <script>
 "use strict";
 /* ================= 基本 ================= */
@@ -1259,7 +1305,7 @@ function showGameUI(){
   /* 進小屋/主線/連戰/繼續冒險的統一入口：完整重置上一局的暫停與互動狀態。
      真因（2026-12-31）：interactCdUntil 是用舊局 timeNow 算的絕對時間戳，
      回小屋/開新局 timeNow 歸零後，冷卻變成要等舊局秒數，主線門與繼續冒險門按了沒反應。 */
-  interactCdUntil=0;interactNow=null;atkHeld=false;atkPrev=false;mouse.down=false;keys={};
+  interactCdUntil=0;interactNow=null;atkHeld=false;atkPrev=false;mouse.down=false;keys={};skillBufferUntil=0;
   portalCd=0;portalTrans=null;portalFade=0;pendingAdvance=null;shake=0;rollGhosts=[];hitstopT=0;hurtFlashT=0;rings=[];
   if(typeof joyRelease==='function')joyRelease(); /* 搖桿手指被暫停畫面吃掉 pointerup 時不卡死 */
   document.querySelectorAll('.actBtn.pressed').forEach(b=>b.classList.remove('pressed'));
@@ -1268,6 +1314,7 @@ function showGameUI(){
   $('scrStart').classList.remove('on');$('scrPause').classList.remove('on');
   $('scrEnd').classList.remove('on');$('scrTalent').classList.remove('on');
   $('scrGacha').classList.remove('on');$('scrHelp').classList.remove('on');$('scrSkill').classList.remove('on');$('scrRecords').classList.remove('on');
+  $('scrSkillUp').classList.remove('on');$('scrConfirm').classList.remove('on');confirmCb=null;
   updateSkillIcon();
   $('hud').classList.add('on');$('touchUI').classList.add('on');
 }
@@ -1473,14 +1520,14 @@ function lobbySpots(){
      中央客廳六角色散坐桌邊選角（原作角色在客廳各處、非整排站台）、左牆地窖樓梯（紀錄/成就）、
      右牆書櫃（說明）、南側傳送門區（原作魔法區：試煉/Boss連戰與古代傳送門/無盡）、
      繼續冒險為大門旁提燈座。功能分散走過去互動，不擠一畫面。 */
-  const CHAR_SPOTS=[[700,470],[520,610],[830,675],[1080,675],[1240,610],[1210,470]];
+  const CHAR_SPOTS=[[400,560],[620,560],[840,560],[1060,560],[1280,560],[1500,560]]; /* 六角色一排等距220、對稱置中，名牌同高對齊（照元氣騎士客廳整齊排列） */
   return [
-    {kind:'lobbyMain',x:LOBBY_W*.5,y:232,label:'主線大門：開始冒險（'+diffName(selectedDiff)+'）'},
-    {kind:'lobbyContinue',x:655,y:238,dim:!sv,
+    {kind:'lobbyMain',x:LOBBY_W*.5,y:278,label:'主線大門：開始冒險（'+diffName(selectedDiff)+'）'},
+    {kind:'lobbyContinue',x:655,y:278,dim:!sv,
      label:sv?('繼續冒險（'+diffName(sv.difficulty)+' '+sv.act+'-'+sv.stage+'）'):'繼續冒險（尚無存檔）'},
-    {kind:'lobbyDaily',x:262,y:222,
+    {kind:'lobbyDaily',x:262,y:278,
      label:'懸賞榜・每日挑戰 '+dailyDateStr()+'：'+factorText(dailyFactorsFor(dailyDateStr()))+((dailyBadge()&&dailyBadge().date===dailyDateStr())?'（今日徽記已拿 🏅）':'')},
-    {kind:'lobbyDiff',x:1648,y:232,label:hardUnlocked()?('櫃台管家・難度：'+diffName(selectedDiff)+'（點切換）'):'櫃台管家・難度：普通（🔒 挑戰需主線通關一次解鎖）'},
+    {kind:'lobbyDiff',x:1648,y:278,label:hardUnlocked()?('櫃台管家・難度：'+diffName(selectedDiff)+'（點切換）'):'櫃台管家・難度：普通（🔒 挑戰需主線通關一次解鎖）'},
     {kind:'lobbyRecords',x:185,y:575,
      label:'紀錄地窖：累計擊殺 '+loadRecords().kills+'・通關 '+loadRecords().clears+' 次'},
     {kind:'lobbyHelp',x:LOBBY_W-150,y:575,label:'說明書櫃：玩法說明'},
@@ -1493,7 +1540,7 @@ function lobbySpots(){
     {kind:'lobbyEndless',x:520,y:882,label:'古代傳送門・無盡模式：一波比一波強（'+diffName(selectedDiff)+'）'},
     {kind:'lobbyBoss',x:1380,y:882,label:'試煉傳送門・Boss 連戰（'+diffName(selectedDiff)+'）'},
     ...Object.keys(CHARACTERS).map((cid,i)=>({kind:'lobbyChar',char:cid,
-      x:CHAR_SPOTS[i][0],y:CHAR_SPOTS[i][1], /* 客廳散坐桌邊，非整排站台 */
+      x:CHAR_SPOTS[i][0],y:CHAR_SPOTS[i][1],
       label:charUnlocked(cid)?(CHARACTERS[cid].name+'：'+CHARACTERS[cid].desc+(player.char===cid?'（目前）':'（點選角）')):('🔒 '+CHARACTERS[cid].name+'：'+charUnlockCost(cid)+' 星屑解鎖')})),
   ];
 }
@@ -2182,7 +2229,7 @@ function updateAim(){
   player.face=Math.cos(player.aim)>=0?1:-1;
 }
 function swapWeapon(){
-  if(state!=='play')return false;
+  if(state!=='play'||roomType==='lobby')return false; /* 小屋不換武器 */
   let ni=-1;for(let k=1;k<=player.weapons.length;k++){const j=(player.wi+k)%player.weapons.length;
     if(player.weapons[j]){ni=j;break}}
   if(ni<0||ni===player.wi)return false;
@@ -2311,7 +2358,17 @@ function updateSkillIcon(){
   updateSkillCdUI();
 }
 /* 冷卻扇形＋秒數；就緒時清除 */
+function updateStatueTag(){
+  const stg=$('statueTag');if(!stg||!player)return;
+  if(player.statue&&STATUES[player.statue]&&roomType!=='lobby'){
+    const st=STATUES[player.statue];
+    const txt=st.icon+' '+st.name+(player.statueCd>0?'・'+Math.ceil(player.statueCd)+' 秒':'・技能觸發');
+    if(stg.textContent!==txt){stg.textContent=txt;stg.style.color=st.color}
+    stg.style.display='';
+  }else stg.style.display='none';
+}
 function updateSkillCdUI(){
+  updateStatueTag(); /* 每幀跟技能冷卻一起刷新，雕像就緒立刻看得到 */
   const b=$('btnSkill'),cd=$('skillCd');if(!b||!cd||!player)return;
   const cooling=player.skillCd>0;
   b.classList.toggle('cooling',cooling);
@@ -2341,7 +2398,14 @@ function showSkillPick(){
     }));
   state='pause';$('scrSkill').classList.add('on');
 }
+/* 技能施放成功唯一入口：進冷卻＋觸發雕像綁在一起，任何技能成功施放必觸發雕像（照元氣騎士）。
+   2027-01-01 使用者回報切換武器瞬間按技能沒雕像效果：換武器本身不擋技能（只加開火冷卻），
+   真因是那一按落在技能冷卻剛歸零/翻滾中/閃電無目標的瞬間被直接吃掉、沒有緩衝。
+   修：按技能時若暫時不能放（冷卻剩一點/翻滾中/閃電附近沒敵人），先記住 0.3 秒，
+   能放的那一幀自動施放，雕像照常觸發；冷卻還很久時緩衝自然過期，不會延遲亂放。 */
+let skillBufferUntil=0;
 function startSkillCd(){
+  skillBufferUntil=0;
   ensureRunTrack().skillUses++;recordStat('skillUses');
   player.skillCd=SKILLS[player.skill].cd*player.skillCdMul;
   player.skillCdMax=player.skillCd;updateSkillCdUI();
@@ -2436,14 +2500,15 @@ function buyStatue(){
   toast(st.icon+' 獲得「'+st.name+'」：'+st.desc);
   saveGame();updateHUD();updateAtkBtn._k=null;updateAtkBtn();return true;
 }
-function trySkill(){
-  if(state!=='play'||player.skillCd>0||player.dashT>0)return;
+function trySkill(fromBuffer){
+  if(state!=='play'||roomType==='lobby')return false; /* 小屋不施放技能 */
+  if(player.skillCd>0||player.dashT>0){skillBufferUntil=timeNow+.3;return false} /* 緩衝：能放時自動施放，不吃掉這一按 */
   player.skill=normalizeSkill(player.skill);
   if(player.skill==='dual'){
     startSkillCd();player.dualT=SKILLS.dual.duration;SFX.pickup();
     burst(player.x,player.y,'#ffd97a',26,240);
     floatText(player.x,player.y-52,'雙持連射！','#ffd23c');
-    return;
+    return true;
   }
   if(player.skill==='chain'){
     /* 最近敵人起跳，依序跳最近未命中者，共4隻 */
@@ -2455,7 +2520,8 @@ function trySkill(){
       if(!best)break;
       hit.push(best);from=best;range=S.jumpRange;
     }
-    if(!hit.length){toast('附近沒有敵人，閃電打不到');beep(200,140,.12,'square',.06);return}
+    if(!hit.length){skillBufferUntil=timeNow+.3; /* 敵人走進範圍就自動施放，雕像照常觸發 */
+      if(!fromBuffer){toast('附近沒有敵人，閃電打不到');beep(200,140,.12,'square',.06)}return false}
     startSkillCd();SFX.boss();
     /* 照元氣騎士奧術閃電：後續觸發傷害遞增、最後一次加倍；只有一名敵人時命中兩次 */
     const seq=hit.length===1?[hit[0],hit[0]]:hit;
@@ -2470,7 +2536,7 @@ function trySkill(){
       prev={x:e.x,y:e.y};
     });
     floatText(player.x,player.y-52,'連鎖閃電！','#a8ecff');
-    return;
+    return true;
   }
   if(player.skill==='shadow'){
     /* 暗影突進（照元氣騎士暗影之刃）：沿突進路徑窄走廊斬擊，最多 3 隻，
@@ -2506,7 +2572,7 @@ function trySkill(){
       player.shadowRefreshes=0; /* 沒擊殺或已連刷 4 次：照常進冷卻，連刷計數歸零 */
     }
     floatText(player.x,player.y-52,'暗影突進！','#b48cff');
-    return;
+    return true;
   }
   if(player.skill==='poison'){ /* 毒霧瓶（照元氣騎士煉金術士）：朝瞄準方向丟出 3 瓶小毒霧，持續傷害＋減速 */
     startSkillCd();const S=SKILLS.poison;
@@ -2522,7 +2588,7 @@ function trySkill(){
     }
     beep(700,300,.25,'sine',.09);
     floatText(player.x,player.y-52,'毒霧瓶！','#7ae88a');
-    return;
+    return true;
   }
   if(player.skill==='turret'){ /* 放置炮台：照元氣騎士最多3座、冷卻7秒持續10秒、12血、每秒1發追蹤飛彈 */
     startSkillCd();const S=SKILLS.turret;
@@ -2533,7 +2599,7 @@ function trySkill(){
     while(turrets.length>S.max){const old=turrets.shift();burst(old.x,old.y,'#ff9a3c',22,240);floatText(old.x,old.y-42,'舊炮台被擠掉','#ffb84d')} /* 照元氣騎士：最多3座，第4座擠掉最舊 */
     burst(player.x,player.y,'#ffb84d',18,180);SFX.pickup();
     floatText(player.x,player.y-52,'炮台部署！','#ffb84d');
-    return;
+    return true;
   }
   /* 翻滾暴擊：朝移動方向翻滾 */
   let dx=joyVec.x,dy=joyVec.y;
@@ -2546,6 +2612,7 @@ function trySkill(){
   player.dashT=SKILLS.roll.dashTime;player.invuln=Math.max(player.invuln,SKILLS.roll.invuln); /* 翻滾距離約179單位 */
   player.rollCritPending=true;startSkillCd();SFX.dash();
   burst(player.x,player.y,'#ffd97a',12,150);
+  return true;
 }
 function nearPickup(){
   let best=null,bd=92;
@@ -2606,7 +2673,7 @@ function updateAtkBtn(){
       +(cur?'<span class="ccNow">目前</span>':'')
       +'　❤️'+c.hp+' 🛡️'+c.shield+' 🔷'+c.energy+extra+'</div>'
       +'<div class="ccLine2">'+sk.icon+' '+sk.name+(skillUpOwned(ia.char)?' ⚡已升級':'')+'（冷卻 '+sk.cd+' 秒）・'+WEAPONS[c.weapon].name
-      +(locked?'　・　🔒 '+charUnlockCost(ia.char)+' 星屑解鎖（點「！」購買）':cur?'':'　・　點「！」選用')+'</div>';
+      +(locked?'　・　🔒 '+charUnlockCost(ia.char)+' 星屑・點「！」解鎖':cur?'':'　・　點「！」選用')+'</div>';
     card.classList.add('on');$('toast').classList.remove('on');
     hint.textContent='';hint.classList.remove('on');
   }else{
@@ -2663,25 +2730,67 @@ function doGachaRoll(){
     updateHUD();updateAtkBtn._k=null;updateAtkBtn();
   },900);
 }
+/* 二次確認：花星屑（解鎖角色/保險箱/扭蛋/技能升級）與覆蓋主線存檔，點一下不直接扣。
+   照元氣騎士選角色看說明再按升級的流程；取消回到原本畫面（小屋或設施頁）。 */
+let confirmCb=null;
+function showConfirm(title,body,okText,onOk){
+  $('confirmTitle').textContent=title;
+  $('confirmBody').textContent=body;
+  $('btnConfirmOk').textContent=okText||'確定';
+  confirmCb=onOk;state='pause';
+  $('scrConfirm').classList.add('on');
+}
+function hideConfirm(){
+  $('scrConfirm').classList.remove('on');confirmCb=null;interactCdUntil=0; /* 取消後可立刻再互動，不被互動冷卻吃掉 */
+  /* 底下還有設施頁開著就留在暫停，否則回小屋操作 */
+  const under=['scrSkillUp','scrGacha','scrRecords','scrHelp'].some(id=>$(id).classList.contains('on'));
+  state=under?'pause':'play';
+  updateAtkBtn._k=null;updateAtkBtn();
+}
+let skillUpSel=null;
 function openSkillUp(){
-  state='pause';$('scrSkillUp').classList.add('on');renderSkillUp();
+  state='pause';skillUpSel=normalizeChar(player.char);
+  $('scrSkillUp').classList.add('on');renderSkillUp();
 }
 function renderSkillUp(){
-  $('skillUpText').textContent='花 '+SKILL_UP_COST+' 星屑永久升級一個角色的技能（你有 '+metaStardust()+' 星屑）';
+  if(!CHARACTERS[skillUpSel])skillUpSel=normalizeChar(player.char);
+  $('skillUpText').textContent='點左邊角色看升級說明，確認後才花星屑（你有 '+metaStardust()+' 星屑・已升級 '+skillUpCount()+'/6）';
   $('skillUpCards').innerHTML=Object.keys(CHARACTERS).map(cid=>{
-    const c=CHARACTERS[cid],sk=SKILLS[c.skill],owned=skillUpOwned(cid),locked=!charUnlocked(cid),cant=!owned&&(locked||metaStardust()<SKILL_UP_COST);
-    return '<button class="skillUpCard'+(owned?' owned':cant?' cant':'')+'" data-skillup="'+cid+'">'
-      +'<b>'+sk.icon+' '+c.name+'・'+sk.name+(owned?' ⚡已升級':'')+'</b>'
-      +'<span>'+sk.upDesc+'</span>'
-      +'<span class="price">'+(owned?'✓ 已升級':locked?'🔒 先解鎖角色（'+charUnlockCost(cid)+' 星屑）':'✨ '+SKILL_UP_COST+' 星屑升級')+'</span></button>';
+    const c=CHARACTERS[cid],sk=SKILLS[c.skill],owned=skillUpOwned(cid),locked=!charUnlocked(cid);
+    return '<button class="skillUpCard'+(owned?' owned':'')+(cid===skillUpSel?' sel':'')+'" data-skillup="'+cid+'">'
+      +'<span class="suIcon">'+sk.icon+'</span><span><span class="suName">'+c.name+'</span>'
+      +'<span class="suSkill">'+sk.name+'</span></span>'
+      +'<span class="suState">'+(owned?'⚡ 已升級':locked?'🔒 未解鎖':'✨ '+SKILL_UP_COST)+'</span></button>';
   }).join('');
+  const cid=skillUpSel,c=CHARACTERS[cid],sk=SKILLS[c.skill];
+  const owned=skillUpOwned(cid),locked=!charUnlocked(cid),poor=metaStardust()<SKILL_UP_COST;
+  const canUp=!owned&&!locked&&!poor;
+  $('skillUpDetail').innerHTML=
+    '<div class="suHead"><span class="suBig">'+sk.icon+'</span><span><h3>'+c.name+'・'+sk.name+'</h3>'
+    +'<span class="suSub">❤️'+c.hp+' 🛡️'+c.shield+' 🔷'+c.energy+'・被動：'+c.passive+'</span></span></div>'
+    +'<p><b>目前技能</b>　'+sk.desc+'</p>'
+    +'<p class="suUp"><b>⚡ 升級後</b>　'+sk.upDesc.replace(/^升級：/,'')+'（永久生效）</p>'
+    +'<div class="suFoot"><span class="suCost">'
+    +(owned?'✓ 已升級完成':locked?'🔒 先在小屋解鎖'+c.name+'（'+charUnlockCost(cid)+' 星屑）'
+      :poor?'✨ 星屑不足：需要 '+SKILL_UP_COST+'，你有 '+metaStardust()
+      :'✨ 花費 '+SKILL_UP_COST+' 星屑（你有 '+metaStardust()+'）')+'</span>'
+    +(owned?'':'<button class="bigBtn" id="btnSkillUpBuy"'+(canUp?'':' disabled')+'>升級技能</button>')
+    +'</div>';
   document.querySelectorAll('[data-skillup]').forEach(b=>b.addEventListener('click',()=>{
-    const cid=b.dataset.skillup,r=buySkillUp(cid,CHARACTERS[cid].name);
-    toast(r.msg);
-    if(r.ok){SFX.pickup();burst(player.x,player.y,'#ffd97a',30,240);
-      if(player.char===cid)player.skillUp=true;claimMilestones(loadRecords(),RECORD_MILESTONES);}
-    renderSkillUp();updateHUD();updateAtkBtn._k=null;
+    audio();skillUpSel=b.dataset.skillup;renderSkillUp(); /* 只選中看詳情，不花星屑 */
   }));
+  const buyBtn=$('btnSkillUpBuy');
+  if(buyBtn&&canUp)buyBtn.addEventListener('click',()=>{
+    audio();
+    showConfirm('⚡ 升級技能？',
+      c.name+'・'+sk.name+'\n'+sk.upDesc+'\n花費 '+SKILL_UP_COST+' 星屑（你有 '+metaStardust()+'，升級後剩 '+(metaStardust()-SKILL_UP_COST)+'）',
+      '確定升級',()=>{
+        const r=buySkillUp(cid,c.name);toast(r.msg);
+        if(r.ok){SFX.pickup();burst(player.x,player.y,'#ffd97a',30,240);
+          if(player.char===cid)player.skillUp=true;claimMilestones(loadRecords(),RECORD_MILESTONES);}
+        renderSkillUp();updateHUD();updateAtkBtn._k=null;
+      });
+  });
 }
 function doPickup(){
   if(interactCdUntil>timeNow+2)interactCdUntil=0; /* 時間歸零後舊時間戳失效，不可擋互動 */
@@ -2698,7 +2807,13 @@ function doPickup(){
   }
   if(act2.kind&&act2.kind.startsWith('lobby')){
     audio();
-    if(act2.kind==='lobbyMain'){goFullscreen();startGame(selectedDiff)} /* 沿用櫃台已選難度直接進關，不再問第二次 */
+    if(act2.kind==='lobbyMain'){
+      const sv=loadSave();
+      if(sv)showConfirm('🏮 開始新冒險？',
+        '你有一局進行中的冒險（'+diffName(sv.difficulty)+' '+sv.act+'-'+sv.stage+'）。\n開始新冒險會清掉這局存檔；想接著玩請用大門旁的提燈座「繼續冒險」。',
+        '確定開始新冒險',()=>{goFullscreen();startGame(selectedDiff)});
+      else{goFullscreen();startGame(selectedDiff)} /* 沿用櫃台已選難度直接進關，不再問第二次 */
+    }
     else if(act2.kind==='lobbyBoss'){goFullscreen();startBossRush(selectedDiff)}
     else if(act2.kind==='lobbyDaily'){goFullscreen();startDaily()}
     else if(act2.kind==='lobbyEndless'){goFullscreen();startEndless()}
@@ -2709,11 +2824,19 @@ function doPickup(){
         difficulty=selectedDiff;toast('難度切換為'+diffName(selectedDiff));updateHUD();updateAtkBtn._k=null;updateAtkBtn()}}
     else if(act2.kind==='lobbyChar'){
       if(!charUnlocked(act2.char)){
-        const r=buyCharUnlock(act2.char,CHARACTERS[act2.char].name);toast(r.msg);
-        if(r.ok){SFX.pickup();burst(player.x,player.y,'#ffd97a',30,240);
-          const got=claimMilestones(loadRecords(),RECORD_MILESTONES);
-          if(got.length)setTimeout(()=>toast('🏅 成就獎勵：'+got.map(g=>g.name+' +'+g.reward+' 星屑').join('、')),1600);}
-        updateHUD();updateAtkBtn._k=null;updateAtkBtn();return;
+        const cid=act2.char,c=CHARACTERS[cid],cost=charUnlockCost(cid);
+        if(metaStardust()<cost){toast('🔒 星屑不足：解鎖'+c.name+'需要 '+cost+' 星屑，你有 '+metaStardust()+'，打完一局結算帶回星屑');
+          beep(200,140,.12,'square',.06);updateAtkBtn._k=null;updateAtkBtn();return}
+        showConfirm('🔒 解鎖角色？',
+          c.name+'・'+SKILLS[c.skill].name+'\n'+c.desc+'\n花費 '+cost+' 星屑（你有 '+metaStardust()+'，解鎖後剩 '+(metaStardust()-cost)+'）',
+          '確定解鎖',()=>{
+            const r=buyCharUnlock(cid,c.name);toast(r.msg);
+            if(r.ok){SFX.pickup();burst(player.x,player.y,'#ffd97a',30,240);
+              const got=claimMilestones(loadRecords(),RECORD_MILESTONES);
+              if(got.length)setTimeout(()=>toast('🏅 成就獎勵：'+got.map(g=>g.name+' +'+g.reward+' 星屑').join('、')),1600);}
+            updateHUD();updateAtkBtn._k=null;updateAtkBtn();
+          });
+        return;
       }
       const keepX=player.x,keepY=player.y;
       player=newPlayer(act2.char);player.x=keepX;player.y=keepY;
@@ -2725,8 +2848,20 @@ function doPickup(){
     }
     else if(act2.kind==='lobbySkillUp'){openSkillUp()}
     else if(act2.kind==='lobbyGacha'){openGacha()}
-    else if(act2.kind==='lobbySafe'){const r=upgradeSafe();if(r.ok)claimMilestones(loadRecords(),RECORD_MILESTONES);toast(r.msg);
-      if(r.ok){SFX.pickup();burst(player.x,player.y,'#ffd97a',26,210)}updateHUD();updateAtkBtn._k=null;updateAtkBtn()}
+    else if(act2.kind==='lobbySafe'){
+      const info=safeInfo();
+      if(info.nextCost===null){toast('保險箱已滿級（Lv.'+info.lv+'，開局金幣 '+info.coins+'）');updateAtkBtn._k=null;updateAtkBtn()}
+      else if(metaStardust()<info.nextCost){toast('星屑不足：保險箱升級需要 '+info.nextCost+' 星屑，你有 '+metaStardust());
+        beep(200,140,.12,'square',.06);updateAtkBtn._k=null;updateAtkBtn()}
+      else showConfirm('🧰 升級保險箱？',
+        '保險箱 Lv.'+info.lv+' → Lv.'+(info.lv+1)+'\n每局開局金幣 '+info.coins+' → '+info.nextCoins
+        +'\n花費 '+info.nextCost+' 星屑（你有 '+metaStardust()+'，升級後剩 '+(metaStardust()-info.nextCost)+'）',
+        '確定升級',()=>{
+          const r=upgradeSafe();if(r.ok)claimMilestones(loadRecords(),RECORD_MILESTONES);toast(r.msg);
+          if(r.ok){SFX.pickup();burst(player.x,player.y,'#ffd97a',26,210)}
+          updateHUD();updateAtkBtn._k=null;updateAtkBtn();
+        });
+    }
     else if(act2.kind==='lobbyRecords'){const got=claimMilestones(loadRecords(),RECORD_MILESTONES);
       renderRecords();$('scrRecords').classList.add('on');state='pause';
       if(got.length)toast('🏅 成就獎勵：'+got.map(g=>g.name+' +'+g.reward+' 星屑').join('、'));updateHUD()}
@@ -2826,6 +2961,9 @@ function updatePlayer(dt){
   }
   player.invuln=Math.max(0,player.invuln-dt);
   player.skillCd=Math.max(0,player.skillCd-dt);player.dualT=Math.max(0,(player.dualT||0)-dt);
+  if(skillBufferUntil&&timeNow<=skillBufferUntil&&player.skillCd<=0&&player.dashT<=0&&state==='play'){
+    skillBufferUntil=0;trySkill(true); /* 緩衝的技能按壓：能放的那一幀施放，雕像在成功入口觸發 */
+  }else if(skillBufferUntil&&timeNow>skillBufferUntil)skillBufferUntil=0;
   if(player.dualT>0&&skillUpOn()&&player.energy<player.maxEnergy){ /* 升級雙持：持續回復能量（照元氣騎士） */
     player.energy=Math.min(player.maxEnergy,player.energy+SKILLS.dual.up.energyRegen*dt);updateHUD()}player.critBoostT=Math.max(0,(player.critBoostT||0)-dt);updateSkillCdUI();
   player.recoil=Math.max(0,player.recoil-dt*46);
@@ -3071,6 +3209,12 @@ function update(dt){
 function updateHUD(){
   if(!player)return;
   $('btnPause').style.display=roomType==='lobby'?'none':''; /* 小屋不顯示暫停鈕 */
+  const inLobby=roomType==='lobby';
+  $('topLeft').style.display=inLobby?'none':''; /* 小屋不顯示血量護盾能量，左上不壓懸賞榜/繼續冒險招牌 */
+  $('weaponTag').style.display=inLobby?'none':''; /* 小屋精簡HUD：武器/金幣/換武器不疊設施標籤 */
+  $('coinTag').style.display=inLobby?'none':'';
+  if(inLobby)$('swapTag').classList.remove('on');
+  $('btnSkill').style.display=inLobby?'none':'';$('btnSwap').style.display=inLobby?'none':''; /* 小屋只留互動「！」鈕，戰鬥鈕進關卡才顯示 */
   player.maxHp=clamp(Math.round(player.maxHp)||6,1,15);player.hp=clamp(Math.round(player.hp)||0,0,player.maxHp);
   let hearts='';
   for(let i=0;i<player.maxHp;i++)
@@ -3081,16 +3225,11 @@ function updateHUD(){
   $('energyFill').style.width=clamp(player.energy/player.maxEnergy*100,0,100)+'%';
   $('energyNum').textContent=Math.floor(player.energy);
   $('coinNum').textContent=player.coins;
-  {const stg=$('statueTag');
-   if(player.statue&&STATUES[player.statue]&&roomType!=='lobby'){
-     const st=STATUES[player.statue];
-     stg.textContent=st.icon+' '+st.name+(player.statueCd>0?'・'+Math.ceil(player.statueCd)+' 秒':'・技能觸發');
-     stg.style.color=st.color;stg.style.display='';
-   }else stg.style.display='none';}
+  updateStatueTag();
   const cw=WEAPONS[player.weapon];
   $('weaponName').textContent=cw.name;$('weaponName').style.color=rarityColor(cw.id);
   const other=(()=>{for(let k=1;k<=player.weapons.length;k++){const j=(player.wi+k)%player.weapons.length;if(player.weapons[j])return player.weapons[j]}return null})();
-  $('swapTag').classList.toggle('on',!!other);
+  $('swapTag').classList.toggle('on',!!other&&roomType!=='lobby');
   if(other){$('swapName').textContent=WEAPONS[other].name;$('swapName').style.color=rarityColor(other)}
   const bs=$('btnSwap');
   bs.classList.toggle('disabled',!other);
@@ -3203,7 +3342,7 @@ function drawLobby(){
     ctx.globalAlpha=.72;ctx.fillStyle=col;
     ctx.beginPath();ctx.roundRect(x,y,w,h,26);ctx.fill();ctx.globalAlpha=1;};
   rug(560,80,780,250,'#6e4a2e');       /* 北側大門區 */
-  rug(360,375,1180,410,'#7a3b2e');     /* 中央客廳（角色散坐） */
+  rug(260,425,1380,275,'#7a3b2e');     /* 中央客廳（六角色一排） */
   rug(280,785,1340,215,'#463a5e');     /* 南側傳送門區（原作魔法區） */
   rug(LOBBY_W/2-105,330,210,455,'#7a3b2e'); /* 中央走道 */
   // 牆（世界邊界）
@@ -3233,31 +3372,31 @@ function drawLobby(){
   ctx.fillStyle='#2a1a10';ctx.fillRect(fx-26,fy-28,52,66);
   ctx.fillStyle='#ff8a3c';ctx.beginPath();ctx.ellipse(fx,fy+16,15,21+fl,0,0,TAU);ctx.fill();
   ctx.fillStyle='#ffd23c';ctx.beginPath();ctx.ellipse(fx,fy+22,8,12+fl*.6,0,0,TAU);ctx.fill();
-  // 中央客廳長桌＋提燈（角色散坐桌邊）
+  // 中央客廳長桌＋提燈（六角色整齊排在長桌前）
   ctx.fillStyle='rgba(46,31,22,.55)';
-  ctx.beginPath();ctx.ellipse(LOBBY_W/2,592,168,42,0,0,TAU);ctx.fill();
+  ctx.beginPath();ctx.ellipse(LOBBY_W/2,548,560,40,0,0,TAU);ctx.fill();
   ctx.fillStyle='#6e4a2e';
-  ctx.beginPath();ctx.ellipse(LOBBY_W/2,582,168,42,0,0,TAU);ctx.fill();
+  ctx.beginPath();ctx.ellipse(LOBBY_W/2,540,560,40,0,0,TAU);ctx.fill();
   ctx.fillStyle='#8a5a34';
-  ctx.beginPath();ctx.ellipse(LOBBY_W/2,576,152,36,0,0,TAU);ctx.fill();
-  softGlow(ctx,LOBBY_W/2,560,90,'255,184,77',.5);
-  ctx.font='30px sans-serif';ctx.textAlign='center';ctx.fillText('🏮',LOBBY_W/2,572);
+  ctx.beginPath();ctx.ellipse(LOBBY_W/2,534,540,34,0,0,TAU);ctx.fill();
+  softGlow(ctx,LOBBY_W/2,522,90,'255,184,77',.5);
+  ctx.font='30px sans-serif';ctx.textAlign='center';ctx.fillText('🏮',LOBBY_W/2,532);
   const spots=lobbySpots();
   const near=state==='play'?nearInteract():null;
   for(const sp of spots){
     const isNear=near&&near.kind===sp.kind;
     const dim=sp.dim;
     ctx.save();if(dim)ctx.globalAlpha=.45;
-    const sign=(txt,sub,col)=>{ /* 本體下方小招牌，名稱收進設施不另疊膠囊 */
-      ctx.font='900 20px sans-serif';ctx.textAlign='center';
-      const w=Math.max(ctx.measureText(txt).width,sub?ctx.measureText(sub).width*.72:0)+34;
+    const sign=(txt,sub,col)=>{ /* 本體下方小招牌：全部統一 204x54 尺寸對齊，不大小不一 */
+      const w=204,h=54;
       ctx.fillStyle=col||'rgba(46,31,22,.88)';
-      ctx.beginPath();ctx.roundRect(sp.x-w/2,sp.y+52,w,sub?52:34,10);ctx.fill();
+      ctx.beginPath();ctx.roundRect(sp.x-w/2,sp.y+52,w,h,10);ctx.fill();
       if(isNear){ctx.strokeStyle='rgba(255,243,196,'+STYLE.borderHiA+')';ctx.lineWidth=STYLE.borderW;
-        ctx.beginPath();ctx.roundRect(sp.x-w/2,sp.y+52,w,sub?52:34,10);ctx.stroke()}
+        ctx.beginPath();ctx.roundRect(sp.x-w/2,sp.y+52,w,h,10);ctx.stroke()}
+      ctx.font='900 20px sans-serif';ctx.textAlign='center';
       ctx.fillStyle='#fff';ctx.fillText(txt,sp.x,sp.y+76);
       if(sub){ctx.font='700 14px sans-serif';ctx.fillStyle='rgba(255,243,196,.92)';
-        ctx.fillText(sub,sp.x,sp.y+96)}
+        ctx.fillText(sub,sp.x,sp.y+97)}
     };
     if(sp.kind==='lobbyMain'){ /* 北側中央單一主線大門（原作進地牢大門） */
       const w=168,h=190,x=sp.x-w/2,y=sp.y-h/2;
@@ -3398,9 +3537,8 @@ function drawLobby(){
     if(sp.kind==='lobbyHelp'&&isNear){ctx.restore();continue} /* 靠近時提示膠囊已顯示，不重複疊名牌 */
     ctx.font='900 16px sans-serif';ctx.textAlign='center';
     const label=sp.kind==='lobbyChar'?(charUnlocked(sp.char)?CHARACTERS[sp.char].name:'🔒 '+CHARACTERS[sp.char].name+' '+charUnlockCost(sp.char)+'✨'):'說明書櫃';
-    const ly=sp.kind==='lobbyChar'?sp.y+60:sp.y-72;
-    const tw=ctx.measureText(label).width+26;
-    softCapsule(ctx,sp.x,ly-8,tw,32);
+    const ly=sp.kind==='lobbyChar'?sp.y+68:sp.y-72;
+    softCapsule(ctx,sp.x,ly-8,176,34); /* 名牌統一 176x34，六個一樣大、同高對齊 */
     ctx.fillStyle=isNear?'#fff3c4':'#ffe9a8';ctx.fillText(label,sp.x,ly);
     ctx.restore();
   }
@@ -4517,8 +4655,8 @@ if(window.visualViewport)visualViewport.addEventListener('resize',fit);
 function bindHold(id,on,off){
   const el=$(id);let pid=null;
   el.addEventListener('pointerdown',e=>{
-    audio();pid=e.pointerId;try{el.setPointerCapture(e.pointerId)}catch(_){}
-    el.classList.add('pressed');on();e.preventDefault();
+    e.preventDefault();audio();pid=e.pointerId;try{el.setPointerCapture(e.pointerId)}catch(_){}
+    el.classList.add('pressed');on();
   });
   const end=e=>{if(e.pointerId===pid){pid=null;el.classList.remove('pressed');if(off)off()}};
   el.addEventListener('pointerup',end);
@@ -4554,12 +4692,18 @@ function goFullscreen(){
 if(/iPhone|iPad|iPod/.test(navigator.userAgent)&&!navigator.standalone)
   $('iosHint').hidden=false;
 $('btnEnter').addEventListener('click',()=>{audio();goFullscreen();enterLobby()});
-$('btnHelpClose').addEventListener('click',()=>{audio();$('scrHelp').classList.remove('on');state='play'});
+$('btnHelpClose').addEventListener('click',()=>{audio();interactCdUntil=0;$('scrHelp').classList.remove('on');state='play'});
 $('recTabs').addEventListener('click',e=>{const b=e.target.closest('.recTab');if(!b)return;audio();recTab=b.dataset.tab;renderRecords()});
-$('btnRecordsClose').addEventListener('click',()=>{audio();$('scrRecords').classList.remove('on');state='play'});
-$('btnGachaRoll').addEventListener('click',()=>{audio();doGachaRoll()});
-$('btnSkillUpClose').addEventListener('click',()=>{audio();$('scrSkillUp').classList.remove('on');state='play';updateAtkBtn._k=null;updateAtkBtn()});
-$('btnGachaClose').addEventListener('click',()=>{audio();$('scrGacha').classList.remove('on');state='play';updateAtkBtn._k=null;updateAtkBtn()});
+$('btnRecordsClose').addEventListener('click',()=>{audio();interactCdUntil=0;$('scrRecords').classList.remove('on');state='play'});
+$('btnGachaRoll').addEventListener('click',()=>{audio();
+  showConfirm('🎰 抽扭蛋？',
+    '花費 '+GACHA_COST+' 星屑抽下一局開局獎勵（武器／金幣／星能藥水）\n你有 '+metaStardust()+' 星屑，抽完剩 '+(metaStardust()-GACHA_COST),
+    '確定抽一次',()=>doGachaRoll());
+});
+$('btnConfirmOk').addEventListener('click',()=>{audio();const cb=confirmCb;hideConfirm();if(cb)cb()});
+$('btnConfirmCancel').addEventListener('click',()=>{audio();hideConfirm()});
+$('btnSkillUpClose').addEventListener('click',()=>{audio();interactCdUntil=0;$('scrSkillUp').classList.remove('on');state='play';updateAtkBtn._k=null;updateAtkBtn()});
+$('btnGachaClose').addEventListener('click',()=>{audio();interactCdUntil=0;$('scrGacha').classList.remove('on');state='play';updateAtkBtn._k=null;updateAtkBtn()});
 $('btnSkillCancel').addEventListener('click',()=>{audio();$('scrSkill').classList.remove('on');state='play'});
 $('btnResume').addEventListener('click',()=>setPause(false));
 $('btnRestart').addEventListener('click',()=>{audio();goFullscreen();if(roomType==='lobby')enterLobby();else if(isDailyRun)startDaily();else if(mode==='endless')startEndless();else if(isDailyRun)startDaily();else if(mode==='endless')startEndless();else if(mode==='bossrush')startBossRush(difficulty);else startGame(difficulty)});
@@ -4642,7 +4786,7 @@ window.__game={get state(){return state},get player(){return player},
   get talentChoices(){return talentChoices},CHARACTERS,normalizeChar,
   goto:(a,st,seq)=>{act=a;stage=st;seqIdx=seq||0;buildRoom()},
   gotoFloor:(f,idx)=>{act=f;stage=(idx||0)+1;seqIdx=0;buildRoom()},
-  start:startGame,continueGame,enterLobby,metaStardust,addStardust,loadMeta,safeInfo,upgradeSafe,rollGacha,openGacha,skillUpOwned,skillUpCount,buySkillUp,charUnlocked,charUnlockCost,buyCharUnlock,unlockedCharCount,grantCharUnlock,openSkillUp,skillUpOn,SKILL_UP_COST,settleStardust,claimMilestones,pendingText:()=>pendingText(weaponNames()),get runBossKills(){return runBossKills},get runTrack(){return ensureRunTrack()},setRunTrack:v=>runTrack=Object.assign(freshRunTrack(),v||{}),startBossRush,startDaily,startEndless,showBuff,get rushOrder(){return rushOrder},rushGrade,dailyFactorsFor,dailyDateStr,hasFactor,FACTORS,BOSS_MOVES,get isDailyRun(){return isDailyRun},get dailyFactors(){return dailyFactors},get endlessWave(){return endlessWave},buildSupply,buildRushBoss,get mode(){return mode},get rushIdx(){return rushIdx},lobbySpots,rollRun,sceneOf,bossOf,SKILLS,showSkillPick,get sceneIdx(){return sceneIdx},get mapRooms(){return mapRooms},get curRoom(){return curRoom},setCurRoom:v=>curRoom=v,genMap,neighborsOf,doorsUnlocked,buildRoom,get bossPick(){return bossPick},setScene:(a,i)=>{sceneIdx[a-1]=i},setBossPick:(a,i)=>{bossPick[a-1]=i},enterSeq,enterStage,enterPortal,chooseTalent,showTalent,TALENTS,drawTalents,talentPool,migrateTalents,applyTalentFlags,buyItem,endGame,dropCoins,
+  start:startGame,continueGame,enterLobby,metaStardust,addStardust,loadMeta,safeInfo,upgradeSafe,rollGacha,openGacha,skillUpOwned,skillUpCount,buySkillUp,charUnlocked,charUnlockCost,buyCharUnlock,unlockedCharCount,grantCharUnlock,openSkillUp,skillUpOn,SKILL_UP_COST,showConfirm,hideConfirm,renderSkillUp,get skillUpSel(){return skillUpSel},settleStardust,claimMilestones,pendingText:()=>pendingText(weaponNames()),get runBossKills(){return runBossKills},get runTrack(){return ensureRunTrack()},setRunTrack:v=>runTrack=Object.assign(freshRunTrack(),v||{}),startBossRush,startDaily,startEndless,showBuff,get rushOrder(){return rushOrder},rushGrade,dailyFactorsFor,dailyDateStr,hasFactor,FACTORS,BOSS_MOVES,get isDailyRun(){return isDailyRun},get dailyFactors(){return dailyFactors},get endlessWave(){return endlessWave},buildSupply,buildRushBoss,get mode(){return mode},get rushIdx(){return rushIdx},lobbySpots,rollRun,sceneOf,bossOf,SKILLS,showSkillPick,get sceneIdx(){return sceneIdx},get mapRooms(){return mapRooms},get curRoom(){return curRoom},setCurRoom:v=>curRoom=v,genMap,neighborsOf,doorsUnlocked,buildRoom,get bossPick(){return bossPick},setScene:(a,i)=>{sceneIdx[a-1]=i},setBossPick:(a,i)=>{bossPick[a-1]=i},enterSeq,enterStage,enterPortal,chooseTalent,showTalent,TALENTS,drawTalents,talentPool,migrateTalents,applyTalentFlags,buyItem,endGame,dropCoins,
   damageFoe,trySkill,doPickup,scaledDamage,weaponDmg,weaponInfo,weaponElem,elemDmgMul,weaponHasTag,explodeBullet,normalizeSkill,loadRecords,renderRecords,get chainFx(){return chainFx},setPause,swapWeapon,hurtPlayer,spawnFoe,saveGame,loadSave,
   setJoy:v=>joyVec=v,setAtk:v=>atkHeld=v,get joyVec(){return joyVec},get joyPointer(){return joyPointer},
   get camX(){return camX},get camY(){return camY},get lobbyWorld(){return lobbyWorld},LOBBY_W,LOBBY_H,get W(){return W},get H(){return H},snapCam,shoot:()=>{atkHeld=true;atkPrev=false;player.fireCd=0;tryShoot(.016);atkHeld=false},WALL,get roomObs(){return roomObs},setObs:v=>roomObs=v};
