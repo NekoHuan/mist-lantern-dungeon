@@ -15,7 +15,7 @@
 <link rel="manifest" href="manifest.json">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#060d2a;
+html,body{margin:0;padding:0;height:100%;height:100dvh;overflow:hidden;background:#060d2a;
   font-family:"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;color:#eef2ff;
   user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none;overscroll-behavior:none}
 :root{--sa-top:env(safe-area-inset-top,0px);--sa-right:env(safe-area-inset-right,0px);
@@ -24,7 +24,7 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#060d2a;
    （舞台右緣=螢幕下緣 home 條、舞台左緣=螢幕上緣瀏海、舞台下緣=螢幕左緣、舞台上緣=螢幕右緣） */
 body.rotated{--sa-top:env(safe-area-inset-right,0px);--sa-right:env(safe-area-inset-bottom,0px);
   --sa-bottom:env(safe-area-inset-left,0px);--sa-left:env(safe-area-inset-top,0px)}
-#stage{position:fixed;inset:0;
+#stage{position:fixed;inset:0;height:100%;height:100dvh;
   background:radial-gradient(120% 120% at 50% 30%,#16266e 0%,#0d1a45 55%,#060d2a 100%)}
 #wrap{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
 body.rotated #wrap{transform:translate(-50%,-50%) rotate(90deg)}
@@ -383,7 +383,7 @@ body.rotated h2.screenTitle{font-size:28px}
 <script>
 /* 自動更新：比對 version.txt（不吃快取），有新版就帶版號參數重新載入；
    已帶該版號參數就不再跳，避免無限重整。之後每批版號三處同步：此處 CUR、開始畫面小字、version.txt */
-(function(){var CUR='v2026.12.31z34';try{
+(function(){var CUR='v2026.12.31z35';try{
   fetch('version.txt?t='+Date.now(),{cache:'no-store'})
     .then(function(r){return r.ok?r.text():null})
     .then(function(t){if(!t)return;var v=t.trim();if(!v||v===CUR)return;
@@ -434,7 +434,7 @@ body.rotated h2.screenTitle{font-size:28px}
     </div>
     <p class="ctrlNote">左下拖動移動、右下攻擊，靠近門點「！」互動</p>
     <p class="iosHint" id="iosHint" hidden>📱 iPhone：點分享 → 加入主畫面，可全螢幕橫式玩</p>
-    <div class="ver">v2026.12.31z34</div>
+    <div class="ver">v2026.12.31z35</div>
   </div>
 
 
@@ -528,15 +528,15 @@ body.rotated h2.screenTitle{font-size:28px}
   </div>
 </div></div>
 <!-- 模組（角色/武器/技能/天賦/敵人定義）：主程式前載入，版號與遊戲同步，改版必同步 ?v= -->
-<script src="js/effects.js?v=v2026.12.31z34"></script>
-<script src="js/characters.js?v=v2026.12.31z34"></script>
-<script src="js/records.js?v=v2026.12.31z34"></script>
-<script src="js/meta.js?v=v2026.12.31z34"></script>
-<script src="js/weapons.js?v=v2026.12.31z34"></script>
-<script src="js/skills.js?v=v2026.12.31z34"></script>
-<script src="js/talents.js?v=v2026.12.31z34"></script>
-<script src="js/enemies.js?v=v2026.12.31z34"></script>
-<script src="js/statues.js?v=v2026.12.31z34"></script>
+<script src="js/effects.js?v=v2026.12.31z35"></script>
+<script src="js/characters.js?v=v2026.12.31z35"></script>
+<script src="js/records.js?v=v2026.12.31z35"></script>
+<script src="js/meta.js?v=v2026.12.31z35"></script>
+<script src="js/weapons.js?v=v2026.12.31z35"></script>
+<script src="js/skills.js?v=v2026.12.31z35"></script>
+<script src="js/talents.js?v=v2026.12.31z35"></script>
+<script src="js/enemies.js?v=v2026.12.31z35"></script>
+<script src="js/statues.js?v=v2026.12.31z35"></script>
 <script>
 "use strict";
 /* ================= 基本 ================= */
@@ -592,8 +592,16 @@ const TAU=Math.PI*2;
 let rotated=false;
 /* 滿版：邏輯高度固定 600，邏輯寬度依螢幕比例伸縮（手機橫式約 1300），
    舞台鋪滿整個螢幕、無黑邊 letterbox。房間座標以 960 為基準等比展開。 */
+let lastFitVW=0,lastFitVH=0;
 function fit(){
-  const vw=innerWidth,vh=innerHeight;
+  /* iPhone Safari 工具列收合時 innerHeight 不一定即時更新，改以 visualViewport 為準，
+     舞台尺寸跟著可視區長高，避免底部留一條深色帶（2027-01-01 使用者截圖） */
+  const vv=window.visualViewport;
+  const vw=Math.round(vv?vv.width:innerWidth),vh=Math.round(vv?vv.height:innerHeight);
+  lastFitVW=vw;lastFitVH=vh;
+  const stageEl=$('stage');
+  stageEl.style.width=vw+'px';stageEl.style.height=vh+'px';
+  stageEl.style.transform='translate('+(vv?vv.offsetLeft:0)+'px,'+(vv?vv.offsetTop:0)+'px)';
   rotated=vh>vw;
   document.body.classList.toggle('rotated',rotated);
   const aw=rotated?vh:vw,ah=rotated?vw:vh;
@@ -3389,7 +3397,7 @@ cv.addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('wheel',e=>{if(state==='play')swapWeapon()},{passive:true});
 function drawLobby(){
   /* 世界座標繪製（1900x1060），鏡頭平移在 draw() 統一處理 */
-  ctx.fillStyle='#4a3220';ctx.fillRect(0,0,LOBBY_W,LOBBY_H);
+  ctx.fillStyle='#2e1f16';ctx.fillRect(camX-60,camY-60,W+120,H+120);ctx.fillStyle='#4a3220';ctx.fillRect(0,0,LOBBY_W,LOBBY_H);
   ctx.strokeStyle='rgba(0,0,0,.07)';ctx.lineWidth=2;
   for(let y=WALL;y<LOBBY_H-WALL;y+=46){ctx.beginPath();ctx.moveTo(WALL,y);ctx.lineTo(LOBBY_W-WALL,y);ctx.stroke()}
   for(let x=WALL;x<LOBBY_W-WALL;x+=92){ctx.beginPath();ctx.moveTo(x,WALL);ctx.lineTo(x,LOBBY_H-WALL);ctx.stroke()}
@@ -3760,7 +3768,7 @@ function drawDoorDir(dir,open,destIdx){
 }
 function drawRoom(){
   if(roomType==='lobby'){drawLobby();return}
-  ctx.fillStyle='#070b1e';ctx.fillRect(camX-60,camY-60,W+120,H+120); /* 房外底色先畫，地板再蓋上 */
+  ctx.fillStyle=room.wall||'#141d42';ctx.fillRect(camX-60,camY-60,W+120,H+120); /* 房外用牆色填滿整個視野，不留深色帶 */
   renderFloor();
   ctx.drawImage(floorCv,0,0);
   const nb=(mode==='main'&&mapRooms.length)?neighborsOf(curRoom):{e:0};
@@ -4737,7 +4745,8 @@ function onOrient(){joyRelease();atkHeld=false;
   document.querySelectorAll('.actBtn.pressed').forEach(b=>b.classList.remove('pressed'));
   fit();setTimeout(fit,120);setTimeout(fit,400)}
 addEventListener('orientationchange',onOrient);
-if(window.visualViewport)visualViewport.addEventListener('resize',fit);
+if(window.visualViewport){visualViewport.addEventListener('resize',fit);visualViewport.addEventListener('scroll',fit)}
+addEventListener('pageshow',fit);
 /* 按鈕：各自追蹤 pointer，多點並行 */
 function bindHold(id,on,off){
   const el=$(id);let pid=null;
@@ -4857,6 +4866,9 @@ function loop(now){
   if(state==='play'){update(dt);updateCam(dt)}
   else if(state==='start'||state==='end')timeNow+=dt;
   updateBossBar();
+  /* 工具列收合後可視區變高但沒發 resize 時，下一幀就把舞台補滿 */
+  const vv2=window.visualViewport;
+  if(vv2&&(Math.round(vv2.width)!==lastFitVW||Math.round(vv2.height)!==lastFitVH))fit();
   if(room)draw();
 }
 layoutReady=true;fit();
