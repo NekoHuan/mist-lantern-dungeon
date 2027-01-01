@@ -38,7 +38,7 @@ const cases=[
 for(const [name,key,pos] of cases){
   await setup();
   const before=await page.evaluate(()=>__game.curRoom);
-  await page.evaluate((pos)=>{const p=__game.player,W=__game.W,H=__game.H;eval(pos)},pos);
+  await page.evaluate((pos)=>{const p=__game.player,W=__game.RW,H=__game.RH;eval(pos)},pos);
   await page.keyboard.down(key);
   await page.waitForTimeout(1500);
   await page.keyboard.up(key);
@@ -48,12 +48,12 @@ for(const [name,key,pos] of cases){
 // 鎖門：有敵人時朝門走不可換房
 await setup();
 await page.evaluate(()=>{__game.enemies.push({x:300,y:200,hp:10,r:20,type:'chaser',dead:false});
-  const p=__game.player;p.x=__game.W-90;p.y=__game.H/2;});
+  const p=__game.player;p.x=__game.RW-90;p.y=__game.RH/2;});
 await page.keyboard.down('d');await page.waitForTimeout(900);await page.keyboard.up('d');
 results.locked=await page.evaluate(()=>({room:__game.curRoom,x:Math.round(__game.player.x),W:__game.W,passed:__game.curRoom===0}));
 // 來回不彈跳：進東房後持續按d 1秒不應彈回
 await setup();
-await page.evaluate(()=>{const p=__game.player;p.x=__game.W-160;p.y=__game.H/2});
+await page.evaluate(()=>{const p=__game.player;p.x=__game.RW-160;p.y=__game.RH/2});
 await page.keyboard.down('d');await page.waitForTimeout(2200);await page.keyboard.up('d');
 results.noBounce=await page.evaluate(()=>({room:__game.curRoom,passed:__game.curRoom===1}));
 console.log(JSON.stringify({results,errs},null,1));

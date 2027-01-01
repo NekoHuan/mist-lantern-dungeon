@@ -383,7 +383,7 @@ body.rotated h2.screenTitle{font-size:28px}
 <script>
 /* 自動更新：比對 version.txt（不吃快取），有新版就帶版號參數重新載入；
    已帶該版號參數就不再跳，避免無限重整。之後每批版號三處同步：此處 CUR、開始畫面小字、version.txt */
-(function(){var CUR='v2026.12.31z33';try{
+(function(){var CUR='v2026.12.31z34';try{
   fetch('version.txt?t='+Date.now(),{cache:'no-store'})
     .then(function(r){return r.ok?r.text():null})
     .then(function(t){if(!t)return;var v=t.trim();if(!v||v===CUR)return;
@@ -434,7 +434,7 @@ body.rotated h2.screenTitle{font-size:28px}
     </div>
     <p class="ctrlNote">左下拖動移動、右下攻擊，靠近門點「！」互動</p>
     <p class="iosHint" id="iosHint" hidden>📱 iPhone：點分享 → 加入主畫面，可全螢幕橫式玩</p>
-    <div class="ver">v2026.12.31z33</div>
+    <div class="ver">v2026.12.31z34</div>
   </div>
 
 
@@ -528,15 +528,15 @@ body.rotated h2.screenTitle{font-size:28px}
   </div>
 </div></div>
 <!-- 模組（角色/武器/技能/天賦/敵人定義）：主程式前載入，版號與遊戲同步，改版必同步 ?v= -->
-<script src="js/effects.js?v=v2026.12.31z33"></script>
-<script src="js/characters.js?v=v2026.12.31z33"></script>
-<script src="js/records.js?v=v2026.12.31z33"></script>
-<script src="js/meta.js?v=v2026.12.31z33"></script>
-<script src="js/weapons.js?v=v2026.12.31z33"></script>
-<script src="js/skills.js?v=v2026.12.31z33"></script>
-<script src="js/talents.js?v=v2026.12.31z33"></script>
-<script src="js/enemies.js?v=v2026.12.31z33"></script>
-<script src="js/statues.js?v=v2026.12.31z33"></script>
+<script src="js/effects.js?v=v2026.12.31z34"></script>
+<script src="js/characters.js?v=v2026.12.31z34"></script>
+<script src="js/records.js?v=v2026.12.31z34"></script>
+<script src="js/meta.js?v=v2026.12.31z34"></script>
+<script src="js/weapons.js?v=v2026.12.31z34"></script>
+<script src="js/skills.js?v=v2026.12.31z34"></script>
+<script src="js/talents.js?v=v2026.12.31z34"></script>
+<script src="js/enemies.js?v=v2026.12.31z34"></script>
+<script src="js/statues.js?v=v2026.12.31z34"></script>
 <script>
 "use strict";
 /* ================= 基本 ================= */
@@ -544,17 +544,38 @@ const cv=document.getElementById('cv');let ctx=cv.getContext('2d'); /* let：武
 let W=960;const H=600,WALL=46,DOOR={x:960-WALL,y:H/2-92,w:WALL,h:184}; /* 門洞高184≈角色身高2.7倍，照元氣寬敞走廊門洞 */
 /* 提燈小屋照元氣騎士騎士之家：大廳比一畫面大（1900x1060，約1.75倍畫面高），
    鏡頭平滑跟隨玩家夾限邊界，設施/角色/模式入口分散各區走過去互動；
-   戰鬥房維持整間一畫面、鏡頭不動。lobbyWorld 區分世界座標與房間座標。 */
+   所有房間世界座標＋鏡頭跟隨。lobbyWorld 區分小屋與關卡房間。 */
 const LOBBY_W=1900,LOBBY_H=1060;
+/* 房間尺寸照元氣騎士（2027-01-01 使用者同意照原作改）：一格=TILE≈玩家身高，
+   起點/出口/特殊房 11x11 格、戰鬥房長寬各 15/21/25 隨機、Boss 房 21x21，
+   房間佈局 5x5、門在牆中央、走廊連接。世界座標＋鏡頭跟隨，玩家比例維持畫面高約11.5%。 */
+const TILE=64;
+let RW=11*TILE+92,RH=11*TILE+92,roomTiles={w:11,h:11};
+function rollRoomTiles(type){
+  if(type==='boss')return{w:21,h:21};
+  if(type==='combat'||type==='elite'){
+    const pick=()=>[15,21,25][Math.floor(Math.random()*3)];
+    return{w:pick(),h:pick()};
+  }
+  return{w:11,h:11}; /* start/portal/chest/shop/statue/supply/heart */
+}
+function setRoomSize(type,mr){
+  if(mr){if(!mr.tiles||![11,15,21,25].includes(mr.tiles.w)||![11,15,21,25].includes(mr.tiles.h))mr.tiles=rollRoomTiles(type);
+    roomTiles={w:mr.tiles.w,h:mr.tiles.h};}
+  else roomTiles=rollRoomTiles(type);
+  RW=roomTiles.w*TILE+2*WALL;RH=roomTiles.h*TILE+2*WALL;
+}
 let lobbyWorld=false,camX=0,camY=0;
-function worldW(){return lobbyWorld?LOBBY_W:W}
-function worldH(){return lobbyWorld?LOBBY_H:H}
-function snapCam(){if(!player)return;
-  camX=clamp(player.x-W/2,0,Math.max(0,LOBBY_W-W));
-  camY=clamp(player.y-H/2,0,Math.max(0,LOBBY_H-H));}
-function updateCam(dt){if(!lobbyWorld||!player)return;
-  const tx=clamp(player.x-W/2,0,Math.max(0,LOBBY_W-W));
-  const ty=clamp(player.y-H/2,0,Math.max(0,LOBBY_H-H));
+function worldW(){return lobbyWorld?LOBBY_W:RW}
+function worldH(){return lobbyWorld?LOBBY_H:RH}
+function camTarget(){
+  const ww=worldW(),wh=worldH();
+  return{x:ww<=W?(ww-W)/2:clamp(player.x-W/2,0,ww-W),
+         y:wh<=H?(wh-H)/2:clamp(player.y-H/2,0,wh-H)};
+}
+function snapCam(){if(!player)return;const t=camTarget();camX=t.x;camY=t.y}
+function updateCam(dt){if(!player)return;
+  const _t=camTarget(),tx=_t.x,ty=_t.y;
   const k=1-Math.exp(-dt*6); /* 平滑跟隨，不硬鎖角色在正中央 */
   camX+=(tx-camX)*k;camY+=(ty-camY)*k;
   if(Math.abs(tx-camX)<.5)camX=tx;if(Math.abs(ty-camY)<.5)camY=ty;}
@@ -582,13 +603,8 @@ function fit(){
   const wrap=$('wrap');
   wrap.style.width=aw+'px';wrap.style.height=ah+'px';
   if(cv.width!==W){cv.width=W;cv.height=H}ctx.imageSmoothingEnabled=false;
-  /* 中途改尺寸/轉向：實體 x 等比跟著展開，不跳位 */
-  if(layoutReady&&oldW&&oldW!==W&&!lobbyWorld){ /* 小屋世界座標固定，改尺寸只改鏡頭視野不縮放實體 */
-    const r=W/oldW,sc=o=>{if(o)o.x*=r};
-    sc(player);enemies.forEach(sc);bullets.forEach(sc);eBullets.forEach(sc);
-    parts.forEach(sc);floats.forEach(sc);drops.forEach(sc);pickups.forEach(sc);
-    warnings.forEach(sc);emberCircles.forEach(sc);slowZones.forEach(sc);shopItems.forEach(sc);if(portal)portal.x*=r;if(npc)npc.x*=r;roomObs.forEach(o=>{o.x=o.baseX*W/960});
-  }
+  /* 世界座標固定（房間格數決定），改尺寸/轉向只改鏡頭視野，不縮放實體 */
+  if(layoutReady&&oldW&&oldW!==W&&typeof player!=='undefined'&&player)snapCam();
 }
 /* 螢幕座標 -> 舞台內座標（旋轉時換軸：舞台右=螢幕下、舞台上=螢幕右） */
 function stagePoint(cx,cy){
@@ -1161,6 +1177,7 @@ function genMap(){
     const base=mapRooms[Math.floor(Math.random()*mapRooms.length)];
     const ds=Object.values(DIRS)[Math.floor(Math.random()*4)];
     const gx=base.gx+ds.dx,gy=base.gy+ds.dy;
+    if(Math.abs(gx)>2||Math.abs(gy)>2)continue; /* 照原作：佈局不超出 5x5，起點在中央 */
     if(roomAt(gx,gy)<0)mapRooms.push({gx,gy,type:'combat',cleared:false,visited:false,seed:Math.random()*9999});
   }
   /* 最遠房間當出口/Boss */
@@ -1174,6 +1191,7 @@ function genMap(){
     else{const roll=Math.random();
       mapRooms[idx].type=roll<.34?'shop':roll<.62?'chest':roll<.82?'statue':'elite'; /* 特殊房：商店/寶箱/雕像/精英（照元氣騎士特殊房） */}
   });
+  mapRooms.forEach(r=>{r.tiles=rollRoomTiles(r.type)}); /* 每房格數生成時定好，存檔保存、重訪同尺寸 */
   curRoom=0;
 }
 function doorsUnlocked(){
@@ -1203,7 +1221,7 @@ function newPlayer(charId){
   let cid=normalizeChar(charId||localStorage.getItem('mistChar'));
   if(!charUnlocked(cid))cid='knight'; /* 未解鎖角色不可選用，舊選擇退回騎士 */
   const c=CHARACTERS[cid];
-  return {x:170,y:H/2,r:21,char:cid,hp:c.hp,maxHp:c.hp,shield:c.shield,maxShield:c.shield,
+  return {x:170,y:RH/2,r:21,char:cid,hp:c.hp,maxHp:c.hp,shield:c.shield,maxShield:c.shield,
     energy:c.energy,maxEnergy:c.energy,
     weapons:[c.weapon,null],wi:0,weapon:c.weapon,face:1,aim:0,fireCd:0,skillCd:0,
     dashT:0,dashDx:1,dashDy:0,invuln:0,dualT:0,critBoostT:0,rollCritPending:false,walkT:0,moving:false,recoil:0,muzzle:0,
@@ -1217,6 +1235,21 @@ function newPlayer(charId){
 }
 function skillUpOn(){return !!(player&&player.skillUp&&CHARACTERS[player.char]&&CHARACTERS[player.char].skill===player.skill)}
 function stageSeq(){return stage===5?['start','combat','combat','boss']:['start','combat','combat','special','portal']}
+function genObs(type){
+  /* 掩體依房間面積分佈：位置用房間比例、避開中央十字門道與門口，數量隨格數增加 */
+  const fr={
+    boss:[[.22,.18],[.22,.82],[.78,.14],[.78,.86],[.5,.16],[.5,.84]],
+    combat:[[.24,.2],[.24,.8],[.76,.2],[.76,.8],[.5,.18],[.5,.82],[.18,.5],[.82,.5],[.36,.34],[.64,.66]],
+    start:[[.78,.2]],portal:[[.24,.2],[.24,.8]],supply:[[.24,.2],[.76,.8]]}[type]||[];
+  let n=fr.length;
+  if(type==='combat'||type==='elite'){
+    const area=roomTiles.w*roomTiles.h;
+    n=area>=525?8:area>=315?6:4;
+  }
+  const pool=[...fr].sort(()=>Math.random()-.5).slice(0,n);
+  return pool.map((f,i)=>({x:clamp(f[0]*RW-32,WALL+30,RW-WALL-94),y:clamp(f[1]*RH-32,WALL+30,RH-WALL-94),
+    w:64,h:64,type:i%3===2?'crate':'rock',hp:i%3===2?6:Infinity,dead:false,flash:0}));
+}
 const OBS_TEMPLATES=[
   [[372,104,64,64,'rock'],[372,446,64,64,'rock'],[664,104,64,64,'crate']],
   [[300,446,64,64,'rock'],[664,446,64,64,'rock'],[664,104,64,64,'crate']],
@@ -1226,43 +1259,41 @@ const OBS_TEMPLATES=[
 ];
 function foePool(){return sceneOf(act).pool}
 function buildRoom(entryDir){
-  lobbyWorld=false;camX=0;camY=0; /* 戰鬥房整間一畫面 */
+  lobbyWorld=false;
   floor=act;
   const mr=(mode==='main'&&mapRooms.length)?mapRooms[curRoom]:null;
   roomType=mr?mr.type:stageSeq()[seqIdx];if(roomType==='boss')ensureRunTrack().bossHurt=0;
+  setRoomSize(roomType,mr); /* 舊存檔無 tiles 時在此補格數，進度不丟、該房重建 */
   if(mr)mr.visited=true;
   roomRewardGiven=mr?!!mr.rewarded:false;
   portal=null;emberCircles=[];slowZones=[];shopItems=[];npc=null;statueObj=null;allies=[];statueBombs=[];statueZones=[];
   const A=sceneOf(act);
   room={floor:A.floors[(stage+seqIdx)%A.floors.length],rug:A.rug,wall:A.wall,trim:A.trim,decor:A.decor};
-  let obs=[];
-  if(roomType==='boss')
-    obs=[[430,110,64,64,'rock'],[430,436,64,64,'rock'],[820,96,64,64,'crate'],[820,452,64,64,'crate']]; /* Boss房專屬：石掩體擋彈幕、角落木箱打了有機會回血（照元氣騎士） */
-  else if(roomType==='combat'||roomType==='elite')
-    obs=OBS_TEMPLATES[Math.floor(Math.random()*OBS_TEMPLATES.length)];
-  else if(roomType==='start')obs=[[748,92,64,64,'crate']];
-  else if(roomType==='portal')obs=[[300,104,64,64,'crate'],[300,446,64,64,'crate']];
-  roomObs=obs.map(o=>({baseX:o[0],x:o[0]*W/960,y:o[1],w:o[2],h:o[3],type:o[4]||'rock',hp:o[4]==='crate'?6:Infinity,dead:false,flash:0}));
+  roomObs=(roomType==='boss'||roomType==='combat'||roomType==='elite'||roomType==='start'||roomType==='portal')
+    ?genObs(roomType==='elite'?'combat':roomType):[]; /* Boss房掩體擋彈幕＋木箱回血；戰鬥房掩體隨面積分佈 */
   enemies=[];bullets=[];eBullets=[];turrets=[];poisonZones=[];parts=[];floats=[];drops=[];pickups=[];warnings=[];allies=[];statueBombs=[];statueZones=[];
   /* 進門位置：從哪個方向進來就站在對側門內 */
-  if(entryDir==='e'){player.x=W-WALL-56;player.y=H/2}
-  else if(entryDir==='w'){player.x=WALL+56;player.y=H/2}
-  else if(entryDir==='n'){player.x=W/2;player.y=WALL+56}
-  else if(entryDir==='s'){player.x=W/2;player.y=H-WALL-56}
-  else{player.x=140;player.y=H/2}
+  if(entryDir==='e'){player.x=RW-WALL-56;player.y=RH/2}
+  else if(entryDir==='w'){player.x=WALL+56;player.y=RH/2}
+  else if(entryDir==='n'){player.x=RW/2;player.y=WALL+56}
+  else if(entryDir==='s'){player.x=RW/2;player.y=RH-WALL-56}
+  else{player.x=140;player.y=RH/2}
+  snapCam();
   roomObs=roomObs.filter(o=>{ /* 出生點周圍淨空，掩體不把玩家推回門口 */
     const nx=clamp(player.x,o.x,o.x+o.w),ny=clamp(player.y,o.y,o.y+o.h);
     return Math.hypot(player.x-nx,player.y-ny)>76});
   player.invuln=Math.max(player.invuln,.6);
   const alreadyCleared=mr&&mr.cleared;
   if(roomType==='start'){
-    if(act===1&&stage===1)pickups.push({x:W*.58,y:H/2,weapon:'shotgun',bob:0});
+    if(act===1&&stage===1)pickups.push({x:RW*.58,y:RH/2,weapon:'shotgun',bob:0});
     /* 起點房只隨機 NPC 補給或空房，販賣機只在商店房（照元氣，商店不常出現） */
     if(stage===5||(mr?(mr.npc===undefined?mr.npc=Math.random()<.5:mr.npc):Math.random()<.5)) /* x-5 起點保證補給（販賣機/NPC 迎戰 Boss） */
-      npc={x:W*.62,y:H/2-90,used:mr?!!mr.npcUsed:false,bob:0};
+      npc={x:RW*.62,y:RH/2-90,used:mr?!!mr.npcUsed:false,bob:0};
   }else if((roomType==='combat'||roomType==='elite')&&!alreadyCleared){
     const pool=foePool();
-    let n=3+act+(stage>=3?1:0)+(seqIdx===2?1:0)+(isHard()?2:0)+(hasFactor('moreFoes')?2:0);n=Math.min(n,isHard()||hasFactor('moreFoes')?10:8); /* 挑戰/每日因子怪變多 */
+    let n=3+act+(stage>=3?1:0)+(seqIdx===2?1:0)+(isHard()?2:0)+(hasFactor('moreFoes')?2:0);
+    n+=Math.round(Math.max(0,roomTiles.w*roomTiles.h-225)/110); /* 房間越大怪越多，密度不稀釋 */
+    n=Math.min(n,isHard()||hasFactor('moreFoes')?14:11); /* 挑戰/每日因子怪變多 */
     const eliteChance=isHard()?(act===1?.1:act===2?.25:.4):(act===3?.12:0);
     const eliteGuarantee=(roomType==='elite'||isHard())?Math.floor(Math.random()*n):-1; /* 挑戰：每間戰鬥房至少1隻精英 */
     let shieldCount=0;
@@ -1271,8 +1302,9 @@ function buildRoom(entryDir){
       if(type==='shield'&&shieldCount>=1)type='chaser'; /* 每房盾傀最多1隻，避免全房打不動 */
       if(type==='shield')shieldCount++;
       let x,y,tries=0;
-      do{x=rand(W*.45,W-150);y=rand(120,H-120);tries++}
-      while(tries<40&&(Math.hypot(x-player.x,y-player.y)<340||hitObs(x,y,48)));
+      do{x=rand(WALL+110,RW-WALL-110);y=rand(WALL+110,RH-WALL-110);tries++}
+      while(tries<60&&(Math.hypot(x-player.x,y-player.y)<380||hitObs(x,y,48)||
+        warnings.some(w2=>Math.hypot(x-w2.x,y-w2.y)<150))); /* 全房分佈、離出生點遠不堵門、彼此不擠 */
       warnings.push({x,y,type,t:.95+i*.28,elite:i===eliteGuarantee||(roomType==='elite'&&i<2)||Math.random()<eliteChance});
     }
   }else if(roomType==='shop'){
@@ -1281,21 +1313,21 @@ function buildRoom(entryDir){
   }else if(roomType==='chest'||roomType==='special'){
     if(!(mr&&mr.chestOpened)){
       const pool=WEAPON_POOL.filter(w=>!player.weapons.includes(w));
-      if(pool.length)pickups.push({x:W/2,y:H/2,weapon:rollWeapon(pool,'chest'),chest:true,bob:0,opened:false}); /* 寶箱稀有度權重 */
-      else{drops.push({x:W/2,y:H/2,kind:'potion',bob:0,vx:0,vy:0});
-        for(let i=0;i<3;i++)drops.push({x:W/2-50+i*50,y:H/2+60,kind:'coin',val:8,bob:0,vx:0,vy:0});}
+      if(pool.length)pickups.push({x:RW/2,y:RH/2,weapon:rollWeapon(pool,'chest'),chest:true,bob:0,opened:false}); /* 寶箱稀有度權重 */
+      else{drops.push({x:RW/2,y:RH/2,kind:'potion',bob:0,vx:0,vy:0});
+        for(let i=0;i<3;i++)drops.push({x:RW/2-50+i*50,y:RH/2+60,kind:'coin',val:8,bob:0,vx:0,vy:0});}
     }
   }else if(roomType==='statue'){
     if(mr&&!mr.statueId)mr.statueId=rollStatue();
-    statueObj={x:W/2,y:H/2-30,id:mr?mr.statueId:rollStatue(),used:mr?!!mr.statueUsed:false,bob:0};
+    statueObj={x:RW/2,y:RH/2-30,id:mr?mr.statueId:rollStatue(),used:mr?!!mr.statueUsed:false,bob:0};
   }else if(roomType==='portal'){
-    portal={x:W/2,y:H/2};
+    portal={x:RW/2,y:RH/2};
   }else if(roomType==='boss'){
-    if(alreadyCleared){portal={x:W*.62,y:H/2}}
-    else{warnings.push({x:W*.68,y:H/2,type:bossOf(act).type,t:1.1});
+    if(alreadyCleared){portal={x:RW/2,y:RH/2}}
+    else{warnings.push({x:RW/2,y:RH/2,type:bossOf(act).type,t:1.1});
       SFX.boss();toast(bossOf(act).name+'出現了！')}
   }else if(roomType==='heart'){
-    portal={x:W/2,y:H/2,heart:true};
+    portal={x:RW/2,y:RH/2,heart:true};
     toast('星核之心就在前方，靠近點「！」吧');
   }
   updateHUD();updateAtkBtn._k=null;updateAtkBtn();
@@ -1424,11 +1456,11 @@ function makeShopItems(){
   const wpn=pool.length?rollWeapon(pool,'shop'):'staff'; /* 商店稀有度權重，價格隨稀有度 */
   const disc=1-(player.discount||0);
   /* 商店置中比例排版：三件商品以畫面中央等距排列，右件不進右下按鈕區 */
-  const cx=W/2,sp=clamp(W*.17,150,205);
+  const cx=RW/2,sp=190;
   shopItems=[
-    {kind:'heal',name:'回復藥水',desc:'回 2 顆心',price:Math.round(25*disc),x:cx-sp,y:H/2-6,sold:false},
-    {kind:'energy',name:'能量藥水',desc:'回 60 能量',price:Math.round(20*disc),x:cx,y:H/2-6,sold:false},
-    {kind:'weapon',name:WEAPONS[wpn].name,desc:costText(WEAPONS[wpn]),price:Math.round(weaponPrice(wpn)*disc),weapon:wpn,x:cx+sp,y:H/2-6,sold:false},
+    {kind:'heal',name:'回復藥水',desc:'回 2 顆心',price:Math.round(25*disc),x:cx-sp,y:RH/2-6,sold:false},
+    {kind:'energy',name:'能量藥水',desc:'回 60 能量',price:Math.round(20*disc),x:cx,y:RH/2-6,sold:false},
+    {kind:'weapon',name:WEAPONS[wpn].name,desc:costText(WEAPONS[wpn]),price:Math.round(weaponPrice(wpn)*disc),weapon:wpn,x:cx+sp,y:RH/2-6,sold:false},
   ];
 }
 function buyItem(it){
@@ -1470,6 +1502,13 @@ function enterPortal(){
 }
 function doEnterPortal(){
   if(roomType==='heart'){endGame(true);return}
+  if(mode==='endless'){
+    SFX.door();burst(portal.x,portal.y,'#8fe3ff',36,260);
+    if(endlessWave%5===0){player.hp=clamp(player.hp+2,0,player.maxHp);player.energy=player.maxEnergy;
+      showTalent(()=>buildEndlessWave());toast('撐過 '+endlessWave+' 波！回復並選天賦')}
+    else buildEndlessWave();
+    return;
+  }
   if(mode==='bossrush'){
     SFX.door();burst(portal.x,portal.y,'#8fe3ff',36,260);
     if(roomType==='boss'){
@@ -1493,11 +1532,11 @@ function doEnterPortal(){
   }else{stage++;enterStage()}
 }
 function buildHeartRoom(){
-  lobbyWorld=false;camX=0;camY=0;
+  lobbyWorld=false;setRoomSize('heart');
   roomType='heart';roomRewardGiven=true;emberCircles=[];slowZones=[];shopItems=[];npc=null;
   room={floor:'#1e1a4a',rug:'#34265e',wall:'#1c1440',trim:'#4a3a8e'};
   roomObs=[];enemies=[];bullets=[];eBullets=[];turrets=[];poisonZones=[];warnings=[];drops=[];pickups=[];
-  player.x=140;player.y=H/2;portal={x:W/2,y:H/2,heart:true};
+  player.x=140;player.y=RH/2;portal={x:RW/2,y:RH/2,heart:true};snapCam();
   updateHUD();toast('星核之心就在前方，走過去吧');
 }
 
@@ -1663,27 +1702,30 @@ function startEndless(){
 }
 function buildEndlessWave(){
   endlessWave++;recordBest('endlessWave',endlessWave);act=Math.min(3,1+Math.floor((endlessWave-1)/5));stage=5;seqIdx=3;
-  lobbyWorld=false;camX=0;camY=0;
-  roomType='combat';roomRewardGiven=true;portal=null;emberCircles=[];slowZones=[];shopItems=[];npc=null;
+  lobbyWorld=false;
+  roomType=endlessWave%10===0?'boss':'combat';setRoomSize(roomType);
+  roomRewardGiven=true;portal=null;emberCircles=[];slowZones=[];shopItems=[];npc=null;statueObj=null;allies=[];statueBombs=[];statueZones=[];
   const A=sceneOf(act);
   room={floor:A.floors[endlessWave%A.floors.length],rug:A.rug,wall:A.wall,trim:A.trim,decor:A.decor};
-  const obs=OBS_TEMPLATES[endlessWave%OBS_TEMPLATES.length];
-  roomObs=obs.map(o=>({baseX:o[0],x:o[0]*W/960,y:o[1],w:o[2],h:o[3],type:o[4]||'rock',hp:o[4]==='crate'?6:Infinity,dead:false,flash:0}));
+  roomObs=genObs(roomType);
   enemies=[];bullets=[];eBullets=[];turrets=[];poisonZones=[];warnings=[];drops=[];pickups=[];parts=[];floats=[];
-  player.x=170;player.y=H/2;player.invuln=Math.max(player.invuln,.8);
+  makeShopItems(); /* 無盡每波刷新販賣機（照原作神秘商人每波刷新：藥水＋武器，金幣購買） */
+  if(endlessWave%5===0)statueObj={x:RW/2,y:RH-WALL-150,id:rollStatue(),used:false,bob:0}; /* 每5波一座雕像可拜 */
+  player.x=170;player.y=RH/2;player.invuln=Math.max(player.invuln,.8);snapCam();
+  roomObs=roomObs.filter(o=>Math.hypot(player.x-clamp(player.x,o.x,o.x+o.w),player.y-clamp(player.y,o.y,o.y+o.h))>76);
   if(endlessWave%10===0){ /* 每 10 波 Boss */
-    warnings.push({x:W*.68,y:H/2,type:bossOf(act).type,t:1.1});SFX.boss();
+    warnings.push({x:RW/2,y:RH/2,type:bossOf(act).type,t:1.1});SFX.boss();
     toast('♾️ 第 '+endlessWave+' 波：'+bossOf(act).name+'出現了！');
   }else{
-    const pool=foePool(),n=Math.min(4+endlessWave,12);
+    const pool=foePool(),n=Math.min(4+endlessWave+Math.round(Math.max(0,roomTiles.w*roomTiles.h-225)/110),15);
     let shieldCount=0;
     for(let i=0;i<n;i++){
       let type=pool[Math.floor(Math.random()*pool.length)];
       if(type==='shield'&&shieldCount>=1)type='chaser';
       if(type==='shield')shieldCount++;
       let x,y,tries=0;
-      do{x=rand(W*.45,W-150);y=rand(120,H-120);tries++}
-      while(tries<40&&(Math.hypot(x-player.x,y-player.y)<340||hitObs(x,y,48)));
+      do{x=rand(WALL+110,RW-WALL-110);y=rand(WALL+110,RH-WALL-110);tries++}
+      while(tries<60&&(Math.hypot(x-player.x,y-player.y)<380||hitObs(x,y,48)||warnings.some(w2=>Math.hypot(x-w2.x,y-w2.y)<150)));
       warnings.push({x,y,type,t:.95+i*.22,elite:endlessWave>=5&&Math.random()<.18});
     }
     toast('♾️ 無盡模式 第 '+endlessWave+' 波');
@@ -1740,31 +1782,30 @@ function startBossRush(diff){
   toast('Boss 連戰（'+diffName(difficulty)+'）：隨機順序三隻 Boss，越後面越強，計時評級！');
 }
 function buildRushBoss(i){
-  lobbyWorld=false;camX=0;camY=0;
+  lobbyWorld=false;setRoomSize('boss');
   rushIdx=i;act=rushOrder[i]||i+1;stage=5;seqIdx=3;roomType='boss';roomRewardGiven=true;ensureRunTrack().bossHurt=0;
   portal=null;emberCircles=[];slowZones=[];shopItems=[];npc=null;
   const A=sceneOf(act);
   room={floor:A.floors[0],rug:A.rug,wall:A.wall,trim:A.trim,decor:A.decor};
-  const obs=[[430,110,64,64,'rock'],[430,436,64,64,'rock'],[820,96,64,64,'crate'],[820,452,64,64,'crate']]; /* 連戰 Boss 房同主線佈局 */
-  roomObs=obs.map(o=>({baseX:o[0],x:o[0]*W/960,y:o[1],w:o[2],h:o[3],type:o[4]||'rock',hp:o[4]==='crate'?6:Infinity,dead:false,flash:0}));
+  roomObs=genObs('boss'); /* 連戰 Boss 房同主線 21x21 佈局 */
   enemies=[];bullets=[];eBullets=[];turrets=[];poisonZones=[];warnings=[];drops=[];pickups=[];parts=[];floats=[];
-  player.x=170;player.y=H/2;player.invuln=Math.max(player.invuln,.8);
-  warnings.push({x:W*.68,y:H/2,type:bossOf(act).type,t:1.1});
+  player.x=170;player.y=RH/2;player.invuln=Math.max(player.invuln,.8);snapCam();
+  warnings.push({x:RW/2,y:RH/2,type:bossOf(act).type,t:1.1});
   SFX.boss();toast('連戰 '+(i+1)+'/3・'+A.name+'：'+bossOf(act).name+'出現了！'+(i>0?'（難度提升）':''));
   updateHUD();updateAtkBtn._k=null;updateAtkBtn();
 }
 function buildSupply(){
-  lobbyWorld=false;camX=0;camY=0;
+  lobbyWorld=false;setRoomSize('supply');
   roomType='supply';roomRewardGiven=true;
-  portal={x:W*.72,y:H/2};emberCircles=[];slowZones=[];shopItems=[];npc=null;
+  portal={x:RW*.72,y:RH/2};emberCircles=[];slowZones=[];shopItems=[];npc=null;
   room={floor:'#2c3a2e',rug:'#3f5a3a',wall:'#1c2a1e',trim:'#5a8a5a'};
-  roomObs=[];enemies=[];bullets=[];eBullets=[];turrets=[];poisonZones=[];warnings=[];drops=[];pickups=[];parts=[];floats=[];
-  player.x=170;player.y=H/2;player.invuln=Math.max(player.invuln,.8);
+  roomObs=genObs('supply');enemies=[];bullets=[];eBullets=[];turrets=[];poisonZones=[];warnings=[];drops=[];pickups=[];parts=[];floats=[];
+  player.x=170;player.y=RH/2;player.invuln=Math.max(player.invuln,.8);snapCam();
   player.hp=player.maxHp;player.shield=player.maxShield;player.energy=player.maxEnergy;
   const pool=WEAPON_POOL.filter(w=>!player.weapons.includes(w));
-  if(pool.length)pickups.push({x:W*.45,y:H/2,weapon:rollWeapon(pool,'supply'),chest:true,bob:0,opened:false}); /* 補給房高稀有率 */
-  drops.push({x:W*.45,y:H/2+90,kind:'heart',bob:0});
-  drops.push({x:W*.45+60,y:H/2+90,kind:'potion',bob:0,vx:0,vy:0});
+  if(pool.length)pickups.push({x:RW*.45,y:RH/2,weapon:rollWeapon(pool,'supply'),chest:true,bob:0,opened:false}); /* 補給房高稀有率 */
+  drops.push({x:RW*.45,y:RH/2+90,kind:'heart',bob:0});
+  drops.push({x:RW*.45+60,y:RH/2+90,kind:'potion',bob:0,vx:0,vy:0});
   toast('補給房：狀態回復！拿寶箱後靠近右邊傳送門點「！」，選增益打下一隻 Boss');
   updateHUD();updateAtkBtn._k=null;updateAtkBtn();
 }
@@ -1851,11 +1892,11 @@ function foeVisual(e){const b=FOE[e.type],spr=SPR[b.spr],k=(e.elite&&!e.type.sta
 function foeHalf(e){const v=foeVisual(e);
   /* Boss/精英靠牆夾限留玩家通道（能從牆邊繞到背後）；但玩家躲進角落時餘裕縮小，
      敵人能貼近接觸攻擊，不留角落無敵點（2026-12-31 地圖稽核） */
-  const cornered=(player.x<WALL+150||player.x>W-WALL-150)&&(player.y<WALL+150||player.y>H-WALL-150);
+  const cornered=(player.x<WALL+150||player.x>RW-WALL-150)&&(player.y<WALL+150||player.y>RH-WALL-150);
   const margin=cornered?2:28;
   const pass=e.type.startsWith('boss')?e.r+player.r+margin:e.elite?e.r+player.r+(cornered?2:22):e.r;
   return{x:Math.max(pass,v.w/2-10),y:Math.max(pass,v.h/2-4)}}
-function clampFoe(e){const h=foeHalf(e);e.x=clamp(e.x,WALL+h.x,W-WALL-h.x);e.y=clamp(e.y,WALL+h.y,H-WALL-h.y)}
+function clampFoe(e){const h=foeHalf(e);e.x=clamp(e.x,WALL+h.x,RW-WALL-h.x);e.y=clamp(e.y,WALL+h.y,RH-WALL-h.y)}
 function spawnFoe(type,x,y,elite){
   const b=FOE[type];
   const isBoss=type.startsWith('boss');
@@ -1900,9 +1941,9 @@ function killFoe(e,opts){
     drops.push({x:e.x-12,y:e.y,kind:'crystal',bob:0,vx:0,vy:0});
     drops.push({x:e.x+14,y:e.y+12,kind:'crystal',bob:0,vx:0,vy:0})} /* 精英必掉金幣+2藍晶（照原作冠軍） */
   if(isBoss){ /* Boss 打贏：傳送門出現（3-5 進星核之心房） */
-    portal={x:W/2,y:H/2};
+    portal={x:RW/2,y:RH/2};
     const bpool=WEAPON_POOL.filter(w=>!player.weapons.includes(w));
-    if(bpool.length)pickups.push({x:W/2,y:H/2+158,weapon:rollWeapon(bpool,'boss'),chest:true,bob:0,opened:false}); /* Boss金箱高稀有率 */ /* Boss金箱在傳送門下方（照元氣騎士），與傳送門分開不誤觸 */
+    if(bpool.length)pickups.push({x:RW/2,y:RH/2+158,weapon:rollWeapon(bpool,'boss'),chest:true,bob:0,opened:false}); /* Boss金箱高稀有率 */ /* Boss金箱在傳送門下方（照元氣騎士），與傳送門分開不誤觸 */
     drops.push({x:e.x-40,y:e.y+50,kind:'potion',bob:0,vx:0,vy:0});
     drops.push({x:e.x+40,y:e.y+50,kind:'heart',bob:0});
     SFX.door();
@@ -1917,7 +1958,7 @@ function killFoe(e,opts){
   if(Math.random()<((e.elite?DROP_RATES.eliteHeart:DROP_RATES.foeHeart)+(hasFactor('heartDrop')?.25:0)+(player.healthOrb||0)))drops.push({x:e.x-14,y:e.y,kind:'heart',bob:0});
   if(player.energyOrb&&Math.random()<player.energyOrb)drops.push({x:e.x+22,y:e.y+10,kind:'crystal',bob:0,vx:0,vy:0});
   /* 小怪/精英/Boss召喚物不掉武器（照元氣騎士）：只金幣/能量/愛心，武器只來自寶箱/商店/Boss金箱/特殊房 */
-  if(doorOpenSoon()){SFX.door();toast('門打開了，往右走 ➜')}
+  if(mode==='main'&&doorOpenSoon()){SFX.door();toast('門打開了，跟著金色箭頭走 ➜')} /* 無盡/連戰沒有門，不跳門提示 */
 }
 function doorOpenSoon(){return enemies.filter(e=>e.hp>0).length<=1&&warnings.length===0}
 function damageFoe(e,dmg,ang,opts){
@@ -1939,7 +1980,7 @@ function damageFoe(e,dmg,ang,opts){
   if(crit)total*=((opts&&opts.wid&&weaponHasTag(opts.wid,'magic')&&player.magicCritDmg)?player.magicCritDmg:(player.critDmg||2)); /* 法師被動：元素暴擊更痛 */
   const _wasAbove=e.hp>=e.maxHp/2;e.hp-=total;e.flash=.12;SFX.hit();
   if(e.type.startsWith('boss')&&_wasAbove&&e.hp<e.maxHp/2&&e.hp>0)
-    for(let i=0;i<5;i++){const a=i/5*TAU;drops.push({x:clamp(e.x+Math.cos(a)*90,90,W-90),y:clamp(e.y+Math.sin(a)*80,90,H-90),kind:'crystal',bob:0,vx:0,vy:0})} /* Boss半血掉能量球（照元氣騎士） */if(crit)SFX.crit();
+    for(let i=0;i<5;i++){const a=i/5*TAU;drops.push({x:clamp(e.x+Math.cos(a)*90,90,RW-90),y:clamp(e.y+Math.sin(a)*80,90,RH-90),kind:'crystal',bob:0,vx:0,vy:0})} /* Boss半血掉能量球（照元氣騎士） */if(crit)SFX.crit();
   hitstopT=Math.max(hitstopT,crit?.04:(e.type.startsWith('boss')?.015:0));
   sparks(e.x,e.y,ang,crit?'#ffd23c':'#fff3c4',crit?10:5);
   if(e._dmgFloat&&e._dmgFloat.t>.45&&!crit){ /* 同目標連射合併數字 */
@@ -1978,13 +2019,14 @@ function updateFoes(dt){
     }
     const dx=player.x-e.x,dy=player.y-e.y,d=Math.hypot(dx,dy)||1;
     const ux=dx/d,uy=dy/d;
+    if(d>980&&!e.type.startsWith('boss'))continue; /* 太遠的小怪先待機，不從畫面外射擊；靠近才交戰 */
     if(!e.type.startsWith('boss')){
       /* 行為分層：定義/參數/行為在 js/enemies.js，index 只傳世界介面呼叫共用入口 */
       let foeTarget=player; /* 炮台拉仇恨：比玩家近的炮台優先被怪打（照元氣騎士擋怪擋彈） */
       for(const t of turrets)if(t.hp>0){const td=Math.hypot(t.x-e.x,t.y-e.y);
         if(td<d&&td<380)foeTarget=Object.assign(Object.create(player),{x:t.x,y:t.y})}
       updateEnemyBehavior(e,dt,{player:foeTarget,eBullets,emberCircles,steerDir,losBlocked,hitObs,beep,burst,
-        floatText,clamp,rand,isHard,hasFactor,killFoe,W,H,WALL,TAU});
+        floatText,clamp,rand,isHard,hasFactor,killFoe,W:RW,H:RH,WALL,TAU});
     }else if(e.type==='boss'){
       updateBoss(e,dt,ux,uy,d);
     }else if(e.type==='boss2'){
@@ -2058,8 +2100,8 @@ function bossAimed(e,n,speed,color,r){ /* 連續瞄準彈：小角度散布追�
 function bossCircles(n,r,msg){
   emberCircles.push({x:player.x,y:player.y,r,t:.95,boom:0});
   for(let i=1;i<n;i++)
-    emberCircles.push({x:clamp(player.x+rand(-280,280),110,W-110),
-      y:clamp(player.y+rand(-200,200),110,H-110),r,t:1.05+i*.14,boom:0});
+    emberCircles.push({x:clamp(player.x+rand(-280,280),110,RW-110),
+      y:clamp(player.y+rand(-200,200),110,RH-110),r,t:1.05+i*.14,boom:0});
   beep(300,700,.25,'sine',.08);if(msg)toast(msg);
 }
 function bossSummon(e,types,msg){
@@ -2068,7 +2110,7 @@ function bossSummon(e,types,msg){
   if(msg)toast(msg);SFX.boss();
   for(const ty of types){
     let x,y,tries=0;
-    do{x=clamp(e.x+rand(-240,240),110,W-110);y=clamp(e.y+rand(-180,180),110,H-110);tries++}
+    do{x=clamp(e.x+rand(-240,240),110,RW-110);y=clamp(e.y+rand(-180,180),110,RH-110);tries++}
     while(tries<30&&(Math.hypot(x-player.x,y-player.y)<280||hitObs(x,y,48)));
     warnings.push({x,y,type:ty,t:1});
   }
@@ -2083,7 +2125,7 @@ function bossOrbit(e,dt,ux,uy,d,ideal,spd){spd*=(e.slowT>0?.7:1); /* Boss 吃減
 function bossTeleport(e,color){
   burst(e.x,e.y,color,26,240);SFX.dash();
   let x,y,tries=0;
-  const fh=foeHalf(e);do{x=rand(WALL+fh.x,W-WALL-fh.x);y=rand(WALL+fh.y,H-WALL-fh.y);tries++}
+  const fh=foeHalf(e);do{x=rand(WALL+fh.x,RW-WALL-fh.x);y=rand(WALL+fh.y,RH-WALL-fh.y);tries++}
   while(tries<30&&(Math.hypot(x-player.x,y-player.y)<300||hitObs(x,y,56)));
   e.x=x;e.y=y;burst(e.x,e.y,color,26,240);
 }
@@ -2133,8 +2175,8 @@ function updateBoss3(e,dt,ux,uy,d){ /* 星核巨像：冰扇/冰環/冰圈/瞄�
   else if(m==='ice'){
     slowZones.push({x:player.x,y:player.y,r:76,t:5,warn:.85});
     for(let i=0;i<2;i++)
-      slowZones.push({x:clamp(player.x+rand(-280,280),120,W-120),
-        y:clamp(player.y+rand(-200,200),120,H-120),r:76,t:5,warn:1+i*.15});
+      slowZones.push({x:clamp(player.x+rand(-280,280),120,RW-120),
+        y:clamp(player.y+rand(-200,200),120,RH-120),r:76,t:5,warn:1+i*.15});
     beep(900,1400,.25,'sine',.08);toast('地面結冰了，站在冰圈裡會變慢！');
   }
   else if(m==='aimed')bossAimed(e,enraged?7:5,420,'#8fe3ff');
@@ -2224,14 +2266,14 @@ function nearestFoe(maxD){
   return best||any;
 }
 function updateAim(){
-  player.target=nearestFoe(WEAPONS[player.weapon].range);
+  player.target=nearestFoe(Math.min(WEAPONS[player.weapon].range,860)); /* 自動瞄準不鎖畫面外太遠的敵人 */
   if(player.target){
     player.aim=Math.atan2(player.target.y-player.y,player.target.x-player.x);
   }else if(player.moving||document.body.classList.contains('touch')){
     /* 沒敵人可鎖：朝移動方向；站著不動朝最後移動（面對）方向，空房也能開槍打木箱 */
     player.aim=Math.atan2(player.moveDy,player.moveDx);
   }else if(mouse.seen){
-    player.aim=Math.atan2(mouse.y+(lobbyWorld?camY:0)-player.y,mouse.x+(lobbyWorld?camX:0)-player.x); /* 小屋滑鼠螢幕座標換世界座標 */
+    player.aim=Math.atan2(mouse.y+camY-player.y,mouse.x+camX-player.x); /* 滑鼠螢幕座標換世界座標 */
   }
   player.face=Math.cos(player.aim)>=0?1:-1;
 }
@@ -2458,8 +2500,8 @@ function triggerStatue(){
     player.statueShieldT=6;
   }else if(id==='engineer'){
     for(let i=0;i<4;i++){const a=i/4*TAU+.78;
-      statueBombs.push({x:clamp(player.x+Math.cos(a)*86,WALL+24,W-WALL-24),
-        y:clamp(player.y+Math.sin(a)*86,WALL+24,H-WALL-24),t:.9});}
+      statueBombs.push({x:clamp(player.x+Math.cos(a)*86,WALL+24,RW-WALL-24),
+        y:clamp(player.y+Math.sin(a)*86,WALL+24,RH-WALL-24),t:.9});}
   }else if(id==='berserker'){
     player.weaponBoostT=5;
   }else if(id==='werewolf'){
@@ -2489,7 +2531,7 @@ function updateStatues(dt){
     const tx=best?best.x:player.x-52,ty=best?best.y:player.y+30;
     const d=Math.hypot(tx-a.x,ty-a.y)||1,stop=best?best.r+30:44;
     if(d>stop){a.x+=(tx-a.x)/d*255*dt;a.y+=(ty-a.y)/d*255*dt;a.face=tx>=a.x?1:-1}
-    a.x=clamp(a.x,WALL+20,W-WALL-20);a.y=clamp(a.y,WALL+20,H-WALL-20);
+    a.x=clamp(a.x,WALL+20,RW-WALL-20);a.y=clamp(a.y,WALL+20,RH-WALL-20);
     if(best&&bd<best.r+52&&a.cd<=0){a.cd=.7;
       damageFoe(best,4,Math.atan2(best.y-a.y,best.x-a.x),{melee:true,noCrit:true});
       burst(best.x,best.y,'#ffd97a',8,170)}}
@@ -2890,6 +2932,7 @@ function doPickup(){
   const p=act2.p,got=p.weapon;
   SFX.pickup();
   if(p.chest){p.opened=true;recordStat('chestsOpened');if(mode==='main'&&mapRooms.length)mapRooms[curRoom].chestOpened=true;
+    if(p.group)pickups=pickups.filter(q=>q===p||q.group!==p.group); /* 三選一：選了其他台座消失（照原作） */
     if(Math.random()<DROP_RATES.chestPotion)drops.push({x:p.x+44,y:p.y+30,kind:'potion',bob:0,vx:0,vy:0});}
   else if(!player.weapons.includes(got)&&player.weapons.indexOf(null)<0){
     /* 雙欄滿：放下的武器留在原地 */
@@ -2930,26 +2973,26 @@ function updatePlayer(dt){
   if(!lobbyWorld&&unlocked&&mode==='main'&&mapRooms.length){
     const pushX=player.dashT>0?player.dashDx:dx,pushY=player.dashT>0?player.dashDy:dy;
     const guide=(off)=>clamp(off,-340*dt,340*dt);
-    if(nb.e!==undefined&&pushX>.2&&player.x>W-WALL-player.r-70&&Math.abs(player.y-H/2)<160)
-      player.y+=guide(H/2-player.y);
-    else if(nb.w!==undefined&&pushX<-.2&&player.x<WALL+player.r+70&&Math.abs(player.y-H/2)<160)
-      player.y+=guide(H/2-player.y);
-    else if(nb.s!==undefined&&pushY>.2&&player.y>H-WALL-player.r-70&&Math.abs(player.x-W/2)<160)
-      player.x+=guide(W/2-player.x);
-    else if(nb.n!==undefined&&pushY<-.2&&player.y<WALL+player.r+70&&Math.abs(player.x-W/2)<160)
-      player.x+=guide(W/2-player.x);
+    if(nb.e!==undefined&&pushX>.2&&player.x>RW-WALL-player.r-70&&Math.abs(player.y-RH/2)<160)
+      player.y+=guide(RH/2-player.y);
+    else if(nb.w!==undefined&&pushX<-.2&&player.x<WALL+player.r+70&&Math.abs(player.y-RH/2)<160)
+      player.y+=guide(RH/2-player.y);
+    else if(nb.s!==undefined&&pushY>.2&&player.y>RH-WALL-player.r-70&&Math.abs(player.x-RW/2)<160)
+      player.x+=guide(RW/2-player.x);
+    else if(nb.n!==undefined&&pushY<-.2&&player.y<WALL+player.r+70&&Math.abs(player.x-RW/2)<160)
+      player.x+=guide(RW/2-player.x);
   }
-  const inDoorY=Math.abs(player.y-H/2)<96;
-  const inDoorX=Math.abs(player.x-W/2)<96;
+  const inDoorY=Math.abs(player.y-RH/2)<96;
+  const inDoorX=Math.abs(player.x-RW/2)<96;
   /* 已進門洞凹口（越過牆內緣）就保持可通行，不因偏移被夾限彈回房內 */
-  const pocketE=player.x>W-WALL-player.r+2&&Math.abs(player.y-H/2)<125;
-  const pocketW=player.x<WALL+player.r-2&&Math.abs(player.y-H/2)<125;
-  const pocketS=player.y>H-WALL-player.r+2&&Math.abs(player.x-W/2)<125;
-  const pocketN=player.y<WALL+player.r-2&&Math.abs(player.x-W/2)<125;
+  const pocketE=player.x>RW-WALL-player.r+2&&Math.abs(player.y-RH/2)<125;
+  const pocketW=player.x<WALL+player.r-2&&Math.abs(player.y-RH/2)<125;
+  const pocketS=player.y>RH-WALL-player.r+2&&Math.abs(player.x-RW/2)<125;
+  const pocketN=player.y<WALL+player.r-2&&Math.abs(player.x-RW/2)<125;
   /* 小屋：世界1900x1060內自由走動，牆在世界邊界；戰鬥房維持房間邊界+門洞 */
-  const maxX=lobbyWorld?LOBBY_W-WALL-player.r:(unlocked&&nb.e!==undefined&&(inDoorY||pocketE))?W-14:W-WALL-player.r;
+  const maxX=lobbyWorld?LOBBY_W-WALL-player.r:(unlocked&&nb.e!==undefined&&(inDoorY||pocketE))?RW-14:RW-WALL-player.r;
   const minX=lobbyWorld?WALL+player.r:(unlocked&&nb.w!==undefined&&(inDoorY||pocketW))?14:WALL+player.r;
-  const maxY=lobbyWorld?LOBBY_H-WALL-player.r:(unlocked&&nb.s!==undefined&&(inDoorX||pocketS))?H-14:H-WALL-player.r;
+  const maxY=lobbyWorld?LOBBY_H-WALL-player.r:(unlocked&&nb.s!==undefined&&(inDoorX||pocketS))?RH-14:RH-WALL-player.r;
   const minY=lobbyWorld?WALL+player.r:(unlocked&&nb.n!==undefined&&(inDoorX||pocketN))?14:WALL+player.r;
   player.x=clamp(player.x,minX,maxX);
   player.y=clamp(player.y,minY,maxY);
@@ -2979,11 +3022,11 @@ function updatePlayer(dt){
   // 站在門口觸發區內不用後退重進；過門後短冷卻防來回彈跳（出生點離門102，不擋正常回頭）
   doorCd=Math.max(0,doorCd-dt);
   if(!lobbyWorld&&unlocked&&mode==='main'&&mapRooms.length&&doorCd<=0){
-    const alignY=Math.abs(player.y-H/2)<110,alignX=Math.abs(player.x-W/2)<110;
+    const alignY=Math.abs(player.y-RH/2)<110,alignX=Math.abs(player.x-RW/2)<110;
     let dir=null;
-    if(player.x>W-38&&alignY&&nb.e!==undefined)dir='e';
+    if(player.x>RW-38&&alignY&&nb.e!==undefined)dir='e';
     else if(player.x<38&&alignY&&nb.w!==undefined)dir='w';
-    else if(player.y>H-38&&alignX&&nb.s!==undefined)dir='s';
+    else if(player.y>RH-38&&alignX&&nb.s!==undefined)dir='s';
     else if(player.y<38&&alignX&&nb.n!==undefined)dir='n';
     if(dir){
       doorCd=.35;
@@ -3145,15 +3188,22 @@ function update(dt){
   if(!roomRewardGiven&&(roomType==='combat'||roomType==='elite')&&doorOpen()){
     roomRewardGiven=true;
     if(mode==='main'&&mapRooms.length)mapRooms[curRoom].rewarded=true;
-    drops.push({x:W/2-30,y:H/2+24,kind:'crystal',bob:0,vx:0,vy:0});
-    drops.push({x:W/2+30,y:H/2+24,kind:'crystal',bob:0,vx:0,vy:0});
-    drops.push({x:W/2,y:H/2+52,kind:'coin',val:5,bob:0,vx:0,vy:0});
+    drops.push({x:player.x-30,y:player.y+24,kind:'crystal',bob:0,vx:0,vy:0});
+    drops.push({x:player.x+30,y:player.y+24,kind:'crystal',bob:0,vx:0,vy:0});
+    drops.push({x:player.x,y:player.y+52,kind:'coin',val:5,bob:0,vx:0,vy:0});
     toast('清房獎勵：藍晶和金幣出現了'); /* 照原作清房白箱：少量能量+金幣 */
   }
-  if(mode==='endless'&&enemies.length===0&&warnings.length===0&&state==='play'){
-    if(endlessWave%5===0){player.hp=clamp(player.hp+2,0,player.maxHp);player.energy=player.maxEnergy;
-      showTalent(()=>buildEndlessWave());toast('撐過 '+endlessWave+' 波！回復並選天賦')}
-    else buildEndlessWave();
+  if(mode==='endless'&&enemies.length===0&&warnings.length===0&&state==='play'&&!portal){
+    /* 清波不自動跳下一波：傳送門出現，玩家撿完掉落、自己點「！」確認才進下一波 */
+    portal={x:RW/2,y:RH/2+280};SFX.door();
+    /* 獎勵台三選一（照原作每波三個台座只能選一個：武器/武器/回復） */
+    const pool=WEAPON_POOL.filter(w=>!player.weapons.includes(w));
+    for(let i=-1;i<=1;i++){
+      if(i===0){drops.push({x:RW/2-34,y:RH/2+150,kind:'heart',bob:0});
+        drops.push({x:RW/2+34,y:RH/2+150,kind:'potion',bob:0,vx:0,vy:0});}
+      else if(pool.length)pickups.push({x:RW/2+i*190,y:RH/2+150,weapon:rollWeapon(pool,'chest'),chest:true,bob:0,opened:false,group:'endlessReward'});
+    }
+    toast('第 '+endlessWave+' 波清完！獎勵台選一把武器、撿回復，靠近傳送門點「！」進第 '+(endlessWave+1)+' 波');
   }
   updateFoes(dt);
   updateStatues(dt);
@@ -3308,7 +3358,7 @@ function showTitle(){
   $('hud').classList.remove('on');$('touchUI').classList.remove('on');
   $('bossBar').classList.remove('on');
   $('scrStart').classList.add('on');
-  player.x=W/2;player.y=H*.62;
+  player.x=LOBBY_W/2;player.y=402;snapCam();
 }
 /* ================= 輸入 ================= */
 addEventListener('keydown',e=>{
@@ -3558,19 +3608,19 @@ function seededRand(seed){let s=seed%2147483647;if(s<=0)s+=2147483646;
   return()=>{s=s*16807%2147483647;return(s-1)/2147483646}}
 function renderFloor(){
   const mr=(mode==='main'&&mapRooms.length)?mapRooms[curRoom]:null;
-  const key=[W,room.floor,room.rug,mr?mr.seed:seqIdx,act,stage].join('|');
+  const key=[RW,RH,room.floor,room.rug,mr?mr.seed:seqIdx,act,stage,roomType].join('|');
   if(floorCv&&floorKey===key)return;
   floorKey=key;
-  floorCv=document.createElement('canvas');floorCv.width=W;floorCv.height=H;
+  floorCv=document.createElement('canvas');floorCv.width=RW;floorCv.height=RH;
   const c=floorCv.getContext('2d');
   const rnd=seededRand(Math.floor((mr?mr.seed:1234)+act*777+stage*131));
   // 底色漸層
-  const bg=c.createRadialGradient(W/2,H/2,80,W/2,H/2,W*.72);
-  bg.addColorStop(0,room.floor);bg.addColorStop(1,room.wall||'#101736');
-  c.fillStyle=bg;c.fillRect(0,0,W,H);
+  const bg=c.createRadialGradient(RW/2,RH/2,80,RW/2,RH/2,Math.max(RW,RH)*.72);
+  bg.addColorStop(0,room.floor);bg.addColorStop(1,room.floor); /* 大房間不以房心漸層變黑，地板亮度均勻 */
+  c.fillStyle=bg;c.fillRect(0,0,RW,RH);
   // 地磚明暗隨機變化（半透明疊加，不畫硬格線）
   const T=STYLE.floorTile;
-  for(let y=WALL;y<H-WALL;y+=T)for(let x=WALL;x<W-WALL;x+=T){
+  for(let y=WALL;y<RH-WALL;y+=T)for(let x=WALL;x<RW-WALL;x+=T){
     const v=rnd();
     c.fillStyle=v<.5?'rgba(255,255,255,'+(v*STYLE.floorVar)+')':'rgba(0,0,0,'+((v-.5)*STYLE.floorVar*2.3)+')';
     c.fillRect(x+1,y+1,T-2,T-2);
@@ -3587,35 +3637,44 @@ function renderFloor(){
     }
   }
   // 中央地毯：柔邊羽化（多層半透明圓角）
-  const rw=Math.min(680,W*.52);
+  const rw=Math.min(680,RW*.52),rh2=Math.min(420,RH*.4);
   for(let i=STYLE.feather;i>=1;i--){
     c.globalAlpha=.16;c.fillStyle=room.rug;
-    c.beginPath();c.roundRect(W/2-rw/2-i*7,H/2-140-i*7,rw+i*14,280+i*14,30+i*4);c.fill();
+    c.beginPath();c.roundRect(RW/2-rw/2-i*7,RH/2-rh2/2-i*7,rw+i*14,rh2+i*14,30+i*4);c.fill();
   }
   c.globalAlpha=.55;c.fillStyle=room.rug;
-  c.beginPath();c.roundRect(W/2-rw/2,H/2-140,rw,280,26);c.fill();
+  c.beginPath();c.roundRect(RW/2-rw/2,RH/2-rh2/2,rw,rh2,26);c.fill();
   c.globalAlpha=1;
   // 牆影：四邊往內漸層陰影（牆體厚度感）
   const sh=(x0,y0,x1,y1)=>{
     const g=c.createLinearGradient(x0,y0,x1,y1);
     g.addColorStop(0,'rgba(0,0,0,.5)');g.addColorStop(1,'rgba(0,0,0,0)');
     c.fillStyle=g;c.fillRect(Math.min(x0,x1),Math.min(y0,y1),
-      Math.abs(x1-x0)||W,Math.abs(y1-y0)||H);
+      Math.abs(x1-x0)||RW,Math.abs(y1-y0)||RH);
   };
-  sh(0,WALL,0,WALL+64);sh(0,H-WALL,0,H-WALL-64);
-  sh(WALL,0,WALL+64,0);sh(W-WALL,0,W-WALL-64,0);
+  sh(0,WALL,0,WALL+64);sh(0,RH-WALL,0,RH-WALL-64);
+  sh(WALL,0,WALL+64,0);sh(RW-WALL,0,RW-WALL-64,0);
   // 邊緣柔和暗角
-  const vg=c.createRadialGradient(W/2,H/2,H*.4,W/2,H/2,W*.68);
-  vg.addColorStop(0,'rgba(4,6,24,0)');vg.addColorStop(1,'rgba(4,6,24,.42)');
-  c.fillStyle=vg;c.fillRect(0,0,W,H);
+  const vg=c.createRadialGradient(RW/2,RH/2,RH*.4,RW/2,RH/2,Math.max(RW,RH)*.68);
+  vg.addColorStop(0,'rgba(4,6,24,0)');vg.addColorStop(1,'rgba(4,6,24,.16)');
+  c.fillStyle=vg;c.fillRect(0,0,RW,RH);
 }
 const DOOR_ICONS={combat:'⚔',boss:'⛑',chest:'📦',shop:'🛒',portal:'🌀',start:'🏠',elite:'❗',special:'❗',heart:'✦',supply:'🏮',statue:'🗿'};
 function drawDoorDir(dir,open,destIdx){
   /* 寬敞門洞 184：走廊亮光＋雙門板滑開＋門框陰影，箭頭提示方向 */
-  const span=184,cx=W/2,cy=H/2;
+  const span=184,cx=RW/2,cy=RH/2;
   ctx.save();
+  /* 走廊（照原作 5 格寬走廊連接）：門外延伸走廊地面＋側牆，鏡頭靠近門看得到去路 */
+  ctx.fillStyle=room.floor||'#1c2a52';
+  if(dir==='e')ctx.fillRect(RW,cy-span/2,340,span);
+  else if(dir==='w')ctx.fillRect(-340,cy-span/2,340,span);
+  else if(dir==='s')ctx.fillRect(cx-span/2,RH,span,340);
+  else ctx.fillRect(cx-span/2,-340,span,340);
+  ctx.fillStyle=room.wall||'#141d42';
+  if(dir==='e'||dir==='w'){const x0=dir==='e'?RW:-340;ctx.fillRect(x0,cy-span/2-40,340,40);ctx.fillRect(x0,cy+span/2,340,40)}
+  else{const y0=dir==='s'?RH:-340;ctx.fillRect(cx-span/2-40,y0,40,340);ctx.fillRect(cx+span/2,y0,40,340)}
   if(dir==='e'||dir==='w'){
-    const dx=dir==='e'?W-WALL:0,dw=WALL,dy=cy-span/2;
+    const dx=dir==='e'?RW-WALL:0,dw=WALL,dy=cy-span/2;
     if(doorAnim>.02){ /* 亮光灑進地面（羽化） */
       const gx=dir==='e'?dx-200:dx+dw+200;
       const lg=ctx.createLinearGradient(gx,0,dir==='e'?dx:dx+dw,0);
@@ -3626,7 +3685,7 @@ function drawDoorDir(dir,open,destIdx){
       ctx.lineTo(dir==='e'?dx:dx+dw,dy+span-10);ctx.lineTo(gx,cy+36);
       ctx.closePath();ctx.fill();
     }
-    const g=ctx.createLinearGradient(dir==='e'?dx:WALL,0,dir==='e'?W:0,0);
+    const g=ctx.createLinearGradient(dir==='e'?dx:WALL,0,dir==='e'?RW:0,0);
     g.addColorStop(0,'#5a4214');g.addColorStop(1,'#c9a85c');
     ctx.fillStyle=g;ctx.fillRect(dx,dy,dw,span);
     const panelH=(span/2)*(1-doorAnim);
@@ -3644,7 +3703,7 @@ function drawDoorDir(dir,open,destIdx){
       ctx.font='900 30px sans-serif';ctx.textAlign='center';
       ctx.fillText(dir==='e'?'➜':'⬅',dx+dw/2,cy+11)}
   }else{
-    const dy=dir==='s'?H-WALL:0,dh=WALL,dx=cx-span/2;
+    const dy=dir==='s'?RH-WALL:0,dh=WALL,dx=cx-span/2;
     if(doorAnim>.02){
       const gy=dir==='s'?dy-200:dy+dh+200;
       const lg=ctx.createLinearGradient(0,gy,0,dir==='s'?dy:dy+dh);
@@ -3655,7 +3714,7 @@ function drawDoorDir(dir,open,destIdx){
       ctx.lineTo(dx+span-10,dir==='s'?dy:dy+dh);ctx.lineTo(cx+36,gy);
       ctx.closePath();ctx.fill();
     }
-    const g=ctx.createLinearGradient(0,dir==='s'?dy:WALL,0,dir==='s'?H:0);
+    const g=ctx.createLinearGradient(0,dir==='s'?dy:WALL,0,dir==='s'?RH:0);
     g.addColorStop(0,'#5a4214');g.addColorStop(1,'#c9a85c');
     ctx.fillStyle=g;ctx.fillRect(dx,dy,span,dh);
     const panelW=(span/2)*(1-doorAnim);
@@ -3677,22 +3736,22 @@ function drawDoorDir(dir,open,destIdx){
   const dest=(open&&mode==='main'&&destIdx!==undefined)?mapRooms[destIdx]:null; /* 鎖門戰鬥中不顯示目的地圖示/名稱，清怪開門才顯示 */
   if(dest){
     const icon=DOOR_ICONS[dest.type]||'⚔';
-    const bx=dir==='e'?W-WALL-96:dir==='w'?WALL+96:cx;
-    const by=dir==='n'?WALL+80:dir==='s'?H-WALL-80:cy;
+    const bx=dir==='e'?RW-WALL-96:dir==='w'?WALL+96:cx;
+    const by=dir==='n'?WALL+80:dir==='s'?RH-WALL-80:cy;
     ctx.globalAlpha=dest.visited?1:.78;
     softCapsule(ctx,bx,by,58,58,dest.visited?'rgba(34,50,105,.9)':'rgba(34,50,105,.78)');
     ctx.font='28px sans-serif';ctx.textAlign='center';
     ctx.fillText(icon,bx,by+10);
     ctx.globalAlpha=1;
-    const dcx=dir==='e'?W-WALL:dir==='w'?WALL:cx;
-    const dcy=dir==='n'?WALL:dir==='s'?H-WALL:cy;
+    const dcx=dir==='e'?RW-WALL:dir==='w'?WALL:cx;
+    const dcy=dir==='n'?WALL:dir==='s'?RH-WALL:cy;
     if(player&&Math.hypot(player.x-dcx,player.y-dcy)<230){
       const arrow={n:'⬆',s:'⬇',w:'⬅',e:'➜'}[dir];
       const label=arrow+' '+(ROOM_TYPE_NAMES[dest.type]||'下一間');
       ctx.font='900 21px sans-serif';
       const tw=ctx.measureText(label).width+40;
-      const px=dir==='e'?W-WALL-110-tw/2:dir==='w'?WALL+110+tw/2:cx+150;
-      const py=dir==='n'?WALL+80:dir==='s'?H-WALL-80:cy-78;
+      const px=dir==='e'?RW-WALL-110-tw/2:dir==='w'?WALL+110+tw/2:cx+150;
+      const py=dir==='n'?WALL+80:dir==='s'?RH-WALL-80:cy-78;
       softCapsule(ctx,px,py,tw,42);
       ctx.fillStyle='#fff3c4';ctx.fillText(label,px,py+8);
     }
@@ -3701,30 +3760,32 @@ function drawDoorDir(dir,open,destIdx){
 }
 function drawRoom(){
   if(roomType==='lobby'){drawLobby();return}
+  ctx.fillStyle='#070b1e';ctx.fillRect(camX-60,camY-60,W+120,H+120); /* 房外底色先畫，地板再蓋上 */
   renderFloor();
   ctx.drawImage(floorCv,0,0);
   const nb=(mode==='main'&&mapRooms.length)?neighborsOf(curRoom):{e:0};
   const open=doorsUnlocked();
   doorAnim+=((open?1:0)-doorAnim)*.1;if(Math.abs(doorAnim-(open?1:0))<.01)doorAnim=open?1:0;
-  const span=184,cx=W/2,cy=H/2;
-  // 牆體（有鄰房的方向留門洞缺口）
+  const span=184,cx=RW/2,cy=RH/2;
+  // 牆體（有鄰房的方向留門洞缺口，門在牆中央）
   ctx.fillStyle=room.wall||'#141d42';
-  if(nb.n!==undefined){ctx.fillRect(0,0,cx-span/2,WALL);ctx.fillRect(cx+span/2,0,W-cx-span/2,WALL)}
-  else ctx.fillRect(0,0,W,WALL);
-  if(nb.s!==undefined){ctx.fillRect(0,H-WALL,cx-span/2,WALL);ctx.fillRect(cx+span/2,H-WALL,W-cx-span/2,WALL)}
-  else ctx.fillRect(0,H-WALL,W,WALL);
-  if(nb.w!==undefined){ctx.fillRect(0,0,WALL,cy-span/2);ctx.fillRect(0,cy+span/2,WALL,H-cy-span/2)}
-  else ctx.fillRect(0,0,WALL,H);
-  if(nb.e!==undefined){ctx.fillRect(W-WALL,0,WALL,cy-span/2);ctx.fillRect(W-WALL,cy+span/2,WALL,H-cy-span/2)}
-  else ctx.fillRect(W-WALL,0,WALL,H);
+  if(nb.n!==undefined){ctx.fillRect(0,0,cx-span/2,WALL);ctx.fillRect(cx+span/2,0,RW-cx-span/2,WALL)}
+  else ctx.fillRect(0,0,RW,WALL);
+  if(nb.s!==undefined){ctx.fillRect(0,RH-WALL,cx-span/2,WALL);ctx.fillRect(cx+span/2,RH-WALL,RW-cx-span/2,WALL)}
+  else ctx.fillRect(0,RH-WALL,RW,WALL);
+  if(nb.w!==undefined){ctx.fillRect(0,0,WALL,cy-span/2);ctx.fillRect(0,cy+span/2,WALL,RH-cy-span/2)}
+  else ctx.fillRect(0,0,WALL,RH);
+  if(nb.e!==undefined){ctx.fillRect(RW-WALL,0,WALL,cy-span/2);ctx.fillRect(RW-WALL,cy+span/2,WALL,RH-cy-span/2)}
+  else ctx.fillRect(RW-WALL,0,WALL,RH);
   // 牆面高光收邊（半透明柔邊）
   ctx.fillStyle=room.trim||'#2b3a75';ctx.globalAlpha=.45;
-  ctx.fillRect(0,WALL-7,W,7);ctx.fillRect(0,H-WALL,W,7);
-  ctx.fillRect(WALL-7,0,7,H);ctx.fillRect(W-WALL,0,7,H);
+  ctx.fillRect(0,WALL-7,RW,7);ctx.fillRect(0,RH-WALL,RW,7);
+  ctx.fillRect(WALL-7,0,7,RH);ctx.fillRect(RW-WALL,0,7,RH);
   ctx.globalAlpha=1;
-  // 牆上火把光暈（羽化）
-  for(let i=0;i<6;i++){
-    const x=110+i*((W-220)/5),fl=Math.sin(timeNow*7+i*2)*2;
+  // 牆上火把光暈（羽化，沿北牆分佈）
+  const torchN=Math.max(4,Math.round(RW/280));
+  for(let i=0;i<torchN;i++){
+    const x=110+i*((RW-220)/Math.max(1,torchN-1)),fl=Math.sin(timeNow*7+i*2)*2;
     const tg=ctx.createRadialGradient(x,26,2,x,26,40+fl);
     tg.addColorStop(0,'rgba(255,184,77,.34)');tg.addColorStop(1,'rgba(255,184,77,0)');
     ctx.fillStyle=tg;ctx.beginPath();ctx.arc(x,26,40+fl,0,TAU);ctx.fill();
@@ -3783,7 +3844,7 @@ function drawExitGuide(){
   const g=exitDir();if(!g)return;
   const open=doorsUnlocked();
   const bob=Math.sin(timeNow*5)*6;
-  const pos={e:[W-200,H/2-150],w:[200,H/2-150],n:[W/2,86],s:[W/2,H-86]}[g.dir]; /* 左右引導避開搖桿/HUD/按鈕 */
+  const pos={e:[RW-WALL-60,RH/2],w:[WALL+60,RH/2],n:[RW/2,WALL+60],s:[RW/2,RH-WALL-60]}[g.dir]; /* 光點流向出口方向的門（世界座標） */
   const arrow={e:'➜',w:'⬅',n:'⬆',s:'⬇'}[g.dir];
   const off={e:[bob,0],w:[-bob,0],n:[0,-bob],s:[0,bob]}[g.dir];
   ctx.save();
@@ -3798,11 +3859,14 @@ function drawExitGuide(){
       ctx.beginPath();ctx.arc(gx,gy,4+4*t,0,TAU);ctx.fill();
     }
   }
-  /* 邊緣方向膠囊 */
+  ctx.restore();
+  /* 邊緣方向膠囊（螢幕座標，鏡頭移動不跟著跑） */
+  ctx.save();ctx.translate(camX,camY);
+  const spos={e:[W-200,H/2-150],w:[200,H/2-150],n:[W/2,86],s:[W/2,H-86]}[g.dir];
   const label=arrow+' '+(g.exitType==='boss'?'Boss 房':'傳送門房')+'・'+g.dist+' 間';
   ctx.font='900 20px sans-serif';ctx.textAlign='center';
   const tw=ctx.measureText(label).width+36;
-  const cxp=clamp(pos[0]+off[0],tw/2+70,W-tw/2-70),cyp=pos[1]+off[1];
+  const cxp=clamp(spos[0]+off[0],tw/2+70,W-tw/2-70),cyp=spos[1]+off[1];
   softCapsule(ctx,cxp,cyp-2,tw,40,'rgba(60,42,6,.68)');
   ctx.fillStyle='#ffe9a8';ctx.fillText(label,cxp,cyp+5);
   ctx.restore();
@@ -3814,7 +3878,7 @@ function drawMinimap(){
   const minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys);
   const mw=(maxX-minX+1)*cell+pad*2,mh=(maxY-minY+1)*cell+pad*2;
   const ox=W-mw-14,oy=92; /* 右上、安全區內（避開暫停/靜音鈕） */
-  ctx.save();
+  ctx.save();ctx.translate(camX,camY); /* 小地圖螢幕座標 */
   softPanel(ctx,ox,oy,mw,mh,12,'rgba(10,20,58,.6)','rgba(6,13,42,.48)');
   const icons={start:'🏠',combat:'⚔',chest:'📦',shop:'🛒',elite:'❗',portal:'🌀',boss:'⛑',statue:'🗿'};
   mapRooms.forEach((r,i)=>{
@@ -3836,6 +3900,7 @@ function drawMinimap(){
 }
 
 function portalLabel(){
+  if(mode==='endless')return '點「！」進傳送門 ▶ 無盡第 '+(endlessWave+1)+' 波';
   if(mode==='bossrush')return roomType==='supply'?('點「！」進傳送門 ▶ 選天賦・下一隻 Boss（'+(rushIdx+2)+'/3）'):(rushIdx>=2?'點「！」進傳送門 ▶ 連戰通關':'點「！」進傳送門 ▶ 前往補給房');
   if(roomType==='heart')return '點「！」觸碰星核之心';
   return stage===5?(act<3?'點「！」進傳送門 ▶ 下一大關':'點「！」進傳送門 ▶ 星核之心'):'點「！」進傳送門 ▶ 下一小關';
@@ -3946,14 +4011,14 @@ function drawStatueFx(){
 }
 function drawShop(){
   /* 販賣機本體 */
-  const mx=shopItems.length?(shopItems[0].x+shopItems[shopItems.length-1].x)/2:W/2;
+  const mx=shopItems.length?(shopItems[0].x+shopItems[shopItems.length-1].x)/2:RW/2;
   const pw=shopItems.length>1?(shopItems[shopItems.length-1].x-shopItems[0].x)+196:420;
   ctx.fillStyle='rgba(0,0,0,.3)';
-  ctx.beginPath();ctx.ellipse(mx,H/2+118,pw/2,20,0,0,TAU);ctx.fill();
-  softPanel(ctx,mx-pw/2,H/2-132,pw,242,18,'rgba(74,58,117,.78)','rgba(44,34,78,.72)');
-  ctx.fillStyle='rgba(120,95,180,.28)';ctx.beginPath();ctx.roundRect(mx-pw/2,H/2-132,pw,42,18);ctx.fill();
+  ctx.beginPath();ctx.ellipse(mx,RH/2+118,pw/2,20,0,0,TAU);ctx.fill();
+  softPanel(ctx,mx-pw/2,RH/2-132,pw,242,18,'rgba(74,58,117,.78)','rgba(44,34,78,.72)');
+  ctx.fillStyle='rgba(120,95,180,.28)';ctx.beginPath();ctx.roundRect(mx-pw/2,RH/2-132,pw,42,18);ctx.fill();
   ctx.font='900 22px sans-serif';ctx.textAlign='center';ctx.fillStyle='#ffe9a8';
-  drawCoin(mx-104,H/2-110,13);ctx.fillStyle='#ffe9a8';ctx.fillText('霧燈販賣機',mx+10,H/2-103);
+  drawCoin(mx-104,RH/2-110,13);ctx.fillStyle='#ffe9a8';ctx.fillText('霧燈販賣機',mx+10,RH/2-103);
   for(const it of shopItems){
     const bobY=Math.sin(timeNow*3+it.x)*3;
     ctx.globalAlpha=it.sold?.35:1;
@@ -4368,7 +4433,7 @@ function drawPlayer(){
 }
 function draw(){
   ctx.save();
-  if(lobbyWorld)ctx.translate(-camX,-camY); /* 小屋鏡頭跟隨；戰鬥房不平移整間一畫面 */
+  ctx.translate(-camX,-camY); /* 世界座標＋鏡頭跟隨（小屋與所有房間） */
   if(shake>0&&roomType!=='lobby')ctx.translate(rand(-shake,shake),rand(-shake,shake));
   drawRoom();
   drawObs();
@@ -4597,6 +4662,21 @@ function draw(){
     ctx.fillStyle=hg;ctx.fillRect(camX,camY,W,H)}
   if(portalFade>0){ctx.fillStyle='rgba(6,10,32,'+portalFade+')';ctx.fillRect(camX-40,camY-40,W+80,H+80)}
   ctx.restore();
+  /* 畫面外剩餘敵人方向小箭頭（大房間清怪不迷路；螢幕座標） */
+  if(state==='play'&&roomType!=='lobby'&&enemies.length){
+    ctx.save();ctx.textAlign='center';
+    for(const e of enemies){
+      const sx=e.x-camX,sy=e.y-camY;
+      if(sx>-30&&sx<W+30&&sy>-30&&sy<H+30)continue;
+      const ax=clamp(sx,54,W-54),ay=clamp(sy,64,H-64);
+      const ang=Math.atan2(sy-ay,sx-ax);
+      ctx.save();ctx.translate(ax,ay);ctx.rotate(ang);
+      ctx.fillStyle=e.type.startsWith('boss')?'rgba(255,90,90,.92)':'rgba(255,150,150,.75)';
+      ctx.beginPath();ctx.moveTo(13,0);ctx.lineTo(-7,-8);ctx.lineTo(-3,0);ctx.lineTo(-7,8);ctx.closePath();ctx.fill();
+      ctx.restore();
+    }
+    ctx.restore();
+  }
 }
 
 /* 浮動搖桿（照專業手遊教學）：左區任意落點生成、待機很淡；
@@ -4796,7 +4876,7 @@ window.__game={get state(){return state},get player(){return player},
   start:startGame,continueGame,enterLobby,metaStardust,addStardust,loadMeta,safeInfo,upgradeSafe,rollGacha,openGacha,skillUpOwned,skillUpCount,buySkillUp,charUnlocked,charUnlockCost,buyCharUnlock,unlockedCharCount,grantCharUnlock,openSkillUp,skillUpOn,SKILL_UP_COST,showConfirm,hideConfirm,renderSkillUp,get skillUpSel(){return skillUpSel},settleStardust,claimMilestones,pendingText:()=>pendingText(weaponNames()),get runBossKills(){return runBossKills},get runTrack(){return ensureRunTrack()},setRunTrack:v=>runTrack=Object.assign(freshRunTrack(),v||{}),startBossRush,startDaily,startEndless,showBuff,get rushOrder(){return rushOrder},rushGrade,dailyFactorsFor,dailyDateStr,hasFactor,FACTORS,BOSS_MOVES,get isDailyRun(){return isDailyRun},get dailyFactors(){return dailyFactors},get endlessWave(){return endlessWave},buildSupply,buildRushBoss,get mode(){return mode},get rushIdx(){return rushIdx},lobbySpots,rollRun,sceneOf,bossOf,SKILLS,showSkillPick,get sceneIdx(){return sceneIdx},get mapRooms(){return mapRooms},get curRoom(){return curRoom},setCurRoom:v=>curRoom=v,genMap,neighborsOf,doorsUnlocked,buildRoom,get bossPick(){return bossPick},setScene:(a,i)=>{sceneIdx[a-1]=i},setBossPick:(a,i)=>{bossPick[a-1]=i},enterSeq,enterStage,enterPortal,chooseTalent,showTalent,TALENTS,drawTalents,talentPool,migrateTalents,applyTalentFlags,buyItem,endGame,dropCoins,
   damageFoe,trySkill,doPickup,scaledDamage,weaponDmg,weaponInfo,weaponElem,elemDmgMul,weaponHasTag,explodeBullet,normalizeSkill,loadRecords,renderRecords,get chainFx(){return chainFx},setPause,swapWeapon,hurtPlayer,spawnFoe,saveGame,loadSave,
   setJoy:v=>joyVec=v,setAtk:v=>atkHeld=v,get joyVec(){return joyVec},get joyPointer(){return joyPointer},
-  get camX(){return camX},get camY(){return camY},get lobbyWorld(){return lobbyWorld},LOBBY_W,LOBBY_H,get W(){return W},get H(){return H},snapCam,shoot:()=>{atkHeld=true;atkPrev=false;player.fireCd=0;tryShoot(.016);atkHeld=false},WALL,get roomObs(){return roomObs},setObs:v=>roomObs=v};
+  get camX(){return camX},get camY(){return camY},get lobbyWorld(){return lobbyWorld},LOBBY_W,LOBBY_H,get W(){return W},get H(){return H},get RW(){return RW},get RH(){return RH},get roomTiles(){return roomTiles},TILE,snapCam,updateCam,shoot:()=>{atkHeld=true;atkPrev=false;player.fireCd=0;tryShoot(.016);atkHeld=false},WALL,get roomObs(){return roomObs},setObs:v=>roomObs=v};
 </script>
 </body>
 </html>

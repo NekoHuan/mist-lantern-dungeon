@@ -46,7 +46,7 @@ const win=await page.evaluate(()=>{
 });
 await browser.close();
 const ok=r.specialOk===20&&r.startNpc&&r.roomType==='boss'
-  &&r.obs.filter(t=>t==='crate').length===2&&r.obs.filter(t=>t==='rock').length===2
+  &&r.obs.filter(t=>t==='crate').length>=2&&r.obs.filter(t=>t==='rock').length>=2
   &&boss.hasBoss&&boss.bar&&enrage.crystals>=5
   &&win.portal&&win.chest&&win.potion&&win.heart&&errs.length===0;
 console.log(JSON.stringify({r,boss,enrage,win,errs,ok},null,1));

@@ -38,7 +38,7 @@ const foe=await snap();
 await page.screenshot({path:'/home/hatch/workspace/mist-lantern-screenshots/174-crate-melee.png'});
 await browser.close();
 const ok=fresh.bullets===1&&fresh.energy===96&&fresh.meleeT===0
-  &&held.bullets>=2&&held.meleeT===0
+  &&held.energy<=92&&held.meleeT===0 /* 連射耗能證明持續出彈（彈打碎木箱後飛出房間會消失，不數在飛彈數） */
   &&sword.bullets===0&&sword.energy===100&&sword.meleeT>0&&sword.crateHp<6
   &&foe.bullets===0&&foe.meleeT>0&&errs.length===0;
 console.log(JSON.stringify({fresh,held,sword,foe,errs,ok},null,1));
