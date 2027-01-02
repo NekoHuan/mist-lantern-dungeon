@@ -37,8 +37,9 @@ const R=await page.evaluate(async()=>{
   const front=G.spawnFoe('chaser',P.x+150,P.y);front.hp=9999;front.maxHp=9999;front.speed=0;
   G.shoot();
   out.meteor={behindHp:behind.hp,frontHp:front.hp,bullets:G.bullets.length,wid:P.meleeWid,dur:P.meleeDur};
-  /* 劍：背後打不到（扇形維持） */
+  /* 劍：自動瞄準最近敵人揮砍，扇形外（瞄準反方向）打不到 */
   setup('sword');
+  const f2=G.spawnFoe('chaser',P.x+110,P.y);f2.hp=9999;f2.maxHp=9999;f2.speed=0;
   const b2=G.spawnFoe('chaser',P.x-130,P.y);b2.hp=9999;b2.maxHp=9999;b2.speed=0;
   G.shoot();out.swordBehindHp=b2.hp;
   /* 飛盤：回旋投射物 wid 正確 */
