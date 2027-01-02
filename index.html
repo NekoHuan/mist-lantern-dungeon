@@ -515,7 +515,7 @@ body.rotated h2.screenTitle{font-size:28px}
 <script>
 /* 自動更新：比對 version.txt（不吃快取），有新版就帶版號參數重新載入；
    已帶該版號參數就不再跳，避免無限重整。之後每批版號三處同步：此處 CUR、開始畫面小字、version.txt */
-(function(){var CUR='v2026.12.31z76';try{
+(function(){var CUR='v2026.12.31z77';try{
   fetch('version.txt?t='+Date.now(),{cache:'no-store'})
     .then(function(r){return r.ok?r.text():null})
     .then(function(t){if(!t)return;var v=t.trim();if(!v||v===CUR)return;
@@ -564,7 +564,7 @@ body.rotated h2.screenTitle{font-size:28px}
       <button class="bigBtn" id="btnEnter">🏮 進入提燈小屋</button>
     </div>
     <p class="iosHint" id="iosHint" hidden>📱 iPhone：點分享 → 加入主畫面，可全螢幕橫式玩</p>
-    <div class="ver">v2026.12.31z76</div>
+    <div class="ver">v2026.12.31z77</div>
   </div>
 
 
@@ -735,17 +735,17 @@ body.rotated h2.screenTitle{font-size:28px}
   </div>
 </div></div>
 <!-- 模組（角色/武器/技能/天賦/敵人定義）：主程式前載入，版號與遊戲同步，改版必同步 ?v= -->
-<script src="js/effects.js?v=v2026.12.31z76"></script>
-<script src="js/characters.js?v=v2026.12.31z76"></script>
-<script src="js/records.js?v=v2026.12.31z76"></script>
-<script src="js/meta.js?v=v2026.12.31z76"></script>
-<script src="js/weapons.js?v=v2026.12.31z76"></script>
-<script src="js/melee.js?v=v2026.12.31z76"></script>
-<script src="js/skills.js?v=v2026.12.31z76"></script>
-<script src="js/talents.js?v=v2026.12.31z76"></script>
-<script src="js/enemies.js?v=v2026.12.31z76"></script>
-<script src="js/statues.js?v=v2026.12.31z76"></script>
-<script src="js/shrine.js?v=v2026.12.31z76"></script>
+<script src="js/effects.js?v=v2026.12.31z77"></script>
+<script src="js/characters.js?v=v2026.12.31z77"></script>
+<script src="js/records.js?v=v2026.12.31z77"></script>
+<script src="js/meta.js?v=v2026.12.31z77"></script>
+<script src="js/weapons.js?v=v2026.12.31z77"></script>
+<script src="js/melee.js?v=v2026.12.31z77"></script>
+<script src="js/skills.js?v=v2026.12.31z77"></script>
+<script src="js/talents.js?v=v2026.12.31z77"></script>
+<script src="js/enemies.js?v=v2026.12.31z77"></script>
+<script src="js/statues.js?v=v2026.12.31z77"></script>
+<script src="js/shrine.js?v=v2026.12.31z77"></script>
 <script>
 "use strict";
 /* ================= 基本 ================= */
@@ -1434,11 +1434,11 @@ let mode='main',rushIdx=0;
 /* 模式模組分開（2027-01-02 使用者定案）：主線/每日共用地圖流程，無盡/連戰各自引導獎勵進層，
    不混在一起。各模式規則集中這張表，繪圖/引導/商店只查表，不散寫 mode 判斷。 */
 const MODE_RULES={
-  main:{map:true,doors:true,minimap:true,exitGuide:false,shopRoom:true,shopOnClear:false},
-  daily:{map:true,doors:true,minimap:true,exitGuide:false,shopRoom:true,shopOnClear:false},
-  endless:{map:false,doors:false,minimap:true,exitGuide:false,shopRoom:false,shopOnClear:false,shrine:true},
-  bossrush:{map:true,doors:true,minimap:true,exitGuide:false,shopRoom:true,shopOnClear:false}, /* 試煉之地十字五房：門/小地圖/引導同主線，模式流程分開 */
-  test:{map:false,doors:false,minimap:false,exitGuide:false,shopRoom:false,shopOnClear:false},
+  main:{map:true,doors:true,minimap:true,exitGuide:false,shopRoom:true,shopOnClear:false,groundWeaponTtl:Infinity},
+  daily:{map:true,doors:true,minimap:true,exitGuide:false,shopRoom:true,shopOnClear:false,groundWeaponTtl:Infinity},
+  endless:{map:false,doors:false,minimap:true,exitGuide:false,shopRoom:false,shopOnClear:false,shrine:true,groundWeaponTtl:12}, /* 守護神殿照原作：地上武器超過12秒消失 */
+  bossrush:{map:true,doors:true,minimap:true,exitGuide:false,shopRoom:true,shopOnClear:false,groundWeaponTtl:Infinity}, /* 試煉之地十字五房：門/小地圖/引導同主線，模式流程分開 */
+  test:{map:false,doors:false,minimap:false,exitGuide:false,shopRoom:false,shopOnClear:false,groundWeaponTtl:Infinity},
 };
 function modeRules(){return MODE_RULES[isDailyRun?'daily':mode]||MODE_RULES.main}
 let mapRooms=[],curRoom=0; /* 分支地圖：每小關隨機房間圖 */
@@ -1576,7 +1576,7 @@ function buildRoom(entryDir){
   player.invuln=Math.max(player.invuln,.6);
   const alreadyCleared=mr&&mr.cleared;
   if(roomType==='start'){
-    if(mode==='main'&&act===1&&stage===1)pickups.push({x:RW*.58,y:RH/2,weapon:'shotgun',bob:0});
+    if(mode==='main'&&act===1&&stage===1&&!(mr&&Array.isArray(mr.groundWeapons)))pickups.push({x:RW*.58,y:RH/2,weapon:'shotgun',bob:0}); /* 回到起點房不重刷，地上那把由 groundWeapons 還原 */
     /* 起點房照原作：可能出現販賣機或 NPC（x-5 保證其一迎戰 Boss），擺房間北側不擋門道 */
     const startKind=mr?(mr.startKind===undefined?mr.startKind=(stage===5?(Math.random()<.5?'vending':'npc'):(Math.random()<.35?'vending':Math.random()<.55?'npc':'none')):mr.startKind)
       :(stage===5?(Math.random()<.5?'vending':'npc'):'npc');
@@ -1626,7 +1626,14 @@ function buildRoom(entryDir){
   }else if(roomType==='heart'){
     portal={x:RW/2,y:RH/2,heart:true};
   }
+  if(mr&&Array.isArray(mr.groundWeapons)) /* 主線/連戰地上武器不計時：離開房間存回該房、回來還在原地 */
+    for(const g of mr.groundWeapons)if(WEAPONS[g.weapon])pickups.push({x:g.x,y:g.y,weapon:g.weapon,craftLv:g.craftLv||0,bob:0});
   updateHUD();updateAtkBtn._k=null;updateAtkBtn();
+}
+function stashGroundWeapons(){ /* 換房前把地上武器存回目前房間（主線/連戰），進下一小關整層換掉自然消失 */
+  if((mode==='main'||mode==='bossrush')&&mapRooms.length&&mapRooms[curRoom])
+    mapRooms[curRoom].groundWeapons=pickups.filter(q=>!q.chest&&WEAPONS[q.weapon])
+      .map(q=>({x:q.x,y:q.y,weapon:q.weapon,craftLv:q.craftLv||0}));
 }
 function enterSeq(idx){seqIdx=idx;
   if(mode==='main'){if(!mapRooms.length)genMap();
@@ -2115,7 +2122,7 @@ let shrine=null;
 function shrineActive(){return mode==='endless'&&roomType==='shrine'&&!!shrine}
 /* 工匠強化照元氣騎士守護神殿：綁手上那一把武器實例，不是全域、也不是同名武器共用。
    每槽 weaponCraft 記次數；換另一把不帶走、換回來還在、丟地上/裝炮台跟著那把走，
-   新撿/新買的同名武器從 0 開始。地上武器一段時間被清理的原作機制本作以地上上限3把代替。 */
+   新撿/新買的同名武器從 0 開始。守護神殿地上武器照原作超過12秒被清理（強化跟著一起消失），主線地上武器不計時、留在該房間。 */
 function ensureWeaponCraft(){if(!Array.isArray(player.weaponCraft))player.weaponCraft=[0,0];
   while(player.weaponCraft.length<player.weapons.length)player.weaponCraft.push(0);return player.weaponCraft}
 function craftLvAt(i){return ensureWeaponCraft()[i]||0}
@@ -3798,7 +3805,19 @@ function updateAtkBtn(){
   }
   b.setAttribute('aria-label',ia?ia.label:'攻擊');
 }
-function trimGroundWeapons(){const g=pickups.filter(q=>!q.chest);while(g.length>3){const old=g.shift();pickups=pickups.filter(q=>q!==old)}} /* 地上武器上限3把，舊的清理 */
+function stampGroundWeapon(q){ /* 放下當下起算：守護神殿12秒消失（照原作），主線/連戰不計時 */
+  const ttl=modeRules().groundWeaponTtl;
+  if(isFinite(ttl))q.despawnAt=timeNow+ttl;else delete q.despawnAt;
+  return q;
+}
+function updateGroundWeapons(){ /* 每幀清理到期地上武器；波次結束不額外清，只看12秒計時 */
+  const ttl=modeRules().groundWeaponTtl;
+  if(!isFinite(ttl))return;
+  for(const q of pickups)if(!q.chest&&q.despawnAt===undefined)stampGroundWeapon(q);
+  const gone=pickups.filter(q=>!q.chest&&q.despawnAt!==undefined&&timeNow>=q.despawnAt);
+  if(gone.length){for(const q of gone)burst(q.x,q.y,'#9fb4d8',10,120);
+    pickups=pickups.filter(q=>!gone.includes(q));updateAtkBtn._k=null}
+}
 function grantWeapon(got,swapInPlace,craftLv){
   cancelCharge(); /* 互動撿換優先，取消蓄力 */
   recordWeapon(got,WEAPONS[got]?WEAPONS[got].rarity:0);
@@ -3816,10 +3835,10 @@ function grantWeapon(got,swapInPlace,craftLv){
   }else{
     const old=player.weapon,oldLv=craftLvAt(player.wi);
     player.weapons[player.wi]=got;ensureWeaponCraft()[player.wi]=craftLv||0;player.weapon=got;
-    if(!swapInPlace)pickups.push({x:player.x,y:player.y+56,weapon:old,craftLv:oldLv,bob:0,lockUntil:timeNow+1.2}); /* 放下的那把帶著它的強化留在地上 */
+    if(!swapInPlace)pickups.push(stampGroundWeapon({x:player.x,y:player.y+56,weapon:old,craftLv:oldLv,bob:0,lockUntil:timeNow+1.2})); /* 放下的那把帶著它的強化留在地上，神殿12秒起算 */
     toast(craftNameAt(player.wi));
   }
-  trimGroundWeapons();updateHUD();
+  updateHUD();
 }
 function pendingRewards(){ /* 房內還有未拿獎勵：未開寶箱/武器、愛心藥水掉落 */
   return pickups.some(p=>!p.chest||!p.opened)||drops.some(d=>d.kind==='heart'||d.kind==='potion');
@@ -4008,7 +4027,7 @@ function doPickup(){
   else if(player.weapons.indexOf(null)<0&&!(player.weapons.includes(got)&&!(p.craftLv>0))){
     /* 雙欄滿：放下的武器留在原地，強化跟著各自那把交換 */
     const old=player.weapon,oldLv=craftLvAt(player.wi);grantWeapon(got,true,p.craftLv||0);
-    p.weapon=old;p.craftLv=oldLv;p.lockUntil=timeNow+1.2;updateHUD();return;
+    p.weapon=old;p.craftLv=oldLv;p.lockUntil=timeNow+1.2;stampGroundWeapon(p);updateHUD();return; /* 交換放下的那把重新起算12秒 */
   }else pickups=pickups.filter(q=>q!==p);
   grantWeapon(got,false,p.craftLv||0);
 }
@@ -4118,6 +4137,7 @@ function updatePlayer(dt){
     else if(player.y<38&&alignX&&nb.n!==undefined)dir='n';
     if(dir){
       doorCd=.35;
+      stashGroundWeapons();
       curRoom=nb[dir];SFX.door();
       buildRoom(DIRS[dir].opp);
       if(mode==='main')saveGame(); /* 連戰不寫主線存檔 */
@@ -4156,6 +4176,7 @@ function updatePlayer(dt){
   }
   drops=drops.filter(d=>!d.got);
   for(const p2 of pickups)p2.bob+=dt*3;
+  updateGroundWeapons();
 }
 /* ================= 子彈與主迴圈 ================= */
 function explodeBullet(b){
@@ -5339,6 +5360,8 @@ function drawWeaponShape(id,x,y,ang,scale){
 }
 function drawPickup(p){
   const bobY=Math.sin(p.bob)*4;
+  const ttlLeft=(p.despawnAt!==undefined&&!p.chest)?p.despawnAt-timeNow:Infinity;
+  if(ttlLeft<3)ctx.globalAlpha=.45+.4*Math.abs(Math.sin(timeNow*7)); /* 神殿地上武器剩3秒閃爍提醒快消失 */
   // 光圈
   const rc=p.whiteChest?'#e8ecff':rarityColor(p.weapon),rr=p.whiteChest?0:(WEAPONS[p.weapon].rarity||0);
   softGlow(ctx,p.x,p.y+14+bobY*.4,58+rr*13,hexRgb(rc),.30+rr*.11); /* 稀有度羽化光暈：越高階越亮越大，無硬邊色片 */
@@ -5358,8 +5381,9 @@ function drawPickup(p){
   ctx.fillStyle=rc;ctx.fillText(label,p.x,p.y-49+bobY); /* 名稱顏色=稀有度 */
   if(near&&!p.whiteChest){ /* 數值只在靠近時小字一行，不常駐 */
     ctx.font='600 12px sans-serif';ctx.fillStyle='rgba(205,220,255,.85)';
-    ctx.fillText(weaponInfo(WEAPONS[p.weapon]),p.x,p.y+52);
+    ctx.fillText(weaponInfo(WEAPONS[p.weapon])+(isFinite(ttlLeft)?'・'+Math.max(1,Math.ceil(ttlLeft))+'秒後消失':''),p.x,p.y+52);
   }
+  ctx.globalAlpha=1;
 }
 function drawFoe(e){
   const spr=SPR[FOE[e.type].spr];
@@ -6227,8 +6251,8 @@ window.__game={get settings(){return SETTINGS},get state(){return state},get pla
   get talentChoices(){return talentChoices},CHARACTERS,normalizeChar,
   goto:(a,st,seq)=>{act=a;stage=st;seqIdx=seq||0;buildRoom()},
   gotoFloor:(f,idx)=>{act=f;stage=(idx||0)+1;seqIdx=0;buildRoom()},
-  start:startGame,continueGame,enterLobby,metaStardust,addStardust,loadMeta,safeInfo,upgradeSafe,rollGacha,openGacha,skillUpOwned,skillUpCount,buySkillUp,charUnlocked,charUnlockCost,buyCharUnlock,unlockedCharCount,grantCharUnlock,openSkillUp,skillUpOn,SKILL_UP_COST,showConfirm,hideConfirm,renderSkillUp,get skillUpSel(){return skillUpSel},settleStardust,claimMilestones,pendingText:()=>pendingText(weaponNames()),get runBossKills(){return runBossKills},get runTrack(){return ensureRunTrack()},setRunTrack:v=>runTrack=Object.assign(freshRunTrack(),v||{}),startBossRush,startDaily,startEndless,showBuff,MODE_RULES,modeRules,drawShop,drawExitGuide,endlessZones,SHRINE,shrineWavePlan,get shrine(){return shrine},startShrineWave,refreshShrinePrep,shrineNearInteract,shrineDoInteract,draw,get rushOrder(){return rushOrder},rushGrade,dailyFactorsFor,dailyDateStr,hasFactor,FACTORS,BOSS_MOVES,get isDailyRun(){return isDailyRun},get dailyFactors(){return dailyFactors},get endlessWave(){return endlessWave},buildSupply,buildRushBoss,buildRushLevel,rushLevelLabel,RUSH_BUFF_AFTER,get rushPicks(){return rushPicks},get mode(){return mode},get testMode(){return testMode},startTest,equipTestWeapon,openTestPicker,get testDmgTotal(){return testDmgTotal},get rushIdx(){return rushIdx},lobbySpots,rollRun,sceneOf,bossOf,SKILLS,showSkillPick,get sceneIdx(){return sceneIdx},get mapRooms(){return mapRooms},get curRoom(){return curRoom},setCurRoom:v=>curRoom=v,genMap,neighborsOf,exitDir,drawMinimap,doorsUnlocked,buildRoom,get bossPick(){return bossPick},setScene:(a,i)=>{sceneIdx[a-1]=i},setBossPick:(a,i)=>{bossPick[a-1]=i},enterSeq,enterStage,enterPortal,chooseTalent,showTalent,TALENTS,drawTalents,talentPool,migrateTalents,applyTalentFlags,buyItem,endGame,dropCoins,
-  damageFoe,thrownCycle,trySkill,tryShoot,updateBullets,cancelCharge,chargeRatio,doPickup,scaledDamage,weaponDmg,weaponInfo,weaponElem,elemDmgMul,weaponHasTag,explodeBullet,normalizeSkill,loadRecords,renderRecords,get chainFx(){return chainFx},setPause,swapWeapon,hurtPlayer,spawnFoe,saveGame,loadSave,
+  start:startGame,continueGame,enterLobby,metaStardust,addStardust,loadMeta,safeInfo,upgradeSafe,rollGacha,openGacha,skillUpOwned,skillUpCount,buySkillUp,charUnlocked,charUnlockCost,buyCharUnlock,unlockedCharCount,grantCharUnlock,openSkillUp,skillUpOn,SKILL_UP_COST,showConfirm,hideConfirm,renderSkillUp,get skillUpSel(){return skillUpSel},settleStardust,claimMilestones,pendingText:()=>pendingText(weaponNames()),get runBossKills(){return runBossKills},get runTrack(){return ensureRunTrack()},setRunTrack:v=>runTrack=Object.assign(freshRunTrack(),v||{}),startBossRush,startDaily,startEndless,showBuff,MODE_RULES,modeRules,drawShop,drawExitGuide,endlessZones,SHRINE,shrineWavePlan,get shrine(){return shrine},startShrineWave,refreshShrinePrep,shrineNearInteract,shrineDoInteract,draw,get rushOrder(){return rushOrder},rushGrade,dailyFactorsFor,dailyDateStr,hasFactor,FACTORS,BOSS_MOVES,get isDailyRun(){return isDailyRun},get dailyFactors(){return dailyFactors},get endlessWave(){return endlessWave},buildSupply,buildRushBoss,buildRushLevel,rushLevelLabel,RUSH_BUFF_AFTER,get rushPicks(){return rushPicks},get mode(){return mode},get timeNow(){return timeNow},get testMode(){return testMode},startTest,equipTestWeapon,openTestPicker,get testDmgTotal(){return testDmgTotal},get rushIdx(){return rushIdx},lobbySpots,rollRun,sceneOf,bossOf,SKILLS,showSkillPick,get sceneIdx(){return sceneIdx},get mapRooms(){return mapRooms},get curRoom(){return curRoom},setCurRoom:v=>curRoom=v,genMap,neighborsOf,exitDir,drawMinimap,doorsUnlocked,buildRoom,get bossPick(){return bossPick},setScene:(a,i)=>{sceneIdx[a-1]=i},setBossPick:(a,i)=>{bossPick[a-1]=i},enterSeq,enterStage,enterPortal,chooseTalent,showTalent,TALENTS,drawTalents,talentPool,migrateTalents,applyTalentFlags,buyItem,endGame,dropCoins,
+  damageFoe,thrownCycle,trySkill,tryShoot,updateBullets,cancelCharge,chargeRatio,doPickup,stampGroundWeapon,updateGroundWeapons,stashGroundWeapons,scaledDamage,weaponDmg,weaponInfo,weaponElem,elemDmgMul,weaponHasTag,explodeBullet,normalizeSkill,loadRecords,renderRecords,get chainFx(){return chainFx},setPause,swapWeapon,hurtPlayer,spawnFoe,saveGame,loadSave,
   setJoy:v=>joyVec=v,setAtk:v=>atkHeld=v,get joyVec(){return joyVec},get joyPointer(){return joyPointer},
   makeBackupCode,parseBackupCode,applyBackupCode,get bgmTrack(){return bgmTrack},desiredBgm,get camX(){return camX},get camY(){return camY},get lobbyWorld(){return lobbyWorld},LOBBY_W,LOBBY_H,get W(){return W},get H(){return H},get RW(){return RW},get RH(){return RH},get roomTiles(){return roomTiles},TILE,snapCam,updateCam,shoot:()=>{atkHeld=true;atkPrev=false;player.fireCd=0;tryShoot(.016);atkHeld=false;tryShoot(0)} /* 蓄力武器輕點放開弱射 */,WALL,get roomObs(){return roomObs},setObs:v=>roomObs=v};
 </script>

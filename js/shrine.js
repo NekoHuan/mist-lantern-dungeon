@@ -5,7 +5,7 @@
    名稱美術原創（星核石/霧燈神殿）。主程式 index.html 只整合狀態機與繪圖，
    本模組不碰主線/每日/連戰流程。 */
 const SHRINE={
-  RW:3200,RH:2240,cell:64,
+  RW:3200,RH:2240,cell:64,groundWeaponTtl:12, /* 照原作：地上武器超過12秒消失 */
   stone:{x:360,y:1120,r:58,name:'星核石',maxHp:120},
   spawn:{x:1120,y:1120},
   junction:{x:1600,y:1120},
