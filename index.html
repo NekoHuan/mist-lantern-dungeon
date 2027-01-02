@@ -515,7 +515,7 @@ body.rotated h2.screenTitle{font-size:28px}
 <script>
 /* 自動更新：比對 version.txt（不吃快取），有新版就帶版號參數重新載入；
    已帶該版號參數就不再跳，避免無限重整。之後每批版號三處同步：此處 CUR、開始畫面小字、version.txt */
-(function(){var CUR='v2026.12.31z75';try{
+(function(){var CUR='v2026.12.31z76';try{
   fetch('version.txt?t='+Date.now(),{cache:'no-store'})
     .then(function(r){return r.ok?r.text():null})
     .then(function(t){if(!t)return;var v=t.trim();if(!v||v===CUR)return;
@@ -564,7 +564,7 @@ body.rotated h2.screenTitle{font-size:28px}
       <button class="bigBtn" id="btnEnter">🏮 進入提燈小屋</button>
     </div>
     <p class="iosHint" id="iosHint" hidden>📱 iPhone：點分享 → 加入主畫面，可全螢幕橫式玩</p>
-    <div class="ver">v2026.12.31z75</div>
+    <div class="ver">v2026.12.31z76</div>
   </div>
 
 
@@ -735,17 +735,17 @@ body.rotated h2.screenTitle{font-size:28px}
   </div>
 </div></div>
 <!-- 模組（角色/武器/技能/天賦/敵人定義）：主程式前載入，版號與遊戲同步，改版必同步 ?v= -->
-<script src="js/effects.js?v=v2026.12.31z75"></script>
-<script src="js/characters.js?v=v2026.12.31z75"></script>
-<script src="js/records.js?v=v2026.12.31z75"></script>
-<script src="js/meta.js?v=v2026.12.31z75"></script>
-<script src="js/weapons.js?v=v2026.12.31z75"></script>
-<script src="js/melee.js?v=v2026.12.31z75"></script>
-<script src="js/skills.js?v=v2026.12.31z75"></script>
-<script src="js/talents.js?v=v2026.12.31z75"></script>
-<script src="js/enemies.js?v=v2026.12.31z75"></script>
-<script src="js/statues.js?v=v2026.12.31z75"></script>
-<script src="js/shrine.js?v=v2026.12.31z75"></script>
+<script src="js/effects.js?v=v2026.12.31z76"></script>
+<script src="js/characters.js?v=v2026.12.31z76"></script>
+<script src="js/records.js?v=v2026.12.31z76"></script>
+<script src="js/meta.js?v=v2026.12.31z76"></script>
+<script src="js/weapons.js?v=v2026.12.31z76"></script>
+<script src="js/melee.js?v=v2026.12.31z76"></script>
+<script src="js/skills.js?v=v2026.12.31z76"></script>
+<script src="js/talents.js?v=v2026.12.31z76"></script>
+<script src="js/enemies.js?v=v2026.12.31z76"></script>
+<script src="js/statues.js?v=v2026.12.31z76"></script>
+<script src="js/shrine.js?v=v2026.12.31z76"></script>
 <script>
 "use strict";
 /* ================= 基本 ================= */
@@ -1514,7 +1514,7 @@ function newPlayer(charId){
   const c=CHARACTERS[cid];
   return {x:170,y:RH/2,r:21,char:cid,hp:c.hp,maxHp:c.hp,shield:c.shield,maxShield:c.shield,
     energy:c.energy,maxEnergy:c.energy,
-    weapons:[c.weapon,null],wi:0,weapon:c.weapon,face:1,aim:0,fireCd:0,skillCd:0,
+    weapons:[c.weapon,null],weaponCraft:[0,0],wi:0,weapon:c.weapon,face:1,aim:0,fireCd:0,skillCd:0,
     dashT:0,dashDx:1,dashDy:0,invuln:0,dualT:0,critBoostT:0,rollCritPending:false,walkT:0,moving:false,recoil:0,muzzle:0,
     target:null,charging:false,chargeT:0,moveDx:1,moveDy:0,lastHurtT:-99,shieldRegenT:0,meleeT:0,meleeAng:0,
     coins:0,speedMul:c.speedMul,crit:c.crit,dmgBonus:0,skillCdMul:1,skillCdMax:10,talents:[],
@@ -1696,7 +1696,7 @@ function saveGame(){
     if(prev&&parseSave(prev))localStorage.setItem(SAVE_BACKUP_KEY,prev); /* 覆蓋前先備份上一份好的存檔 */
     localStorage.setItem(SAVE_KEY,JSON.stringify({ver:SAVE_VER,act,stage,kills,runTime,difficulty,sceneIdx,bossPick,mapRooms,curRoom,runBossKills,runTrack:ensureRunTrack(),
     player:{hp:player.hp,maxHp:player.maxHp,shield:player.shield,maxShield:player.maxShield,
-      energy:player.energy,maxEnergy:player.maxEnergy,weapons:player.weapons,wi:player.wi,
+      energy:player.energy,maxEnergy:player.maxEnergy,weapons:player.weapons,weaponCraft:player.weaponCraft,wi:player.wi,
       weapon:player.weapon,coins:player.coins,speedMul:player.speedMul,crit:player.crit,
       dmgBonus:player.dmgBonus,skillCdMul:player.skillCdMul,skillCdMax:player.skillCdMax,
       talents:player.talents,bulletSpdMul:player.bulletSpdMul,killEnergy:player.killEnergy,
@@ -1723,6 +1723,8 @@ function parseSave(t){
     const p=sv.player;
     p.weapons=Array.isArray(p.weapons)&&p.weapons.length?p.weapons.slice(0,3):[WEAPONS[p.weapon]?p.weapon:'pistol',null];
     while(p.weapons.length<2)p.weapons.push(null);
+    p.weaponCraft=Array.isArray(p.weaponCraft)?p.weaponCraft.slice(0,3).map(v=>Math.max(0,Math.floor(v)||0)):[0,0];
+    while(p.weaponCraft.length<p.weapons.length)p.weaponCraft.push(0);
     p.wi=(p.wi>=0&&p.wi<p.weapons.length&&p.weapons[p.wi])?p.wi:0;
     if(!WEAPONS[p.weapon])p.weapon=p.weapons[p.wi]||'pistol';
     p.coins=Math.max(0,Math.floor(p.coins)||0);
@@ -1880,7 +1882,7 @@ function renderTestPicker(){
 }
 function equipTestWeapon(id){
   if(!WEAPONS[id])return;
-  cancelCharge();player.weapons=[id,null];player.wi=0;player.weapon=id;player.fireCd=0;
+  cancelCharge();player.weapons=[id,null];player.weaponCraft=[0,0];player.wi=0;player.weapon=id;player.fireCd=0;
   player.energy=player.maxEnergy;testDmgTotal=0;updateTestDmg();
   bullets=[];updateHUD();updateAtkBtn._k=null;updateAtkBtn();SFX.pickup();
   toast('換上【'+rarityOf(id).name+'】'+WEAPONS[id].name+'：'+weaponInfo(WEAPONS[id]));
@@ -2111,6 +2113,15 @@ function startDaily(){
    樓上工匠+神秘商人、樓下召喚師+導師+建築商人。模式模組分開，不混主線房間/門/出口。 */
 let shrine=null;
 function shrineActive(){return mode==='endless'&&roomType==='shrine'&&!!shrine}
+/* 工匠強化照元氣騎士守護神殿：綁手上那一把武器實例，不是全域、也不是同名武器共用。
+   每槽 weaponCraft 記次數；換另一把不帶走、換回來還在、丟地上/裝炮台跟著那把走，
+   新撿/新買的同名武器從 0 開始。地上武器一段時間被清理的原作機制本作以地上上限3把代替。 */
+function ensureWeaponCraft(){if(!Array.isArray(player.weaponCraft))player.weaponCraft=[0,0];
+  while(player.weaponCraft.length<player.weapons.length)player.weaponCraft.push(0);return player.weaponCraft}
+function craftLvAt(i){return ensureWeaponCraft()[i]||0}
+function craftMulAt(i){return 1+.1*craftLvAt(i)}
+function craftTag(lv){return lv?' 🔨+'+lv*10+'%':''}
+function craftNameAt(i){const wid=player.weapons[i];return wid?WEAPONS[wid].name+craftTag(craftLvAt(i)):''}
 function endlessZones(){return{stone:SHRINE.stone,pedestals:SHRINE.pedestals,gates:SHRINE.gates,
   npcs:SHRINE.npcs,junction:SHRINE.junction,combat:{x0:1340,x1:3154,y0:180,y1:2060}}}
 function startEndless(){
@@ -2130,7 +2141,7 @@ function buildShrine(){
     buildingLevel:1,buildingBaseBonus:0,coverBoughtWave:0,startArmedUntil:0,installArmedUntil:0,
     annexSide:false,defeatReason:null,hudSec:-1};
   player.x=SHRINE.spawn.x;player.y=SHRINE.spawn.y;player.invuln=Math.max(player.invuln,.8);
-  player.shrineCraft={};player.shrineWeaponMul={};
+  player.weaponCraft=[0,0];
   refreshShrinePrep(true);snapCam();updateHUD();updateAtkBtn._k=null;updateAtkBtn();
 }
 function shrineWeaponRoll(table){
@@ -2251,8 +2262,9 @@ function shrineSpend(price,label){
 }
 function shrineNpcLabel(id){
   const n=SHRINE.npcs[id],disc=1-(player.discount||0);
-  if(id==='craftsman'){const wid=player.weapon,c=(player.shrineCraft&&player.shrineCraft[wid])||0;
-    return '工匠・'+WEAPONS[wid].name+' +10%・'+Math.round(shrineCraftPrice(c,WEAPONS[wid].rarity)*disc)+' 金'}
+  if(id==='craftsman'){const wid=player.weapon,c=craftLvAt(player.wi);
+    return '工匠・'+WEAPONS[wid].name+(c?' 🔨+'+c*10+'%':'')+' → +'+(c+1)*10+'%・'
+      +Math.round(shrineCraftPrice(c,WEAPONS[wid].rarity)*disc)+' 金'}
   if(id==='merchant')return '神秘商人';
   if(id==='summoner')return shrine.summonUsed?'召喚師（本波已召喚）'
     :'召喚師・'+Math.round(shrineSummonPrice(shrine.completed)*disc)+' 金';
@@ -2264,12 +2276,12 @@ function shrineNpcAction(id){
   const disc=1-(player.discount||0);
   if(id==='merchant'||id==='builder'){toast(shrineNpcLabel(id));return}
   if(id==='craftsman'){
-    const wid=player.weapon,c=(player.shrineCraft[wid]||0);
+    const wid=player.weapon,c=craftLvAt(player.wi);
     const price=Math.round(shrineCraftPrice(c,WEAPONS[wid].rarity)*disc);
     if(!shrineSpend(price,'工匠強化'))return;
-    player.shrineCraft[wid]=c+1;player.shrineWeaponMul[wid]=1+.1*(c+1);
+    ensureWeaponCraft()[player.wi]=c+1; /* 只強化手上這把，另一把不跟著漲 */
     SFX.pickup();burst(player.x,player.y,'#ffd97a',24,200);
-    toast(WEAPONS[wid].name+' x'+player.shrineWeaponMul[wid].toFixed(1));
+    toast(WEAPONS[wid].name+' 🔨+'+(c+1)*10+'%');
   }else if(id==='mentor'){
     const price=Math.round(shrineMentorPrice(shrine.mentorCount)*disc);
     if(!shrineSpend(price,'導師提升'))return;
@@ -2338,7 +2350,7 @@ function shrineNearInteract(){
         +Math.round(shrineBuilderServicePrice(sv.id,shrine.buildings.length,shrine.buildingLevel)
           *(1-(player.discount||0)))+' 金'});
     for(const b of shrine.buildings)if(b.kind==='turret')consider(Math.hypot(player.x-b.x,player.y-b.y),
-      {kind:'shrineTurret',b,label:b.weapon?('取回 '+WEAPONS[b.weapon].name):'裝入炮台'});
+      {kind:'shrineTurret',b,label:b.weapon?('取回 '+WEAPONS[b.weapon].name+craftTag(b.weaponCraft||0)):'裝入炮台'});
   }
   const stoneD=Math.hypot(player.x-SHRINE.stone.x,player.y-SHRINE.stone.y);
   if(stoneD<155&&(!best||stoneD<bd))best={kind:'shrineStone',label:shrine.phase==='prep'
@@ -2377,17 +2389,17 @@ function shrineDoInteract(a){
   if(a.kind==='shrineService'){shrineServiceAction(a.sv);return}
   if(a.kind==='shrineTurret'){
     const b=a.b;
-    if(b.weapon){const got=b.weapon;b.weapon=null;grantWeapon(got);updateAtkBtn._k=null;updateAtkBtn();return}
+    if(b.weapon){const got=b.weapon,glv=b.weaponCraft||0;b.weapon=null;b.weaponCraft=0;grantWeapon(got,false,glv);updateAtkBtn._k=null;updateAtkBtn();return}
     const w=WEAPONS[player.weapon];
     if(w.melee||w.ret||w.chargeTime){toast('炮台只能裝遠程武器');return}
     if(timeNow>(b.installArmedUntil||0)){b.installArmedUntil=timeNow+5;
       toast('再點一次裝入炮台');
       updateAtkBtn._k=null;updateAtkBtn();return}
-    b.installArmedUntil=0;b.weapon=player.weapon;
-    const other=player.weapons.find(x=>x&&x!==b.weapon);
-    player.weapons=player.weapons.map(x=>x===b.weapon?null:x);
-    if(other){player.wi=player.weapons.indexOf(other);player.weapon=other}
-    else{player.weapons=['pistol',null];player.wi=0;player.weapon='pistol'}
+    b.installArmedUntil=0;b.weapon=player.weapon;b.weaponCraft=craftLvAt(player.wi);
+    const slot=player.wi;player.weapons[slot]=null;ensureWeaponCraft()[slot]=0;
+    const oi=player.weapons.findIndex(x=>x);
+    if(oi>=0){player.wi=oi;player.weapon=player.weapons[oi]}
+    else{player.weapons=['pistol',null];player.weaponCraft=[0,0];player.wi=0;player.weapon='pistol'}
     SFX.pickup();toast(w.name);updateHUD();
     updateAtkBtn._k=null;updateAtkBtn();return}
 }
@@ -2444,7 +2456,7 @@ function fireShrineTurret(b,target){
       dmg:w?w.dmg:2,pierce:w?w.pierce:0,bounce:w?(w.bounce||0):0,
       t:w?w.range/w.speed:.82,life:w?w.range/w.speed:.82,age:0,rangeLife:w?w.range/w.speed:.82,
       boom:w?(w.boom||0):0,slow:w?(w.slow||0):0,ret:false,returned:false,
-      color:w?w.color:'#ffd97a',wid:w?w.id:'turret',noCrit:true,hitSet:new Set(),
+      color:w?w.color:'#ffd97a',wid:w?w.id:'turret',craftMul:w?1+.1*(b.weaponCraft||0):1,noCrit:true,hitSet:new Set(),
       homingTarget:w&&w.homing?target:null,homingTurn:w?(w.homing||0):0,homingT:w&&w.homing?.7:0,
       chain:w?(w.chain||0):0,elem:w?w.elem:null,burnChance:w?(w.burn||0):0,poison:w?(w.poison||0):0});
   }
@@ -2942,7 +2954,7 @@ function damageFoe(e,dmg,ang,opts){
       e.flash=.06;return false;
     }
   }
-  let total=scaledDamage(dmg,opts&&opts.wid,act,player.dmgBonus||0)*(player.weaponBoostT>0?1.5:1)*((opts&&opts.wid&&player.shrineWeaponMul&&player.shrineWeaponMul[opts.wid])||1); /* 工匠強化手持武器 +10%/次 */ /* 狂戰雕像武器強化 */ /* 大關加成+傷害天賦按武器強度比例，手銃只小幅（js/weapons.js） */
+  let total=scaledDamage(dmg,opts&&opts.wid,act,player.dmgBonus||0)*(player.weaponBoostT>0?1.5:1)*((opts&&opts.craftMul)||(opts&&opts.wid&&player.weapons.includes(opts.wid)?craftMulAt(player.weapon===opts.wid?player.wi:player.weapons.indexOf(opts.wid)):1)); /* 工匠強化手持武器 +10%/次 */ /* 狂戰雕像武器強化 */ /* 大關加成+傷害天賦按武器強度比例，手銃只小幅（js/weapons.js） */
   const critBoost=player.critBoostT>0?(skillUpOn()?SKILLS.roll.up.critBoost:SKILLS.roll.critBoost):0;
   const crit=!(opts&&opts.noCrit)&&Math.random()<((player.crit||0)+critBoost+((opts&&opts.critBonus)||0)); /* 蓄力暴擊加成 */
   if(critBoost&&!(opts&&opts.noCrit))player.critBoostT=0; /* 翻滾暴擊只作用下一擊；燃燒/中毒/連鎖等不暴擊傷害不可吃掉暴擊窗 */
@@ -3279,7 +3291,7 @@ function swapWeapon(){
   if(player.dualT>0){player.dualT=0;player.dualPend=[]} /* 照元氣騎士：雙持期間切換武器立即結束雙持，不能雙持刀劍再切槍沿用 */
   player.wi=ni;player.weapon=player.weapons[player.wi];
   player.fireCd=Math.max(player.fireCd,.12);
-  SFX.pickup();toast(WEAPONS[player.weapon].name);
+  SFX.pickup();toast(craftNameAt(player.wi));
   updateHUD();return true;
 }
 function meleeSwing(ang,opt){
@@ -3437,7 +3449,7 @@ function tryShoot(dt){
       vx:Math.cos(a)*spd,vy:Math.sin(a)*spd,r:(w.bulletR||(w.boom?11:w.id==='staff'?9:6))*(player.bulletSizeMul||1)*(chargeK===null?1:1+.5*chargeK),sizeMul:(player.bulletSizeMul||1)*(chargeK===null?1:1+.5*chargeK),critBonus:(w.critBonus||0)+(chargeK===null?0:(w.chargeCrit||0)*chargeK),chargeK:chargeK, /* 巨星彈頭：判定與視覺同步放大，疊加累積 */
       dmg:chargeK===null?w.dmg:w.dmg*(w.chargeDmg[0]+(w.chargeDmg[1]-w.chargeDmg[0])*chargeK),pierce:w.pierce+(player.pierceBonus||0)+(chargeK!==null&&chargeK>=.99&&w.id==='bow'?1:0),bounce:(w.bounce||0)+((w.id==='bow'||w.ret||weaponHasTag(w.id,'explosive'))?0:(player.bounce||0)), /* 弓/爆炸型/回旋不反彈（照元氣騎士） */t:w.ret?w.range/spd*(1+1/(w.retMul||1.4))+.8:w.range/spd*1.14,life:w.ret?w.range/spd*(1+1/(w.retMul||1.4))+.8:w.range/spd*1.14,age:0,baseSpd:spd,retMul:w.retMul||1.4, /* 回旋：去程飛滿射程折返、回程加速（照元氣騎士回力鏢幾乎無後搖），+.8秒緩衝給跑開接武器 */
       boom:w.boom||0,slow:(w.slow||0)*(chargeK===null?1:.7+.6*chargeK),ret:!!w.ret,returned:false,rangeLife:w.range/spd,homingTarget:w.homing?player.target:null,homingT:w.homing?w.range/spd:0,homingTurn:w.homing||0,chain:w.chain||0,burnChance:w.burn||0,elem:w.elem||null,poison:w.poison||0,
-      color:w.color,wid:w.id,hitSet:new Set()});
+      color:w.color,wid:w.id,craftMul:craftMulAt(player.wi),hitSet:new Set()});
   }
   updateHUD();
 }
@@ -3740,7 +3752,7 @@ function nearInteract(){
   const pd=portal?Math.hypot(player.x-portal.x,player.y-portal.y):1e9;
   if(portal&&pd<125&&(!p||pd<dist(player,p)))
     return{kind:'portal',label:portalLabel()+(pendingRewards()?'・還有獎勵':'')};
-  if(p)return{kind:'pickup',p,label:p.whiteChest?'寶箱':WEAPONS[p.weapon].name};
+  if(p)return{kind:'pickup',p,label:p.whiteChest?'寶箱':WEAPONS[p.weapon].name+craftTag(p.craftLv||0)};
   let best=null,bd=105;
   for(const it of shopItems){
     if(it.sold)continue;
@@ -3787,25 +3799,25 @@ function updateAtkBtn(){
   b.setAttribute('aria-label',ia?ia.label:'攻擊');
 }
 function trimGroundWeapons(){const g=pickups.filter(q=>!q.chest);while(g.length>3){const old=g.shift();pickups=pickups.filter(q=>q!==old)}} /* 地上武器上限3把，舊的清理 */
-function grantWeapon(got,swapInPlace){
+function grantWeapon(got,swapInPlace,craftLv){
   cancelCharge(); /* 互動撿換優先，取消蓄力 */
   recordWeapon(got,WEAPONS[got]?WEAPONS[got].rarity:0);
   if(WEAPONS[got]&&(WEAPONS[got].rarity||0)>=3)SFX.rareDrop(); /* 紫色以上掉落強調音 */
-  if(player.weapons.includes(got)){
+  if(player.weapons.includes(got)&&!(craftLv>0)){
     const i=player.weapons.indexOf(got);
     if(i!==player.wi){player.wi=i;player.weapon=got;updateHUD()}
-    toast(WEAPONS[got].name);return;
+    toast(craftNameAt(player.wi));return;
   }
   const empty=player.weapons.indexOf(null);
   burst(player.x,player.y,'#ffe9a8',16,160);
   if(empty>=0){
-    player.weapons[empty]=got;player.wi=empty;player.weapon=got;
-    toast(WEAPONS[got].name);
+    player.weapons[empty]=got;ensureWeaponCraft()[empty]=craftLv||0;player.wi=empty;player.weapon=got;
+    toast(craftNameAt(player.wi));
   }else{
-    const old=player.weapon;
-    player.weapons[player.wi]=got;player.weapon=got;
-    if(!swapInPlace)pickups.push({x:player.x,y:player.y+56,weapon:old,bob:0,lockUntil:timeNow+1.2}); /* 原地交換不另掉一把，避免地上堆武器 */
-    toast(WEAPONS[got].name);
+    const old=player.weapon,oldLv=craftLvAt(player.wi);
+    player.weapons[player.wi]=got;ensureWeaponCraft()[player.wi]=craftLv||0;player.weapon=got;
+    if(!swapInPlace)pickups.push({x:player.x,y:player.y+56,weapon:old,craftLv:oldLv,bob:0,lockUntil:timeNow+1.2}); /* 放下的那把帶著它的強化留在地上 */
+    toast(craftNameAt(player.wi));
   }
   trimGroundWeapons();updateHUD();
 }
@@ -3993,11 +4005,12 @@ function doPickup(){
   if(p.chest){p.opened=true;recordStat('chestsOpened');if((mode==='main'||mode==='bossrush')&&mapRooms.length)mapRooms[curRoom].chestOpened=true;
     if(p.group)pickups=pickups.filter(q=>q===p||q.group!==p.group); /* 三選一：選了其他台座消失（照原作） */
     if(Math.random()<DROP_RATES.chestPotion)drops.push({x:p.x+44,y:p.y+30,kind:'potion',bob:0,vx:0,vy:0});}
-  else if(!player.weapons.includes(got)&&player.weapons.indexOf(null)<0){
-    /* 雙欄滿：放下的武器留在原地 */
-    const old=player.weapon;grantWeapon(got,true);p.weapon=old;p.lockUntil=timeNow+1.2;updateHUD();return;
+  else if(player.weapons.indexOf(null)<0&&!(player.weapons.includes(got)&&!(p.craftLv>0))){
+    /* 雙欄滿：放下的武器留在原地，強化跟著各自那把交換 */
+    const old=player.weapon,oldLv=craftLvAt(player.wi);grantWeapon(got,true,p.craftLv||0);
+    p.weapon=old;p.craftLv=oldLv;p.lockUntil=timeNow+1.2;updateHUD();return;
   }else pickups=pickups.filter(q=>q!==p);
-  grantWeapon(got);
+  grantWeapon(got,false,p.craftLv||0);
 }
 function updatePlayer(dt){
   let dx=joyVec.x,dy=joyVec.y;
@@ -4153,7 +4166,7 @@ function explodeBullet(b){
       if(b.burnChance&&Math.random()<b.burnChance)e.burnUntil=timeNow+SKILLS.turret.burnTime;
       if(b.slow)e.slowT=Math.max(e.slowT||0,b.slow*(b.elem==='ice'&&player.immuneFreeze?1.8:1)); /* 爆炸型冰武（雪球炮）減速要在範圍內套，舊版只在直擊套但爆炸先攔截、永遠沒生效 */
       if(b.poison){e.poisonUntil=timeNow+b.poison;e.poisonDmg=1*(player.poisonMul||1)} /* 毒霧投瓶：中毒持續傷害，不再誤觸燃燒 */
-      damageFoe(e,b.dmg,Math.atan2(e.y-b.y,e.x-b.x),{wid:b.wid,noCrit:!!b.noCrit,critBonus:b.critBonus||0})}
+      damageFoe(e,b.dmg,Math.atan2(e.y-b.y,e.x-b.x),{wid:b.wid,craftMul:b.craftMul,noCrit:!!b.noCrit,critBonus:b.critBonus||0})}
   for(const o of roomObs)if(!o.dead&&o.type==='crate'&&
     Math.hypot(o.x+o.w/2-b.x,o.y+o.h/2-b.y)<b.boom)damageObs(o,b.dmg,b.x,b.y,b.wid);
 }
@@ -4226,12 +4239,12 @@ function updateBullets(dt){
             for(const e2 of enemies){if(hitC.has(e2)||e2.dead)continue;const d2=Math.hypot(e2.x-from.x,e2.y-from.y);if(d2<bdC){bdC=d2;bestC=e2}}
             if(!bestC)break;hitC.add(bestC);
             chainFx.push({x1:from.x,y1:from.y,x2:bestC.x,y2:bestC.y,t:.32,seed:Math.random()*100});
-            damageFoe(bestC,Math.max(1,Math.round(b.dmg*.6)),Math.atan2(bestC.y-from.y,bestC.x-from.x),{wid:b.wid,noCrit:true});
+            damageFoe(bestC,Math.max(1,Math.round(b.dmg*.6)),Math.atan2(bestC.y-from.y,bestC.x-from.x),{wid:b.wid,craftMul:b.craftMul,noCrit:true});
             from=bestC}}
         if((b.chargeK||0)>=.99){burst(e.x,e.y,b.wid==='bow'?'#a8ecff':'#ffe9a8',22,300); /* 滿蓄命中爆發明顯大於輕點 */
           if(typeof rings!=='undefined')rings.push({x:e.x,y:e.y,r:16,t:.3,max:.3,color:b.wid==='bow'?'140,225,255':'255,233,168',w:5})}
         else if((b.chargeK||0)>.35)burst(e.x,e.y,b.color||'#ffe9a8',8,200);
-        const wasCrit=damageFoe(e,b.dmg,Math.atan2(b.vy,b.vx),{pierce:b.pierce>0,wid:b.wid,noCrit:b.noCrit,critBonus:b.critBonus||0});
+        const wasCrit=damageFoe(e,b.dmg,Math.atan2(b.vy,b.vx),{pierce:b.pierce>0,wid:b.wid,craftMul:b.craftMul,noCrit:b.noCrit,critBonus:b.critBonus||0});
         if(wasCrit&&player.critPierce&&b.pierce<=0)b.pierce=1; /* 暴擊子彈穿透：遊俠被動或穿透天賦，照元氣騎士 */
         if(b.pierce>0)b.pierce--;else{b.t=0;b.deadImpact=true}
       }
@@ -4376,13 +4389,13 @@ function updateHUD(){
   $('coinNum').textContent=player.coins;
   updateStatueTag();
   const cw=WEAPONS[player.weapon];
-  $('weaponName').textContent=cw.name;$('weaponName').style.color=rarityColor(cw.id);
-  const other=(()=>{for(let j=0;j<player.weapons.length;j++){if(j!==player.wi&&player.weapons[j])return player.weapons[j]}return null})();
+  $('weaponName').textContent=cw.name+craftTag(craftLvAt(player.wi));$('weaponName').style.color=rarityColor(cw.id);
+  const otherIdx=(()=>{for(let j=0;j<player.weapons.length;j++){if(j!==player.wi&&player.weapons[j])return j}return -1})();const other=otherIdx>=0?player.weapons[otherIdx]:null;
   $('swapTag').classList.toggle('on',!!other&&roomType!=='lobby');
-  if(other){$('swapName').textContent=WEAPONS[other].name;$('swapName').style.color=rarityColor(other)}
+  if(other){$('swapName').textContent=craftNameAt(otherIdx);$('swapName').style.color=rarityColor(other)}
   const bs=$('btnSwap');
   bs.classList.toggle('disabled',!other);
-  bs.setAttribute('aria-label',other?'換武器：'+WEAPONS[other].name:'換武器');
+  bs.setAttribute('aria-label',other?'換武器：'+craftNameAt(otherIdx):'換武器');
   let prog;
   if(roomType==='lobby'){
     prog='<span>🏮 提燈小屋</span><span>✨ 星屑 '+metaStardust()+'</span><span class="diffTag'+(selectedDiff==='hard'?' hard':'')+'">'+diffName(selectedDiff)+'</span>';
@@ -4458,8 +4471,8 @@ function setPause(on){
   if(on&&roomType==='lobby')return; /* 小屋大廳不跳暫停 */
   if(on&&state==='play'){state='pause';$('scrPause').classList.add('on');
     const pw=$('pauseWeapon'),oth=player.weapons.filter((w,i)=>w&&i!==player.wi);
-    if(pw)pw.textContent='目前武器：'+WEAPONS[player.weapon].name+'（'+weaponInfo(WEAPONS[player.weapon])+'）'
-      +(oth.length?'　備用：'+oth.map(w=>WEAPONS[w].name).join('、'):'')}
+    if(pw)pw.textContent='目前武器：'+craftNameAt(player.wi)+'（'+weaponInfo(WEAPONS[player.weapon])+'）'
+      +(oth.length?'　備用：'+player.weapons.map((w,i)=>w&&i!==player.wi?craftNameAt(i):null).filter(Boolean).join('、'):'')}
   else if(!on&&state==='pause'){state='play';$('scrPause').classList.remove('on')}
 }
 function goHome(){enterLobby()}
@@ -5339,7 +5352,7 @@ function drawPickup(p){
   }
   const near=nearPickup()===p;
   ctx.font='800 16px sans-serif';ctx.textAlign='center';
-  const label=p.whiteChest?'寶箱':WEAPONS[p.weapon].name;
+  const label=p.whiteChest?'寶箱':WEAPONS[p.weapon].name+craftTag(p.craftLv||0);
   const tw=ctx.measureText(label).width+20;
   softCapsule(ctx,p.x,p.y-54+bobY,tw,25);
   ctx.fillStyle=rc;ctx.fillText(label,p.x,p.y-49+bobY); /* 名稱顏色=稀有度 */

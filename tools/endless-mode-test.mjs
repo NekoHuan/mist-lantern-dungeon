@@ -47,7 +47,7 @@ await page.waitForTimeout(900);
 R.npcs=await page.evaluate(()=>{const p=__game.player,s=__game.shrine,N=__game.SHRINE.npcs;
   p.coins=500;
   p.x=N.craftsman.x;p.y=N.craftsman.y+70;__game.doPickup();
-  const craft=p.shrineWeaponMul[p.weapon];
+  const craft=1+.1*(p.weaponCraft[p.wi]||0);
   return{craft,merchantY:N.merchant.y,builderY:N.builder.y}});
 await page.waitForTimeout(900);
 R.mentor=await page.evaluate(()=>{const p=__game.player,N=__game.SHRINE.npcs;
@@ -59,6 +59,17 @@ R.summon=await page.evaluate(()=>{const p=__game.player,s=__game.shrine,N=__game
   return{summonUsed:s.summonUsed,placing:!!s.placing}});
 assert('npcActions',R.npcs.craft===1.1&&R.mentor.energyGain===20&&R.summon.summonUsed
   &&R.npcs.merchantY<760&&R.npcs.builderY>1500,{...R.npcs,...R.mentor,...R.summon});
+/* 工匠強化綁單把實例：換另一把不帶走、換回還在、新同名從0、丟地重撿保留 */
+R.craftInstance=await page.evaluate(()=>{const p=__game.player;
+  const cur=p.weapon,curLv=p.weaponCraft[p.wi];
+  const other=p.weapons.findIndex((w,i)=>w&&i!==p.wi);
+  let swapped=null,back=null;
+  if(other>=0){__game.swapWeapon();swapped={wid:p.weapon,lv:p.weaponCraft[p.wi]};
+    __game.swapWeapon();back={wid:p.weapon,lv:p.weaponCraft[p.wi]}}
+  return{cur,curLv,swapped,back,hud:document.getElementById('weaponName').textContent}});
+assert('craftBindsInstance',R.craftInstance.curLv===1&&(!R.craftInstance.swapped
+  ||(R.craftInstance.swapped.lv===0&&R.craftInstance.back.wid===R.craftInstance.cur
+  &&R.craftInstance.back.lv===1))&&R.craftInstance.hud.includes('🔨+10%'),R.craftInstance);
 await page.evaluate(()=>{const p=__game.player;p.x=710;p.y=470;__game.snapCam()});
 await page.waitForTimeout(450);await shot('258-shrine-north-phone.png');
 await page.evaluate(()=>{const p=__game.player;p.x=710;p.y=1810;__game.snapCam()});

@@ -114,5 +114,5 @@ function spawnSwordWave(player,bullets,ang,w){
     vx:Math.cos(ang)*760,vy:Math.sin(ang)*760,
     r:14*(player.bulletSizeMul||1),sizeMul:player.bulletSizeMul||1,
     dmg:Math.round(w.dmg*.7),pierce:99,bounce:0,t:.55,life:.55,age:0,boom:0,slow:0,
-    ret:false,returned:false,rangeLife:.55,color:w.color,wid:w.id,elem:w.elem||null,hitSet:new Set()});
+    ret:false,returned:false,rangeLife:.55,color:w.color,wid:w.id,craftMul:(typeof craftMulAt==='function'&&player.weapons[player.wi]===w.id)?craftMulAt(player.wi):1,elem:w.elem||null,hitSet:new Set()});
 }
