@@ -114,6 +114,28 @@ R.nextPrep=await page.evaluate(()=>({wave:__game.shrine.wave,completed:__game.sh
 assert('clearBackToPrep',R.nextPrep.wave===2&&R.nextPrep.completed===1&&R.nextPrep.phase==='prep'
   &&R.nextPrep.pedestals===3&&R.nextPrep.merchant===3&&R.nextPrep.buildings===2,R.nextPrep);
 
+/* bug 回歸：選了建築還沒選地點波次就開始，不可強制原地建造 */
+await page.waitForTimeout(900);
+R.carry=await page.evaluate(()=>{const p=__game.player,s=__game.shrine;
+  p.coins=500;const cover=s.stalls.find(x=>x.kind==='cover');
+  p.x=cover.x;p.y=cover.y+70;__game.doPickup();
+  const before=s.buildings.length,coins=p.coins;
+  __game.startShrineWave();
+  return{phase:s.phase,placing:s.placing&&s.placing.kind,before,afterWave:s.buildings.length,coins}});
+assert('placingCarriedIntoWave',R.carry.phase==='wave'&&R.carry.placing==='cover'
+  &&R.carry.afterWave===R.carry.before,R.carry);
+await page.evaluate(()=>{const p=__game.player;p.x=2150;p.y=1120;p.aim=0;p.moveDx=1;p.moveDy=0;__game.snapCam()});
+await page.waitForTimeout(500);await shot('279-shrine-placing-wave-phone.png');
+await page.evaluate(()=>__game.doPickup());
+await page.waitForTimeout(500);
+R.carryPlaced=await page.evaluate(()=>{const s=__game.shrine;
+  return{placing:!!s.placing,last:s.buildings[s.buildings.length-1]&&
+    [s.buildings[s.buildings.length-1].kind,s.buildings[s.buildings.length-1].x]}});
+assert('placingDeployedAtChosenSpot',!R.carryPlaced.placing
+  &&R.carryPlaced.last[0]==='cover'&&R.carryPlaced.last[1]>2150,R.carryPlaced);
+await page.evaluate(()=>{__game.enemies.length=0;__game.warnings.length=0;__game.shrine.queue=[]});
+await page.waitForTimeout(900);
+
 R.settle=await page.evaluate(()=>__game.settleStardust({mode:'endless',wave:16,coins:137,kills:205,bossKills:2}));
 assert('settleFormula',R.settle.gain===48+13+41+16,R.settle);
 

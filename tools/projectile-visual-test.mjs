@@ -68,6 +68,11 @@ const R=await page.evaluate(async()=>{
     impactDx:P.meleeImpactX-P.x,fxDx:G.groundFx[0]&&G.groundFx[0].x-P.x,frontDx:130,
     fxDelay:G.groundFx[0]&&G.groundFx[0].delay,fullCircle:G.MELEE_TYPES.smash.fullCircle,
     critStun:G.MELEE_TYPES.smash.critStun,poseScaleMax:Math.max(...[0,.25,.5,.75,1].map(k=>G.meleePoseOf('hammer',k,0).scale))};
+  /* 劍氣自動瞄準：敵人在320外斜向，揮砍自動轉向、劍氣朝敵人直線飛（不追蹤） */
+  setup('skyblade');const sf=G.spawnFoe('chaser',P.x+226,P.y-226);sf.hp=9999;sf.maxHp=9999;sf.speed=0;
+  P.aim=0;P.moveDx=1;P.moveDy=0;G.updateAim();const aimBefore=P.aim;G.shoot();
+  const wave=G.bullets.find(b=>b.wid==='skyblade');
+  out.swordAim={aimBefore,waveAng:wave?Math.atan2(wave.vy,wave.vx):null,meleeAng:P.meleeAng};
   /* 流星錘連續兩圈：動畫時間=攻擊間隔、第二圈起始相位接第一圈結束 */
   setup('meteorhammer');G.shoot();
   const chain1={dur:P.meleeDur,cd:P.fireCd,start:P.meleeStartAng};
@@ -105,6 +110,7 @@ if(errs.length)fails.push('pageerror '+errs.join(';'));
 await browser.close();
 if(fails.length){console.error('FAIL',fails);process.exit(1)}
 ok('錘子震波打貼身背後',R.hammer.behindHp<9999,R.hammer);
+ok('刀劍劍氣自動瞄準敵人方向',Math.abs(R.swordAim.aimBefore+Math.PI/4)<.05&&Math.abs(R.swordAim.waveAng+Math.PI/4)<.05&&Math.abs(R.swordAim.meleeAng+Math.PI/4)<.05,R.swordAim);
 ok('錘子落點在敵人附近不在腳下',R.hammer.impactDx>50&&Math.abs(R.hammer.fxDx-R.hammer.impactDx)<2&&R.hammer.frontDx-R.hammer.impactDx<60,R.hammer);
 ok('錘子震波打前方',R.hammer.frontHp<9999,R.hammer);
 ok('錘子生成地面震波',R.hammer.groundFx===1&&R.hammer.fxDelay>0,R.hammer);

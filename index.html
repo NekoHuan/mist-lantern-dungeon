@@ -514,7 +514,7 @@ body.rotated h2.screenTitle{font-size:28px}
 <script>
 /* 自動更新：比對 version.txt（不吃快取），有新版就帶版號參數重新載入；
    已帶該版號參數就不再跳，避免無限重整。之後每批版號三處同步：此處 CUR、開始畫面小字、version.txt */
-(function(){var CUR='v2026.12.31z59';try{
+(function(){var CUR='v2026.12.31z60';try{
   fetch('version.txt?t='+Date.now(),{cache:'no-store'})
     .then(function(r){return r.ok?r.text():null})
     .then(function(t){if(!t)return;var v=t.trim();if(!v||v===CUR)return;
@@ -565,7 +565,7 @@ body.rotated h2.screenTitle{font-size:28px}
     </div>
     <p class="ctrlNote">左下拖動移動、右下攻擊，靠近門點「！」互動</p>
     <p class="iosHint" id="iosHint" hidden>📱 iPhone：點分享 → 加入主畫面，可全螢幕橫式玩</p>
-    <div class="ver">v2026.12.31z59</div>
+    <div class="ver">v2026.12.31z60</div>
   </div>
 
 
@@ -587,8 +587,8 @@ body.rotated h2.screenTitle{font-size:28px}
         <p><span class="goal">目標：守住左邊的星核石，一波一波撐越久越好。星核石被撞破或你倒下就結算。</span><br>
         十字大地圖：星核石在左、右邊三個台座三選一（藥水／武器／每 5 波天賦球），怪物從上、下、右三邊傳送門進攻（小地圖紫色門會出怪）。每波前有準備時間：樓上找工匠強化武器、神秘商人買藥水武器；樓下召喚師隨機召喚、導師提升屬性、建築商人買掩體／炮台／裝置部署到戰場。準備結束 NPC 區只能走出不能再進，掩體升起擋怪擋敵彈。點星核石兩次可提前開始下一波。</p></div>
       <div class="helpSec"><h3>👑 Boss 連戰</h3>
-        <p><span class="goal">目標：連打三隻 Boss，越快評級越高。</span><br>
-        三隻 Boss 隨機順序、越後面越強。打贏一隻進補給房回復、開寶箱，離開前選一個場間增益（三選一）再打下一隻。打完三隻結算時間與 S／A／B／C 評級。</p></div>
+        <p><span class="goal">目標：連打 12 隻精英 Boss，越快評級越高。</span><br>
+        照試煉之地：3 大關共 13 小關，每小關十字五房（中央起點、上方 Boss 房、左右下寶箱／商店／雕像），每隻 Boss 都是精英型。打贏拿金箱與補給、走傳送門進下一小關，指定小關後選天賦三選一；最後 3-5 是墓碑房，刻著你的通關時間。</p></div>
       <div class="helpSec"><h3>📅 每日挑戰</h3>
         <p><span class="goal">目標：用今天的規則打完主線 3 大關，拿通關徽記。</span><br>
         流程和主線一樣，但每天固定 2–3 個挑戰因子（例如敵彈加速、金幣雙倍），場景和 Boss 當天固定、隔天換新。每日不覆蓋主線存檔。</p></div>
@@ -638,7 +638,7 @@ body.rotated h2.screenTitle{font-size:28px}
       <b>攻擊</b>　按住攻擊鈕／滑鼠，自動瞄準射程內最近的敵人，邊走邊射<br>
       <b>技能</b>　右下技能鈕／空白鍵施放（六角色技能不同，小屋客廳選角色）<br>
       <b>互動</b>　靠近門、武器或商品，攻擊鈕變「！」點它（電腦按 E）<br>
-      <b>目標</b>　依模式不同：主線打完 3 大關、無盡撐波次、連戰打三隻 Boss、每日打完拿徽記（詳細看小屋說明書櫃）<br>
+      <b>目標</b>　依模式不同：主線打完 3 大關、無盡撐波次、連戰打 12 隻精英 Boss、每日打完拿徽記（詳細看小屋說明書櫃）<br>
       <span id="pauseWeapon" style="font-size:.85em;opacity:.85"></span>
     </div>
   </div>
@@ -736,17 +736,17 @@ body.rotated h2.screenTitle{font-size:28px}
   </div>
 </div></div>
 <!-- 模組（角色/武器/技能/天賦/敵人定義）：主程式前載入，版號與遊戲同步，改版必同步 ?v= -->
-<script src="js/effects.js?v=v2026.12.31z59"></script>
-<script src="js/characters.js?v=v2026.12.31z59"></script>
-<script src="js/records.js?v=v2026.12.31z59"></script>
-<script src="js/meta.js?v=v2026.12.31z59"></script>
-<script src="js/weapons.js?v=v2026.12.31z59"></script>
-<script src="js/melee.js?v=v2026.12.31z59"></script>
-<script src="js/skills.js?v=v2026.12.31z59"></script>
-<script src="js/talents.js?v=v2026.12.31z59"></script>
-<script src="js/enemies.js?v=v2026.12.31z59"></script>
-<script src="js/statues.js?v=v2026.12.31z59"></script>
-<script src="js/shrine.js?v=v2026.12.31z59"></script>
+<script src="js/effects.js?v=v2026.12.31z60"></script>
+<script src="js/characters.js?v=v2026.12.31z60"></script>
+<script src="js/records.js?v=v2026.12.31z60"></script>
+<script src="js/meta.js?v=v2026.12.31z60"></script>
+<script src="js/weapons.js?v=v2026.12.31z60"></script>
+<script src="js/melee.js?v=v2026.12.31z60"></script>
+<script src="js/skills.js?v=v2026.12.31z60"></script>
+<script src="js/talents.js?v=v2026.12.31z60"></script>
+<script src="js/enemies.js?v=v2026.12.31z60"></script>
+<script src="js/statues.js?v=v2026.12.31z60"></script>
+<script src="js/shrine.js?v=v2026.12.31z60"></script>
 <script>
 "use strict";
 /* ================= 基本 ================= */
@@ -1422,7 +1422,7 @@ let sceneIdx=[0,0,0],bossPick=[0,0,0]; /* 每局每大關隨機抽場景與Boss 
 function sceneOf(a){return ACTS[a-1].scenes[sceneIdx[a-1]||0]}
 function bossOf(a){return ACTS[a-1].bosses[bossPick[a-1]||0]}
 function rollRun(){sceneIdx=[0,1,2].map(()=>Math.random()<.5?0:1);bossPick=[0,1,2].map(()=>Math.random()<.5?0:1)}
-const ROOM_TYPE_NAMES={start:'起點房',combat:'戰鬥房',special:'特殊房',portal:'傳送門房',boss:'Boss房',heart:'星核之心',lobby:'提燈小屋',supply:'補給房',chest:'寶箱房',shop:'商店房',elite:'精英房',statue:'雕像房',test:'武器測試房',shrine:'守護神殿'};
+const ROOM_TYPE_NAMES={start:'起點房',combat:'戰鬥房',special:'特殊房',portal:'傳送門房',boss:'Boss房',heart:'星核之心',lobby:'提燈小屋',supply:'補給房',tomb:'墓碑房',chest:'寶箱房',shop:'商店房',elite:'精英房',statue:'雕像房',test:'武器測試房',shrine:'守護神殿'};
 let state='start'; // start | play | pause | talent | end
 let player,room,roomObs=[],enemies,bullets,eBullets,parts,floats,drops,pickups,warnings,shake=0,timeNow=0,roomRewardGiven=false;
 let floor=1,act=1,stage=1,seqIdx=0,roomType='start',kills=0,runTime=0;
@@ -1438,7 +1438,7 @@ const MODE_RULES={
   main:{map:true,doors:true,minimap:true,exitGuide:true,shopRoom:true,shopOnClear:false},
   daily:{map:true,doors:true,minimap:true,exitGuide:true,shopRoom:true,shopOnClear:false},
   endless:{map:false,doors:false,minimap:true,exitGuide:false,shopRoom:false,shopOnClear:false,shrine:true},
-  bossrush:{map:false,doors:false,minimap:false,exitGuide:false,shopRoom:false,shopOnClear:false},
+  bossrush:{map:true,doors:true,minimap:true,exitGuide:true,shopRoom:true,shopOnClear:false}, /* 試煉之地十字五房：門/小地圖/引導同主線，模式流程分開 */
   test:{map:false,doors:false,minimap:false,exitGuide:false,shopRoom:false,shopOnClear:false},
 };
 function modeRules(){return MODE_RULES[isDailyRun?'daily':mode]||MODE_RULES.main}
@@ -1488,7 +1488,7 @@ function genMap(){
 }
 function doorsUnlocked(){
   if(roomType==='lobby')return false;
-  if(mode==='bossrush')return false;
+  if(mode==='bossrush'&&roomType!=='boss')return true; /* 十字五房：非 Boss 房自由走，Boss 房打贏才開 */
   return enemies.length===0&&warnings.length===0; /* 清完才開門，傳送門房也可回頭 */
 } /* main 主線 | bossrush Boss連戰（不寫主線存檔） */ /* normal 普通 | hard 挑戰（關卡數量不變、敵人變強獎勵變多） */
 function isHard(){return difficulty==='hard'}
@@ -1553,7 +1553,7 @@ function foePool(){return sceneOf(act).pool}
 function buildRoom(entryDir){
   lobbyWorld=false;
   floor=act;
-  const mr=(mode==='main'&&mapRooms.length)?mapRooms[curRoom]:null;
+  const mr=((mode==='main'||mode==='bossrush')&&mapRooms.length)?mapRooms[curRoom]:null;
   roomType=mr?mr.type:stageSeq()[seqIdx];if(roomType==='boss')ensureRunTrack().bossHurt=0;
   setRoomSize(roomType,mr); /* 舊存檔無 tiles 時在此補格數，進度不丟、該房重建 */
   if(mr)mr.visited=true;
@@ -1577,7 +1577,7 @@ function buildRoom(entryDir){
   player.invuln=Math.max(player.invuln,.6);
   const alreadyCleared=mr&&mr.cleared;
   if(roomType==='start'){
-    if(act===1&&stage===1)pickups.push({x:RW*.58,y:RH/2,weapon:'shotgun',bob:0});
+    if(mode==='main'&&act===1&&stage===1)pickups.push({x:RW*.58,y:RH/2,weapon:'shotgun',bob:0});
     /* 起點房照原作：可能出現販賣機或 NPC（x-5 保證其一迎戰 Boss），擺房間北側不擋門道 */
     const startKind=mr?(mr.startKind===undefined?mr.startKind=(stage===5?(Math.random()<.5?'vending':'npc'):(Math.random()<.35?'vending':Math.random()<.55?'npc':'none')):mr.startKind)
       :(stage===5?(Math.random()<.5?'vending':'npc'):'npc');
@@ -1622,8 +1622,8 @@ function buildRoom(entryDir){
     portal={x:RW/2,y:RH/2};
   }else if(roomType==='boss'){
     if(alreadyCleared){portal={x:RW/2,y:RH/2}}
-    else{warnings.push({x:RW/2,y:RH/2,type:bossOf(act).type,t:1.1});
-      SFX.boss();toast(bossOf(act).name+'出現了！')}
+    else{warnings.push({x:RW/2,y:RH/2,type:bossOf(act).type,t:1.1,elite:mode==='bossrush'}); /* 試煉之地每隻 Boss 都是精英型（Champion） */
+      SFX.boss();toast((mode==='bossrush'?'精英 ':'')+bossOf(act).name+'出現了！')}
   }else if(roomType==='heart'){
     portal={x:RW/2,y:RH/2,heart:true};
     toast('星核之心就在前方，靠近點「！」吧');
@@ -1768,7 +1768,7 @@ function buyItem(it){
   if(it.kind==='heal'&&player.hp>=player.maxHp){toast('生命已滿，不用買');return false}
   if(it.kind==='energy'&&player.energy>=player.maxEnergy){toast('能量已滿，不用買');return false}
   player.coins-=it.price;it.sold=true;SFX.pickup();ensureRunTrack().shopBuys++;recordStat('shopBuys');recordStat('shopSpent',it.price);
-  if(mode==='main'&&mapRooms.length){const mr=mapRooms[curRoom];mr.shopSold=mr.shopSold||[];mr.shopSold.push(it.kind)}
+  if((mode==='main'||mode==='bossrush')&&mapRooms.length){const mr=mapRooms[curRoom];mr.shopSold=mr.shopSold||[];mr.shopSold.push(it.kind)}
   burst(it.x,it.y,'#ffd97a',18,180);
   if(it.kind==='heal'){const v=2*(player.potionMul||1);player.hp=clamp(player.hp+v,0,player.maxHp);floatText(player.x,player.y-44,'+'+v+' 生命','#ff8fa0')}
   else if(it.kind==='energy'){const v=Math.round(60*(player.potionMul||1));player.energy=clamp(player.energy+v,0,player.maxEnergy);floatText(player.x,player.y-44,'+'+v+' 能量','#8fe3ff')}
@@ -1803,11 +1803,11 @@ function doEnterPortal(){
   if(roomType==='heart'){endGame(true);return}
   if(mode==='bossrush'){
     SFX.door();burst(portal.x,portal.y,'#8fe3ff',36,260);
-    if(roomType==='boss'){
-      if(rushIdx>=2){endGame(true);return}
-      buildSupply();return;
-    }
-    if(roomType==='supply'){showBuff(()=>buildRushBoss(rushIdx+1));return}
+    if(roomType==='tomb'){endGame(true);return} /* 3-5 墓碑房：通關結算 */
+    const next=()=>buildRushLevel(rushIdx+1);
+    if(RUSH_BUFF_AFTER.includes(rushIdx))showBuff(next); /* 照原作指定小關後選天賦 */
+    else next();
+    return;
   }
   SFX.door();burst(portal.x,portal.y,'#8fe3ff',36,260);
   if(stage===5){
@@ -2178,9 +2178,8 @@ function refreshShrinePrep(first){
 }
 function startShrineWave(){
   if(!shrineActive()||shrine.phase!=='prep')return;
-  if(shrine.placing){const g=shrineGhostPos();
-    if(shrinePlaceValid(g.x,g.y))placeShrineBuilding(g.x,g.y);
-    else{player.coins+=shrine.placing.price;toast('建築沒放好，金幣退回');shrine.placing=null}}
+  /* 波次開始不強制原地建造：建築保留在手上，玩家走到指定位置再點「！」部署，
+     或按換武器取消退款（照原作買後自行擺放，擺放位置由玩家決定） */
   shrine.phase='wave';shrine.timer=0;shrine.annexSide=shrineInAnnex(player.x,player.y);
   if(statueObj&&!statueObj.used)statueObj=null; /* 準備時間沒拜的召喚雕像消失 */
   const plan=shrine.plan,pool=foePool().filter(t=>!['moss','iceturret','tentacle'].includes(t));
@@ -2200,7 +2199,7 @@ function startShrineWave(){
       gate:gates[i%gates.length],elite:plan.type==='elite'?true:Math.random()<(plan.type==='swarm'?.08:.16)});
   }
   shrine.queue.sort(()=>Math.random()-.5);shrine.spawnT=0;
-  toast('🌊 第 '+shrine.wave+' 波（'+plan.label+'）來了！怪物從紫色傳送門進攻星核石，NPC 區只能走出不能再進');
+  toast('🌊 第 '+shrine.wave+' 波（'+plan.label+'）來了！怪物從紫色傳送門進攻星核石，NPC 區只能走出不能再進'+(shrine.placing?'。手上的「'+SHRINE.buildings[shrine.placing.kind].name+'」還沒部署，走到指定位置點「！」放下，換武器取消退款':''));
   updateHUD();updateAtkBtn._k=null;updateAtkBtn();
 }
 function assignShrineFoe(e,meta){
@@ -2713,10 +2712,13 @@ function chooseBuff(i){
   toast('獲得增益「'+t.name+'」');updateHUD();
   const next=pendingAdvance;pendingAdvance=null;if(next)next();
 }
-function rushGrade(){
+function rushGrade(){ /* 12 隻精英 Boss：S 照原作普通 10 分鐘內成就門檻 */
   const t=runTime;
-  if(t<=180)return'S';if(t<=270)return'A';if(t<=390)return'B';return'C';
+  if(t<=600)return'S';if(t<=780)return'A';if(t<=960)return'B';return'C';
 }
+const RUSH_BUFF_AFTER=[0,1,3,5,7]; /* 照原作：1-1/1-2/1-4/2-2/2-4 後選天賦 */
+let rushPicks=[];
+function rushLevelLabel(i){const k=i===undefined?rushIdx:i;return k>=12?'3-5':(Math.floor(k/4)+1)+'-'+(k%4+1)}
 
 function startBossRush(diff){
   isDailyRun=false;mode='bossrush';rollRun();difficulty=diff==='hard'?'hard':diff==='normal'?'normal':selectedDiff;
@@ -2725,38 +2727,45 @@ function startBossRush(diff){
   const pool=WEAPON_POOL.filter(w=>w!==player.weapon);
   player.weapons=[player.weapon,player.weapon==='pistol'?rollWeapon(pool,'rush'):'pistol'];
   player.wi=0;beginRunMeta();
-  rushOrder=[1,2,3].sort(()=>Math.random()-.5); /* Boss 隨機順序 */
-  showGameUI();buildRushBoss(0);
-  toast('Boss 連戰（'+diffName(difficulty)+'）：隨機順序三隻 Boss，越後面越強，計時評級！');
+  /* 照原作試煉之地：3 大關 13 小關，前 12 小關各一隻精英 Boss（每大關 Boss 池隨機、不連續重複），3-5 墓碑房結算 */
+  rushPicks=[];for(let i=0;i<12;i++){let pk=Math.random()<.5?0:1;if(i%4>0&&pk===rushPicks[i-1])pk=1-pk;rushPicks.push(pk)}
+  rushOrder=rushPicks;
+  showGameUI();buildRushLevel(0);
+  toast('試煉之地（'+diffName(difficulty)+'）：十字五房，往上打精英 Boss，左右下先拿補給也可以');
 }
-function buildRushBoss(i){
-  lobbyWorld=false;setRoomSize('boss');
-  rushIdx=i;act=rushOrder[i]||i+1;stage=5;seqIdx=3;roomType='boss';roomRewardGiven=true;ensureRunTrack().bossHurt=0;
-  portal=null;emberCircles=[];slowZones=[];shopItems=[];npc=null;
-  const A=sceneOf(act);
-  room={floor:A.floors[0],rug:A.rug,wall:A.wall,trim:A.trim,decor:A.decor};
-  roomObs=genObs('boss'); /* 連戰 Boss 房同主線 21x21 佈局 */
-  enemies=[];bullets=[];eBullets=[];turrets=[];poisonZones=[];warnings=[];drops=[];pickups=[];parts=[];floats=[];
-  player.x=170;player.y=RH/2;player.invuln=Math.max(player.invuln,.8);snapCam();
-  warnings.push({x:RW/2,y:RH/2,type:bossOf(act).type,t:1.1});
-  SFX.boss();toast('連戰 '+(i+1)+'/3・'+A.name+'：'+bossOf(act).name+'出現了！'+(i>0?'（難度提升）':''));
-  updateHUD();updateAtkBtn._k=null;updateAtkBtn();
+function genRushMap(){
+  /* 每小關十字五房（照原作 plus shape）：中央起點、上 Boss、左右下寶箱/商店/雕像隨機分配 */
+  const arms=['chest','shop','statue'].sort(()=>Math.random()-.5);
+  mapRooms=[
+    {gx:0,gy:0,type:'start',cleared:true,visited:true,seed:Math.random()*9999},
+    {gx:0,gy:-1,type:'boss',cleared:false,visited:false,seed:Math.random()*9999},
+    {gx:-1,gy:0,type:arms[0],cleared:true,visited:false,seed:Math.random()*9999},
+    {gx:1,gy:0,type:arms[1],cleared:true,visited:false,seed:Math.random()*9999},
+    {gx:0,gy:1,type:arms[2],cleared:true,visited:false,seed:Math.random()*9999},
+  ];
+  mapRooms.forEach(r=>{r.tiles=rollRoomTiles(r.type)});
+  curRoom=0;
 }
-function buildSupply(){
-  lobbyWorld=false;setRoomSize('supply');
-  roomType='supply';roomRewardGiven=true;
-  portal={x:RW*.72,y:RH/2};emberCircles=[];slowZones=[];shopItems=[];npc=null;
-  room={floor:'#2c3a2e',rug:'#3f5a3a',wall:'#1c2a1e',trim:'#5a8a5a'};
-  roomObs=genObs('supply');enemies=[];bullets=[];eBullets=[];turrets=[];poisonZones=[];warnings=[];drops=[];pickups=[];parts=[];floats=[];
-  player.x=170;player.y=RH/2;player.invuln=Math.max(player.invuln,.8);snapCam();
-  player.hp=player.maxHp;player.shield=player.maxShield;player.energy=player.maxEnergy;
-  const pool=WEAPON_POOL.filter(w=>!player.weapons.includes(w));
-  if(pool.length)pickups.push({x:RW*.45,y:RH/2,weapon:rollWeapon(pool,'supply'),chest:true,bob:0,opened:false}); /* 補給房高稀有率 */
-  drops.push({x:RW*.45,y:RH/2+90,kind:'heart',bob:0});
-  drops.push({x:RW*.45+60,y:RH/2+90,kind:'potion',bob:0,vx:0,vy:0});
-  toast('補給房：狀態回復！拿寶箱後靠近右邊傳送門點「！」，選增益打下一隻 Boss');
-  updateHUD();updateAtkBtn._k=null;updateAtkBtn();
+function buildRushLevel(i){
+  lobbyWorld=false;rushIdx=i;
+  if(i>=12){ /* 3-5：照原作沒有星核，守護者站在大墓碑上、刻通關時間 */
+    act=3;stage=5;roomType='tomb';roomRewardGiven=true;mapRooms=[];curRoom=0;
+    setRoomSize('portal');
+    portal={x:RW/2,y:RH/2+120};emberCircles=[];slowZones=[];shopItems=[];npc=null;statueObj=null;
+    room={floor:'#2c2a3e',rug:'#453f63',wall:'#1c1a2c',trim:'#6a5f9e',decor:'#c9b8ff'};
+    roomObs=[];enemies=[];bullets=[];eBullets=[];turrets=[];poisonZones=[];warnings=[];drops=[];pickups=[];parts=[];floats=[];allies=[];statueBombs=[];statueZones=[];
+    player.x=RW/2;player.y=RH-170;player.invuln=Math.max(player.invuln,.8);snapCam();
+    toast('3-5 墓碑房：12 隻精英 Boss 全倒下了，靠近傳送門點「！」結算');
+    updateHUD();updateAtkBtn._k=null;updateAtkBtn();return;
+  }
+  act=Math.floor(i/4)+1;stage=i%4+1;seqIdx=3;
+  bossPick[act-1]=rushPicks[i]||0;
+  genRushMap();
+  buildRoom('s'); /* 中央起點房出生，十字五房自己選先拿補給或直上 Boss */
+  toast('試煉 '+rushLevelLabel()+'・'+sceneOf(act).name+'：精英 '+bossOf(act).name+' 在上方 Boss 房');
 }
+function buildRushBoss(i){buildRushLevel(i)} /* 舊入口相容 */
+function buildSupply(){buildRushLevel(rushIdx)} /* 補給房已照原作改十字五房，舊呼叫導向本小關 */
 function doorOpen(){return doorsUnlocked()}
 function hitObs(x,y,r){return !!obsAt(x,y,r)}
 function shrineCoverRects(){
@@ -2856,13 +2865,13 @@ function spawnFoe(type,x,y,elite){
   const b=FOE[type];
   const isBoss=type.startsWith('boss');
   if(isBoss&&isHard())elite=true; /* 挑戰 Boss 必定精英型（照吊炸天） */
-  const hpMul=(isBoss?(isHard()?2.1:1.25)*(mode==='bossrush'?1+rushIdx*.3:1):(act===2?1.22:act===3?1.45:1)*(elite?1.8:1)*(isHard()?1.55:1))*(hasFactor('foeHp')?1.3:1); /* 挑戰敵血/Boss血明顯提升，普通只微升Boss（2026-12-31 挑戰一次通關太快） */
+  const hpMul=(isBoss?(isHard()?2.1:1.25)*(mode==='bossrush'?1+rushIdx*.18:1):(act===2?1.22:act===3?1.45:1)*(elite?1.8:1)*(isHard()?1.55:1))*(hasFactor('foeHp')?1.3:1); /* 挑戰敵血/Boss血明顯提升，普通只微升Boss（2026-12-31 挑戰一次通關太快） */
   const e={type,x,y,r:b.r*((elite&&!isBoss)?1.22:1),hp:Math.round(b.hp*hpMul),maxHp:Math.round(b.hp*hpMul),
     speed:b.speed*(act===2?1.08:act===3?1.14:1)*(isHard()?1.16:1),flash:0,harmless:.55,elite:!!elite,
     t:rand(0,9),shootCd:rand(1.2,2)*(isHard()?.68:1),state:type==='sniper'?'move':type==='sprout'?'pause':'chase',
     stateT:rand(1.2,2)*(isHard()?.82:1),vx:0,vy:0,touchCd:0,faceAng:Math.atan2(player.y-y,player.x-x),
     aimAng:0,summonedHalf:false,pending:[],homeX:x,homeY:y,dashCount:0,trailT:0,
-    atkCd:rand(2.2,3)*(isHard()?.65:1)*(mode==='bossrush'?1-rushIdx*.12:1),summoned66:false,summoned33:false,lastMove:'',moveLog:[],enragedShown:false,
+    atkCd:rand(2.2,3)*(isHard()?.65:1)*(mode==='bossrush'?Math.max(.55,1-rushIdx*.04):1),summoned66:false,summoned33:false,lastMove:'',moveLog:[],enragedShown:false,
     eliteTrait:(elite&&!isBoss)?ELITE_TRAITS[Math.floor(Math.random()*ELITE_TRAITS.length)]:null,eliteCd:rand(2.2,3.2)};
   if(e.eliteTrait&&e.eliteTrait.id==='swift')e.speed*=1.45;
   enemies.push(e);burst(x,y,elite?'#ffd97a':'#8a6fd8',elite?18:10,120);
@@ -2905,7 +2914,7 @@ function killFoe(e,opts){
     drops.push({x:e.x-40,y:e.y+50,kind:'potion',bob:0,vx:0,vy:0});
     drops.push({x:e.x+40,y:e.y+50,kind:'heart',bob:0});
     SFX.door();
-    toast(bossOf(act).name+'倒下了！拿完獎勵，靠近傳送門點「！」'+(mode==='bossrush'?(rushIdx>=2?'連戰通關':'前往補給房'):(act<3?'前往下一大關':'前往星核之心')));
+    toast(bossOf(act).name+'倒下了！拿完獎勵，靠近傳送門點「！」'+(mode==='bossrush'?(rushIdx>=11?'前往 3-5 墓碑房':'前往下一小關'):(act<3?'前往下一大關':'前往星核之心')));
     return}
   if(e.type==='splitter'){
     const nMini=e.elite?3:2;for(let i=0;i<nMini;i++){const m=spawnFoe('mini',e.x+(i-(nMini-1)/2)*34,e.y+rand(-16,16));m.harmless=.35;if(shrineActive())assignShrineFoe(m,{gate:{id:e.shrineGate}})}
@@ -3236,7 +3245,11 @@ function nearestFoe(maxD){
   return best||any;
 }
 function updateAim(){
-  player.target=nearestFoe(Math.min(WEAPONS[player.weapon].range,860)); /* 自動瞄準不鎖畫面外太遠的敵人 */
+  const _aw=WEAPONS[player.weapon];
+  /* 自動瞄準照元氣騎士：槍械依射程鎖最近敵人；刀劍近戰也自動轉向最近敵人揮砍，
+     劍氣（蒼穹裂空劍）發射方向同樣瞄準敵人像槍一樣打過去（直線飛行、不追蹤轉彎），
+     鎖敵距離涵蓋劍氣飛行距離（約418），刀劍本體仍需貼近才砍得到 */
+  player.target=nearestFoe(Math.min(_aw.melee?Math.max(_aw.range,460):_aw.range,860));
   if(player.target){
     player.aim=Math.atan2(player.target.y-player.y,player.target.x-player.x);
   }else if(player.moving||document.body.classList.contains('touch')){
@@ -3567,7 +3580,7 @@ function buyStatue(){
   if(player.statue===statueObj.id){toast('已經有「'+st.name+'」的效果了');return false}
   if(player.coins<price){toast('金幣不足（需要 '+price+'，你有 '+player.coins+'）');beep(200,140,.12,'square',.06);return false}
   player.coins-=price;statueObj.used=true;
-  if(mode==='main'&&mapRooms.length)mapRooms[curRoom].statueUsed=true;
+  if((mode==='main'||mode==='bossrush')&&mapRooms.length)mapRooms[curRoom].statueUsed=true;
   player.statue=statueObj.id;player.statueCd=0;ensureRunTrack().statue=true;recordStatue(statueObj.id);recordStat('statueBuys');recordStat('shopSpent',price); /* 一次一個，拜新的取代舊的（照元氣騎士） */
   SFX.pickup();burst(statueObj.x,statueObj.y-40,st.color,34,260);
   toast(st.icon+' 獲得「'+st.name+'」：'+st.desc);
@@ -3948,7 +3961,7 @@ function doPickup(){
   if(act2.kind==='statue'){buyStatue();return}
   if(act2.kind==='shop'){buyItem(act2.it);return}
   if(act2.kind==='npc'){
-    npc.used=true;recordStat('npcHelps');if(mode==='main'&&mapRooms.length)mapRooms[curRoom].npcUsed=true;SFX.pickup();burst(npc.x,npc.y,'#ffd97a',20,180);
+    npc.used=true;recordStat('npcHelps');if((mode==='main'||mode==='bossrush')&&mapRooms.length)mapRooms[curRoom].npcUsed=true;SFX.pickup();burst(npc.x,npc.y,'#ffd97a',20,180);
     const roll=Math.random();
     if(roll<.4){player.hp=clamp(player.hp+1,0,player.maxHp);toast('提燈人給你回復了 1 顆心')}
     else if(roll<.75){player.energy=clamp(player.energy+50,0,player.maxEnergy);toast('提燈人給你 +50 能量')}
@@ -3961,7 +3974,7 @@ function doPickup(){
     const coins=p.big?30:5;dropCoins(p.x,p.y,coins);
     for(let i=0;i<(p.big?4:2);i++)drops.push({x:p.x-30+i*20,y:p.y+34,kind:'crystal',bob:0,vx:0,vy:0});
     burst(p.x,p.y,'#ffe9a8',22,190);toast('寶箱：金幣和藍晶');updateHUD();return}
-  if(p.chest){p.opened=true;recordStat('chestsOpened');if(mode==='main'&&mapRooms.length)mapRooms[curRoom].chestOpened=true;
+  if(p.chest){p.opened=true;recordStat('chestsOpened');if((mode==='main'||mode==='bossrush')&&mapRooms.length)mapRooms[curRoom].chestOpened=true;
     if(p.group)pickups=pickups.filter(q=>q===p||q.group!==p.group); /* 三選一：選了其他台座消失（照原作） */
     if(Math.random()<DROP_RATES.chestPotion)drops.push({x:p.x+44,y:p.y+30,kind:'potion',bob:0,vx:0,vy:0});}
   else if(!player.weapons.includes(got)&&player.weapons.indexOf(null)<0){
@@ -4000,7 +4013,7 @@ function updatePlayer(dt){
   /* 門洞導正（2026-12-31 門邊卡住修復）：門洞視覺±92、舊通行判定±82，貼門邊斜角衝入
      會撞隱形牆、進凹口又被夾限彈回，要後退重進。現在靠近門牆且朝門推時自動滑向門心，
      已進凹口不彈回，觸發每幀持續判定。 */
-  if(!lobbyWorld&&unlocked&&mode==='main'&&mapRooms.length){
+  if(!lobbyWorld&&unlocked&&(mode==='main'||mode==='bossrush')&&mapRooms.length){
     const pushX=player.dashT>0?player.dashDx:dx,pushY=player.dashT>0?player.dashDy:dy;
     const guide=(off)=>clamp(off,-340*dt,340*dt);
     if(nb.e!==undefined&&pushX>.2&&player.x>RW-WALL-player.r-70&&Math.abs(player.y-RH/2)<160)
@@ -4061,7 +4074,7 @@ function updatePlayer(dt){
   // 走進門洞換房間（分支地圖，可回頭）：夾限/掩體推出後重算對齊、每幀持續判定，
   // 站在門口觸發區內不用後退重進；過門後短冷卻防來回彈跳（出生點離門102，不擋正常回頭）
   doorCd=Math.max(0,doorCd-dt);
-  if(!lobbyWorld&&unlocked&&mode==='main'&&mapRooms.length&&doorCd<=0){
+  if(!lobbyWorld&&unlocked&&(mode==='main'||mode==='bossrush')&&mapRooms.length&&doorCd<=0){
     const alignY=Math.abs(player.y-RH/2)<110,alignX=Math.abs(player.x-RW/2)<110;
     let dir=null;
     if(player.x>RW-38&&alignY&&nb.e!==undefined)dir='e';
@@ -4072,8 +4085,8 @@ function updatePlayer(dt){
       doorCd=.35;
       curRoom=nb[dir];SFX.door();
       buildRoom(DIRS[dir].opp);
-      toast(act+'-'+stage+' '+sceneOf(act).name+'・'+ROOM_TYPE_NAMES[roomType]);
-      saveGame();
+      toast(mode==='bossrush'?('試煉 '+rushLevelLabel()+'・'+ROOM_TYPE_NAMES[roomType]):(act+'-'+stage+' '+sceneOf(act).name+'・'+ROOM_TYPE_NAMES[roomType]));
+      if(mode==='main')saveGame(); /* 連戰不寫主線存檔 */
     }
   }
   // 傳送門改互動確認（2026-12-31 獎勵沒拿完碰到就被送走修復）：
@@ -4234,13 +4247,13 @@ function update(dt){
   updatePlayer(dt);
   updateAim();
   tryShoot(dt);
-  if(mode==='main'&&mapRooms.length&&(roomType==='combat'||roomType==='elite'||roomType==='boss')
+  if((mode==='main'||mode==='bossrush')&&mapRooms.length&&(roomType==='combat'||roomType==='elite'||roomType==='boss')
      &&enemies.length===0&&warnings.length===0&&!mapRooms[curRoom].cleared){
     mapRooms[curRoom].cleared=true;saveGame();
   }
   if(!roomRewardGiven&&(roomType==='combat'||roomType==='elite')&&doorOpen()){
     roomRewardGiven=true;
-    if(mode==='main'&&mapRooms.length)mapRooms[curRoom].rewarded=true;
+    if((mode==='main'||mode==='bossrush')&&mapRooms.length)mapRooms[curRoom].rewarded=true;
     if(roomType==='elite'){ /* 精英房照原作冠軍房：清完出兩個箱子（武器箱+金幣箱） */
       const pool=WEAPON_POOL.filter(w=>!player.weapons.includes(w));
       if(pool.length)pickups.push({x:RW/2-90,y:RH/2,weapon:rollWeapon(pool,'chest'),chest:true,bob:0,opened:false});
@@ -4352,8 +4365,8 @@ function updateHUD(){
   }else if(mode==='endless'&&shrine){
     prog='<span>♾️ 守護神殿 第 '+shrine.wave+' 波</span>';
   }else if(mode==='bossrush'){
-    prog='<span>👑 Boss 連戰 '+(rushIdx+1)+'/3・'+ROOM_TYPE_NAMES[roomType]+'</span>'+'<span class="diffTag'+(isHard()?' hard':'')+'">'+diffName(difficulty)+'</span>';
-    for(let i=0;i<3;i++)prog+='<span class="dot '+(i<rushIdx?'done':i===rushIdx?'now':'')+'"></span>';
+    prog='<span>👑 試煉之地 '+rushLevelLabel()+'・'+(ROOM_TYPE_NAMES[roomType]||roomType)+'</span>'+'<span class="diffTag'+(isHard()?' hard':'')+'">'+diffName(difficulty)+'</span>';
+    for(let i=0;i<12;i++)prog+='<span class="dot '+(i<rushIdx?'done':i===rushIdx?'now':'')+'"></span>';
   }else{
     prog=(isDailyRun?'<span>📅 每日挑戰 '+act+'-'+stage+'・'+factorText()+'</span>':'<span>'+act+'-'+stage+' '+sceneOf(act).name+'・'+ROOM_TYPE_NAMES[roomType]+'</span>')+'<span class="diffTag'+(isHard()?' hard':'')+'">'+diffName(difficulty)+'</span>';
     for(let i=1;i<=5;i++)prog+='<span class="dot '+(i<stage?'done':i===stage?'now':'')+'</span>';
@@ -4410,7 +4423,7 @@ function endGame(win){
     $('endTitle').textContent=isDailyRun?'每日挑戰通關！':mode==='bossrush'?('Boss 連戰通關！評級 '+rushGrade()):(isHard()?'挑戰通關！':'地牢通關！');
     $('endText').textContent=isDailyRun?('今日因子：'+factorText()):mode==='bossrush'?'最佳時間已存檔':mode==='endless'?('守護神殿守住 '+(shrine?shrine.completed:endlessWave)+' 波'):'你拿到了星核之心，3 大關地牢重新亮了起來';}
   else{SFX.lose();$('endEmoji').textContent='🌫️';$('endTitle').textContent='燈滅了…';
-    $('endText').textContent=mode==='endless'?((shrine&&shrine.defeatReason==='stone'?'星核石被怪物撞破了…':'你倒下了，星核石還剩 '+(shrine?Math.ceil(shrine.stoneHp):0)+' 血')+'・守住 '+(shrine?shrine.completed:endlessWave)+' 波'):mode==='bossrush'?('你在 Boss 連戰第 '+(rushIdx+1)+' 場「'+bossOf(rushIdx+1).name+'」倒下了'):('你在 '+act+'-'+stage+'「'+sceneOf(act).name+'・'+ROOM_TYPE_NAMES[roomType]+'」倒下了');}
+    $('endText').textContent=mode==='endless'?((shrine&&shrine.defeatReason==='stone'?'星核石被怪物撞破了…':'你倒下了，星核石還剩 '+(shrine?Math.ceil(shrine.stoneHp):0)+' 血')+'・守住 '+(shrine?shrine.completed:endlessWave)+' 波'):mode==='bossrush'?('你在試煉之地 '+rushLevelLabel()+'「'+bossOf(act).name+'」倒下了'):('你在 '+act+'-'+stage+'「'+sceneOf(act).name+'・'+ROOM_TYPE_NAMES[roomType]+'」倒下了');}
   document.querySelector('.endScroll').scrollTop=0; /* 結算從數據格開始看，明細往下捲 */
   setTimeout(()=>$('scrEnd').classList.add('on'),win?900:650);
 }
@@ -4804,7 +4817,7 @@ function drawDoorDir(dir,open,destIdx){
       ctx.fillText(dir==='s'?'⬇':'⬆',cx,dy+dh/2+10)}
   }
   /* 目的地圖示：門洞旁小徽章，已探索亮、未探索淡；靠近顯示去向膠囊 */
-  const dest=(open&&mode==='main'&&destIdx!==undefined)?mapRooms[destIdx]:null; /* 鎖門戰鬥中不顯示目的地圖示/名稱，清怪開門才顯示 */
+  const dest=(open&&(mode==='main'||mode==='bossrush')&&destIdx!==undefined)?mapRooms[destIdx]:null; /* 鎖門戰鬥中不顯示目的地圖示/名稱，清怪開門才顯示 */
   if(dest){
     const icon=DOOR_ICONS[dest.type]||'⚔';
     const bx=dir==='e'?RW-WALL-96:dir==='w'?WALL+96:cx;
@@ -4867,7 +4880,7 @@ function drawRoom(){
 }
 
 function exitDir(){ /* BFS：往出口房（傳送門/Boss）的下一步方向與距離 */
-  if(mode!=='main'||!mapRooms.length)return null;
+  if((mode!=='main'&&mode!=='bossrush')||!mapRooms.length)return null;
   const exit=mapRooms.findIndex(r=>r.type==='portal'||r.type==='boss');
   if(exit<0||exit===curRoom)return null;
   const prev={[curRoom]:null},q=[curRoom];
@@ -4997,13 +5010,13 @@ function drawMinimap(){ /* 照元氣騎士：半透明灰方格＋走廊連線�
   /* 關卡編號（原作小地圖下方） */
   ctx.font='900 17px sans-serif';ctx.textAlign='right';
   ctx.fillStyle='rgba(255,255,255,.92)';
-  ctx.fillText(act+'-'+stage,ox+mw-2,oy+mh+19);
+  ctx.fillText(mode==='bossrush'?rushLevelLabel():act+'-'+stage,ox+mw-2,oy+mh+19);
   ctx.restore();
 }
 
 function portalLabel(){
   if(mode==='endless')return '守護神殿第 '+(shrine?shrine.wave:endlessWave)+' 波';
-  if(mode==='bossrush')return roomType==='supply'?('點「！」進傳送門 ▶ 選天賦・下一隻 Boss（'+(rushIdx+2)+'/3）'):(rushIdx>=2?'點「！」進傳送門 ▶ 連戰通關':'點「！」進傳送門 ▶ 前往補給房');
+  if(mode==='bossrush')return roomType==='tomb'?'點「！」完成試煉・結算通關時間':('點「！」進傳送門 ▶ '+(rushIdx>=11?'3-5 墓碑房':'試煉 '+rushLevelLabel(rushIdx+1))+(RUSH_BUFF_AFTER.includes(rushIdx)?'（先選天賦）':''));
   if(roomType==='heart')return '點「！」觸碰星核之心';
   return stage===5?(act<3?'點「！」進傳送門 ▶ 下一大關':'點「！」進傳送門 ▶ 星核之心'):'點「！」進傳送門 ▶ 下一小關';
 }
@@ -5577,6 +5590,18 @@ function draw(){
   ctx.translate(-camX,-camY); /* 世界座標＋鏡頭跟隨（小屋與所有房間） */
   if(shake>0&&roomType!=='lobby'&&SETTINGS.shakeLv>0){const sk=shake*SETTINGS.shakeLv;ctx.translate(rand(-sk,sk),rand(-sk,sk))}
   drawRoom();
+  if(roomType==='tomb'){ /* 大墓碑＋守護者＋刻通關時間（照原作 3-5） */
+    const tx=RW/2,ty=RH/2-90;
+    softGlow(ctx,tx,ty,190,'201,184,255',.4);
+    ctx.fillStyle='#4a4664';ctx.beginPath();ctx.roundRect(tx-95,ty-110,190,230,42);ctx.fill();
+    ctx.fillStyle='#5d5780';ctx.beginPath();ctx.roundRect(tx-78,ty-94,156,198,34);ctx.fill();
+    ctx.font='54px sans-serif';ctx.textAlign='center';ctx.fillText('🪶',tx,ty-118);
+    ctx.font='900 25px sans-serif';ctx.fillStyle='#fff3c4';ctx.fillText('試煉完成',tx,ty-28);
+    const mm=Math.floor(runTime/60),ss=String(Math.floor(runTime%60)).padStart(2,'0');
+    ctx.font='900 34px sans-serif';ctx.fillText(mm+':'+ss,tx,ty+22);
+    ctx.font='700 18px sans-serif';ctx.fillStyle='rgba(255,243,196,.85)';
+    ctx.fillText('評級 '+rushGrade()+'・'+diffName(difficulty),tx,ty+58);
+  }
   drawGroundFx(ctx); /* 地面震波在地板層、角色敵人之下，貼地不浮空 */
   drawObs();
   if(portal)drawPortal();
@@ -6239,11 +6264,11 @@ window.__game={get settings(){return SETTINGS},get state(){return state},get pla
   get kills(){return kills},get difficulty(){return difficulty},get selectedDiff(){return selectedDiff},setSelectedDiff,hardUnlocked,get portal(){return portal},get emberCircles(){return emberCircles},
   get slowZones(){return slowZones},get shopItems(){return shopItems},get npc(){return npc},
   get warnings(){return warnings},get pickups(){return pickups},get eBullets(){return eBullets},get poisonZones(){return poisonZones},get turrets(){return turrets},
-  get drops(){return drops},get bullets(){return bullets},get groundFx(){return groundFx},spawnGroundSmash,STATUES,statuePrice,triggerStatue,buyStatue,get statueObj(){return statueObj},get allies(){return allies},get statueBombs(){return statueBombs},WEAPONS,WEAPON_POOL,MELEE_TYPES,meleeTypeIdOf,meleeTypeOf,meleePoseOf,RARITIES,RARITY_TABLES,DROP_RATES,rollWeapon,rarityOf,weaponPrice,drawWeaponShape,killFoe,FOE,TALENTS,
+  get drops(){return drops},get bullets(){return bullets},get groundFx(){return groundFx},spawnGroundSmash,updateAim,STATUES,statuePrice,triggerStatue,buyStatue,get statueObj(){return statueObj},get allies(){return allies},get statueBombs(){return statueBombs},WEAPONS,WEAPON_POOL,MELEE_TYPES,meleeTypeIdOf,meleeTypeOf,meleePoseOf,RARITIES,RARITY_TABLES,DROP_RATES,rollWeapon,rarityOf,weaponPrice,drawWeaponShape,killFoe,FOE,TALENTS,
   get talentChoices(){return talentChoices},CHARACTERS,normalizeChar,
   goto:(a,st,seq)=>{act=a;stage=st;seqIdx=seq||0;buildRoom()},
   gotoFloor:(f,idx)=>{act=f;stage=(idx||0)+1;seqIdx=0;buildRoom()},
-  start:startGame,continueGame,enterLobby,metaStardust,addStardust,loadMeta,safeInfo,upgradeSafe,rollGacha,openGacha,skillUpOwned,skillUpCount,buySkillUp,charUnlocked,charUnlockCost,buyCharUnlock,unlockedCharCount,grantCharUnlock,openSkillUp,skillUpOn,SKILL_UP_COST,showConfirm,hideConfirm,renderSkillUp,get skillUpSel(){return skillUpSel},settleStardust,claimMilestones,pendingText:()=>pendingText(weaponNames()),get runBossKills(){return runBossKills},get runTrack(){return ensureRunTrack()},setRunTrack:v=>runTrack=Object.assign(freshRunTrack(),v||{}),startBossRush,startDaily,startEndless,showBuff,MODE_RULES,modeRules,drawShop,drawExitGuide,endlessZones,SHRINE,shrineWavePlan,get shrine(){return shrine},startShrineWave,refreshShrinePrep,shrineNearInteract,shrineDoInteract,draw,get rushOrder(){return rushOrder},rushGrade,dailyFactorsFor,dailyDateStr,hasFactor,FACTORS,BOSS_MOVES,get isDailyRun(){return isDailyRun},get dailyFactors(){return dailyFactors},get endlessWave(){return endlessWave},buildSupply,buildRushBoss,get mode(){return mode},get testMode(){return testMode},startTest,equipTestWeapon,openTestPicker,get testDmgTotal(){return testDmgTotal},get rushIdx(){return rushIdx},lobbySpots,rollRun,sceneOf,bossOf,SKILLS,showSkillPick,get sceneIdx(){return sceneIdx},get mapRooms(){return mapRooms},get curRoom(){return curRoom},setCurRoom:v=>curRoom=v,genMap,neighborsOf,exitDir,drawMinimap,doorsUnlocked,buildRoom,get bossPick(){return bossPick},setScene:(a,i)=>{sceneIdx[a-1]=i},setBossPick:(a,i)=>{bossPick[a-1]=i},enterSeq,enterStage,enterPortal,chooseTalent,showTalent,TALENTS,drawTalents,talentPool,migrateTalents,applyTalentFlags,buyItem,endGame,dropCoins,
+  start:startGame,continueGame,enterLobby,metaStardust,addStardust,loadMeta,safeInfo,upgradeSafe,rollGacha,openGacha,skillUpOwned,skillUpCount,buySkillUp,charUnlocked,charUnlockCost,buyCharUnlock,unlockedCharCount,grantCharUnlock,openSkillUp,skillUpOn,SKILL_UP_COST,showConfirm,hideConfirm,renderSkillUp,get skillUpSel(){return skillUpSel},settleStardust,claimMilestones,pendingText:()=>pendingText(weaponNames()),get runBossKills(){return runBossKills},get runTrack(){return ensureRunTrack()},setRunTrack:v=>runTrack=Object.assign(freshRunTrack(),v||{}),startBossRush,startDaily,startEndless,showBuff,MODE_RULES,modeRules,drawShop,drawExitGuide,endlessZones,SHRINE,shrineWavePlan,get shrine(){return shrine},startShrineWave,refreshShrinePrep,shrineNearInteract,shrineDoInteract,draw,get rushOrder(){return rushOrder},rushGrade,dailyFactorsFor,dailyDateStr,hasFactor,FACTORS,BOSS_MOVES,get isDailyRun(){return isDailyRun},get dailyFactors(){return dailyFactors},get endlessWave(){return endlessWave},buildSupply,buildRushBoss,buildRushLevel,rushLevelLabel,RUSH_BUFF_AFTER,get rushPicks(){return rushPicks},get mode(){return mode},get testMode(){return testMode},startTest,equipTestWeapon,openTestPicker,get testDmgTotal(){return testDmgTotal},get rushIdx(){return rushIdx},lobbySpots,rollRun,sceneOf,bossOf,SKILLS,showSkillPick,get sceneIdx(){return sceneIdx},get mapRooms(){return mapRooms},get curRoom(){return curRoom},setCurRoom:v=>curRoom=v,genMap,neighborsOf,exitDir,drawMinimap,doorsUnlocked,buildRoom,get bossPick(){return bossPick},setScene:(a,i)=>{sceneIdx[a-1]=i},setBossPick:(a,i)=>{bossPick[a-1]=i},enterSeq,enterStage,enterPortal,chooseTalent,showTalent,TALENTS,drawTalents,talentPool,migrateTalents,applyTalentFlags,buyItem,endGame,dropCoins,
   damageFoe,thrownCycle,trySkill,tryShoot,cancelCharge,chargeRatio,doPickup,scaledDamage,weaponDmg,weaponInfo,weaponElem,elemDmgMul,weaponHasTag,explodeBullet,normalizeSkill,loadRecords,renderRecords,get chainFx(){return chainFx},setPause,swapWeapon,hurtPlayer,spawnFoe,saveGame,loadSave,
   setJoy:v=>joyVec=v,setAtk:v=>atkHeld=v,get joyVec(){return joyVec},get joyPointer(){return joyPointer},
   makeBackupCode,parseBackupCode,applyBackupCode,get bgmTrack(){return bgmTrack},desiredBgm,get camX(){return camX},get camY(){return camY},get lobbyWorld(){return lobbyWorld},LOBBY_W,LOBBY_H,get W(){return W},get H(){return H},get RW(){return RW},get RH(){return RH},get roomTiles(){return roomTiles},TILE,snapCam,updateCam,shoot:()=>{atkHeld=true;atkPrev=false;player.fireCd=0;tryShoot(.016);atkHeld=false;tryShoot(0)} /* 蓄力武器輕點放開弱射 */,WALL,get roomObs(){return roomObs},setObs:v=>roomObs=v};
