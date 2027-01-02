@@ -36,6 +36,7 @@ const R=await page.evaluate(async()=>{
   ok('火焰武器',JSON.stringify(notes.elem.fire)===JSON.stringify(['cannon','dragonlamp','flamethrower','pumpkin']),notes.elem);
   ok('冰霜武器',JSON.stringify(notes.elem.ice)===JSON.stringify(['bow','frostshot','snowcannon','staff']),notes.elem);
   ok('毒武器',JSON.stringify(notes.elem.poison)===JSON.stringify(['poisonflask']),notes.elem);
+  ok('星核機關炮傷害耗能比照原作約4',Math.abs(G.WEAPONS.starcannon.dmg*G.WEAPONS.starcannon.pellets/G.WEAPONS.starcannon.cost-3.75)<1e-9);
   ok('毒瓶不燃燒',!G.WEAPONS.poisonflask.burn&&G.WEAPONS.poisonflask.poison>0);
 
   /* 2) 元素/法杖天賦套直擊（scaledDamage 中央入口） */

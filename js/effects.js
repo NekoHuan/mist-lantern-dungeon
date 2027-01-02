@@ -202,7 +202,7 @@ function hurtPlayer(dmg,fromX,fromY,opts){
   }else{
     player.hp-=dmg;burst(player.x,player.y,'#ff5a6e',14,170);
   }
-  player.invuln=.95;shake=Math.max(shake,7);SFX.hurt();hurtFlashT=.45;hitstopT=Math.max(hitstopT,.05);
+  player.invuln=(typeof isMainNormal==='function'&&isMainNormal())?MAIN_NORMAL_TUNING.invuln:.95;shake=Math.max(shake,7);SFX.hurt();hurtFlashT=.45;hitstopT=Math.max(hitstopT,.05);
   const a=Math.atan2(player.y-fromY,player.x-fromX);
   player.x+=Math.cos(a)*26;player.y+=Math.sin(a)*26;
   updateHUD();

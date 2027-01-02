@@ -44,7 +44,7 @@ const WEAPONS={ /* 平衡原則（照元氣騎士）：初始手銃傷害最低�
   meteorhammer:{id:'meteorhammer',meleeType:'chain',rarity:3,tags:['melee'],name:'流星錘',melee:true,rate:.58,dmg:12,cost:0,speed:0,range:225,spread:0,pellets:0,pierce:0,color:'#c9a8ff',sfx:'melee',kick:0,meleeReach:176,meleeKnock:96},
   comet:{id:'comet',rarity:4,tags:['gun','explosive'],name:'彗星狙擊炮',rate:1.05,dmg:20,cost:5,speed:1250,range:1120,spread:0,pellets:1,pierce:99,color:'#8fe3ff',sfx:'cannon',kick:9,boom:64,bulletR:9},
   rainbowlaser:{id:'rainbowlaser',rarity:4,tags:['gun','laser','scatter'],name:'彩虹激光炮',rate:.2,dmg:2,cost:3,speed:1500,range:940,spread:.14,pellets:3,pierce:99,color:'#ff8ad8',sfx:'laser',kick:3,bulletR:5},
-  starcannon:{id:'starcannon',rarity:5,tags:['gun'],name:'星核機關炮',rate:.3,dmg:5,cost:5,speed:900,range:980,spread:.1,pellets:3,pierce:1,color:'#ff4d5e',sfx:'smg',kick:6,homing:1.8,chain:1},
+  starcannon:{id:'starcannon',rarity:5,tags:['gun'],name:'星核機關炮',rate:.3,dmg:5,cost:4,speed:900,range:980,spread:.1,pellets:3,pierce:1,color:'#ff4d5e',sfx:'smg',kick:6,homing:1.8,chain:1} /* 紅武機關炮：三發總傷15/耗能4=3.75，照原作加特林傷害耗能比約4；連射仍快速耗能、需切備用武器 */ ,
 };
 const WEAPON_POOL=Object.keys(WEAPONS).filter(id=>!WEAPONS[id].starter);
 
