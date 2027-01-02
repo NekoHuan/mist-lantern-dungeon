@@ -218,6 +218,7 @@ await page.waitForTimeout(450);await shot('296-shrine-wave-busy-phone.png');
 /* 怪物不可進 NPC 小房間：玩家躲門內不拉怪、怪被擋在門外改攻星核石（照原作牆升起單向） */
 R.foeAnnex=await page.evaluate(()=>{const p=__game.player;
   __game.enemies.length=0;__game.warnings.length=0;__game.shrine.queue=[];
+  __game.shrine.annexSide=true; /* 波次開始時人就在 NPC 區內的情境（傳送進去會被單向牆推出，不算） */
   p.x=1150;p.y=620; /* NPC 區門內 */
   const e=__game.spawnFoe('chaser',1400,620);e.harmless=0;
   const inside=__game.spawnFoe('chaser',800,430);inside.harmless=0; /* 瞬移/分裂進去也要被推出 */
@@ -229,6 +230,40 @@ assert('foesCannotEnterAnnex',R.foeAnnex.phase==='wave'&&R.foeAnnex.after.length
   &&R.foeAnnex.after.every(e=>!e.annex&&e.x>=1361&&e.kind!=='player'),R.foeAnnex);
 await page.evaluate(()=>{const p=__game.player;p.x=1600;p.y=620;__game.snapCam()});
 await page.waitForTimeout(450);await shot('297-shrine-foe-annex-phone.png');
+
+/* 建築升級照原作全場等級＋基礎生命：先升級再蓋，新建築同級同加成；升級全場回滿 */
+await page.evaluate(()=>__game.startEndless());
+await page.waitForTimeout(600);
+R.buildingUpgradeInherit=await page.evaluate(()=>{const p=__game.player,s=__game.shrine;
+  p.coins=9999;
+  const up=__game.SHRINE.builderServices.find(x=>x.id==='upgradeAll');
+  const hp=__game.SHRINE.builderServices.find(x=>x.id==='baseHp');
+  const labelsBefore=[__game.shrineServiceLabel(up),__game.shrineServiceLabel(hp)];
+  __game.shrineServiceAction(up);__game.shrineServiceAction(hp);
+  const afterUpgrade={level:s.buildingLevel,bonus:s.buildingBaseBonus,buildings:s.buildings.length,
+    turretLabel:__game.shrineBuildingLabel('turret'),coverLabel:__game.shrineBuildingLabel('cover')};
+  s.placing={kind:'turret',price:0};const turret=__game.placeShrineBuilding(1600,1120);
+  s.placing={kind:'cover',price:0};const cover=__game.placeShrineBuilding(1728,1120);
+  turret.hp=1;cover.hp=2;__game.shrineServiceAction(up);
+  p.x=940;p.y=1880;__game.snapCam();
+  return{labelsBefore,afterUpgrade,
+    turret:{level:turret.level,hp:turret.hp,maxHp:turret.maxHp},
+    cover:{level:cover.level,hp:cover.hp,maxHp:cover.maxHp},
+    levelAfterSecond:s.buildingLevel,
+    serviceLabels:__game.SHRINE.builderServices.map(x=>__game.shrineServiceLabel(x))}});
+await page.waitForTimeout(500);await shot('298-shrine-building-upgrade-phone.png');
+assert('buildingUpgradeInheritedByNewBuildings',
+  R.buildingUpgradeInherit.afterUpgrade.level===2&&R.buildingUpgradeInherit.afterUpgrade.bonus===20
+  &&R.buildingUpgradeInherit.afterUpgrade.buildings===0
+  &&R.buildingUpgradeInherit.afterUpgrade.turretLabel.includes('Lv.2')
+  &&R.buildingUpgradeInherit.afterUpgrade.turretLabel.includes('生命 88')
+  &&R.buildingUpgradeInherit.afterUpgrade.coverLabel.includes('生命 156')
+  &&R.buildingUpgradeInherit.turret.level===3&&R.buildingUpgradeInherit.turret.maxHp===96
+  &&R.buildingUpgradeInherit.turret.hp===96
+  &&R.buildingUpgradeInherit.cover.level===3&&R.buildingUpgradeInherit.cover.maxHp===172
+  &&R.buildingUpgradeInherit.cover.hp===172
+  &&R.buildingUpgradeInherit.labelsBefore[0].includes('新建築同級')
+  &&R.buildingUpgradeInherit.labelsBefore[1].includes('新建築同加'),R.buildingUpgradeInherit);
 
 R.settle=await page.evaluate(()=>__game.settleStardust({mode:'endless',wave:16,coins:137,kills:205,bossKills:2}));
 assert('settleFormula',R.settle.gain===48+13+41+16,R.settle);
