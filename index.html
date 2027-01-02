@@ -515,7 +515,7 @@ body.rotated h2.screenTitle{font-size:28px}
 <script>
 /* 自動更新：比對 version.txt（不吃快取），有新版就帶版號參數重新載入；
    已帶該版號參數就不再跳，避免無限重整。之後每批版號三處同步：此處 CUR、開始畫面小字、version.txt */
-(function(){var CUR='v2026.12.31z78';try{
+(function(){var CUR='v2026.12.31z79';try{
   fetch('version.txt?t='+Date.now(),{cache:'no-store'})
     .then(function(r){return r.ok?r.text():null})
     .then(function(t){if(!t)return;var v=t.trim();if(!v||v===CUR)return;
@@ -564,7 +564,7 @@ body.rotated h2.screenTitle{font-size:28px}
       <button class="bigBtn" id="btnEnter">🏮 進入提燈小屋</button>
     </div>
     <p class="iosHint" id="iosHint" hidden>📱 iPhone：點分享 → 加入主畫面，可全螢幕橫式玩</p>
-    <div class="ver">v2026.12.31z78</div>
+    <div class="ver">v2026.12.31z79</div>
   </div>
 
 
@@ -735,17 +735,17 @@ body.rotated h2.screenTitle{font-size:28px}
   </div>
 </div></div>
 <!-- 模組（角色/武器/技能/天賦/敵人定義）：主程式前載入，版號與遊戲同步，改版必同步 ?v= -->
-<script src="js/effects.js?v=v2026.12.31z78"></script>
-<script src="js/characters.js?v=v2026.12.31z78"></script>
-<script src="js/records.js?v=v2026.12.31z78"></script>
-<script src="js/meta.js?v=v2026.12.31z78"></script>
-<script src="js/weapons.js?v=v2026.12.31z78"></script>
-<script src="js/melee.js?v=v2026.12.31z78"></script>
-<script src="js/skills.js?v=v2026.12.31z78"></script>
-<script src="js/talents.js?v=v2026.12.31z78"></script>
-<script src="js/enemies.js?v=v2026.12.31z78"></script>
-<script src="js/statues.js?v=v2026.12.31z78"></script>
-<script src="js/shrine.js?v=v2026.12.31z78"></script>
+<script src="js/effects.js?v=v2026.12.31z79"></script>
+<script src="js/characters.js?v=v2026.12.31z79"></script>
+<script src="js/records.js?v=v2026.12.31z79"></script>
+<script src="js/meta.js?v=v2026.12.31z79"></script>
+<script src="js/weapons.js?v=v2026.12.31z79"></script>
+<script src="js/melee.js?v=v2026.12.31z79"></script>
+<script src="js/skills.js?v=v2026.12.31z79"></script>
+<script src="js/talents.js?v=v2026.12.31z79"></script>
+<script src="js/enemies.js?v=v2026.12.31z79"></script>
+<script src="js/statues.js?v=v2026.12.31z79"></script>
+<script src="js/shrine.js?v=v2026.12.31z79"></script>
 <script>
 "use strict";
 /* ================= 基本 ================= */
@@ -1517,7 +1517,7 @@ function newPlayer(charId){
     weapons:[c.weapon,null],weaponCraft:[0,0],wi:0,weapon:c.weapon,face:1,aim:0,fireCd:0,skillCd:0,
     dashT:0,dashDx:1,dashDy:0,invuln:0,dualT:0,critBoostT:0,rollCritPending:false,walkT:0,moving:false,recoil:0,muzzle:0,
     target:null,charging:false,chargeT:0,moveDx:1,moveDy:0,lastHurtT:-99,shieldRegenT:0,meleeT:0,meleeAng:0,
-    coins:0,speedMul:c.speedMul,crit:c.crit,dmgBonus:0,skillCdMul:1,skillCdMax:10,talents:[],
+    coins:0,speedMul:c.speedMul,crit:c.crit,meleeDmg:c.meleeDmg||4,dmgBonus:0,skillCdMul:1,skillCdMax:10,talents:[],
     bulletSpdMul:1,killEnergy:0,shieldDelay:c.shieldDelay||5,shieldRate:c.shieldRate||1,discount:0,critDmg:2,
     critPierce:!!c.critPierce,magicCritDmg:c.magicCritDmg||0,poisonMul:c.poisonMul||1,slowImmune:!!c.slowImmune,turretBonus:c.turretBonus||0,armorBlock:!!c.armorBlock,fireImmune:!!c.fireImmune,
     fireRateMul:1,extraPellets:0,pierceBonus:0,bounce:0,lifesteal:0,bulletSizeMul:1,meleeReachMul:c.meleeReachMul||1,magicDmgMul:1,
@@ -2359,6 +2359,16 @@ function shrineNearInteract(){
     for(const b of shrine.buildings)if(b.kind==='turret')consider(Math.hypot(player.x-b.x,player.y-b.y),
       {kind:'shrineTurret',b,label:b.weapon?('取回 '+WEAPONS[b.weapon].name+craftTag(b.weaponCraft||0)):'裝入炮台'});
   }
+  if(shrine.phase!=='prep'){ /* 波次中 NPC 區設施不能用：明講，不要按了沒反應像壞掉 */
+    for(const id of Object.keys(SHRINE.npcs)){const n=SHRINE.npcs[id];
+      consider(Math.hypot(player.x-n.x,player.y-n.y),{kind:'shrineBusy',label:'波次中不能用'})}
+    for(const it of shrine.merchant)if(!it.sold)consider(Math.hypot(player.x-it.x,player.y-it.y),
+      {kind:'shrineBusy',label:'波次中不能用'});
+    for(const st of shrine.stalls)if(!st.sold)consider(Math.hypot(player.x-st.x,player.y-st.y),
+      {kind:'shrineBusy',label:'波次中不能用'});
+    for(const sv of SHRINE.builderServices)consider(Math.hypot(player.x-sv.x,player.y-sv.y),
+      {kind:'shrineBusy',label:'波次中不能用'});
+  }
   const stoneD=Math.hypot(player.x-SHRINE.stone.x,player.y-SHRINE.stone.y);
   if(stoneD<155&&(!best||stoneD<bd))best={kind:'shrineStone',label:shrine.phase==='prep'
       ?(timeNow<shrine.startArmedUntil?'再點一次開始':'星核石・提前開始')
@@ -2366,6 +2376,7 @@ function shrineNearInteract(){
   return best;
 }
 function shrineDoInteract(a){
+  if(a.kind==='shrineBusy'){toast('波次中不能用');return}
   if(a.kind==='shrinePlace'){const g=shrineGhostPos();
     if(shrinePlaceValid(g.x,g.y))placeShrineBuilding(g.x,g.y);
     else toast('這裡不能放');
@@ -2410,6 +2421,9 @@ function shrineDoInteract(a){
     SFX.pickup();toast(w.name);updateHUD();
     updateAtkBtn._k=null;updateAtkBtn();return}
 }
+function shrineFoeBarrier(e){ /* 波次中 NPC 區牆升起：怪物不可進入（玩家只能單向走出，照原作） */
+  if(shrineActive()&&shrine.phase==='wave'&&shrineInAnnex(e.x,e.y))e.x=1370;
+}
 function chooseShrineTarget(e){
   /* 優先級照原作：掩體 > 炮台/裝置 > 玩家 > 星核石 */
   let best=null,bd=1e18;
@@ -2419,7 +2433,7 @@ function chooseShrineTarget(e){
   }
   if(best&&(best.prio===0||bd<420))return best;
   const pd=Math.hypot(player.x-e.x,player.y-e.y);
-  if(pd<340&&!losBlocked(e.x,e.y,player.x,player.y))return{kind:'player',x:player.x,y:player.y};
+  if(pd<340&&!shrineInAnnex(player.x,player.y)&&!losBlocked(e.x,e.y,player.x,player.y))return{kind:'player',x:player.x,y:player.y}; /* 玩家躲 NPC 區不拉怪進門，怪改攻星核石/建築（照原作牆升起單向） */
   if(best)return best;
   if(e.shrinePath&&e.shrinePath.length){
     const wp=e.shrinePath[0];
@@ -2995,7 +3009,7 @@ function updateFoes(dt){
     if(e.kbVx||e.kbVy){ /* 擊退滑行：移動後指數減速，撞牆夾限不穿牆 */
       e.x+=e.kbVx*dt;e.y+=e.kbVy*dt;const kd=Math.exp(-7*dt);e.kbVx*=kd;e.kbVy*=kd;
       if(Math.hypot(e.kbVx,e.kbVy)<6){e.kbVx=0;e.kbVy=0}
-      clampFoe(e);resolveObs(e,e.r*.8);clampFoe(e);}
+      clampFoe(e);resolveObs(e,e.r*.8);clampFoe(e);shrineFoeBarrier(e);}
     if(e.dummy)continue; /* 測試木樁：不移動、不攻擊、不接觸傷害 */
     if(e.kbT>0){e.kbT-=dt;clampFoe(e);continue} /* 被大擊退滑開中：先滑完再追玩家，擊退才看得出來 */
     if(e.stunT>0){e.stunT-=dt;clampFoe(e);continue} /* 連鎖閃電暈眩：不移動不攻擊 */
@@ -3060,7 +3074,7 @@ function updateFoes(dt){
     if(d>0&&d<min){dx/=d;dy/=d;const push=(min-d)/2;
       a.x-=dx*push;a.y-=dy*push;b.x+=dx*push;b.y+=dy*push;}
   }
-  for(const e of enemies)clampFoe(e);
+  for(const e of enemies){clampFoe(e);shrineFoeBarrier(e)}
   for(const e of enemies){ /* 實際速度（平滑差分；瞬移/擊退等異常位移不算，避免預判亂飛） */
     let vx=(e.x-e._px)/Math.max(dt,.001),vy=(e.y-e._py)/Math.max(dt,.001);
     if(Math.hypot(vx,vy)>900){vx=0;vy=0}
@@ -3302,9 +3316,9 @@ function swapWeapon(){
   updateHUD();return true;
 }
 function meleeSwing(ang,opt){
-  const dmg=opt?opt.dmg:3;let reach=(opt?opt.reach:108)*(player.meleeReachMul||1);const knock=opt?opt.knock:34;
+  const dmg=opt&&opt.dmg!=null?opt.dmg:(player.meleeDmg||4);let reach=(opt&&opt.reach!=null?opt.reach:108)*(player.meleeReachMul||1);const knock=opt&&opt.knock!=null?opt.knock:34;
   if(shrineActive()&&shrine.buildings.some(b=>b.kind==='booster'&&Math.hypot(b.x-player.x,b.y-player.y)<reach+46))reach*=1.35; /* 增幅器：近戰揮砍變寬 */
-  player.fireCd=(opt?opt.cd:.25)/(player.fireRateMul||1);
+  player.fireCd=(opt&&opt.cd!=null?opt.cd:.25)/(player.fireRateMul||1); /* 手刀 cd:0 照原作無冷卻、連點幾下揮幾下 */
   player.meleeWid=opt?opt.wid:null;
   player.meleeType=meleeTypeIdOf(player.meleeWid);
   const _mt=meleeTypeOf(player.meleeWid);
@@ -3375,12 +3389,25 @@ function meleeSwing(ang,opt){
 }
 function cancelCharge(){if(typeof player!=='undefined'&&player){player.charging=false;player.chargeT=0;player.pendingChargeK=null}}
 function chargeRatio(){const w=WEAPONS[player.weapon];return w&&w.chargeTime?clamp((player.chargeT||0)/w.chargeTime,0,1):0}
+function basicMelee(ang){ /* 貼身手刀（照元氣騎士）：非近戰武器、貼近敵人（含Boss/精英）新點攻擊時取代射擊，
+   不耗能、無冷卻連點幾下揮幾下、傷害依角色3-5；雙持第二下微小時間差跟上。
+   木箱/岩石障礙物單獨貼近不觸發（遠程照射耗能，近戰武器才揮砍打箱） */
+  const mo={dmg:player.meleeDmg||4,cd:0,basic:true};
+  meleeSwing(ang,mo);
+  if(player.dualT>0)(player.dualPend=player.dualPend||[]).push({t:.1,ang:ang,mo:Object.assign({},mo,{color:'#ffe9a8',dualOff:true}),wid:null});
+}
+function closeFoeForMelee(){let best=null,bd=1e9;
+  for(const e of enemies){if(e.dead)continue;const d=dist(player,e);
+    if(d<e.r+player.r+40&&d<bd){bd=d;best=e}}
+  return best}
 function tryShoot(dt){
   const firing=atkHeld||mouse.down;
   const freshPress=firing&&!atkPrev;atkPrev=firing;
   player.fireCd-=dt;
   const w=WEAPONS[player.weapon];
   const ang=player.aim;
+  if(freshPress&&!w.melee){const cf=closeFoeForMelee();
+    if(cf){cancelCharge();player.pendingChargeK=null;basicMelee(Math.atan2(cf.y-player.y,cf.x-player.x));return}}
   /* 真蓄力（照元氣騎士弓/軌道炮）：按住累積不連射、放開強擊、輕點弱射；
      滿蓄可按住等時機；空房也可蓄力射；互動在按鈕層優先、切換武器取消 */
   let chargeK=null;
@@ -3398,7 +3425,6 @@ function tryShoot(dt){
         chargeK=chargeRatio();cancelCharge();
       }else{
         if(!freshPress)return; /* 冷卻中也能立刻開始蓄力（滿蓄放開瞬間再按不被吃掉） */
-        if(player.fireCd<=0&&player.target&&dist(player,player.target)<player.target.r+player.r+40){meleeSwing(ang);return} /* 貼身新按揮擊優先 */
         player.charging=true;player.chargeT=0;return;
       }
     }
@@ -3411,13 +3437,8 @@ function tryShoot(dt){
       同一個瞄準角揮砍，劍氣同一直線前後跟隨，不是上下平行分開、更不是角度岔開 */
       (player.dualPend=player.dualPend||[]).push({t:.1,ang:ang2,mo:Object.assign({},mo,{color:'#ffe9a8',dualOff:true}),wid:w.id});}
     return}
-  // 貼身新按攻擊（約1.2個身位內）：提燈揮擊取代武器，不耗能（有能量也一樣）
-  // 從遠處按住連射、敵人貼上來：繼續射子彈不切近戰（照元氣騎士）
-  // 貼木箱/桶子不觸發揮擊（2026-12-31 查證：原作手刀只在貼近敵人時觸發，
-  // 空房打木箱用射擊耗能、近戰武器才揮砍；tools/crate-melee-test.mjs 把關）
-  if(freshPress&&player.target&&dist(player,player.target)<player.target.r+player.r+40){
-    meleeSwing(ang);return;
-  }
+  // 貼身手刀在 tryShoot 開頭處理（新點才觸發、含Boss、無冷卻）；
+  // 從遠處按住連射、敵人貼上來：繼續射子彈不切近戰（照元氣騎士，按住可防手刀搶射擊）
   // 射程內沒敵人也照射（照元氣騎士）：朝移動／面對方向開槍，耗能照常扣，
   // 玩家自己決定浪不浪費；有敵人進射程 updateAim 會自動切回鎖定
   const dual=player.dualT>0;
@@ -3754,7 +3775,7 @@ function nearInteract(){
     }
     return best;
   }
-  const sh=shrineNearInteract();if(sh)return sh;
+  const sh=shrineNearInteract();if(sh&&sh.kind!=='shrineBusy')return sh;
   const p=nearPickup();
   const pd=portal?Math.hypot(player.x-portal.x,player.y-portal.y):1e9;
   if(portal&&pd<125&&(!p||pd<dist(player,p)))
@@ -3774,10 +3795,10 @@ function nearInteract(){
     const d=Math.hypot(player.x-npc.x,player.y-npc.y);
     if(d<bd)best={kind:'npc',label:'補給'};
   }
-  return best;
+  return best||sh; /* 波次中不能用只在沒有其他真互動時出現，不擋撿武器/拜雕像 */
 }
 /* 靠近互動物時攻擊鈕圖示換白色「!」＋上方提示膠囊；離開恢復攻擊 */
-let interactNow=null,interactCdUntil=0; /* 互動冷卻：撿換/購買後0.8秒不可再互動，防按住或連點反覆撿換 */
+let interactNow=null,interactCdUntil=0,interactCdKey=''; /* 互動冷卻：只擋同一個目標連點，換目標不互擋 */
 function updateAtkBtn(){
   const ia=state==='play'?nearInteract():null;
   const key=ia?ia.kind+ia.label:'';
@@ -3929,9 +3950,19 @@ function renderSkillUp(){
 }
 function doPickup(){
   if(interactCdUntil>timeNow+2)interactCdUntil=0; /* 時間歸零後舊時間戳失效，不可擋互動 */
-  if(timeNow<interactCdUntil)return; /* 按住連射/連點/E鍵重複都不反覆觸發 */
   const act2=nearInteract();if(!act2)return;
-  interactCdUntil=timeNow+.8;
+  const cdKey=act2.kind+':'+(act2.id||(act2.sv&&act2.sv.id)||(act2.it&&act2.it.name)
+    ||(act2.p&&act2.p.weapon)||'');
+  if(timeNow<interactCdUntil&&cdKey===interactCdKey){toast('稍等一下');return} /* 冷卻中明講，不默默吞掉按壓；換目標（工匠→星核石）不互擋 */
+  /* 冷卻分級：撿換/購買 0.8 秒防反覆撿換；「再點一次」確認（星核石提前開始/裝炮台/傳送門警告）
+     只留 0.15 秒防同一下重複觸發，快速點第二下要真的生效；工匠/導師/建築服務可連點，
+     0.25 秒防手抖重複扣款。舊版全共用 0.8 秒，星核石點兩次第二下被吃掉、第三下才出怪。 */
+  let icd=.8;
+  if(act2.kind==='shrineStone'||act2.kind==='portal'
+    ||(act2.kind==='shrineTurret'&&!act2.b.weapon))icd=.15;
+  else if(act2.kind==='shrineNpc'||act2.kind==='shrineService'
+    ||act2.kind==='shrineBusy')icd=.25;
+  interactCdUntil=timeNow+icd;interactCdKey=cdKey;
   if(act2.kind==='portal'){
     if(pendingRewards()&&timeNow>portalConfirmUntil){
       portalConfirmUntil=timeNow+3;
@@ -6251,7 +6282,7 @@ window.__game={get settings(){return SETTINGS},get state(){return state},get pla
   get talentChoices(){return talentChoices},CHARACTERS,normalizeChar,
   goto:(a,st,seq)=>{act=a;stage=st;seqIdx=seq||0;buildRoom()},
   gotoFloor:(f,idx)=>{act=f;stage=(idx||0)+1;seqIdx=0;buildRoom()},
-  start:startGame,continueGame,enterLobby,metaStardust,addStardust,loadMeta,safeInfo,upgradeSafe,rollGacha,openGacha,skillUpOwned,skillUpCount,buySkillUp,charUnlocked,charUnlockCost,buyCharUnlock,unlockedCharCount,grantCharUnlock,openSkillUp,skillUpOn,SKILL_UP_COST,showConfirm,hideConfirm,renderSkillUp,get skillUpSel(){return skillUpSel},settleStardust,claimMilestones,pendingText:()=>pendingText(weaponNames()),get runBossKills(){return runBossKills},get runTrack(){return ensureRunTrack()},setRunTrack:v=>runTrack=Object.assign(freshRunTrack(),v||{}),startBossRush,startDaily,startEndless,showBuff,MODE_RULES,modeRules,drawShop,drawExitGuide,endlessZones,SHRINE,shrineWavePlan,get shrine(){return shrine},startShrineWave,refreshShrinePrep,shrineNearInteract,shrineDoInteract,draw,get rushOrder(){return rushOrder},rushGrade,dailyFactorsFor,dailyDateStr,hasFactor,FACTORS,BOSS_MOVES,get isDailyRun(){return isDailyRun},get dailyFactors(){return dailyFactors},get endlessWave(){return endlessWave},buildSupply,buildRushBoss,buildRushLevel,rushLevelLabel,RUSH_BUFF_AFTER,get rushPicks(){return rushPicks},get mode(){return mode},get timeNow(){return timeNow},get testMode(){return testMode},startTest,equipTestWeapon,openTestPicker,get testDmgTotal(){return testDmgTotal},get rushIdx(){return rushIdx},lobbySpots,rollRun,sceneOf,bossOf,SKILLS,showSkillPick,get sceneIdx(){return sceneIdx},get mapRooms(){return mapRooms},get curRoom(){return curRoom},setCurRoom:v=>curRoom=v,genMap,neighborsOf,exitDir,drawMinimap,doorsUnlocked,buildRoom,get bossPick(){return bossPick},setScene:(a,i)=>{sceneIdx[a-1]=i},setBossPick:(a,i)=>{bossPick[a-1]=i},enterSeq,enterStage,enterPortal,chooseTalent,showTalent,TALENTS,drawTalents,talentPool,migrateTalents,applyTalentFlags,buyItem,endGame,dropCoins,
+  start:startGame,continueGame,enterLobby,metaStardust,addStardust,loadMeta,safeInfo,upgradeSafe,rollGacha,openGacha,skillUpOwned,skillUpCount,buySkillUp,charUnlocked,charUnlockCost,buyCharUnlock,unlockedCharCount,grantCharUnlock,openSkillUp,skillUpOn,SKILL_UP_COST,showConfirm,hideConfirm,renderSkillUp,get skillUpSel(){return skillUpSel},settleStardust,claimMilestones,pendingText:()=>pendingText(weaponNames()),get runBossKills(){return runBossKills},get runTrack(){return ensureRunTrack()},setRunTrack:v=>runTrack=Object.assign(freshRunTrack(),v||{}),startBossRush,startDaily,startEndless,showBuff,MODE_RULES,modeRules,drawShop,drawExitGuide,endlessZones,SHRINE,shrineWavePlan,shrineInAnnex,get shrine(){return shrine},startShrineWave,refreshShrinePrep,shrineNearInteract,shrineDoInteract,draw,get rushOrder(){return rushOrder},rushGrade,dailyFactorsFor,dailyDateStr,hasFactor,FACTORS,BOSS_MOVES,get isDailyRun(){return isDailyRun},get dailyFactors(){return dailyFactors},get endlessWave(){return endlessWave},buildSupply,buildRushBoss,buildRushLevel,rushLevelLabel,RUSH_BUFF_AFTER,get rushPicks(){return rushPicks},get mode(){return mode},get timeNow(){return timeNow},get testMode(){return testMode},startTest,equipTestWeapon,openTestPicker,get testDmgTotal(){return testDmgTotal},get rushIdx(){return rushIdx},lobbySpots,rollRun,sceneOf,bossOf,SKILLS,showSkillPick,get sceneIdx(){return sceneIdx},get mapRooms(){return mapRooms},get curRoom(){return curRoom},setCurRoom:v=>curRoom=v,genMap,neighborsOf,exitDir,drawMinimap,doorsUnlocked,buildRoom,get bossPick(){return bossPick},setScene:(a,i)=>{sceneIdx[a-1]=i},setBossPick:(a,i)=>{bossPick[a-1]=i},enterSeq,enterStage,enterPortal,chooseTalent,showTalent,TALENTS,drawTalents,talentPool,migrateTalents,applyTalentFlags,buyItem,endGame,dropCoins,
   damageFoe,thrownCycle,trySkill,tryShoot,updateBullets,cancelCharge,chargeRatio,doPickup,stampGroundWeapon,updateGroundWeapons,stashGroundWeapons,scaledDamage,weaponDmg,weaponInfo,weaponElem,elemDmgMul,weaponHasTag,explodeBullet,normalizeSkill,loadRecords,renderRecords,get chainFx(){return chainFx},setPause,swapWeapon,hurtPlayer,spawnFoe,saveGame,loadSave,
   setJoy:v=>joyVec=v,setAtk:v=>atkHeld=v,get joyVec(){return joyVec},get joyPointer(){return joyPointer},
   makeBackupCode,parseBackupCode,applyBackupCode,get bgmTrack(){return bgmTrack},desiredBgm,get camX(){return camX},get camY(){return camY},get lobbyWorld(){return lobbyWorld},LOBBY_W,LOBBY_H,get W(){return W},get H(){return H},get RW(){return RW},get RH(){return RH},get roomTiles(){return roomTiles},TILE,snapCam,updateCam,shoot:()=>{atkHeld=true;atkPrev=false;player.fireCd=0;tryShoot(.016);atkHeld=false;tryShoot(0)} /* 蓄力武器輕點放開弱射 */,WALL,get roomObs(){return roomObs},setObs:v=>roomObs=v};

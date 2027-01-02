@@ -172,6 +172,64 @@ assert('summonStatueDespawnsAtWaveEnd',!R.summonStatueGone.statue
 await page.evaluate(()=>{const N=__game.SHRINE.npcs,p=__game.player;p.x=N.summoner.x+170;p.y=N.summoner.y;__game.snapCam()});
 await page.waitForTimeout(450);await shot('294-shrine-summon-statue-gone-phone.png');
 
+/* 連點可靠：星核石快速點兩下就提前開波（舊版 0.8 秒互動冷卻吃掉第二下、第三下才出怪）；
+   工匠連點升級不被冷卻吞、冷卻中按有短提示；波次中靠近工匠明講不能用 */
+await page.evaluate(()=>__game.startEndless());
+await page.waitForTimeout(600);
+R.rapidCraft=await page.evaluate(()=>{const p=__game.player,N=__game.SHRINE.npcs;
+  p.coins=9999;p.x=N.craftsman.x;p.y=N.craftsman.y+70;
+  __game.doPickup();const lv1=p.weaponCraft[p.wi],c1=p.coins;
+  __game.doPickup(); /* 冷卻中立刻再按：不重複扣款、跳短提示 */
+  return{lv1,lvAfterBlocked:p.weaponCraft[p.wi],coinsSame:p.coins===c1,
+    toast:document.getElementById('toast').textContent}});
+await page.waitForTimeout(550); /* < 舊版 0.8 秒冷卻，證明連點不再被吞 */
+R.rapidCraft.tap2=await page.evaluate(()=>{__game.doPickup();
+  return{lv:__game.player.weaponCraft[__game.player.wi],t:__game.timeNow,
+    toast:document.getElementById('toast').textContent}});
+await page.waitForTimeout(550);
+R.rapidCraft.tap3=await page.evaluate(()=>{__game.doPickup();
+  return{lv:__game.player.weaponCraft[__game.player.wi],t:__game.timeNow,
+    toast:document.getElementById('toast').textContent,phase:__game.shrine.phase}});
+R.rapidCraft.lvFinal=R.rapidCraft.tap3.lv;
+assert('craftsmanRapidTap',R.rapidCraft.lv1===1&&R.rapidCraft.lvAfterBlocked===1
+  &&R.rapidCraft.coinsSame&&R.rapidCraft.toast==='稍等一下'&&R.rapidCraft.lvFinal===3,R.rapidCraft);
+R.rapidStone=await page.evaluate(()=>{const p=__game.player;
+  p.x=470;p.y=1120;__game.snapCam();__game.doPickup();
+  return{phase:__game.shrine.phase,armed:__game.shrine.startArmedUntil>__game.timeNow,
+    toast:document.getElementById('toast').textContent}});
+await page.waitForTimeout(220); /* 快速第二下（舊版在此被 0.8 秒冷卻吃掉） */
+R.rapidStone.after=await page.evaluate(()=>{__game.doPickup();
+  return{phase:__game.shrine.phase,queue:__game.shrine.queue.length}});
+assert('stoneDoubleTapStartsWave',R.rapidStone.phase==='prep'&&R.rapidStone.armed
+  &&R.rapidStone.toast==='再點一次開始'&&R.rapidStone.after.phase==='wave'
+  &&R.rapidStone.after.queue>0,R.rapidStone);
+await page.waitForTimeout(400);
+R.waveBusy=await page.evaluate(()=>{const p=__game.player,N=__game.SHRINE.npcs;
+  p.x=N.craftsman.x;p.y=N.craftsman.y+70;const lv=p.weaponCraft[p.wi],coins=p.coins;
+  const near=__game.shrineNearInteract();__game.doPickup();
+  return{kind:near&&near.kind,label:near&&near.label,lvSame:p.weaponCraft[p.wi]===lv,
+    coinsSame:p.coins===coins,toast:document.getElementById('toast').textContent}});
+assert('waveNpcBusyHint',R.waveBusy.kind==='shrineBusy'&&R.waveBusy.label==='波次中不能用'
+  &&R.waveBusy.lvSame&&R.waveBusy.coinsSame&&R.waveBusy.toast==='波次中不能用',R.waveBusy);
+await page.evaluate(()=>{const p=__game.player,N=__game.SHRINE.npcs;
+  p.x=N.craftsman.x;p.y=N.craftsman.y+70;__game.snapCam()});
+await page.waitForTimeout(450);await shot('296-shrine-wave-busy-phone.png');
+
+/* 怪物不可進 NPC 小房間：玩家躲門內不拉怪、怪被擋在門外改攻星核石（照原作牆升起單向） */
+R.foeAnnex=await page.evaluate(()=>{const p=__game.player;
+  __game.enemies.length=0;__game.warnings.length=0;__game.shrine.queue=[];
+  p.x=1150;p.y=620; /* NPC 區門內 */
+  const e=__game.spawnFoe('chaser',1400,620);e.harmless=0;
+  const inside=__game.spawnFoe('chaser',800,430);inside.harmless=0; /* 瞬移/分裂進去也要被推出 */
+  return{target:__game.chooseShrineTarget?null:null,phase:__game.shrine.phase}});
+await page.waitForTimeout(1400);
+R.foeAnnex.after=await page.evaluate(()=>__game.enemies.map(e=>({x:Math.round(e.x),y:Math.round(e.y),
+  annex:__game.shrineInAnnex(e.x,e.y),kind:e.shrineTargetKind})));
+assert('foesCannotEnterAnnex',R.foeAnnex.phase==='wave'&&R.foeAnnex.after.length>=2
+  &&R.foeAnnex.after.every(e=>!e.annex&&e.x>=1361&&e.kind!=='player'),R.foeAnnex);
+await page.evaluate(()=>{const p=__game.player;p.x=1600;p.y=620;__game.snapCam()});
+await page.waitForTimeout(450);await shot('297-shrine-foe-annex-phone.png');
+
 R.settle=await page.evaluate(()=>__game.settleStardust({mode:'endless',wave:16,coins:137,kills:205,bossKills:2}));
 assert('settleFormula',R.settle.gain===48+13+41+16,R.settle);
 
