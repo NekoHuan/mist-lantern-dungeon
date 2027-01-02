@@ -514,7 +514,7 @@ body.rotated h2.screenTitle{font-size:28px}
 <script>
 /* 自動更新：比對 version.txt（不吃快取），有新版就帶版號參數重新載入；
    已帶該版號參數就不再跳，避免無限重整。之後每批版號三處同步：此處 CUR、開始畫面小字、version.txt */
-(function(){var CUR='v2026.12.31z53';try{
+(function(){var CUR='v2026.12.31z54';try{
   fetch('version.txt?t='+Date.now(),{cache:'no-store'})
     .then(function(r){return r.ok?r.text():null})
     .then(function(t){if(!t)return;var v=t.trim();if(!v||v===CUR)return;
@@ -565,7 +565,7 @@ body.rotated h2.screenTitle{font-size:28px}
     </div>
     <p class="ctrlNote">左下拖動移動、右下攻擊，靠近門點「！」互動</p>
     <p class="iosHint" id="iosHint" hidden>📱 iPhone：點分享 → 加入主畫面，可全螢幕橫式玩</p>
-    <div class="ver">v2026.12.31z53</div>
+    <div class="ver">v2026.12.31z54</div>
   </div>
 
 
@@ -736,16 +736,16 @@ body.rotated h2.screenTitle{font-size:28px}
   </div>
 </div></div>
 <!-- 模組（角色/武器/技能/天賦/敵人定義）：主程式前載入，版號與遊戲同步，改版必同步 ?v= -->
-<script src="js/effects.js?v=v2026.12.31z53"></script>
-<script src="js/characters.js?v=v2026.12.31z53"></script>
-<script src="js/records.js?v=v2026.12.31z53"></script>
-<script src="js/meta.js?v=v2026.12.31z53"></script>
-<script src="js/weapons.js?v=v2026.12.31z53"></script>
-<script src="js/melee.js?v=v2026.12.31z53"></script>
-<script src="js/skills.js?v=v2026.12.31z53"></script>
-<script src="js/talents.js?v=v2026.12.31z53"></script>
-<script src="js/enemies.js?v=v2026.12.31z53"></script>
-<script src="js/statues.js?v=v2026.12.31z53"></script>
+<script src="js/effects.js?v=v2026.12.31z54"></script>
+<script src="js/characters.js?v=v2026.12.31z54"></script>
+<script src="js/records.js?v=v2026.12.31z54"></script>
+<script src="js/meta.js?v=v2026.12.31z54"></script>
+<script src="js/weapons.js?v=v2026.12.31z54"></script>
+<script src="js/melee.js?v=v2026.12.31z54"></script>
+<script src="js/skills.js?v=v2026.12.31z54"></script>
+<script src="js/talents.js?v=v2026.12.31z54"></script>
+<script src="js/enemies.js?v=v2026.12.31z54"></script>
+<script src="js/statues.js?v=v2026.12.31z54"></script>
 <script>
 "use strict";
 /* ================= 基本 ================= */
@@ -2802,6 +2802,9 @@ function tryShoot(dt){
   // 射程內沒敵人也照射（照元氣騎士）：朝移動／面對方向開槍，耗能照常扣，
   // 玩家自己決定浪不浪費；有敵人進射程 updateAim 會自動切回鎖定
   const dual=player.dualT>0;
+  /* 回旋投擲照元氣騎士回力鏢：實體只有一把（雙持兩把），丟出後手上空著、
+     飛回接住前不能再丟第二把、不扣能量；按住攻擊等接住後自動再丟 */
+  if(w.ret&&bullets.filter(b=>b.wid===w.id&&b.t>0).length>=(dual?2:1)){player.fireCd=.05;return}
   const wcost=mode==='test'?0:(hasFactor('weaponCostHalf')?Math.ceil(w.cost/2):w.cost)*(dual?2:1); /* 測試房能量無限不扣 */ /* 雙持兩把槍耗能照扣雙倍 */
   if(player.energy<wcost){
     const pi=player.weapons.findIndex(id=>id&&WEAPONS[id].cost===0);
@@ -3551,7 +3554,7 @@ function updateBullets(dt){
       const spd=Math.hypot(b.vx,b.vy);
       b.vx+=(dx/d*spd-b.vx)*Math.min(1,dt*7);
       b.vy+=(dy/d*spd-b.vy)*Math.min(1,dt*7);
-      if(d<34)b.t=0;
+      if(d<34){b.t=0;sparks(player.x,player.y,-Math.PI/2,'#c9e8ff',5)} /* 接住回旋武器：手上立刻重新出現、可再丟 */
     }
     if(b.homingTurn>0&&b.homingT>0&&(!b.homingTarget||b.homingTarget.dead)){let bd=460;b.homingTarget=null;
       for(const e of enemies){if(e.dead)continue;const d=Math.hypot(e.x-b.x,e.y-b.y);if(d<bd){bd=d;b.homingTarget=e}}} /* 追蹤彈途中補鎖最近敵人（開槍時沒鎖到/目標先死也要追） */

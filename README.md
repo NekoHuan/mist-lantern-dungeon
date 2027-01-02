@@ -98,7 +98,7 @@
 
 - `js/characters.js` — 六角色職業（數值/技能/初始武器/被動參數，照元氣騎士職業架構映射）
 - `js/weapons.js` — 40 把武器定義、稀有度表/加權抽取/價格、武器池、傷害/資訊文字；近戰武器在此標 `meleeType`，特殊效果另標 `meleeSpecial`
-- `js/melee.js` — 近戰類型模組（2027-01-02 使用者定案）：刀劍 `blade` 統一手持揮砍＋弧形刀光（月紋長劍、蒼穹裂空劍；劍氣是裂空劍 `meleeSpecial:'swordWave'` 的獨立月牙光波，不混進基本揮砍）；錘鈍器 `smash` 統一舉起蓄勢再砸向地面/敵人、落點衝擊圈＋放射線（霧芽蘿蔔、星核重錘、木魚槌）；拳套 `fist` 彈簧直線彈出（彈簧拳套）；鏈球 `chain` 繞身全圓判定（流星錘）；投擲 `thrown` 實體飛出回收（回旋飛刃、月牙回力刃、飛盤刃）。主程式只查 `MELEE_TYPES`/`meleePoseOf`/`drawMeleeFx`，不散寫近戰武器 id 判斷；新增近戰只標類型，逐把檢查 `tools/projectile-visual-test.mjs`
+- `js/melee.js` — 近戰類型模組（2027-01-02 使用者定案）：刀劍 `blade` 統一手持揮砍＋弧形刀光（月紋長劍、蒼穹裂空劍；劍氣是裂空劍 `meleeSpecial:'swordWave'` 的獨立月牙光波，不混進基本揮砍）；錘鈍器 `smash` 統一舉起蓄勢再砸向地面/敵人、落點衝擊圈＋放射線（霧芽蘿蔔、星核重錘、木魚槌）；拳套 `fist` 彈簧直線彈出（彈簧拳套）；鏈球 `chain` 繞身全圓判定（流星錘）；投擲 `thrown` 實體飛出回收（回旋飛刃、月牙回力刃、飛盤刃；照元氣騎士回力鏢只有一把、丟出後手上空著、飛回接住前不能再丟第二把也不扣能量，雙持兩把）。主程式只查 `MELEE_TYPES`/`meleePoseOf`/`drawMeleeFx`，不散寫近戰武器 id 判斷；新增近戰只標類型，逐把檢查 `tools/projectile-visual-test.mjs`
 - `js/skills.js` — 六技能定義（冷卻/傷害/範圍）與舊存檔遷移
 - `js/talents.js` — 天賦池（apply 於選天賦時呼叫主程式全域 player）
 - `js/enemies.js` — 敵人模組分層：敵人定義/數值/比例、精英形態表 ELITE_FORM、Boss 招式表、精英詞綴，以及小怪行為實作 `updateEnemyBehavior(e,dt,A)`（A 為 index 傳入的世界介面 player/eBullets/emberCircles/steerDir 等）；index 只呼叫共用入口，不散寫新怪邏輯進流程。大關成長倍率在 index 的 spawnFoe

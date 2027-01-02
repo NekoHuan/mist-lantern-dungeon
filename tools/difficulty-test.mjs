@@ -49,8 +49,13 @@ out.unlocked=await page.evaluate(async()=>{
   await new Promise(r=>setTimeout(r,250));__game.doPickup();
   const afterToggle=__game.selectedDiff;
   const g=__game.lobbySpots().find(s=>s.kind==='lobbyMain');
-  __game.player.x=g.x;__game.player.y=g.y+60;__game.snapCam();
-  await new Promise(r=>setTimeout(r,1800));__game.doPickup(); /* 等互動冷卻0.8秒遊戲時間過去（headless幀率低） */
+  /* 等互動冷卻0.8秒遊戲時間過去（headless幀率低，遊戲時間比真實時間慢）：
+     重試到確認框出現或已進關為止，避免慢幀時誤判大門沒反應 */
+  for(let i=0;i<24;i++){
+    __game.player.x=g.x;__game.player.y=g.y+60;__game.snapCam();
+    await new Promise(r=>setTimeout(r,250));__game.doPickup();
+    if(document.getElementById('scrConfirm').classList.contains('on')||__game.roomType!=='lobby')break;
+  }
   return{...before,afterToggle,confirm:document.getElementById('scrConfirm').classList.contains('on')};
 });
 /* 有進行中存檔：主線大門先確認覆蓋，確定才進關（難度仍不第二次詢問） */
