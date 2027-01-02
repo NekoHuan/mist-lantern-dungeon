@@ -7,13 +7,17 @@ const MELEE_PI2=Math.PI*2;
 const MELEE_TYPES={
   blade:{label:'刀劍',dur:.22,arc:1.25,held:true,
     pose(k,baseAng){const ease=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
-      return {ang:baseAng-1.32+ease*2.28,orbitR:30+Math.sin(k*Math.PI)*17,scale:1.32}},
-    drawFx(ctx,p,k,arcR){ /* 刀劍統一：弧形刀光跟著揮砍方向掃 */
+      /* 揮砍以瞄準方向 baseAng 為中心左右對稱掃過，中段刀身正對敵人；
+         劍氣用同一個 baseAng 發射，不會刀往一邊、劍氣往另一邊 */
+      return {ang:baseAng-1.14+ease*2.28,orbitR:30+Math.sin(k*Math.PI)*17,scale:1.32}},
+    drawFx(ctx,p,k,arcR){ /* 刀劍統一：弧形刀光跟著刀身掃，刀光尾巴在刀身後方 */
+      const ease=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+      const bladeAng=p.meleeAng-1.14+ease*2.28;
       ctx.globalAlpha=.88*(1-k*.45);ctx.lineCap='round';
       ctx.strokeStyle=p.meleeColor||'#ffd97a';ctx.lineWidth=14;
-      ctx.beginPath();ctx.arc(p.x,p.y,arcR,p.meleeAng-1.12+k*1.55,p.meleeAng-.08+k*1.55);ctx.stroke();
+      ctx.beginPath();ctx.arc(p.x,p.y,arcR,bladeAng-1.04,bladeAng);ctx.stroke();
       ctx.strokeStyle='#fff3c4';ctx.lineWidth=5;
-      ctx.beginPath();ctx.arc(p.x,p.y,arcR,p.meleeAng-1.02+k*1.55,p.meleeAng-.18+k*1.55);ctx.stroke();
+      ctx.beginPath();ctx.arc(p.x,p.y,arcR,bladeAng-.94,bladeAng-.1);ctx.stroke();
     }},
   smash:{label:'錘鈍器',dur:.3,arc:Math.PI,fullCircle:true,critStun:true,held:true,impactK:.52,
     pose(k,baseAng){ /* 錘鈍器統一：先舉到後上方短暫蓄勢，再加速向前砸下；縮放只小幅變化，

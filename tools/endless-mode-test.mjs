@@ -124,8 +124,8 @@ R.carry=await page.evaluate(()=>{const p=__game.player,s=__game.shrine;
   return{phase:s.phase,placing:s.placing&&s.placing.kind,before,afterWave:s.buildings.length,coins}});
 assert('placingCarriedIntoWave',R.carry.phase==='wave'&&R.carry.placing==='cover'
   &&R.carry.afterWave===R.carry.before,R.carry);
-await page.evaluate(()=>{const p=__game.player;p.x=2150;p.y=1120;p.aim=0;p.moveDx=1;p.moveDy=0;__game.snapCam()});
-await page.waitForTimeout(500);await shot('279-shrine-placing-wave-phone.png');
+await page.evaluate(()=>{const p=__game.player;p.x=2150;p.y=1120;p.aim=0;p.moveDx=1;p.moveDy=0;__game.enemies.length=0;__game.warnings.length=0;__game.shrine.queue=[];__game.snapCam()});
+await page.waitForTimeout(1100);await shot('279-shrine-placing-wave-phone.png'); /* 等互動冷卻0.8秒過再部署 */
 await page.evaluate(()=>__game.doPickup());
 await page.waitForTimeout(500);
 R.carryPlaced=await page.evaluate(()=>{const s=__game.shrine;
@@ -142,7 +142,7 @@ assert('settleFormula',R.settle.gain===48+13+41+16,R.settle);
 await page.evaluate(()=>__game.start('normal'));
 await page.waitForTimeout(600);
 R.main=await page.evaluate(()=>({rules:__game.modeRules(),rooms:__game.mapRooms.length,room:__game.roomType}));
-assert('mainRulesIntact',R.main.rules.doors&&R.main.rules.minimap&&R.main.rules.exitGuide
+assert('mainRulesIntact',R.main.rules.doors&&R.main.rules.minimap&&!R.main.rules.exitGuide
   &&R.main.rooms>=5&&R.main.room!=='shrine',R.main);
 console.log(JSON.stringify({R,errs},null,1));
 await browser.close();

@@ -197,12 +197,12 @@ function safeInfo(){
 }
 function upgradeSafe(){
   const info=safeInfo();
-  if(info.nextCost===null)return{ok:false,msg:'保險箱已滿級（開局金幣 '+info.coins+'）'};
+  if(info.nextCost===null)return{ok:false,msg:'保險箱已滿級'};
   if(!spendStardust(info.nextCost))
-    return{ok:false,msg:'星屑不足：升級需要 '+info.nextCost+'，你有 '+metaStardust()};
+    return{ok:false,msg:'星屑不足'};
   loadMeta().safeLv++;saveMeta();
   const now=safeInfo();
-  return{ok:true,msg:'保險箱升到 Lv.'+now.lv+'！每局開局金幣 '+now.coins};
+  return{ok:true,msg:'保險箱 Lv.'+now.lv};
 }
 /* 開局套用：保險箱初始金幣＋扭蛋待領獎勵（只套一次，套完清空 pending） */
 function applyRunStart(player,weaponNames){
@@ -229,12 +229,12 @@ function skillUpOwned(charId){return !!loadMeta().skillUps[charId]}
 function skillUpCount(){return Object.keys(loadMeta().skillUps).length}
 function buySkillUp(charId,charName){
   const m=loadMeta();
-  if(m.skillUps[charId])return{ok:false,msg:charName+'的技能已經升級過了'};
-  if(!charUnlocked(charId))return{ok:false,msg:'🔒 先解鎖'+charName+'（'+charUnlockCost(charId)+' 星屑）才能升級技能'};
+  if(m.skillUps[charId])return{ok:false,msg:'已升級'};
+  if(!charUnlocked(charId))return{ok:false,msg:'🔒 先解鎖'+charName};
   if(!spendStardust(SKILL_UP_COST))
-    return{ok:false,msg:'星屑不足：技能升級需要 '+SKILL_UP_COST+'，你有 '+metaStardust()+'，打完一局結算帶回星屑'};
+    return{ok:false,msg:'星屑不足'};
   m.skillUps[charId]=true;saveMeta();
-  return{ok:true,msg:'⚡ '+charName+'技能升級完成！（剩 '+metaStardust()+' 星屑）'};
+  return{ok:true,msg:'⚡ '+charName};
 }
 
 /* 角色解鎖（照元氣騎士花寶石解鎖角色骨架）：騎士預設，其餘花星屑；
@@ -250,10 +250,10 @@ function charUnlocked(cid){
 function unlockedCharCount(){return Object.keys(CHARACTERS).filter(c=>charUnlocked(c)).length}
 function grantCharUnlock(cid){const m=loadMeta();if(!m.unlockedChars[cid]){m.unlockedChars[cid]=true;saveMeta()}}
 function buyCharUnlock(cid,charName){
-  if(charUnlocked(cid))return{ok:false,msg:charName+'已經解鎖了'};
+  if(charUnlocked(cid))return{ok:false,msg:'已解鎖'};
   const cost=charUnlockCost(cid);
   if(!spendStardust(cost))
-    return{ok:false,msg:'🔒 '+charName+'需 '+cost+' 星屑解鎖，你有 '+metaStardust()+'，打完一局結算帶回星屑'};
+    return{ok:false,msg:'星屑不足'};
   grantCharUnlock(cid);
-  return{ok:true,msg:'🔓 解鎖「'+charName+'」！（剩 '+metaStardust()+' 星屑）'};
+  return{ok:true,msg:'🔓 '+charName};
 }

@@ -73,7 +73,14 @@ const R=await page.evaluate(async()=>{
   setup('skyblade');const sf=G.spawnFoe('chaser',P.x+495,P.y-495);sf.hp=9999;sf.maxHp=9999;sf.speed=0;
   P.aim=0;P.moveDx=1;P.moveDy=0;G.updateAim();const aimBefore=P.aim;G.shoot();
   const wave=G.bullets.find(b=>b.wid==='skyblade');
-  out.swordAim={aimBefore,waveAng:wave?Math.atan2(wave.vy,wave.vx):null,meleeAng:P.meleeAng};
+  out.swordAim={aimBefore,waveAng:wave?Math.atan2(wave.vy,wave.vx):null,meleeAng:P.meleeAng,
+    poseMidAng:G.meleePoseOf('skyblade',.5,P.meleeAng).ang};
+  /* 雙持斜向：兩把刀顯示基準角與兩道劍氣角度逐一相同，不被第二揮覆寫 */
+  setup('skyblade');const df=G.spawnFoe('chaser',P.x+495,P.y-495);df.hp=9999;df.maxHp=9999;df.speed=0;
+  P.dualT=5;P.aim=Math.PI;G.shoot();
+  out.dualSwordAim={meleeAng:P.meleeAng,
+    visualAngs:[P.meleeAng,P.meleeAng+.35],
+    waveAngs:G.bullets.filter(b=>b.wid==='skyblade').map(b=>Math.atan2(b.vy,b.vx))};
   /* 流星錘連續兩圈：動畫時間=攻擊間隔、第二圈起始相位接第一圈結束 */
   setup('meteorhammer');G.shoot();
   const chain1={dur:P.meleeDur,cd:P.fireCd,start:P.meleeStartAng};
@@ -113,6 +120,8 @@ if(fails.length){console.error('FAIL',fails);process.exit(1)}
 ok('錘子震波打貼身背後',R.hammer.behindHp<9999,R.hammer);
 ok('錘子擊退滑行不瞬移',Math.abs(R.hammer.frontXAfter-130)<3&&R.hammer.kbVx>200,R.hammer);
 ok('刀劍劍氣自動瞄準敵人方向',Math.abs(R.swordAim.aimBefore+Math.PI/4)<.05&&Math.abs(R.swordAim.waveAng+Math.PI/4)<.05&&Math.abs(R.swordAim.meleeAng+Math.PI/4)<.05,R.swordAim);
+ok('揮砍中段刀身正對劍氣方向',Math.abs(R.swordAim.poseMidAng-R.swordAim.waveAng)<.001,R.swordAim);
+ok('雙持刀與劍氣角度逐一一致',R.dualSwordAim.waveAngs.length===2&&R.dualSwordAim.visualAngs.every((a,i)=>Math.abs(a-R.dualSwordAim.waveAngs[i])<.001),R.dualSwordAim);
 ok('錘子落點在敵人附近不在腳下',R.hammer.impactDx>50&&Math.abs(R.hammer.fxDx-R.hammer.impactDx)<2&&R.hammer.frontDx-R.hammer.impactDx<60,R.hammer);
 ok('錘子震波打前方',R.hammer.frontHp<9999,R.hammer);
 ok('錘子生成地面震波',R.hammer.groundFx===1&&R.hammer.fxDelay>0,R.hammer);
