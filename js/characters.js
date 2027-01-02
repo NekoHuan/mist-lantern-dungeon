@@ -3,7 +3,7 @@
    生存總量（生命+護盾）與原作相同：騎士13、遊俠/法師/刺客10、藥劑師/機關師12；
    能量原作多數200、法師260，本作尺度約×0.55（110/法師145）；
    暴擊原作騎士/煉金/工程5、遊俠/刺客10、法師0，照此映射。
-   被動照原作定位：遊俠暴擊穿透、法師元素暴擊更痛、刺客近戰掃彈範圍大、
+   被動照原作定位：遊俠暴擊穿透、法師元素暴擊更痛、刺客近戰反彈範圍大、
    藥劑師毒傷提高＋免疫減速、騎士護盾溢傷不扣血、機關師免疫火焰爆炸＋炮台強化。
    名稱美術原創；改職業數值只改這裡，index newPlayer 只讀參數。 */
 const CHARACTERS={
@@ -14,7 +14,7 @@ const CHARACTERS={
   mage:{name:'星紋法師',unlockCost:180,hp:4,shield:6,energy:145,speedMul:1,crit:0,skill:'chain',weapon:'staff',spr:'mage',
     magicCritDmg:2.6,passive:'法杖類暴擊更痛',desc:'能量145・連鎖閃電・被動：法杖類暴擊更痛'},
   assassin:{name:'霧影刺客',unlockCost:240,hp:5,shield:5,energy:105,speedMul:1.12,crit:.10,skill:'shadow',weapon:'blade',spr:'assassin',
-    meleeReachMul:1.15,passive:'近戰反彈子彈・掃彈範圍+15%',desc:'速度+12%暴擊+10%・暗影突進・被動：近戰反彈子彈'},
+    meleeReflect:true,passive:'近戰反彈子彈',desc:'速度+12%暴擊+10%・暗影突進・被動：近戰反彈子彈'},
   alchemist:{name:'藥劑師',unlockCost:300,hp:6,shield:6,energy:120,speedMul:1,crit:.05,skill:'poison',weapon:'orb',spr:'alchemist',
     poisonMul:1.5,slowImmune:true,passive:'毒傷+50%、免疫減速',desc:'生命6護盾6・毒霧瓶・被動：毒傷+50%、免疫減速'},
   engineer:{name:'機關師',unlockCost:360,hp:6,shield:6,energy:110,speedMul:.97,crit:.05,skill:'turret',weapon:'smg',spr:'engineer',

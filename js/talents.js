@@ -25,7 +25,7 @@ const TALENTS=[
   {id:'bounce',max:2,req:'ranged',icon:'🪃',name:'彈跳星軌',desc:'子彈擁有彈射效果',apply:()=>player.bounce++},
   {id:'vampire',max:3,icon:'🌹',name:'星露汲取',desc:'擊殺敵人機率回復生命',apply:()=>player.lifesteal+=.08},
   {id:'trapGuard',max:1,icon:'🗡️',name:'尖刺護符',desc:'免疫陷阱及碰撞傷害',apply:()=>player.immuneTrap=true},
-  {id:'meleeReach',max:1,req:'melee',icon:'🗡️',name:'劍氣縱橫',desc:'提升近戰武器的攻擊範圍',apply:()=>{player.meleeReachMul=(player.meleeReachMul||1)*1.35}},
+  {id:'meleeReach',max:1,req:'melee',icon:'🗡️',name:'劍氣縱橫',desc:'提升近戰武器的攻擊範圍',apply:()=>{player.meleeReachMul=(player.meleeReachMul||1)*1.2 /* 照原作近戰範圍+20% */}},
   {id:'magicDmg',max:1,req:'magic',icon:'🪄',name:'星紋共鳴',desc:'加強法杖武器',apply:()=>player.magicDmgMul=(player.magicDmgMul||1)*1.25},
   /* 以下為本批對照元氣騎士天賦池補齊（原作有、本作缺） */
   {id:'potionBoost',max:1,icon:'🧪',name:'藥劑精通',desc:'提升藥水恢復能力',apply:()=>player.potionMul=2},
@@ -43,7 +43,7 @@ const TALENTS=[
    已達上限（max）的天賦不再出現，其餘等機率。 */
 function talentPool(){
   const owned={};for(const id of (player.talents||[]))owned[id]=(owned[id]||0)+1;
-  return TALENTS.filter(t=>(owned[t.id]||0)<(t.max||1));
+  return TALENTS.filter(t=>(owned[t.id]||0)<(t.max||1)&&!(t.id==='meleeReflect'&&player.char==='assassin')); /* 刺客被動已有近戰反彈，照原作不再重複抽到 */
 }
 function drawTalents(n){
   const pool=talentPool().slice(),out=[];
@@ -70,4 +70,5 @@ function applyTalentFlags(){
   if(has('shieldGuard'))player.armorBlock=true;
   if(has('trapGuard'))player.immuneTrap=true;
   player.chargeMul=has('charge')?2:1; /* 蓄力精通照原作兩倍，舊存檔1.35自動升級 */
+  player.meleeReflect=!!c.meleeReflect||has('meleeReflect'); /* 刺客被動本身就是近戰反彈，不靠天賦才生效 */
 }

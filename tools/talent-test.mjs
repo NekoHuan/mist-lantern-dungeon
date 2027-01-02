@@ -72,11 +72,25 @@ out.effects=await page.evaluate(()=>{
   __game.hurtPlayer(2,300,300);
   const blastCleared=__game.eBullets.every(b=>b.t<=0);
   /* 近戰反彈 */
-  apply('meleeReflect');p.weapon='sword';p.weapons=['sword',null,null];p.wi=0;p.aim=0;p.fireCd=0;
-  __game.eBullets.push({x:p.x+60,y:p.y,vx:-300,vy:0,r:8,dmg:1,t:3});
+  apply('meleeReflect');__game.bullets.length=0;__game.eBullets.length=0;p.weapon='sword';p.weapons=['sword',null,null];p.wi=0;p.aim=0;p.fireCd=0;
+  __game.eBullets.push({x:p.x+60,y:p.y,vx:-300,vy:40,r:8,dmg:2,t:3});
   const bb=__game.bullets.length;__game.shoot();
+  const rb=__game.bullets[bb];
+  /* 追蹤彈只能打掉不能反彈（照原作） */
+  p.fireCd=0;__game.eBullets.push({x:p.x+60,y:p.y,vx:-300,vy:0,r:8,dmg:1,t:3,homing:1});
+  const bb2=__game.bullets.length;__game.shoot();
+  const homingNoReflect=__game.bullets.length===bb2;
+  /* 刺客被動本身反彈、天賦池不再出近戰反彈；近戰範圍天賦照原作+20% */
+  p.char='assassin';p.talents=[];__game.applyTalentFlags();
+  const assassinReflect=p.meleeReflect===true&&!__game.talentPool().some(t=>t.id==='meleeReflect');
+  p.meleeReachMul=1;apply('meleeReach');const reachMul=p.meleeReachMul;
+  /* 雙持期間切換武器立即結束雙持（照原作） */
+  p.weapons=['sword','pistol'];p.wi=0;p.weapon='sword';p.dualT=5;__game.swapWeapon();
+  const swapEndsDual=p.dualT===0&&p.weapon==='pistol';
   return{slots,swap1,swap2,potionMul:p.potionMul,settleGain:settle.gain,
-    slowBullet:p.slowBullet,blastCleared,reflectBullets:__game.bullets.length-bb};
+    slowBullet:p.slowBullet,blastCleared,reflectBullets:__game.bullets.length-bb,
+    reflectVx:rb&&rb.vx,reflectVy:rb&&rb.vy,reflectDmg:rb&&rb.dmg,homingNoReflect,
+    assassinReflect,reachMul,swapEndsDual};
 });
 /* 文案稽核：照原作短句直述，無括號標示；效果對齊抽查 */
 out.audit=await page.evaluate(()=>{
@@ -110,7 +124,7 @@ const ok=!errs.length
   &&out.fire.staffScatter.bullets===1&&out.fire.shotgunScatter.bullets===6
   &&out.poison.bottles===4
   &&out.effects.slots===3&&out.effects.swap2==='bow'
-  &&out.effects.blastCleared&&out.effects.reflectBullets>=1
+  &&out.effects.blastCleared&&out.effects.reflectBullets>=1&&out.effects.reflectVx===300&&out.effects.reflectVy===-40&&out.effects.reflectDmg===2&&out.effects.homingNoReflect&&out.effects.assassinReflect&&Math.abs(out.effects.reachMul-1.2)<.001&&out.effects.swapEndsDual
   &&out.audit.noParen&&out.audit.hpKept&&out.audit.shieldPlus&&out.audit.energyPlus
   &&out.guards.oldGone&&out.guards.flags.every(Boolean)&&out.guards.fireShield===2&&out.guards.contactShield===2&&out.guards.overflowHp===5&&out.guards.migrated.join()=='fireGuard,frostGuard,poisonGuard,shieldGuard,trapGuard,hp'&&out.audit.dualCd===7&&out.audit.pellets===2&&out.audit.critPierce&&out.audit.killEnergy===2;
 console.log(JSON.stringify({...out,ok},null,1));

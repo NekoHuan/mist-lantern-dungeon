@@ -515,7 +515,7 @@ body.rotated h2.screenTitle{font-size:28px}
 <script>
 /* 自動更新：比對 version.txt（不吃快取），有新版就帶版號參數重新載入；
    已帶該版號參數就不再跳，避免無限重整。之後每批版號三處同步：此處 CUR、開始畫面小字、version.txt */
-(function(){var CUR='v2026.12.31z73';try{
+(function(){var CUR='v2026.12.31z74';try{
   fetch('version.txt?t='+Date.now(),{cache:'no-store'})
     .then(function(r){return r.ok?r.text():null})
     .then(function(t){if(!t)return;var v=t.trim();if(!v||v===CUR)return;
@@ -564,7 +564,7 @@ body.rotated h2.screenTitle{font-size:28px}
       <button class="bigBtn" id="btnEnter">🏮 進入提燈小屋</button>
     </div>
     <p class="iosHint" id="iosHint" hidden>📱 iPhone：點分享 → 加入主畫面，可全螢幕橫式玩</p>
-    <div class="ver">v2026.12.31z73</div>
+    <div class="ver">v2026.12.31z74</div>
   </div>
 
 
@@ -735,17 +735,17 @@ body.rotated h2.screenTitle{font-size:28px}
   </div>
 </div></div>
 <!-- 模組（角色/武器/技能/天賦/敵人定義）：主程式前載入，版號與遊戲同步，改版必同步 ?v= -->
-<script src="js/effects.js?v=v2026.12.31z73"></script>
-<script src="js/characters.js?v=v2026.12.31z73"></script>
-<script src="js/records.js?v=v2026.12.31z73"></script>
-<script src="js/meta.js?v=v2026.12.31z73"></script>
-<script src="js/weapons.js?v=v2026.12.31z73"></script>
-<script src="js/melee.js?v=v2026.12.31z73"></script>
-<script src="js/skills.js?v=v2026.12.31z73"></script>
-<script src="js/talents.js?v=v2026.12.31z73"></script>
-<script src="js/enemies.js?v=v2026.12.31z73"></script>
-<script src="js/statues.js?v=v2026.12.31z73"></script>
-<script src="js/shrine.js?v=v2026.12.31z73"></script>
+<script src="js/effects.js?v=v2026.12.31z74"></script>
+<script src="js/characters.js?v=v2026.12.31z74"></script>
+<script src="js/records.js?v=v2026.12.31z74"></script>
+<script src="js/meta.js?v=v2026.12.31z74"></script>
+<script src="js/weapons.js?v=v2026.12.31z74"></script>
+<script src="js/melee.js?v=v2026.12.31z74"></script>
+<script src="js/skills.js?v=v2026.12.31z74"></script>
+<script src="js/talents.js?v=v2026.12.31z74"></script>
+<script src="js/enemies.js?v=v2026.12.31z74"></script>
+<script src="js/statues.js?v=v2026.12.31z74"></script>
+<script src="js/shrine.js?v=v2026.12.31z74"></script>
 <script>
 "use strict";
 /* ================= 基本 ================= */
@@ -1521,7 +1521,7 @@ function newPlayer(charId){
     bulletSpdMul:1,killEnergy:0,shieldDelay:c.shieldDelay||5,shieldRate:c.shieldRate||1,discount:0,critDmg:2,
     critPierce:!!c.critPierce,magicCritDmg:c.magicCritDmg||0,poisonMul:c.poisonMul||1,slowImmune:!!c.slowImmune,turretBonus:c.turretBonus||0,armorBlock:!!c.armorBlock,fireImmune:!!c.fireImmune,
     fireRateMul:1,extraPellets:0,pierceBonus:0,bounce:0,lifesteal:0,bulletSizeMul:1,meleeReachMul:c.meleeReachMul||1,magicDmgMul:1,
-    immuneFire:false,immuneFreeze:false,immunePoison:false,immuneTrap:false,fireDmgMul:c.fireDmgMul||1,potionMul:1,healthOrb:0,energyOrb:0,slowBullet:1,stardustMul:1,crateLoot:false,shieldBlast:false,meleeReflect:false,chargeMul:1,
+    immuneFire:false,immuneFreeze:false,immunePoison:false,immuneTrap:false,fireDmgMul:c.fireDmgMul||1,potionMul:1,healthOrb:0,energyOrb:0,slowBullet:1,stardustMul:1,crateLoot:false,shieldBlast:false,meleeReflect:!!c.meleeReflect,chargeMul:1,
     skill:c.skill,skillUp:skillUpOwned(cid),shadowCombo:0,statue:null,statueCd:0,statueShieldT:0,weaponBoostT:0}; /* 技能升級每角色獨立永久（js/meta.js） */
 }
 function skillUpOn(){return !!(player&&player.skillUp&&CHARACTERS[player.char]&&CHARACTERS[player.char].skill===player.skill)}
@@ -3272,6 +3272,7 @@ function swapWeapon(){
     if(player.weapons[j]){ni=j;break}}
   if(ni<0||ni===player.wi)return false;
   cancelCharge(); /* 切換武器取消蓄力，不偷射 */
+  if(player.dualT>0){player.dualT=0;player.dualPend=[]} /* 照元氣騎士：雙持期間切換武器立即結束雙持，不能雙持刀劍再切槍沿用 */
   player.wi=ni;player.weapon=player.weapons[player.wi];
   player.fireCd=Math.max(player.fireCd,.12);
   SFX.pickup();toast(WEAPONS[player.weapon].name);
@@ -3334,15 +3335,16 @@ function meleeSwing(ang,opt){
   }
   // 揮擊打掉弧形內的敵彈（照元氣騎士近戰掃彈）
   let deflected=0;
-  for(const b of eBullets){
+  for(const b of eBullets){if(b.t<=0)continue; /* 已打掉的敵彈不可被下一揮重複反彈 */
     const d=Math.hypot(b.x-hitCx,b.y-hitCy);
     let da=Math.atan2(b.y-player.y,b.x-player.x)-ang;
     while(da>Math.PI)da-=TAU;while(da<-Math.PI)da+=TAU;
     if(d<hitR&&(meleeTypeOf(player.meleeWid).fullCircle||Math.abs(da)<meleeTypeOf(player.meleeWid).arc+.05)){b.t=0;deflected++;
-      if(player.meleeReflect){const ra=Math.atan2(b.y-player.y,b.x-player.x);
-        bullets.push({x:b.x,y:b.y,vx:Math.cos(ra)*820,vy:Math.sin(ra)*820,r:6*(player.bulletSizeMul||1),sizeMul:player.bulletSizeMul||1,dmg:3,
-          pierce:0,bounce:0,t:.8,life:.8,age:0,boom:0,slow:0,ret:false,returned:false,
-          color:'#fff3c4',wid:'sword',hitSet:new Set()})} /* 近戰反彈（照元氣騎士）：敵彈反回去傷敵 */
+      if(player.meleeReflect&&!b.homing&&!(b.r>=14)){
+        /* 照元氣騎士反彈：沿來路反向、保留原速度與傷害、金色；追蹤彈/大石彈只能打掉不能反彈 */
+        bullets.push({x:b.x,y:b.y,vx:-b.vx,vy:-b.vy,r:b.r,sizeMul:player.bulletSizeMul||1,dmg:b.dmg||1,
+          pierce:0,bounce:0,t:Math.max(.8,b.t||0),life:Math.max(.8,b.t||0),age:0,boom:0,slow:0,ret:false,returned:false,
+          color:'#ffd23c',wid:'sword',hitSet:new Set()})}
       burst(b.x,b.y,'#fff3c4',6,150);}
   }
   if(deflected)
