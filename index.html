@@ -170,9 +170,17 @@ body.touch{--btn-r:max(52px,calc(var(--sa-right) + 14px));--btn-b:max(20px,calc(
 .screen{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;
   gap:clamp(8px,2vmin,16px);text-align:center;z-index:5;
   padding:max(18px,calc(var(--sa-top) + 10px)) max(4%,calc(var(--sa-right) + 16px))
-          max(18px,calc(var(--sa-bottom) + 10px)) max(4%,calc(var(--sa-left) + 16px));
+          max(36px,calc(var(--sa-bottom) + 28px)) max(4%,calc(var(--sa-left) + 16px)); /* 底部按鈕上移避 iPhone home 條 */
   background:linear-gradient(180deg,rgba(6,13,42,.66),rgba(6,13,42,.88))}
 .screen.on{display:flex}
+/* 彈窗右上關閉 X（安全區內、觸控夠大）；天賦三選一與結算必須選，不放 X */
+.closeX{position:absolute;z-index:3;width:clamp(44px,8vmin,54px);height:clamp(44px,8vmin,54px);
+  top:max(12px,calc(var(--sa-top) + 8px));right:max(14px,calc(var(--sa-right) + 10px));
+  border:none;border-radius:50%;cursor:pointer;color:#fff;font-size:clamp(19px,3.6vmin,25px);font-weight:900;
+  background:rgba(10,22,64,.72);box-shadow:inset 0 0 0 1.5px rgba(160,190,255,.2),0 4px 16px rgba(0,0,0,.3);
+  display:flex;align-items:center;justify-content:center}
+body.touch .closeX{right:max(52px,calc(var(--sa-right) + 12px))}
+.closeX:active{transform:scale(.93)}
 .screen .icon{width:clamp(58px,15vmin,96px);height:auto;filter:drop-shadow(0 8px 24px rgba(255,170,60,.35))}
 h1.title{margin:0;font-size:clamp(34px,9vmin,64px);font-weight:900;letter-spacing:10px;
   color:#fff;text-shadow:0 0 26px rgba(255,190,90,.55),0 4px 0 rgba(20,40,110,.9)}
@@ -217,6 +225,13 @@ h1.title{margin:0;font-size:clamp(34px,9vmin,64px);font-weight:900;letter-spacin
 /* 小屋設施畫面：背景近不透明，小屋文字不透出干擾（照紀錄地窖） */
 #scrHelp,#scrGacha,#scrSkillUp{gap:8px;background:linear-gradient(180deg,rgba(5,10,34,.95),rgba(5,10,34,.98))}
 #scrHelp .screenTitle,#scrGacha .screenTitle,#scrSkillUp .screenTitle{font-size:clamp(22px,5vmin,32px);letter-spacing:4px;line-height:1.2}
+/* 玩法說明分區：基本操作＋四模式各自目標流程，一區一標題好讀 */
+#scrHelp .helpList{max-width:min(780px,96%);line-height:1.6}
+.helpSec{padding:2px 0 8px}
+.helpSec+.helpSec{border-top:1px solid rgba(160,190,255,.14);padding-top:8px}
+.helpSec h3{margin:0 0 4px;font-size:clamp(15px,3vmin,19px);color:#ffe9a8;letter-spacing:2px}
+.helpSec p{margin:0}
+.helpSec .goal{color:#fff3c4;font-weight:800}
 
 /* 結算（照元氣騎士事跡分行）：置中面板、數據對齊、明細分區捲動 */
 #scrEnd{gap:8px;padding-top:max(8px,calc(var(--sa-top) + 4px));padding-bottom:max(8px,calc(var(--sa-bottom) + 4px))}
@@ -461,7 +476,7 @@ body.rotated h2.screenTitle{font-size:28px}
 <script>
 /* 自動更新：比對 version.txt（不吃快取），有新版就帶版號參數重新載入；
    已帶該版號參數就不再跳，避免無限重整。之後每批版號三處同步：此處 CUR、開始畫面小字、version.txt */
-(function(){var CUR='v2026.12.31z42';try{
+(function(){var CUR='v2026.12.31z43';try{
   fetch('version.txt?t='+Date.now(),{cache:'no-store'})
     .then(function(r){return r.ok?r.text():null})
     .then(function(t){if(!t)return;var v=t.trim();if(!v||v===CUR)return;
@@ -512,17 +527,41 @@ body.rotated h2.screenTitle{font-size:28px}
     </div>
     <p class="ctrlNote">左下拖動移動、右下攻擊，靠近門點「！」互動</p>
     <p class="iosHint" id="iosHint" hidden>📱 iPhone：點分享 → 加入主畫面，可全螢幕橫式玩</p>
-    <div class="ver">v2026.12.31z42</div>
+    <div class="ver">v2026.12.31z43</div>
   </div>
 
 
   <div class="screen" id="scrHelp">
+    <button class="closeX" data-close="scrHelp" aria-label="關閉">✕</button>
     <h2 class="screenTitle">玩法說明</h2>
-    <div class="helpList" id="helpBody"></div>
+    <div class="helpList" id="helpBody">
+      <div class="helpSec"><h3>🕹️ 基本操作</h3>
+        <p><b>移動</b>　左下按住拖動，搖桿出現在拇指下（電腦 WASD）<br>
+        <b>攻擊</b>　按住右下攻擊鈕（電腦滑鼠），自動瞄準射程內最近的敵人，邊走邊射、專心閃子彈<br>
+        <b>技能</b>　右下技能鈕（電腦空白鍵），六位角色技能不同，在小屋客廳選角色<br>
+        <b>換武器</b>　攻擊鈕上方小鈕（電腦 Q），可帶兩把；初始手銃不耗能量，強力武器耗藍色能量<br>
+        <b>互動</b>　靠近門、武器、商品、雕像，攻擊鈕變「！」點它（電腦 E）；貼身敵人時新按攻擊會揮擊<br>
+        <b>狀態</b>　左上愛心是生命、護盾先擋傷害會回復、藍條是能量；清完一間房的敵人，門才會打開</p></div>
+      <div class="helpSec"><h3>🏮 主線冒險</h3>
+        <p><span class="goal">目標：打完 3 大關，奪回星核之心。</span><br>
+        每大關 5 小關（1-1 到 3-5），每小關自己選路線走房間：戰鬥房清怪開門，特殊房有寶箱、商店、雕像或精英。走到傳送門房點「！」進下一小關；每大關第 1、3 小關後選一次天賦（三選一）。x-5 是 Boss 房，打贏拿金箱武器進下一大關並回復狀態；第 3 大關 Boss 打贏後走進星核房通關。通關一次後，小屋櫃台可切挑戰難度。進度會自動存檔，可在小屋繼續冒險。</p></div>
+      <div class="helpSec"><h3>♾️ 無盡模式</h3>
+        <p><span class="goal">目標：沒有終點，一波一波撐越久越好。</span><br>
+        在同一個大房間戰鬥，清完一波，北邊出現商店、南邊出現獎勵台（三選一武器）和傳送門，撿完回復再點「！」進下一波。每 5 波回復並選天賦、出現雕像；每 10 波打 Boss。倒下就結算，波次越深星屑越多。</p></div>
+      <div class="helpSec"><h3>👑 Boss 連戰</h3>
+        <p><span class="goal">目標：連打三隻 Boss，越快評級越高。</span><br>
+        三隻 Boss 隨機順序、越後面越強。打贏一隻進補給房回復、開寶箱，離開前選一個場間增益（三選一）再打下一隻。打完三隻結算時間與 S／A／B／C 評級。</p></div>
+      <div class="helpSec"><h3>📅 每日挑戰</h3>
+        <p><span class="goal">目標：用今天的規則打完主線 3 大關，拿通關徽記。</span><br>
+        流程和主線一樣，但每天固定 2–3 個挑戰因子（例如敵彈加速、金幣雙倍），場景和 Boss 當天固定、隔天換新。每日不覆蓋主線存檔。</p></div>
+      <div class="helpSec"><h3>✨ 星屑與小屋</h3>
+        <p>每局結算把星屑帶回小屋：解鎖角色、升級技能、抽扭蛋、升級保險箱（開局金幣）。紀錄地窖看成就、角色、武器圖鑑。花星屑都會先跳確認，取消不扣款。</p></div>
+    </div>
     <div class="btnRow"><button class="bigBtn" id="btnHelpClose">回小屋</button></div>
   </div>
 
   <div class="screen" id="scrRecords">
+    <button class="closeX" data-close="scrRecords" aria-label="關閉">✕</button>
     <h2 class="screenTitle">🏅 紀錄地窖</h2>
     <div class="recTabs" id="recTabs">
       <button class="recTab on" data-tab="ach">成就</button>
@@ -535,6 +574,7 @@ body.rotated h2.screenTitle{font-size:28px}
   </div>
 
   <div class="screen" id="scrSkill">
+    <button class="closeX" data-close="scrSkill" aria-label="關閉">✕</button>
     <h2 class="screenTitle">選擇技能</h2>
     <p class="subtitle">技能鈕會換成你選的技能，隨時可回小屋改</p>
     <div class="cards" id="skillCards"></div>
@@ -553,7 +593,7 @@ body.rotated h2.screenTitle{font-size:28px}
       <b>攻擊</b>　按住攻擊鈕／滑鼠，自動瞄準射程內最近的敵人，邊走邊射<br>
       <b>技能</b>　右下技能鈕／空白鍵施放（六角色技能不同，小屋客廳選角色）<br>
       <b>互動</b>　靠近門、武器或商品，攻擊鈕變「！」點它（電腦按 E）<br>
-      <b>目標</b>　一路打到 3-5，奪回星核<br>
+      <b>目標</b>　依模式不同：主線打完 3 大關、無盡撐波次、連戰打三隻 Boss、每日打完拿徽記（詳細看小屋說明書櫃）<br>
       <span id="pauseWeapon" style="font-size:.85em;opacity:.85"></span>
     </div>
   </div>
@@ -565,6 +605,7 @@ body.rotated h2.screenTitle{font-size:28px}
   </div>
 
   <div class="screen" id="scrGacha">
+    <button class="closeX" data-close="scrGacha" aria-label="關閉">✕</button>
     <h2 class="screenTitle">🎰 星屑扭蛋機</h2>
     <div class="gachaCapsule" id="gachaCapsule">🔮</div>
     <p class="subtitle" id="gachaText">花 50 星屑抽下一局開局獎勵：武器／金幣／星能藥水</p>
@@ -575,6 +616,7 @@ body.rotated h2.screenTitle{font-size:28px}
   </div>
 
   <div class="screen" id="scrSkillUp">
+    <button class="closeX" data-close="scrSkillUp" aria-label="關閉">✕</button>
     <h2 class="screenTitle">⚡ 技能升級</h2>
     <p class="subtitle" id="skillUpText"></p>
     <div class="skillUpMain">
@@ -596,6 +638,7 @@ body.rotated h2.screenTitle{font-size:28px}
   </div>
 
   <div class="screen" id="scrSettings">
+    <button class="closeX" data-close="scrSettings" aria-label="關閉">✕</button>
     <h2 class="screenTitle">⚙️ 設定</h2>
     <div class="settingsPanel">
       <div class="setSec"><h3>🎵 聲音</h3>
@@ -652,15 +695,15 @@ body.rotated h2.screenTitle{font-size:28px}
   </div>
 </div></div>
 <!-- 模組（角色/武器/技能/天賦/敵人定義）：主程式前載入，版號與遊戲同步，改版必同步 ?v= -->
-<script src="js/effects.js?v=v2026.12.31z42"></script>
-<script src="js/characters.js?v=v2026.12.31z42"></script>
-<script src="js/records.js?v=v2026.12.31z42"></script>
-<script src="js/meta.js?v=v2026.12.31z42"></script>
-<script src="js/weapons.js?v=v2026.12.31z42"></script>
-<script src="js/skills.js?v=v2026.12.31z42"></script>
-<script src="js/talents.js?v=v2026.12.31z42"></script>
-<script src="js/enemies.js?v=v2026.12.31z42"></script>
-<script src="js/statues.js?v=v2026.12.31z42"></script>
+<script src="js/effects.js?v=v2026.12.31z43"></script>
+<script src="js/characters.js?v=v2026.12.31z43"></script>
+<script src="js/records.js?v=v2026.12.31z43"></script>
+<script src="js/meta.js?v=v2026.12.31z43"></script>
+<script src="js/weapons.js?v=v2026.12.31z43"></script>
+<script src="js/skills.js?v=v2026.12.31z43"></script>
+<script src="js/talents.js?v=v2026.12.31z43"></script>
+<script src="js/enemies.js?v=v2026.12.31z43"></script>
+<script src="js/statues.js?v=v2026.12.31z43"></script>
 <script>
 "use strict";
 /* ================= 基本 ================= */
@@ -3215,8 +3258,7 @@ function doPickup(){
       renderRecords();$('scrRecords').classList.add('on');state='pause';
       if(got.length)toast('🏅 成就獎勵：'+got.map(g=>g.name+' +'+g.reward+' 星屑').join('、'));updateHUD()}
     else if(act2.kind==='lobbyHelp'){
-      $('helpBody').innerHTML=document.querySelector('#scrPause .helpList').innerHTML;
-      $('scrHelp').classList.add('on');state='pause'}
+          $('scrHelp').classList.add('on');state='pause'}
     return;
   }
   if(act2.kind==='statue'){buyStatue();return}
@@ -5158,9 +5200,10 @@ function openSettings(){
   $('scrSettings').classList.add('on');if(!settingsFromStart)state='pause';
 }
 $('btnSettings').addEventListener('click',openSettings);
-$('btnSettingsClose').addEventListener('click',()=>{audio();interactCdUntil=0;
+function closeSettings(){audio();interactCdUntil=0;
   $('scrSettings').classList.remove('on');if(!settingsFromStart)state='play';
-  updateAtkBtn._k=null;updateAtkBtn()});
+  updateAtkBtn._k=null;updateAtkBtn()}
+$('btnSettingsClose').addEventListener('click',closeSettings);
 $('swMusic').addEventListener('click',()=>{audio();SETTINGS.musicOn=!SETTINGS.musicOn;saveSettings();applyAudioSettings();syncSettingsUI()});
 $('swSfx').addEventListener('click',()=>{audio();SETTINGS.sfxOn=!SETTINGS.sfxOn;saveSettings();applyAudioSettings();syncSettingsUI();if(SETTINGS.sfxOn)SFX.pickup()});
 $('swVibrate').addEventListener('click',()=>{audio();SETTINGS.vibrate=!SETTINGS.vibrate;saveSettings();syncSettingsUI();
@@ -5171,12 +5214,14 @@ $('rngSfx').addEventListener('change',()=>{audio();if(SETTINGS.sfxOn)SFX.pickup(
 $('segShake').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;audio();
   SETTINGS.shakeLv=+b.dataset.v;saveSettings();syncSettingsUI()});
 $('btnSettingsHelp').addEventListener('click',()=>{audio();
-  $('helpBody').innerHTML=document.querySelector('#scrPause .helpList').innerHTML;
   $('scrSettings').classList.remove('on');$('scrHelp').classList.add('on');state='pause'});
 bindBackupUI();
-$('btnHelpClose').addEventListener('click',()=>{audio();interactCdUntil=0;$('scrHelp').classList.remove('on');state='play'});
+function closeHelp(){audio();interactCdUntil=0;$('scrHelp').classList.remove('on');
+  state=$('scrStart').classList.contains('on')?'start':'play'}
+$('btnHelpClose').addEventListener('click',closeHelp);
 $('recTabs').addEventListener('click',e=>{const b=e.target.closest('.recTab');if(!b)return;audio();recTab=b.dataset.tab;renderRecords()});
-$('btnRecordsClose').addEventListener('click',()=>{audio();interactCdUntil=0;$('scrRecords').classList.remove('on');state='play'});
+function closeRecords(){audio();interactCdUntil=0;$('scrRecords').classList.remove('on');state='play'}
+$('btnRecordsClose').addEventListener('click',closeRecords);
 $('btnGachaRoll').addEventListener('click',()=>{audio();
   showConfirm('🎰 抽扭蛋？',
     '花費 '+GACHA_COST+' 星屑抽下一局開局獎勵（武器／金幣／星能藥水）\n你有 '+metaStardust()+' 星屑，抽完剩 '+(metaStardust()-GACHA_COST),
@@ -5184,9 +5229,36 @@ $('btnGachaRoll').addEventListener('click',()=>{audio();
 });
 $('btnConfirmOk').addEventListener('click',()=>{audio();const cb=confirmCb;hideConfirm();if(cb)cb()});
 $('btnConfirmCancel').addEventListener('click',()=>{audio();hideConfirm()});
-$('btnSkillUpClose').addEventListener('click',()=>{audio();interactCdUntil=0;$('scrSkillUp').classList.remove('on');state='play';updateAtkBtn._k=null;updateAtkBtn()});
-$('btnGachaClose').addEventListener('click',()=>{audio();interactCdUntil=0;$('scrGacha').classList.remove('on');state='play';updateAtkBtn._k=null;updateAtkBtn()});
-$('btnSkillCancel').addEventListener('click',()=>{audio();$('scrSkill').classList.remove('on');state='play'});
+function closeSkillUp(){audio();interactCdUntil=0;$('scrSkillUp').classList.remove('on');state='play';updateAtkBtn._k=null;updateAtkBtn()}
+$('btnSkillUpClose').addEventListener('click',closeSkillUp);
+function closeGacha(){audio();interactCdUntil=0;$('scrGacha').classList.remove('on');state='play';updateAtkBtn._k=null;updateAtkBtn()}
+$('btnGachaClose').addEventListener('click',closeGacha);
+function closeSkillPick(){audio();interactCdUntil=0;$('scrSkill').classList.remove('on');state='play'}
+$('btnSkillCancel').addEventListener('click',closeSkillPick);
+/* 彈窗點背景關閉（2027-01-02 使用者定案）：不必一定要點回小屋/返回按鈕。
+   資訊型面板點背景＝關閉；確認框點背景＝取消（不扣款、不覆蓋）；還原框點背景＝取消不覆蓋；
+   暫停點背景＝繼續戰鬥。例外不關：天賦/增益三選一與結算必須做出選擇，點背景關掉會卡住或誤失獎勵；
+   開始畫面不是彈窗也不關。按下與放開都在背景才算，捲動/拖滑桿滑出面板不會誤關。 */
+function bindBackdrop(id,fn){
+  const el=$(id);let downOnBackdrop=false;
+  el.addEventListener('pointerdown',e=>{downOnBackdrop=(e.target===el)});
+  el.addEventListener('click',e=>{if(downOnBackdrop&&e.target===el)fn();downOnBackdrop=false});
+}
+bindBackdrop('scrHelp',closeHelp);
+bindBackdrop('scrRecords',closeRecords);
+bindBackdrop('scrSkill',closeSkillPick);
+bindBackdrop('scrGacha',closeGacha);
+bindBackdrop('scrSkillUp',closeSkillUp);
+bindBackdrop('scrSettings',closeSettings);
+bindBackdrop('scrConfirm',()=>{audio();hideConfirm()}); /* 等同取消：confirmCb 清掉不執行，不扣款 */
+bindBackdrop('scrRestore',()=>{audio();closeBackupDialog()}); /* 等同取消：不覆蓋存檔，回到設定 */
+bindBackdrop('scrPause',()=>setPause(false));
+/* 右上 X 與點背景同一套關閉邏輯（確認/還原 X＝取消不扣款不覆蓋） */
+/* 照元氣騎士查證：設定/信箱等視窗型彈窗右上紅 X 關閉；暫停是回家/繼續/設定三鈕、無 X；
+   確認類用確定/取消鈕、無 X；地窖原作是走動房間，本作紀錄是視窗面板故比照視窗 X。 */
+const CLOSE_FNS={scrHelp:closeHelp,scrRecords:closeRecords,scrSkill:closeSkillPick,scrGacha:closeGacha,
+  scrSkillUp:closeSkillUp,scrSettings:closeSettings};
+document.querySelectorAll('.closeX').forEach(b=>b.addEventListener('click',()=>{const f=CLOSE_FNS[b.dataset.close];if(f)f()}));
 $('btnResume').addEventListener('click',()=>setPause(false));
 $('btnRestart').addEventListener('click',()=>{audio();goFullscreen();if(roomType==='lobby')enterLobby();else if(isDailyRun)startDaily();else if(mode==='endless')startEndless();else if(isDailyRun)startDaily();else if(mode==='endless')startEndless();else if(mode==='bossrush')startBossRush(difficulty);else startGame(difficulty)});
 $('btnHome').addEventListener('click',goHome);
