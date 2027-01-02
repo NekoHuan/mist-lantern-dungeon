@@ -87,7 +87,7 @@ const DROP_RATES={
   foeHeart:.02,eliteHeart:.12,   /* 愛心基礎掉率低，靠天賦/商店/寶箱 */
   crateCrystal:.10,crateCoin:.25,crateHeart:.04,bossCrateHeart:.18,
   chestPotion:.4};      /* 開寶箱額外能量藥水機率 */
-function costText(w){return w.cost===0?'不耗能':'每發耗能 '+w.cost}
+function costText(w){return '耗能 '+w.cost}
 /* 傷害天賦整局全域（player.dmgBonus，存檔保存、可疊加），但按武器強度比例套用：
    固定 +1 每發會讓快射速初始手銃吃滿、追上甚至超過慢速耗能武器（2026-12-31 使用者實機：
    3-3 只用手銃瘋狂加強就順利打）。照元氣騎士初始武器最弱應急：
@@ -120,7 +120,23 @@ function weaponDmg(w){
   return Math.round(v*10)/10;
 }
 function thrownCycle(w){return w.range/w.speed*(1+1/(w.retMul||1.4))} /* 投擲丟出到接住總時長（去程射程/速度＋回程加速），玩家站定時 */
-function weaponInfo(w){const el=w.elem?({fire:'火焰',ice:'冰霜',poison:'毒霧'}[w.elem]+' · '):'';const pel=w.pellets+((w.tags||[]).includes('scatter')&&typeof player!=='undefined'&&player?(player.extraPellets||0):0);if(w.ret)return rarityOf(w.id).name+' · 投擲傷害 '+weaponDmg(w)+'（去回各一次） · '+costText(w)+' · 飛回約 '+thrownCycle(w).toFixed(1)+' 秒'+(w.critBonus?' · 暴擊 +'+Math.round(w.critBonus*100)+'%':'');if(w.chargeTime)return rarityOf(w.id).name+' · '+el+'蓄力傷害 '+Math.round(weaponDmg(w)*w.chargeDmg[0]*10)/10+'～'+Math.round(weaponDmg(w)*w.chargeDmg[1]*10)/10+' · '+costText(w)+' · 按住蓄力放開射擊';return rarityOf(w.id).name+' · '+el+(w.melee?'每揮傷害 ':'每發傷害 ')+weaponDmg(w)+(pel>1?'×'+pel:'')+' · '+costText(w)+' · 射速 '+(1/w.rate).toFixed(1)+'/秒'}
+/* 武器資訊照元氣騎士參數種類：單發威力、單發耗能、暴擊加成、散布程度；
+   原作不顯示射速，本作無鍛造材料系統故不硬加材料消耗。散布以實際隨機偏角換算度數。 */
+function weaponInfo(w){
+  const el=w.elem?({fire:'火焰',ice:'冰霜',poison:'毒霧'}[w.elem]+' · '):'';
+  const pel=w.pellets+((w.tags||[]).includes('scatter')&&typeof player!=='undefined'&&player?(player.extraPellets||0):0);
+  const dmg=w.chargeTime
+    ?Math.round(weaponDmg(w)*w.chargeDmg[0]*10)/10+'～'+Math.round(weaponDmg(w)*w.chargeDmg[1]*10)/10
+    :weaponDmg(w)+(pel>1?'×'+pel:'')+(w.ret?'（去回各一次）':'');
+  const crit=w.chargeTime
+    ?'暴擊 +'+Math.round((w.critBonus||0)*100)+'～'+Math.round(((w.critBonus||0)+(w.chargeCrit||0))*100)+'%'
+    :'暴擊 +'+Math.round((w.critBonus||0)*100)+'%';
+  const deg=v=>Math.round(v*180/Math.PI);
+  const spread=w.chargeTime
+    ?'散布 ±'+deg(Math.min(w.spread,w.chargeSpread))+'～'+deg(Math.max(w.spread,w.chargeSpread))+'°'
+    :'散布 ±'+deg(w.spread||0)+'°';
+  return rarityOf(w.id).name+' · '+el+'威力 '+dmg+' · '+costText(w)+' · '+crit+' · '+spread;
+}
 
 /* 武器類型標籤（天賦適用性照元氣騎士：散射只散射武器、近戰只近戰、元素只法杖類） */
 function weaponHasTag(id,tag){

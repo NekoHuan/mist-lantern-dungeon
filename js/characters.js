@@ -8,7 +8,7 @@
    名稱美術原創；改職業數值只改這裡，index newPlayer 只讀參數。 */
 const CHARACTERS={
   knight:{name:'提燈騎士',unlockCost:0,hp:7,shield:6,energy:110,speedMul:1,crit:.05,skill:'dual',weapon:'pistol',spr:'player',
-    shieldDelay:2.5,shieldRate:1.8,armorBlock:true,passive:'護盾溢傷不扣血',desc:'生命7護盾6・雙持連射・被動：護盾溢傷不扣血'},
+    shieldDelay:2.5,shieldRate:1.8,armorBlock:true,passive:'護盾溢傷不扣血',desc:'生命7護盾6・雙持（兩手各拿一把）・被動：護盾溢傷不扣血'},
   ranger:{name:'霧原遊俠',unlockCost:120,hp:6,shield:4,energy:110,speedMul:1.08,crit:.10,skill:'roll',weapon:'crossbow',spr:'ranger',
     critPierce:true,passive:'暴擊子彈穿透',desc:'速度+8%暴擊+10%・翻滾暴擊・被動：暴擊子彈穿透'},
   mage:{name:'星紋法師',unlockCost:180,hp:4,shield:6,energy:145,speedMul:1,crit:0,skill:'chain',weapon:'staff',spr:'mage',

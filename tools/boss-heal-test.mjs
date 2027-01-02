@@ -16,7 +16,7 @@ const r=await page.evaluate(async()=>{
   let specialOk=0;
   for(let i=0;i<20;i++){g.goto(1,5,0);g.genMap();g.buildRoom();if(g.mapRooms.some(rm=>['shop','chest','elite','statue'].includes(rm.type)))specialOk++}
   out.specialOk=specialOk;
-  out.startNpc=!!g.npc; /* x-5 起點保證提燈人 */
+  out.startNpc=!!g.npc||g.shopItems.length>0; /* x-5 起點保證販賣機或 NPC 其一（照原作） */
   /* 進 Boss 房佈局 */
   const bi=g.mapRooms.findIndex(rm=>rm.type==='boss');g.setCurRoom(bi);g.buildRoom();
   out.obs=g.roomObs.map(o=>o.type);

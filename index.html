@@ -259,6 +259,7 @@ h1.title{margin:0;font-size:clamp(34px,9vmin,64px);font-weight:900;letter-spacin
 .testWep canvas{width:84px;height:52px}
 .testWep b{font-size:13.5px;line-height:1.25}
 .testWep span{font-size:11px;opacity:.85;line-height:1.3}
+.testWep .testInfo{font-size:10.5px;line-height:1.35;color:#cfe0ff}
 .testWep.on{background:rgba(90,58,8,.6);box-shadow:inset 0 0 0 2px rgba(242,193,78,.7)}
 .testWep:active{transform:scale(.96)}
 #testBar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center}
@@ -514,7 +515,7 @@ body.rotated h2.screenTitle{font-size:28px}
 <script>
 /* 自動更新：比對 version.txt（不吃快取），有新版就帶版號參數重新載入；
    已帶該版號參數就不再跳，避免無限重整。之後每批版號三處同步：此處 CUR、開始畫面小字、version.txt */
-(function(){var CUR='v2026.12.31z69';try{
+(function(){var CUR='v2026.12.31z70';try{
   fetch('version.txt?t='+Date.now(),{cache:'no-store'})
     .then(function(r){return r.ok?r.text():null})
     .then(function(t){if(!t)return;var v=t.trim();if(!v||v===CUR)return;
@@ -551,7 +552,7 @@ body.rotated h2.screenTitle{font-size:28px}
     <div id="joy"><div id="joyKnob"></div></div>
     <div id="interactHint"></div>
     <div id="charCard"></div>
-    <button class="actBtn" id="btnSkill" aria-label="雙持連射"><svg viewBox="0 0 24 24"><path d="M13 2 L4 14 h6 l-2 8 9-12 h-6 z"/></svg><div class="cd" id="skillCd"></div></button>
+    <button class="actBtn" id="btnSkill" aria-label="雙持"><svg viewBox="0 0 24 24"><path d="M13 2 L4 14 h6 l-2 8 9-12 h-6 z"/></svg><div class="cd" id="skillCd"></div></button>
     <button class="actBtn" id="btnAtk" aria-label="攻擊"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="1.6" fill="#fff" stroke="none"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg><span id="atkBang">!</span></button>
     <button class="actBtn disabled" id="btnSwap" aria-label="換武器"><svg viewBox="0 0 24 24"><path d="M4 8h13M13 4l4 4-4 4M20 16H7M11 12l-4 4 4 4"/></svg></button>
   </div>
@@ -563,7 +564,7 @@ body.rotated h2.screenTitle{font-size:28px}
       <button class="bigBtn" id="btnEnter">🏮 進入提燈小屋</button>
     </div>
     <p class="iosHint" id="iosHint" hidden>📱 iPhone：點分享 → 加入主畫面，可全螢幕橫式玩</p>
-    <div class="ver">v2026.12.31z69</div>
+    <div class="ver">v2026.12.31z70</div>
   </div>
 
 
@@ -734,17 +735,17 @@ body.rotated h2.screenTitle{font-size:28px}
   </div>
 </div></div>
 <!-- 模組（角色/武器/技能/天賦/敵人定義）：主程式前載入，版號與遊戲同步，改版必同步 ?v= -->
-<script src="js/effects.js?v=v2026.12.31z69"></script>
-<script src="js/characters.js?v=v2026.12.31z69"></script>
-<script src="js/records.js?v=v2026.12.31z69"></script>
-<script src="js/meta.js?v=v2026.12.31z69"></script>
-<script src="js/weapons.js?v=v2026.12.31z69"></script>
-<script src="js/melee.js?v=v2026.12.31z69"></script>
-<script src="js/skills.js?v=v2026.12.31z69"></script>
-<script src="js/talents.js?v=v2026.12.31z69"></script>
-<script src="js/enemies.js?v=v2026.12.31z69"></script>
-<script src="js/statues.js?v=v2026.12.31z69"></script>
-<script src="js/shrine.js?v=v2026.12.31z69"></script>
+<script src="js/effects.js?v=v2026.12.31z70"></script>
+<script src="js/characters.js?v=v2026.12.31z70"></script>
+<script src="js/records.js?v=v2026.12.31z70"></script>
+<script src="js/meta.js?v=v2026.12.31z70"></script>
+<script src="js/weapons.js?v=v2026.12.31z70"></script>
+<script src="js/melee.js?v=v2026.12.31z70"></script>
+<script src="js/skills.js?v=v2026.12.31z70"></script>
+<script src="js/talents.js?v=v2026.12.31z70"></script>
+<script src="js/enemies.js?v=v2026.12.31z70"></script>
+<script src="js/statues.js?v=v2026.12.31z70"></script>
+<script src="js/shrine.js?v=v2026.12.31z70"></script>
 <script>
 "use strict";
 /* ================= 基本 ================= */
@@ -1871,7 +1872,7 @@ function renderTestPicker(){
     const kind=w.chargeTime?'蓄力':w.melee?'近戰':(w.tags||[]).includes('thrown')?'投擲':'射擊';
     return '<button class="testWep'+(player&&player.weapon===id?' on':'')+'" data-wid="'+id
       +'" style="box-shadow:inset 0 0 0 1.5px '+rc+'66"><canvas width="156" height="102"></canvas>'
-      +'<b style="color:'+rc+'">'+w.name+'</b><span>'+rarityOf(id).name+'・'+kind+'</span></button>'}).join('');
+      +'<b style="color:'+rc+'">'+w.name+'</b><span>'+kind+'</span><span class="testInfo">'+weaponInfo(w)+'</span></button>'}).join('');
   document.querySelectorAll('#testGrid .testWep').forEach(b=>{
     drawWeaponIcon(b.querySelector('canvas'),b.dataset.wid);
     b.addEventListener('click',()=>{audio();equipTestWeapon(b.dataset.wid)})});
@@ -2562,6 +2563,9 @@ function drawShrineRoom(){
     const label=p.kind==='talent'?'天賦球':p.kind==='potion'?'回復':WEAPONS[p.weapon].name;
     const tw=ctx.measureText(label).width+24;softCapsule(ctx,p.x,p.y+76,tw,27);
     ctx.fillStyle=p.kind==='weapon'?rarityColor(p.weapon):'#fff';ctx.fillText(label,p.x,p.y+82);
+    if(p.kind==='weapon'&&p.weapon&&Math.hypot(player.x-p.x,player.y-p.y)<150){
+      ctx.font='700 13px sans-serif';ctx.fillStyle='#cfe0ff';
+      ctx.fillText(weaponInfo(WEAPONS[p.weapon]),p.x,p.y+106);}
   }
   /* NPC */
   const npcCols={craftsman:'#b87a3a',merchant:'#6e4a9e',summoner:'#8a3ffc',mentor:'#3a7ab8',builder:'#c96a2e'};
@@ -2587,7 +2591,11 @@ function drawShrineRoom(){
     ctx.font='800 15px sans-serif';const label=it.sold?'已售出':it.name+'・'+it.price+' 金';
     const tw=ctx.measureText(label).width+22;softCapsule(ctx,it.x,it.y+68,tw,25);
     ctx.fillStyle=it.kind==='weapon'&&it.weapon?rarityColor(it.weapon):'#fff';
-    ctx.fillText(label,it.x,it.y+73);ctx.globalAlpha=1;
+    ctx.fillText(label,it.x,it.y+73);
+    if(it.kind==='weapon'&&it.weapon&&!it.sold&&Math.hypot(player.x-it.x,player.y-it.y)<150){
+      ctx.font='700 13px sans-serif';ctx.fillStyle='#cfe0ff';
+      ctx.fillText(weaponInfo(WEAPONS[it.weapon]),it.x,it.y+96);}
+    ctx.globalAlpha=1;
   }
   /* 建築攤與建築商人服務 */
   for(const st of shrine.stalls){
