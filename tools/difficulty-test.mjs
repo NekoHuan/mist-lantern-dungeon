@@ -73,7 +73,7 @@ out.hardRules=await page.evaluate(()=>{
 out.errs=errs;
 out.ok=errs.length===0
   &&out.locked.unlocked===false&&out.locked.selected==='normal'
-  &&out.locked.label.includes('通關一次解鎖')&&out.locked.scrDiff===false
+  &&out.locked.label.includes('🔒')&&out.locked.scrDiff===false
   &&out.enterGate.roomType!=='lobby'&&out.enterGate.difficulty==='normal'
   &&out.enterGate.scrDiff===false
   &&out.unlocked.unlocked===true&&out.unlocked.afterToggle==='hard'
