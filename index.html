@@ -514,7 +514,7 @@ body.rotated h2.screenTitle{font-size:28px}
 <script>
 /* 自動更新：比對 version.txt（不吃快取），有新版就帶版號參數重新載入；
    已帶該版號參數就不再跳，避免無限重整。之後每批版號三處同步：此處 CUR、開始畫面小字、version.txt */
-(function(){var CUR='v2026.12.31z54';try{
+(function(){var CUR='v2026.12.31z55';try{
   fetch('version.txt?t='+Date.now(),{cache:'no-store'})
     .then(function(r){return r.ok?r.text():null})
     .then(function(t){if(!t)return;var v=t.trim();if(!v||v===CUR)return;
@@ -565,7 +565,7 @@ body.rotated h2.screenTitle{font-size:28px}
     </div>
     <p class="ctrlNote">左下拖動移動、右下攻擊，靠近門點「！」互動</p>
     <p class="iosHint" id="iosHint" hidden>📱 iPhone：點分享 → 加入主畫面，可全螢幕橫式玩</p>
-    <div class="ver">v2026.12.31z54</div>
+    <div class="ver">v2026.12.31z55</div>
   </div>
 
 
@@ -736,16 +736,16 @@ body.rotated h2.screenTitle{font-size:28px}
   </div>
 </div></div>
 <!-- 模組（角色/武器/技能/天賦/敵人定義）：主程式前載入，版號與遊戲同步，改版必同步 ?v= -->
-<script src="js/effects.js?v=v2026.12.31z54"></script>
-<script src="js/characters.js?v=v2026.12.31z54"></script>
-<script src="js/records.js?v=v2026.12.31z54"></script>
-<script src="js/meta.js?v=v2026.12.31z54"></script>
-<script src="js/weapons.js?v=v2026.12.31z54"></script>
-<script src="js/melee.js?v=v2026.12.31z54"></script>
-<script src="js/skills.js?v=v2026.12.31z54"></script>
-<script src="js/talents.js?v=v2026.12.31z54"></script>
-<script src="js/enemies.js?v=v2026.12.31z54"></script>
-<script src="js/statues.js?v=v2026.12.31z54"></script>
+<script src="js/effects.js?v=v2026.12.31z55"></script>
+<script src="js/characters.js?v=v2026.12.31z55"></script>
+<script src="js/records.js?v=v2026.12.31z55"></script>
+<script src="js/meta.js?v=v2026.12.31z55"></script>
+<script src="js/weapons.js?v=v2026.12.31z55"></script>
+<script src="js/melee.js?v=v2026.12.31z55"></script>
+<script src="js/skills.js?v=v2026.12.31z55"></script>
+<script src="js/talents.js?v=v2026.12.31z55"></script>
+<script src="js/enemies.js?v=v2026.12.31z55"></script>
+<script src="js/statues.js?v=v2026.12.31z55"></script>
 <script>
 "use strict";
 /* ================= 基本 ================= */
@@ -2834,8 +2834,8 @@ function tryShoot(dt){
        不可生成在牆內被牆碰撞立刻刪除（2026-12-31 左上角打不出子彈） */
     bullets.push({x:clamp(player.x+Math.cos(ang)*34-Math.sin(ang)*gunOff,WALL+3,worldW()-WALL-3),
       y:clamp(player.y+8+Math.sin(ang)*34+Math.cos(ang)*gunOff,WALL+3,worldH()-WALL-3),
-      vx:Math.cos(a)*spd,vy:Math.sin(a)*spd,r:(w.bulletR||(w.boom?11:w.id==='staff'?9:6))*(player.bulletSizeMul||1)*(chargeK===null?1:1+.5*chargeK),sizeMul:(player.bulletSizeMul||1)*(chargeK===null?1:1+.5*chargeK),critBonus:chargeK===null?0:(w.chargeCrit||0)*chargeK,chargeK:chargeK, /* 巨星彈頭：判定與視覺同步放大，疊加累積 */
-      dmg:chargeK===null?w.dmg:w.dmg*(w.chargeDmg[0]+(w.chargeDmg[1]-w.chargeDmg[0])*chargeK),pierce:w.pierce+(player.pierceBonus||0)+(chargeK!==null&&chargeK>=.99&&w.id==='bow'?1:0),bounce:(w.bounce||0)+((w.id==='bow'||w.ret||weaponHasTag(w.id,'explosive'))?0:(player.bounce||0)), /* 弓/爆炸型/回旋不反彈（照元氣騎士） */t:w.ret?w.range/spd*2.1:w.range/spd*1.14,life:w.ret?w.range/spd*2.1:w.range/spd*1.14,age:0, /* 回旋：去程+回程，去程要飛滿射程才折返 */
+      vx:Math.cos(a)*spd,vy:Math.sin(a)*spd,r:(w.bulletR||(w.boom?11:w.id==='staff'?9:6))*(player.bulletSizeMul||1)*(chargeK===null?1:1+.5*chargeK),sizeMul:(player.bulletSizeMul||1)*(chargeK===null?1:1+.5*chargeK),critBonus:(w.critBonus||0)+(chargeK===null?0:(w.chargeCrit||0)*chargeK),chargeK:chargeK, /* 巨星彈頭：判定與視覺同步放大，疊加累積 */
+      dmg:chargeK===null?w.dmg:w.dmg*(w.chargeDmg[0]+(w.chargeDmg[1]-w.chargeDmg[0])*chargeK),pierce:w.pierce+(player.pierceBonus||0)+(chargeK!==null&&chargeK>=.99&&w.id==='bow'?1:0),bounce:(w.bounce||0)+((w.id==='bow'||w.ret||weaponHasTag(w.id,'explosive'))?0:(player.bounce||0)), /* 弓/爆炸型/回旋不反彈（照元氣騎士） */t:w.ret?w.range/spd*(1+1/(w.retMul||1.4))+.8:w.range/spd*1.14,life:w.ret?w.range/spd*(1+1/(w.retMul||1.4))+.8:w.range/spd*1.14,age:0,baseSpd:spd,retMul:w.retMul||1.4, /* 回旋：去程飛滿射程折返、回程加速（照元氣騎士回力鏢幾乎無後搖），+.8秒緩衝給跑開接武器 */
       boom:w.boom||0,slow:(w.slow||0)*(chargeK===null?1:.7+.6*chargeK),ret:!!w.ret,returned:false,rangeLife:w.range/spd,homingTarget:w.homing?player.target:null,homingT:w.homing?w.range/spd:0,homingTurn:w.homing||0,chain:w.chain||0,burnChance:w.burn||0,elem:w.elem||null,poison:w.poison||0,
       color:w.color,wid:w.id,hitSet:new Set()});
   }
@@ -3548,12 +3548,12 @@ function updateBullets(dt){
     b.age=(b.age||0)+dt;
     if((b.chargeK||0)>=.99&&parts.length<=220&&Math.random()<.85) /* 滿蓄拖尾粒子：冰箭冰晶／狙擊星光 */
       parts.push({x:b.x+rand(-8,8),y:b.y+rand(-8,8),vx:-b.vx*.06+rand(-30,30),vy:-b.vy*.06+rand(-30,30),t:rand(.18,.34),max:.34,color:b.wid==='bow'?'#a8ecff':'#c9d8ff',size:rand(3,6)});
-    if(b.ret&&!b.returned&&b.age>b.life/2){b.returned=true;b.hitSet.clear()}
-    if(b.ret&&b.returned){ /* 回旋飛刃飛回玩家 */
+    if(b.ret&&!b.returned&&b.age>=b.rangeLife){b.returned=true;b.hitSet.clear()} /* 飛滿射程立刻折返，不再多飛5% */
+    if(b.ret&&b.returned){ /* 投擲武器加速飛回玩家：回程速度=去程×retMul，週期壓在約0.9-1.1秒 */
       const dx=player.x-b.x,dy=player.y-b.y,d=Math.hypot(dx,dy)||1;
-      const spd=Math.hypot(b.vx,b.vy);
-      b.vx+=(dx/d*spd-b.vx)*Math.min(1,dt*7);
-      b.vy+=(dy/d*spd-b.vy)*Math.min(1,dt*7);
+      const spd=(b.baseSpd||Math.hypot(b.vx,b.vy))*(b.retMul||1.4);
+      b.vx+=(dx/d*spd-b.vx)*Math.min(1,dt*11);
+      b.vy+=(dy/d*spd-b.vy)*Math.min(1,dt*11);
       if(d<34){b.t=0;sparks(player.x,player.y,-Math.PI/2,'#c9e8ff',5)} /* 接住回旋武器：手上立刻重新出現、可再丟 */
     }
     if(b.homingTurn>0&&b.homingT>0&&(!b.homingTarget||b.homingTarget.dead)){let bd=460;b.homingTarget=null;
@@ -5637,7 +5637,7 @@ window.__game={get settings(){return SETTINGS},get state(){return state},get pla
   goto:(a,st,seq)=>{act=a;stage=st;seqIdx=seq||0;buildRoom()},
   gotoFloor:(f,idx)=>{act=f;stage=(idx||0)+1;seqIdx=0;buildRoom()},
   start:startGame,continueGame,enterLobby,metaStardust,addStardust,loadMeta,safeInfo,upgradeSafe,rollGacha,openGacha,skillUpOwned,skillUpCount,buySkillUp,charUnlocked,charUnlockCost,buyCharUnlock,unlockedCharCount,grantCharUnlock,openSkillUp,skillUpOn,SKILL_UP_COST,showConfirm,hideConfirm,renderSkillUp,get skillUpSel(){return skillUpSel},settleStardust,claimMilestones,pendingText:()=>pendingText(weaponNames()),get runBossKills(){return runBossKills},get runTrack(){return ensureRunTrack()},setRunTrack:v=>runTrack=Object.assign(freshRunTrack(),v||{}),startBossRush,startDaily,startEndless,showBuff,MODE_RULES,modeRules,drawShop,drawExitGuide,endlessZones,get rushOrder(){return rushOrder},rushGrade,dailyFactorsFor,dailyDateStr,hasFactor,FACTORS,BOSS_MOVES,get isDailyRun(){return isDailyRun},get dailyFactors(){return dailyFactors},get endlessWave(){return endlessWave},buildSupply,buildRushBoss,get mode(){return mode},get testMode(){return testMode},startTest,equipTestWeapon,openTestPicker,get testDmgTotal(){return testDmgTotal},get rushIdx(){return rushIdx},lobbySpots,rollRun,sceneOf,bossOf,SKILLS,showSkillPick,get sceneIdx(){return sceneIdx},get mapRooms(){return mapRooms},get curRoom(){return curRoom},setCurRoom:v=>curRoom=v,genMap,neighborsOf,exitDir,drawMinimap,doorsUnlocked,buildRoom,get bossPick(){return bossPick},setScene:(a,i)=>{sceneIdx[a-1]=i},setBossPick:(a,i)=>{bossPick[a-1]=i},enterSeq,enterStage,enterPortal,chooseTalent,showTalent,TALENTS,drawTalents,talentPool,migrateTalents,applyTalentFlags,buyItem,endGame,dropCoins,
-  damageFoe,trySkill,tryShoot,cancelCharge,chargeRatio,doPickup,scaledDamage,weaponDmg,weaponInfo,weaponElem,elemDmgMul,weaponHasTag,explodeBullet,normalizeSkill,loadRecords,renderRecords,get chainFx(){return chainFx},setPause,swapWeapon,hurtPlayer,spawnFoe,saveGame,loadSave,
+  damageFoe,thrownCycle,trySkill,tryShoot,cancelCharge,chargeRatio,doPickup,scaledDamage,weaponDmg,weaponInfo,weaponElem,elemDmgMul,weaponHasTag,explodeBullet,normalizeSkill,loadRecords,renderRecords,get chainFx(){return chainFx},setPause,swapWeapon,hurtPlayer,spawnFoe,saveGame,loadSave,
   setJoy:v=>joyVec=v,setAtk:v=>atkHeld=v,get joyVec(){return joyVec},get joyPointer(){return joyPointer},
   makeBackupCode,parseBackupCode,applyBackupCode,get bgmTrack(){return bgmTrack},desiredBgm,get camX(){return camX},get camY(){return camY},get lobbyWorld(){return lobbyWorld},LOBBY_W,LOBBY_H,get W(){return W},get H(){return H},get RW(){return RW},get RH(){return RH},get roomTiles(){return roomTiles},TILE,snapCam,updateCam,shoot:()=>{atkHeld=true;atkPrev=false;player.fireCd=0;tryShoot(.016);atkHeld=false;tryShoot(0)} /* 蓄力武器輕點放開弱射 */,WALL,get roomObs(){return roomObs},setObs:v=>roomObs=v};
 </script>

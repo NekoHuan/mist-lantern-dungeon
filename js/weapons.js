@@ -12,7 +12,7 @@ const WEAPONS={ /* 平衡原則（照元氣騎士）：初始手銃傷害最低�
   crossbow:{id:'crossbow',rarity:0,tags:['gun'],name:'連星弩',rate:.16,dmg:2,cost:1,speed:980,range:900,spread:.03,pellets:1,pierce:0,color:'#c9ffb0',sfx:'bow',kick:1},
   cannon:{id:'cannon',elem:'fire',rarity:4,tags:['gun','explosive'],name:'爆裂燈炮',rate:1.1,dmg:16,cost:5,speed:540,range:780,spread:.02,pellets:1,pierce:0,color:'#ff9a3c',sfx:'cannon',kick:8,boom:98},
   bow:{id:'bow',elem:'ice',rarity:2,tags:['gun','charge'],name:'冰晶短弓',rate:.26,dmg:3,cost:2,speed:920,range:880,spread:.025,pellets:1,pierce:0,color:'#a8ecff',sfx:'bow',kick:1,slow:1.4,chargeTime:.85,chargeDmg:[.7,3],chargeCrit:.45,chargeSpread:.07},
-  blade:{id:'blade',meleeType:'thrown',rarity:3,tags:['melee','thrown'],name:'回旋飛刃',rate:.6,dmg:7,cost:3,speed:720,range:660,spread:0,pellets:1,pierce:99,color:'#ffe9a8',sfx:'thrown',kick:2,ret:true},
+  blade:{id:'blade',meleeType:'thrown',rarity:3,tags:['melee','thrown'],name:'回旋飛刃',rate:.5,dmg:9,cost:3,speed:1120,range:620,spread:0,pellets:1,pierce:99,color:'#ffe9a8',sfx:'thrown',kick:2,ret:true,retMul:1.75,critBonus:.15,bulletR:10} /* 紫武：回程最快+暴擊加成（照元氣騎士回力鏢暴擊15），丟出到接住約0.9秒 */,
   smg:{id:'smg',rarity:1,tags:['gun'],name:'星屑衝鋒槍',rate:.09,dmg:1,cost:1,speed:920,range:760,spread:.09,pellets:1,pierce:0,color:'#ffe9a8',sfx:'smg',kick:1},
   orb:{id:'orb',rarity:2,tags:['magic'],name:'迴聲法球',rate:.5,dmg:5,cost:3,speed:620,range:900,spread:.02,pellets:1,pierce:0,bounce:2,color:'#c9a8ff',sfx:'staff',kick:2},
   radish:{id:'radish',meleeType:'smash',rarity:1,tags:['melee'],name:'霧芽蘿蔔',melee:true,rate:.34,dmg:6,cost:0,speed:0,range:185,spread:0,pellets:0,pierce:0,color:'#ffb8d9',sfx:'melee',kick:0,meleeReach:132,meleeKnock:58},
@@ -23,7 +23,7 @@ const WEAPONS={ /* 平衡原則（照元氣騎士）：初始手銃傷害最低�
   homing:{id:'homing',rarity:3,tags:['gun'],name:'螢火追蹤槍',rate:.42,dmg:4,cost:3,speed:640,range:920,spread:.04,pellets:1,pierce:0,color:'#d8ffb0',sfx:'staff',kick:2,homing:3.2},
   arc:{id:'arc',rarity:3,tags:['magic'],name:'雷紋電弧槍',rate:.55,dmg:6,cost:4,speed:980,range:900,spread:.01,pellets:1,pierce:0,color:'#ffe97a',sfx:'staff',kick:2,chain:2},
   pumpkin:{id:'pumpkin',elem:'fire',rarity:3,tags:['gun','scatter','explosive'],name:'南瓜爆彈',rate:1.05,dmg:7,cost:5,speed:520,range:700,spread:.3,pellets:3,pierce:0,color:'#ff8a3c',sfx:'cannon',kick:8,boom:72},
-  boomerang:{id:'boomerang',meleeType:'thrown',rarity:3,tags:['melee','thrown'],name:'月牙回力刃',rate:.72,dmg:10,cost:3,speed:680,range:720,spread:0,pellets:1,pierce:99,color:'#c9e8ff',sfx:'thrown',kick:2,ret:true,bulletR:12},
+  boomerang:{id:'boomerang',meleeType:'thrown',rarity:3,tags:['melee','thrown'],name:'月牙回力刃',rate:.55,dmg:11,cost:3,speed:1040,range:680,spread:0,pellets:1,pierce:99,color:'#c9e8ff',sfx:'thrown',kick:2,ret:true,retMul:1.55,bulletR:14} /* 紫武：傷害/射程/判定最大，週期約1.1秒 */,
   poisonflask:{id:'poisonflask',elem:'poison',rarity:3,tags:['magic','explosive'],name:'毒霧投瓶',rate:.7,dmg:6,cost:3,speed:560,range:760,spread:.03,pellets:1,pierce:0,color:'#8affa8',sfx:'staff',kick:2,boom:84,poison:2.5},
   laser:{id:'laser',rarity:4,tags:['gun','laser'],name:'星軌激光槍',rate:.13,dmg:2,cost:2,speed:1700,range:980,spread:0,pellets:1,pierce:99,color:'#ff6b9a',sfx:'laser',kick:1,bulletR:5},
   sniper:{id:'sniper',rarity:4,tags:['gun','charge'],name:'長夜狙擊槍',rate:.35,dmg:24,cost:5,speed:1550,range:1150,spread:0,pellets:1,pierce:99,color:'#c9d8ff',sfx:'sniper',kick:9,bulletR:5,chargeTime:1.25,chargeDmg:[.35,1],chargeCrit:.35,chargeSpread:.035},
@@ -38,7 +38,7 @@ const WEAPONS={ /* 平衡原則（照元氣騎士）：初始手銃傷害最低�
   snowcannon:{id:'snowcannon',elem:'ice',rarity:2,tags:['gun','explosive'],name:'雪球炮',rate:.72,dmg:7,cost:3,speed:620,range:780,spread:.03,pellets:1,pierce:0,color:'#e8fbff',sfx:'cannon',kick:5,boom:76,slow:1.2,bulletR:13},
   magnetgun:{id:'magnetgun',rarity:2,tags:['gun'],name:'吸鐵石槍',rate:.38,dmg:5,cost:3,speed:680,range:900,spread:.12,pellets:1,pierce:0,color:'#ff6b6b',sfx:'staff',kick:2,homing:2.6},
   bobatea:{id:'bobatea',rarity:2,tags:['gun','scatter'],name:'珍珠奶茶炮',rate:.5,dmg:3,cost:3,speed:720,range:720,spread:.18,pellets:3,pierce:0,color:'#c98a4b',sfx:'funny',kick:4,bulletR:9},
-  frisbee:{id:'frisbee',meleeType:'thrown',rarity:2,tags:['melee','thrown'],name:'飛盤刃',rate:.58,dmg:8,cost:2,speed:760,range:700,spread:0,pellets:1,pierce:99,color:'#5ee0c8',sfx:'thrown',kick:2,ret:true,bulletR:13},
+  frisbee:{id:'frisbee',meleeType:'thrown',rarity:2,tags:['melee','thrown'],name:'飛盤刃',rate:.45,dmg:7,cost:2,speed:1080,range:560,spread:0,pellets:1,pierce:99,color:'#5ee0c8',sfx:'thrown',kick:2,ret:true,retMul:1.35,bulletR:11} /* 藍武：便宜但傷害/射程/週期都弱於兩把紫武，週期約0.9秒 */,
   dragonlamp:{id:'dragonlamp',elem:'fire',rarity:3,tags:['gun','scatter','explosive'],name:'龍息提燈',rate:.9,dmg:6,cost:5,speed:560,range:620,spread:.24,pellets:3,pierce:0,color:'#ff7a2a',sfx:'flame',kick:7,boom:66,burn:.7},
   clockstaff:{id:'clockstaff',rarity:3,tags:['magic'],name:'時鐘法杖',rate:.66,dmg:9,cost:4,speed:700,range:940,spread:.01,pellets:1,pierce:99,color:'#ffd97a',sfx:'staff',kick:3,slow:1.8,bulletR:11},
   meteorhammer:{id:'meteorhammer',meleeType:'chain',rarity:3,tags:['melee'],name:'流星錘',melee:true,rate:.58,dmg:12,cost:0,speed:0,range:225,spread:0,pellets:0,pierce:0,color:'#c9a8ff',sfx:'melee',kick:0,meleeReach:176,meleeKnock:96},
@@ -119,7 +119,8 @@ function weaponDmg(w){
   const v=scaledDamage(w.dmg,w.id,typeof act!=='undefined'?act:1,player?player.dmgBonus||0:0);
   return Math.round(v*10)/10;
 }
-function weaponInfo(w){const el=w.elem?({fire:'火焰',ice:'冰霜',poison:'毒霧'}[w.elem]+' · '):'';const pel=w.pellets+((w.tags||[]).includes('scatter')&&typeof player!=='undefined'&&player?(player.extraPellets||0):0);if(w.chargeTime)return rarityOf(w.id).name+' · '+el+'蓄力傷害 '+Math.round(weaponDmg(w)*w.chargeDmg[0]*10)/10+'～'+Math.round(weaponDmg(w)*w.chargeDmg[1]*10)/10+' · '+costText(w)+' · 按住蓄力放開射擊';return rarityOf(w.id).name+' · '+el+(w.melee?'每揮傷害 ':'每發傷害 ')+weaponDmg(w)+(pel>1?'×'+pel:'')+' · '+costText(w)+' · 射速 '+(1/w.rate).toFixed(1)+'/秒'}
+function thrownCycle(w){return w.range/w.speed*(1+1/(w.retMul||1.4))} /* 投擲丟出到接住總時長（去程射程/速度＋回程加速），玩家站定時 */
+function weaponInfo(w){const el=w.elem?({fire:'火焰',ice:'冰霜',poison:'毒霧'}[w.elem]+' · '):'';const pel=w.pellets+((w.tags||[]).includes('scatter')&&typeof player!=='undefined'&&player?(player.extraPellets||0):0);if(w.ret)return rarityOf(w.id).name+' · 投擲傷害 '+weaponDmg(w)+'（去回各一次） · '+costText(w)+' · 飛回約 '+thrownCycle(w).toFixed(1)+' 秒'+(w.critBonus?' · 暴擊 +'+Math.round(w.critBonus*100)+'%':'');if(w.chargeTime)return rarityOf(w.id).name+' · '+el+'蓄力傷害 '+Math.round(weaponDmg(w)*w.chargeDmg[0]*10)/10+'～'+Math.round(weaponDmg(w)*w.chargeDmg[1]*10)/10+' · '+costText(w)+' · 按住蓄力放開射擊';return rarityOf(w.id).name+' · '+el+(w.melee?'每揮傷害 ':'每發傷害 ')+weaponDmg(w)+(pel>1?'×'+pel:'')+' · '+costText(w)+' · 射速 '+(1/w.rate).toFixed(1)+'/秒'}
 
 /* 武器類型標籤（天賦適用性照元氣騎士：散射只散射武器、近戰只近戰、元素只法杖類） */
 function weaponHasTag(id,tag){
