@@ -75,9 +75,17 @@ function meleeTypeOf(id){return MELEE_TYPES[meleeTypeIdOf(id)]}
 function meleePoseOf(id,k,baseAng){const t=meleeTypeOf(id);return t.pose?t.pose(k,baseAng):null}
 function drawMeleeFx(ctx,p){
   if(!(p.meleeT>0))return;
-  const k=Math.max(0,Math.min(1,1-p.meleeT/(p.meleeDur||.22)));
+  const dur=p.meleeDur||.22;
+  const k=Math.max(0,Math.min(1,1-p.meleeT/dur));
   const arcR=(p.meleeReach||108)*.78;
   ctx.save();meleeTypeOf(p.meleeWid).drawFx(ctx,p,k,arcR);ctx.restore();
+  if(p.dualT>0&&p.meleeWid){ /* 雙持第二把特效：同角度、相位落後微小時間差跟上（照原作兩手各一把）；
+       鏈球第二顆錯開半圈繞身，刀光/拳套第二道跟在第一道後面 */
+    const k2=Math.max(0,Math.min(1,k-.1/dur));
+    const p2=Object.assign({},p,{meleeStartAng:(p.meleeStartAng||0)+Math.PI,
+      meleeColor:'#ffe9a8'});
+    ctx.save();ctx.globalAlpha=.85;meleeTypeOf(p.meleeWid).drawFx(ctx,p2,k2,arcR);ctx.restore();
+  }
 }
 /* 特殊效果獨立：蒼穹裂空劍劍氣（月牙光波投射物），不屬於刀劍基本揮砍 */
 function spawnSwordWave(player,bullets,ang,w){

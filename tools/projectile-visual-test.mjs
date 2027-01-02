@@ -62,11 +62,11 @@ const R=await page.evaluate(async()=>{
   });
   /* 錘子照元氣騎士：砸地地面衝擊波全圓傷敵（背後也打得到）、生成地面震波 */
   setup('hammer');
-  const hb=G.spawnFoe('chaser',P.x-70,P.y); /* 貼身背後仍被落點震波掃到 */hb.hp=9999;hb.maxHp=9999;hb.speed=0;
-  const hf=G.spawnFoe('chaser',P.x+130,P.y);hf.hp=9999;hf.maxHp=9999;hf.speed=0;
+  const hb=G.spawnFoe('chaser',P.x-100,P.y); /* 貼身背後仍被落點震波掃到 */hb.hp=9999;hb.maxHp=9999;hb.speed=0;
+  const hf=G.spawnFoe('chaser',P.x+90,P.y);hf.hp=9999;hf.maxHp=9999;hf.speed=0;
   G.groundFx.length=0;G.shoot();
   out.hammer={behindHp:hb.hp,frontHp:hf.hp,groundFx:G.groundFx.length,
-    impactDx:P.meleeImpactX-P.x,frontXAfter:hf.x-P.x,kbVx:hf.kbVx||0,fxDx:G.groundFx[0]&&G.groundFx[0].x-P.x,frontDx:130,
+    impactDx:P.meleeImpactX-P.x,frontXAfter:hf.x-P.x,kbVx:hf.kbVx||0,fxDx:G.groundFx[0]&&G.groundFx[0].x-P.x,frontDx:90,
     fxDelay:G.groundFx[0]&&G.groundFx[0].delay,fullCircle:G.MELEE_TYPES.smash.fullCircle,
     critStun:G.MELEE_TYPES.smash.critStun,poseScaleMax:Math.max(...[0,.25,.5,.75,1].map(k=>G.meleePoseOf('hammer',k,0).scale))};
   /* 劍氣自動瞄準：敵人在320外斜向，揮砍自動轉向、劍氣朝敵人直線飛（不追蹤） */
@@ -75,12 +75,40 @@ const R=await page.evaluate(async()=>{
   const wave=G.bullets.find(b=>b.wid==='skyblade');
   out.swordAim={aimBefore,waveAng:wave?Math.atan2(wave.vy,wave.vx):null,meleeAng:P.meleeAng,
     poseMidAng:G.meleePoseOf('skyblade',.5,P.meleeAng).ang};
-  /* 雙持斜向：兩把刀顯示基準角與兩道劍氣角度逐一相同，不被第二揮覆寫 */
+  /* 雙持斜向照原作：兩手各一把、第二把微小時間差跟上，同角度揮砍，
+     劍氣同一直線前後跟隨（不是上下平行分開、不是角度岔開） */
   setup('skyblade');const df=G.spawnFoe('chaser',P.x+495,P.y-495);df.hp=9999;df.maxHp=9999;df.speed=0;
   P.dualT=5;P.aim=Math.PI;G.shoot();
-  out.dualSwordAim={meleeAng:P.meleeAng,
-    visualAngs:[P.meleeAng,P.meleeAng+.35],
-    waveAngs:G.bullets.filter(b=>b.wid==='skyblade').map(b=>Math.atan2(b.vy,b.vx))};
+  const wavesAtShoot=G.bullets.filter(b=>b.wid==='skyblade').length;
+  const pendAtShoot=(P.dualPend||[]).length;
+  await new Promise(r=>setTimeout(r,190)); /* 等第二把跟上 */
+  const dw=G.bullets.filter(b=>b.wid==='skyblade');
+  out.dualSwordAim={meleeAng:P.meleeAng,wavesAtShoot,pendAtShoot,
+    waveAngs:dw.map(b=>Math.atan2(b.vy,b.vx)),
+    /* 兩道劍氣沿飛行方向的間距（前後）與垂直間距（上下分開程度） */
+    along:dw.length===2?Math.abs((dw[0].x-dw[1].x)*Math.cos(dw[0].vx?Math.atan2(dw[0].vy,dw[0].vx):0)+(dw[0].y-dw[1].y)*Math.sin(Math.atan2(dw[0].vy,dw[0].vx))):0,
+    perp:dw.length===2?Math.abs(-(dw[0].x-dw[1].x)*Math.sin(Math.atan2(dw[0].vy,dw[0].vx))+(dw[0].y-dw[1].y)*Math.cos(Math.atan2(dw[0].vy,dw[0].vx))):99};
+  /* 全部40把雙持盤點：任何武器雙持都變兩把（兩手各一把），
+     射擊類兩倍彈量、近戰第二揮跟上、投擲兩把實體、劍氣兩道 */
+  out.dualAudit=[];
+  for(const id of Object.keys(G.WEAPONS)){
+    setup(id);P.dualT=9;P.aim=0;G.shoot();
+    const w=G.WEAPONS[id];
+    const pend=(P.dualPend||[]).length;
+    if(w.melee)await new Promise(r=>setTimeout(r,170));
+    out.dualAudit.push({id,melee:!!w.melee,pellets:w.pellets||0,pend,
+      bullets:G.bullets.filter(b=>b.wid===id).length,meleeWid:P.meleeWid});
+  }
+  /* 錘子擊退實際位移（真速度敵人會往回追）：貼身50與前方110都要明顯滑開，
+     不是只給速度數字、實際被走回來抵消（2027-01-02 實機回歸） */
+  out.hammerKb=[];
+  for(const d0 of [50,110]){
+    setup('hammer');P.x=352;P.y=352;
+    const ke=G.spawnFoe('chaser',P.x+d0,P.y);ke.hp=9999;ke.maxHp=9999; /* 不歸零速度 */
+    const kx0=ke.x;G.shoot();let peak=0;
+    for(let i=0;i<8;i++){await new Promise(r=>setTimeout(r,50));peak=Math.max(peak,ke.x-kx0)}
+    out.hammerKb.push({d0,peak:Math.round(peak),net:Math.round(ke.x-kx0)});
+  }
   /* 流星錘連續兩圈：動畫時間=攻擊間隔、第二圈起始相位接第一圈結束 */
   setup('meteorhammer');G.shoot();
   const chain1={dur:P.meleeDur,cd:P.fireCd,start:P.meleeStartAng};
@@ -116,12 +144,19 @@ for(const a of R.meleeAudit){
 }
 if(errs.length)fails.push('pageerror '+errs.join(';'));
 await browser.close();
-if(fails.length){console.error('FAIL',fails);process.exit(1)}
 ok('錘子震波打貼身背後',R.hammer.behindHp<9999,R.hammer);
-ok('錘子擊退滑行不瞬移',Math.abs(R.hammer.frontXAfter-130)<3&&R.hammer.kbVx>200,R.hammer);
+ok('錘子擊退實際滑開明顯',R.hammerKb.every(k=>k.peak>75),R.hammerKb);
+ok('錘子擊退滑行不瞬移',Math.abs(R.hammer.frontXAfter-90)<3&&R.hammer.kbVx>200,R.hammer);
 ok('刀劍劍氣自動瞄準敵人方向',Math.abs(R.swordAim.aimBefore+Math.PI/4)<.05&&Math.abs(R.swordAim.waveAng+Math.PI/4)<.05&&Math.abs(R.swordAim.meleeAng+Math.PI/4)<.05,R.swordAim);
 ok('揮砍中段刀身正對劍氣方向',Math.abs(R.swordAim.poseMidAng-R.swordAim.waveAng)<.001,R.swordAim);
-ok('雙持刀與劍氣角度逐一一致',R.dualSwordAim.waveAngs.length===2&&R.dualSwordAim.visualAngs.every((a,i)=>Math.abs(a-R.dualSwordAim.waveAngs[i])<.001),R.dualSwordAim);
+ok('雙持第二把延遲跟上',R.dualSwordAim.wavesAtShoot===1&&R.dualSwordAim.pendAtShoot===1,R.dualSwordAim);
+ok('雙持劍氣同角度前後跟隨不上下分開',R.dualSwordAim.waveAngs.length===2&&Math.abs(R.dualSwordAim.waveAngs[0]-R.dualSwordAim.waveAngs[1])<.001&&R.dualSwordAim.along>30&&R.dualSwordAim.perp<6,R.dualSwordAim);
+ok('全部40把雙持盤點',R.dualAudit.length===40,R.dualAudit.length);
+for(const a of R.dualAudit){
+  if(a.melee)ok(a.id+'雙持第二揮跟上',a.pend===1&&a.meleeWid===a.id,a);
+  else ok(a.id+'雙持兩倍彈量',a.bullets===a.pellets*2,a);
+  if(a.id==='skyblade')ok('裂空劍雙持兩道劍氣',a.bullets===2,a);
+}
 ok('錘子落點在敵人附近不在腳下',R.hammer.impactDx>50&&Math.abs(R.hammer.fxDx-R.hammer.impactDx)<2&&R.hammer.frontDx-R.hammer.impactDx<60,R.hammer);
 ok('錘子震波打前方',R.hammer.frontHp<9999,R.hammer);
 ok('錘子生成地面震波',R.hammer.groundFx===1&&R.hammer.fxDelay>0,R.hammer);
@@ -130,3 +165,6 @@ ok('錘子殘影不突然放大',R.hammer.poseScaleMax<=1.32,R.hammer);
 ok('流星錘動畫=攻擊間隔',Math.abs(R.chain.dur-R.chain.cd)<.001,R.chain);
 ok('流星錘相位連貫',R.chain.phaseGap<.001,R.chain);
 console.log('projectile-visual OK');
+
+if(fails.length){console.error('FAIL',fails);process.exit(1)}
+console.log('PASS projectile-visual dual-audit');

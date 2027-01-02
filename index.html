@@ -514,7 +514,7 @@ body.rotated h2.screenTitle{font-size:28px}
 <script>
 /* 自動更新：比對 version.txt（不吃快取），有新版就帶版號參數重新載入；
    已帶該版號參數就不再跳，避免無限重整。之後每批版號三處同步：此處 CUR、開始畫面小字、version.txt */
-(function(){var CUR='v2026.12.31z64';try{
+(function(){var CUR='v2026.12.31z66';try{
   fetch('version.txt?t='+Date.now(),{cache:'no-store'})
     .then(function(r){return r.ok?r.text():null})
     .then(function(t){if(!t)return;var v=t.trim();if(!v||v===CUR)return;
@@ -563,7 +563,7 @@ body.rotated h2.screenTitle{font-size:28px}
       <button class="bigBtn" id="btnEnter">🏮 進入提燈小屋</button>
     </div>
     <p class="iosHint" id="iosHint" hidden>📱 iPhone：點分享 → 加入主畫面，可全螢幕橫式玩</p>
-    <div class="ver">v2026.12.31z64</div>
+    <div class="ver">v2026.12.31z66</div>
   </div>
 
 
@@ -734,17 +734,17 @@ body.rotated h2.screenTitle{font-size:28px}
   </div>
 </div></div>
 <!-- 模組（角色/武器/技能/天賦/敵人定義）：主程式前載入，版號與遊戲同步，改版必同步 ?v= -->
-<script src="js/effects.js?v=v2026.12.31z64"></script>
-<script src="js/characters.js?v=v2026.12.31z64"></script>
-<script src="js/records.js?v=v2026.12.31z64"></script>
-<script src="js/meta.js?v=v2026.12.31z64"></script>
-<script src="js/weapons.js?v=v2026.12.31z64"></script>
-<script src="js/melee.js?v=v2026.12.31z64"></script>
-<script src="js/skills.js?v=v2026.12.31z64"></script>
-<script src="js/talents.js?v=v2026.12.31z64"></script>
-<script src="js/enemies.js?v=v2026.12.31z64"></script>
-<script src="js/statues.js?v=v2026.12.31z64"></script>
-<script src="js/shrine.js?v=v2026.12.31z64"></script>
+<script src="js/effects.js?v=v2026.12.31z66"></script>
+<script src="js/characters.js?v=v2026.12.31z66"></script>
+<script src="js/records.js?v=v2026.12.31z66"></script>
+<script src="js/meta.js?v=v2026.12.31z66"></script>
+<script src="js/weapons.js?v=v2026.12.31z66"></script>
+<script src="js/melee.js?v=v2026.12.31z66"></script>
+<script src="js/skills.js?v=v2026.12.31z66"></script>
+<script src="js/talents.js?v=v2026.12.31z66"></script>
+<script src="js/enemies.js?v=v2026.12.31z66"></script>
+<script src="js/statues.js?v=v2026.12.31z66"></script>
+<script src="js/shrine.js?v=v2026.12.31z66"></script>
 <script>
 "use strict";
 /* ================= 基本 ================= */
@@ -2914,6 +2914,9 @@ function knockFoe(e,ang,dist){
   if(!e||e.dummy||e.type.startsWith('boss')||!(dist>0))return;
   const v=dist*7; /* 減速係數7/秒：滑行總距離≈v/7=dist，約0.35秒滑完 */
   e.kbVx=(e.kbVx||0)+Math.cos(ang)*v;e.kbVy=(e.kbVy||0)+Math.sin(ang)*v;
+  /* 大擊退滑行期間敵人不往回追（2027-01-02 實機：錘子打了沒擊退感）：
+     原本敵人邊滑邊以140px/s走回來，110擊退實際只剩30-70、貼身還被拉近 */
+  if(dist>=40)e.kbT=Math.max(e.kbT||0,.34);else if(dist>=20)e.kbT=Math.max(e.kbT||0,.16);
 }
 function damageFoe(e,dmg,ang,opts){
   /* 盾面石傀：正面擋子彈（火花提示），繞背、近戰、穿透法杖可破 */
@@ -2963,6 +2966,7 @@ function updateFoes(dt){
       if(Math.hypot(e.kbVx,e.kbVy)<6){e.kbVx=0;e.kbVy=0}
       clampFoe(e);resolveObs(e,e.r*.8);clampFoe(e);}
     if(e.dummy)continue; /* 測試木樁：不移動、不攻擊、不接觸傷害 */
+    if(e.kbT>0){e.kbT-=dt;clampFoe(e);continue} /* 被大擊退滑開中：先滑完再追玩家，擊退才看得出來 */
     if(e.stunT>0){e.stunT-=dt;clampFoe(e);continue} /* 連鎖閃電暈眩：不移動不攻擊 */
     if(e.eliteTrait&&e.harmless<=0){ /* 精英詞綴攻擊模式 */
       e.eliteCd-=dt;
@@ -3303,8 +3307,11 @@ function meleeSwing(ang,opt){
     while(da>Math.PI)da-=TAU;while(da<-Math.PI)da+=TAU;
     if(d<e.r+hitR&&(meleeTypeOf(player.meleeWid).fullCircle||Math.abs(da)<meleeTypeOf(player.meleeWid).arc)){ /* 流星錘鏈球繞身：全圓判定，不是刀的扇形 */
       hitAny=true;
-      damageFoe(e,dmg,Math.atan2(e.y-hitCy,e.x-hitCx),{melee:true,wid:opt&&opt.wid,critStun:!!_mt.critStun}); /* 震波/鏈球擊退方向由落點中心往外 */
-      knockFoe(e,_mt.fullCircle?Math.atan2(e.y-hitCy,e.x-hitCx):ang,knock); /* 近戰擊退滑行（錘子不再像瞬移） */
+      /* 全圓震波/鏈球擊退方向由玩家往外推：落點貼近敵人時若由落點算，
+         貼身敵人在落點內側會被往玩家方向拉（實機錘子沒擊退的真因） */
+      const _kbAng=_mt.fullCircle?Math.atan2(e.y-player.y,e.x-player.x):ang;
+      damageFoe(e,dmg,_kbAng,{melee:true,wid:opt&&opt.wid,critStun:!!_mt.critStun});
+      knockFoe(e,_kbAng,knock); /* 近戰擊退滑行（錘子不再像瞬移、也不消失） */
     }
   }
   for(const o of roomObs){
@@ -3364,10 +3371,9 @@ function tryShoot(dt){
   if(w.melee){updateAim();const ang2=player.aim;const mo={dmg:w.dmg,wid:w.id,sfx:w.sfx,reach:w.meleeReach||142,cd:w.rate,color:w.color,knock:w.meleeKnock||46};
     meleeSwing(ang2,mo);
     if(w.meleeSpecial==='swordWave')spawnSwordWave(player,bullets,ang2,w); /* 特殊效果獨立：劍氣月牙光波 */
-    if(player.dualT>0){meleeSwing(ang2+.35,Object.assign({},mo,{color:'#ffe9a8',dualOff:true}));
-      if(w.meleeSpecial==='swordWave')spawnSwordWave(player,bullets,ang2+.35,w);
-      player.meleeAng=ang2} /* 雙持第二把同時揮、劍氣也兩道；顯示基準角還原第一把，
-      繪圖時第二把再加.35，兩把刀與兩道劍氣角度逐一對應，不被第二揮覆寫錯位 */
+    if(player.dualT>0){ /* 雙持照元氣騎士：兩手各一把、第二把帶微小時間差跟上，
+      同一個瞄準角揮砍，劍氣同一直線前後跟隨，不是上下平行分開、更不是角度岔開 */
+      (player.dualPend=player.dualPend||[]).push({t:.1,ang:ang2,mo:Object.assign({},mo,{color:'#ffe9a8',dualOff:true}),wid:w.id});}
     return}
   // 貼身新按攻擊（約1.2個身位內）：提燈揮擊取代武器，不耗能（有能量也一樣）
   // 從遠處按住連射、敵人貼上來：繼續射子彈不切近戰（照元氣騎士）
@@ -4050,6 +4056,12 @@ function updatePlayer(dt){
       player.y=SHRINE.stone.y+sdy/sd*(SHRINE.stone.r+player.r)}
   }
   player.meleeT=Math.max(0,player.meleeT-dt);
+  if(player.dualPend&&player.dualPend.length){ /* 雙持第二把微小時間差：到時同角度補揮＋劍氣跟隨 */
+    for(const dp of player.dualPend)dp.t-=dt;
+    const due=player.dualPend.filter(dp=>dp.t<=0);player.dualPend=player.dualPend.filter(dp=>dp.t>0);
+    for(const dp of due){const keepCd=player.fireCd;meleeSwing(dp.ang,dp.mo);
+      if(WEAPONS[dp.wid]&&WEAPONS[dp.wid].meleeSpecial==='swordWave')spawnSwordWave(player,bullets,dp.ang,WEAPONS[dp.wid]);
+      player.fireCd=keepCd;}}
   if(!hasFactor('noShieldRegen')&&player.shield<player.maxShield&&timeNow-player.lastHurtT>(player.shieldDelay||5)){
     player.shieldRegenT+=dt*(player.shieldRate||1);
     if(player.shieldRegenT>=1){player.shieldRegenT=0;player.shield++;
@@ -5442,14 +5454,17 @@ function drawPlayer(){
   const wx=p.x+Math.cos(p.aim)*(26-p.recoil),wy=p.y+8+Math.sin(p.aim)*(26-p.recoil)-bob*.5;
   const gunOffs=p.dualT>0?[-16,16]:[0]; /* 雙持左右手各一把，與子彈生成點一致 */
   const heldW=WEAPONS[p.weapon];
-  const thrownAway=heldW&&heldW.tags&&heldW.tags.includes('thrown')&&bullets.some(b=>b.wid===p.weapon);
+  const thrownOut=heldW&&heldW.tags&&heldW.tags.includes('thrown')?bullets.filter(b=>b.wid===p.weapon).length:0;
+  const thrownAway=thrownOut>=(p.dualT>0?2:1); /* 雙持投擲兩把都丟出才空手，剩一把照常顯示在手上 */
   /* 流星錘球在鏈端、彈簧拳套拳頭已彈出、投擲武器在空中：手上不重複畫同一把 */
   if(!thrownAway&&!(p.meleeT>0&&heldW&&heldW.melee&&!meleeTypeOf(p.weapon).held))
   gunOffs.forEach((go,gi)=>{
+    if(gi&&thrownOut>=1&&p.dualT>0&&thrownOut<2)return; /* 一把在空中、一把在手上 */
     let dx=wx-Math.sin(p.aim)*go,dy=wy+Math.cos(p.aim)*go,dang=p.aim,dscale=1.3;
     if(p.meleeT>0&&heldW&&heldW.melee&&p.meleeWid===p.weapon){
-      const k=clamp(1-p.meleeT/(p.meleeDur||.22),0,1);
-      const baseAng=p.meleeAng+(gi?0.35:0);
+      /* 雙持兩把同角度揮砍，第二把相位落後微小時間差（照原作），不岔開角度 */
+      const k=clamp(1-p.meleeT/(p.meleeDur||.22)-(gi?.1/(p.meleeDur||.22):0),0,1);
+      const baseAng=p.meleeAng;
       const pose=kk=>meleePoseOf(p.weapon,kk,baseAng);
       const cur=pose(k);
       /* 揮動殘影：三個近距離淡影沿軌跡排開，透明度低、縮放不超過本體，

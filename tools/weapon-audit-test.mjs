@@ -121,7 +121,9 @@ const R=await page.evaluate(async()=>{
   reset();foe(430,360);P.meleeReachMul=1.35;equip('sword');G.shoot();
   ok('近戰範圍天賦',Math.abs(P.meleeReach-(G.WEAPONS.sword.meleeReach||142)*1.35)<1,P.meleeReach);
   reset();foe(430,360);P.dualT=5;equip('skyblade');G.shoot();
-  ok('雙持劍氣兩道',G.bullets.length===2,G.bullets.length);
+  ok('雙持劍氣第一道先出第二把待跟上',G.bullets.length===1&&(P.dualPend||[]).length===1,G.bullets.length);
+  await new Promise(r=>setTimeout(r,190)); /* 第二把微小時間差跟上，劍氣同一直線前後跟隨 */
+  ok('雙持劍氣兩道',G.bullets.filter(b=>b.wid==='skyblade').length===2,G.bullets.length);
 
   /* 5) 暴擊/法師元素暴擊/暴擊穿透 */
   reset();let e=foe(620,360);P.crit=1;const h0=e.hp;G.damageFoe(e,10,0,{wid:'pistol'});
