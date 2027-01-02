@@ -28,12 +28,13 @@ async function run(viewport,label,shots){
         return [b.x,b.y,b.width,b.height].map(v=>Math.round(v*10)/10)};
       const cards=[...document.querySelectorAll('#recordsBody .recCard,#recordsBody .recChar,#recordsBody .recStat,#recordsBody .recWep')]
         .map(c=>{const b=c.getBoundingClientRect();return [Math.round(b.width),Math.round(b.height)]});
-      const grid=document.querySelector('#recordsBody .recGrid,#recordsBody .recChars,#recordsBody .recStats');
+      const grid=document.querySelector('#recordsBody .recWepGroups,#recordsBody .recGrid,#recordsBody .recChars,#recordsBody .recStats');
       const gr=grid.getBoundingClientRect();
-      const visible=[...grid.children].filter(c=>{const b=c.getBoundingClientRect();
+      const cardEls=[...document.querySelectorAll('#recordsBody .recCard,#recordsBody .recChar,#recordsBody .recStat,#recordsBody .recWep')];
+      const visible=cardEls.filter(c=>{const b=c.getBoundingClientRect();
         return b.top>=gr.top-1&&b.bottom<=gr.bottom+1}).length;
-      const firstRowY=cards.length?Math.min(...[...grid.children].map(c=>c.getBoundingClientRect().top)):0;
-      const inFirstRow=[...grid.children].filter(c=>Math.abs(c.getBoundingClientRect().top-firstRowY)<2).length;
+      const firstRowY=cardEls.length?Math.min(...cardEls.map(c=>c.getBoundingClientRect().top)):0;
+      const inFirstRow=cardEls.filter(c=>Math.abs(c.getBoundingClientRect().top-firstRowY)<2).length;
       const clipped=[...document.querySelectorAll('#recordsBody .recCard,#recordsBody .recChar,#recordsBody .recStat,#recordsBody .recWep')]
         .flatMap(c=>[c,...c.querySelectorAll('b,span,.recNum,.recReward')])
         .filter(e=>e.scrollWidth>e.clientWidth+1||e.scrollHeight>e.clientHeight+1)
@@ -59,7 +60,7 @@ for(const [name,res] of [['phone',phone],['desk',desk]]){
   checks[name+'_achVisible12']=res.ach.visible>=12;
   checks[name+'_chars6row']=res.chars.inFirstRow===6&&res.chars.visible===6;
   checks[name+'_stats6row']=res.stats.inFirstRow===6;
-  checks[name+'_weapons39']=res.weapons.cards.length===39&&res.weapons.visible>=12;
+  checks[name+'_weapons39']=res.weapons.cards.length===39&&res.weapons.visible>=6; /* 分組標題佔高，首屏至少一整排 */
   checks[name+'_noClippedText']=Object.values(res).every(t=>t.clipped.length===0);
 }
 console.log(JSON.stringify({checks,phone,desk,errs},null,1));

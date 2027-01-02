@@ -152,11 +152,12 @@ function loadRecords(){
 function saveRecords(){
   try{localStorage.setItem(RECORDS_KEY,JSON.stringify(loadRecords()))}catch(e){}
 }
-function recordKill(hard){const r=loadRecords();r.kills++;if(hard)r.hardKills++;saveRecords()}
-function recordStat(key,n){if(!key)return;const r=loadRecords();r.stats[key]=(r.stats[key]||0)+(n==null?1:n);saveRecords()}
-function recordTypeKill(tag){if(!tag)return;const r=loadRecords();r.typeKills[tag]=(r.typeKills[tag]||0)+1;saveRecords()}
-function recordFlag(key){if(!key)return;const r=loadRecords();if(!r.flags[key]){r.flags[key]=true;saveRecords()}}
-function recordBest(key,v){if(!key)return;const r=loadRecords();if(v>(r.best[key]||0)){r.best[key]=Math.floor(v);saveRecords()}}
+function inTestMode(){try{return typeof mode!=='undefined'&&mode==='test'}catch(e){return false}} /* 武器測試不寫正式紀錄 */
+function recordKill(hard){if(inTestMode())return;const r=loadRecords();r.kills++;if(hard)r.hardKills++;saveRecords()}
+function recordStat(key,n){if(!key)return;if(inTestMode())return;const r=loadRecords();r.stats[key]=(r.stats[key]||0)+(n==null?1:n);saveRecords()}
+function recordTypeKill(tag){if(!tag)return;if(inTestMode())return;const r=loadRecords();r.typeKills[tag]=(r.typeKills[tag]||0)+1;saveRecords()}
+function recordFlag(key){if(!key)return;if(inTestMode())return;const r=loadRecords();if(!r.flags[key]){r.flags[key]=true;saveRecords()}}
+function recordBest(key,v){if(!key)return;if(inTestMode())return;const r=loadRecords();if(v>(r.best[key]||0)){r.best[key]=Math.floor(v);saveRecords()}}
 function recordTalent(id){
   if(!id)return;const r=loadRecords();r.stats.talentsPicked=(r.stats.talentsPicked||0)+1;
   r.talentsSeen[id]=true;saveRecords();

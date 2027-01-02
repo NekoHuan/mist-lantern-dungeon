@@ -174,7 +174,7 @@ body.touch{--btn-r:max(52px,calc(var(--sa-right) + 14px));--btn-b:max(20px,calc(
   background:linear-gradient(180deg,rgba(6,13,42,.66),rgba(6,13,42,.88))}
 .screen.on{display:flex}
 /* 有右上 X 的彈窗不放底部回小屋鈕，底部留白收小、空間還給內容 */
-#scrHelp,#scrRecords,#scrSkill,#scrGacha,#scrSkillUp,#scrSettings{
+#scrHelp,#scrRecords,#scrSkill,#scrGacha,#scrSkillUp,#scrSettings,#scrTest{
   padding-bottom:max(16px,calc(var(--sa-bottom) + 10px))}
 /* 彈窗右上關閉 X（安全區內、觸控夠大）；天賦三選一與結算必須選，不放 X */
 .closeX{position:absolute;z-index:3;width:clamp(44px,8vmin,54px);height:clamp(44px,8vmin,54px);
@@ -235,6 +235,24 @@ h1.title{margin:0;font-size:clamp(34px,9vmin,64px);font-weight:900;letter-spacin
 .helpSec h3{margin:0 0 4px;font-size:clamp(15px,3vmin,19px);color:#ffe9a8;letter-spacing:2px}
 .helpSec p{margin:0}
 .helpSec .goal{color:#fff3c4;font-weight:800}
+
+/* 武器測試頁（隱藏參數入口，遊戲內無入口）：選武器格＋累計傷害 */
+#scrTest{gap:6px;background:linear-gradient(180deg,rgba(5,10,34,.95),rgba(5,10,34,.98));z-index:7}
+#scrTest .screenTitle{font-size:clamp(20px,4.6vmin,28px);letter-spacing:4px;line-height:1.2}
+#testGrid{flex:1 1 auto;min-height:0;width:100%;max-width:min(980px,98%);overflow-y:auto;
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px;padding:4px}
+.testWep{cursor:pointer;border:none;font-family:inherit;border-radius:14px;padding:6px 4px 7px;
+  background:rgba(13,26,69,.72);color:#dbe7ff;display:flex;flex-direction:column;align-items:center;gap:1px}
+.testWep canvas{width:84px;height:52px}
+.testWep b{font-size:13.5px;line-height:1.25}
+.testWep span{font-size:11px;opacity:.85;line-height:1.3}
+.testWep.on{background:rgba(90,58,8,.6);box-shadow:inset 0 0 0 2px rgba(242,193,78,.7)}
+.testWep:active{transform:scale(.96)}
+#testBar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center}
+#testDmg{background:rgba(10,20,58,.7);border-radius:99px;padding:5px 16px;font-weight:800;color:#ffe9a8;
+  font-size:clamp(13px,2.6vmin,16px)}
+#btnTestWeapons{display:none;width:auto;border-radius:99px;padding:0 18px;font-size:15px;font-weight:900}
+#btnTestWeapons.on{display:flex}
 
 /* 結算（照元氣騎士事跡分行）：置中面板、數據對齊、明細分區捲動 */
 #scrEnd{gap:8px;padding-top:max(8px,calc(var(--sa-top) + 4px));padding-bottom:max(8px,calc(var(--sa-bottom) + 4px))}
@@ -379,6 +397,17 @@ h1.title{margin:0;font-size:clamp(34px,9vmin,64px);font-weight:900;letter-spacin
 .recWep b{display:block;font-size:11.5px;line-height:1.3;white-space:normal;overflow-wrap:anywhere;text-wrap:balance;max-width:100%}
 .recWep span{display:block;font-size:10px;line-height:1.3;white-space:normal;overflow-wrap:anywhere;text-wrap:balance;font-weight:800}
 .recWep.locked{opacity:.55}.recWep.locked b{color:#8fb0e8}.recWep.locked span{color:#728fc4}
+/* 武器圖鑑依稀有度顏色分組（白→綠→藍→紫→橙→紅，未撿問號留在同色區） */
+.recWepGroups{flex:1 1 auto;min-height:0;overflow-y:auto;scrollbar-gutter:stable;padding-right:2px}
+.recWepGroup{margin-bottom:10px}
+.recWepGroup:last-child{margin-bottom:2px}
+.recWepHead{display:flex;align-items:center;gap:8px;margin:0 2px 6px;font-size:12.5px;font-weight:900;letter-spacing:2px}
+.recWepHead i{width:10px;height:10px;border-radius:50%;flex:none;box-shadow:0 0 8px currentColor}
+.recWepHead small{margin-left:auto;letter-spacing:0;color:#9fb6e8;font-size:11px}
+.recWepGroup .recGrid{grid-auto-rows:104px;overflow:visible;flex:none}
+.recWep{position:relative;overflow:hidden}
+.recWep::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;background:var(--rc,#8fb0e8);opacity:.9}
+.recWep.locked::before{opacity:.45}
 /* 設定（照元氣騎士：音樂/音效分開開關、震屏等級、雲存檔在設定裡） */
 #btnSettings{position:absolute;z-index:4;left:max(14px,calc(var(--sa-left) + 10px));
   bottom:max(14px,calc(var(--sa-bottom) + 10px))}
@@ -484,7 +513,7 @@ body.rotated h2.screenTitle{font-size:28px}
 <script>
 /* 自動更新：比對 version.txt（不吃快取），有新版就帶版號參數重新載入；
    已帶該版號參數就不再跳，避免無限重整。之後每批版號三處同步：此處 CUR、開始畫面小字、version.txt */
-(function(){var CUR='v2026.12.31z45';try{
+(function(){var CUR='v2026.12.31z47';try{
   fetch('version.txt?t='+Date.now(),{cache:'no-store'})
     .then(function(r){return r.ok?r.text():null})
     .then(function(t){if(!t)return;var v=t.trim();if(!v||v===CUR)return;
@@ -508,6 +537,7 @@ body.rotated h2.screenTitle{font-size:28px}
     </div>
     <div id="roomProg"></div>
     <div id="topRight">
+      <button class="roundBtn" id="btnTestWeapons" aria-label="選武器">🧪 選武器</button>
       <button class="roundBtn" id="btnPause" aria-label="暫停">❚❚</button>
     </div>
     <div id="bossBar"><div id="bossName">霧 團 君 主</div>
@@ -534,7 +564,7 @@ body.rotated h2.screenTitle{font-size:28px}
     </div>
     <p class="ctrlNote">左下拖動移動、右下攻擊，靠近門點「！」互動</p>
     <p class="iosHint" id="iosHint" hidden>📱 iPhone：點分享 → 加入主畫面，可全螢幕橫式玩</p>
-    <div class="ver">v2026.12.31z45</div>
+    <div class="ver">v2026.12.31z47</div>
   </div>
 
 
@@ -583,6 +613,15 @@ body.rotated h2.screenTitle{font-size:28px}
     <h2 class="screenTitle">選擇技能</h2>
     <p class="subtitle">技能鈕會換成你選的技能，隨時可回小屋改</p>
     <div class="cards" id="skillCards"></div>
+  </div>
+
+  <div class="screen" id="scrTest">
+    <button class="closeX" data-close="scrTest" aria-label="關閉">✕</button>
+    <h2 class="screenTitle">🧪 武器測試</h2>
+    <p class="subtitle">點一把武器就換上，能量無限、木樁打不死，不影響正式存檔</p>
+    <div id="testGrid"></div>
+    <div id="testBar"><span id="testDmg">累計傷害 0</span>
+      <button class="ghostBtn" id="btnTestReset">傷害歸零</button></div>
   </div>
 
   <div class="screen" id="scrPause">
@@ -701,15 +740,15 @@ body.rotated h2.screenTitle{font-size:28px}
   </div>
 </div></div>
 <!-- 模組（角色/武器/技能/天賦/敵人定義）：主程式前載入，版號與遊戲同步，改版必同步 ?v= -->
-<script src="js/effects.js?v=v2026.12.31z45"></script>
-<script src="js/characters.js?v=v2026.12.31z45"></script>
-<script src="js/records.js?v=v2026.12.31z45"></script>
-<script src="js/meta.js?v=v2026.12.31z45"></script>
-<script src="js/weapons.js?v=v2026.12.31z45"></script>
-<script src="js/skills.js?v=v2026.12.31z45"></script>
-<script src="js/talents.js?v=v2026.12.31z45"></script>
-<script src="js/enemies.js?v=v2026.12.31z45"></script>
-<script src="js/statues.js?v=v2026.12.31z45"></script>
+<script src="js/effects.js?v=v2026.12.31z47"></script>
+<script src="js/characters.js?v=v2026.12.31z47"></script>
+<script src="js/records.js?v=v2026.12.31z47"></script>
+<script src="js/meta.js?v=v2026.12.31z47"></script>
+<script src="js/weapons.js?v=v2026.12.31z47"></script>
+<script src="js/skills.js?v=v2026.12.31z47"></script>
+<script src="js/talents.js?v=v2026.12.31z47"></script>
+<script src="js/enemies.js?v=v2026.12.31z47"></script>
+<script src="js/statues.js?v=v2026.12.31z47"></script>
 <script>
 "use strict";
 /* ================= 基本 ================= */
@@ -1385,7 +1424,7 @@ let sceneIdx=[0,0,0],bossPick=[0,0,0]; /* 每局每大關隨機抽場景與Boss 
 function sceneOf(a){return ACTS[a-1].scenes[sceneIdx[a-1]||0]}
 function bossOf(a){return ACTS[a-1].bosses[bossPick[a-1]||0]}
 function rollRun(){sceneIdx=[0,1,2].map(()=>Math.random()<.5?0:1);bossPick=[0,1,2].map(()=>Math.random()<.5?0:1)}
-const ROOM_TYPE_NAMES={start:'起點房',combat:'戰鬥房',special:'特殊房',portal:'傳送門房',boss:'Boss房',heart:'星核之心',lobby:'提燈小屋',supply:'補給房',chest:'寶箱房',shop:'商店房',elite:'精英房',statue:'雕像房'};
+const ROOM_TYPE_NAMES={start:'起點房',combat:'戰鬥房',special:'特殊房',portal:'傳送門房',boss:'Boss房',heart:'星核之心',lobby:'提燈小屋',supply:'補給房',chest:'寶箱房',shop:'商店房',elite:'精英房',statue:'雕像房',test:'武器測試房'};
 let state='start'; // start | play | pause | talent | end
 let player,room,roomObs=[],enemies,bullets,eBullets,parts,floats,drops,pickups,warnings,shake=0,timeNow=0,roomRewardGiven=false;
 let floor=1,act=1,stage=1,seqIdx=0,roomType='start',kills=0,runTime=0;
@@ -1402,6 +1441,7 @@ const MODE_RULES={
   daily:{map:true,doors:true,minimap:true,exitGuide:true,shopRoom:true,shopOnClear:false},
   endless:{map:false,doors:false,minimap:false,exitGuide:false,shopRoom:false,shopOnClear:true},
   bossrush:{map:false,doors:false,minimap:false,exitGuide:false,shopRoom:false,shopOnClear:false},
+  test:{map:false,doors:false,minimap:false,exitGuide:false,shopRoom:false,shopOnClear:false},
 };
 function modeRules(){return MODE_RULES[isDailyRun?'daily':mode]||MODE_RULES.main}
 let mapRooms=[],curRoom=0; /* 分支地圖：每小關隨機房間圖 */
@@ -1603,6 +1643,7 @@ function showGameUI(){
   $('scrEnd').classList.remove('on');$('scrTalent').classList.remove('on');
   $('scrGacha').classList.remove('on');$('scrHelp').classList.remove('on');$('scrSkill').classList.remove('on');$('scrRecords').classList.remove('on');
   $('scrSkillUp').classList.remove('on');$('scrConfirm').classList.remove('on');confirmCb=null;
+  $('scrTest').classList.remove('on');$('btnTestWeapons').classList.toggle('on',mode==='test');
   updateSkillIcon();
   $('hud').classList.add('on');$('touchUI').classList.add('on');
 }
@@ -1800,6 +1841,57 @@ function setupLobby(){
   snapCam();
   updateHUD();updateAtkBtn._k=null;updateAtkBtn();
 }
+/* ===== 武器測試頁（2027-01-02 使用者定案：只有她能測）=====
+   隱藏參數入口：網址帶 ?lab=<隨機代碼> 才進，遊戲內沒有任何入口，玩家看不到。
+   40 把任選換上、能量無限、木樁打不死顯示傷害；不寫主線存檔、不記成就/星屑。 */
+const TEST_CODE='i3067cc5apd9bx';
+const testMode=new URLSearchParams(location.search).get('lab')===TEST_CODE;
+let testDmgTotal=0;
+function updateTestDmg(){const el=$('testDmg');if(el)el.textContent='累計傷害 '+Math.round(testDmgTotal)}
+function buildTestRoom(){
+  lobbyWorld=false;mode='test';roomType='test';roomRewardGiven=true;
+  roomTiles={w:15,h:11};RW=roomTiles.w*TILE+2*WALL;RH=roomTiles.h*TILE+2*WALL;
+  portal=null;emberCircles=[];slowZones=[];shopItems=[];npc=null;statueObj=null;
+  room={floor:'#232a4a',rug:'#2e3866',wall:'#171d3a',trim:'#4a5a9e',decor:'#8fe3ff'};
+  roomObs=[];enemies=[];bullets=[];eBullets=[];turrets=[];poisonZones=[];parts=[];floats=[];
+  drops=[];pickups=[];warnings=[];allies=[];statueBombs=[];statueZones=[];
+  player.x=210;player.y=RH/2;player.target=null;snapCam();
+  /* 木樁四隻：三隻直排看散射/範圍，一隻後排看穿透/連鎖 */
+  for(const [x,y] of [[640,RH/2-190],[640,RH/2],[640,RH/2+190],[900,RH/2]]){
+    const e=spawnFoe('chaser',x,y);e.dummy=true;e.hp=e.maxHp=99999;e.speed=0;e.harmless=999;e.r=30;e.elite=false;
+  }
+  updateHUD();updateAtkBtn._k=null;updateAtkBtn();
+}
+function startTest(){
+  isDailyRun=false;difficulty='normal';setSelectedDiff('normal',true);
+  player=newPlayer();timeNow=0;shake=0;act=1;stage=1;kills=0;runTime=0;
+  runBossKills=0;runSettled=true;runTrack=freshRunTrack();testDmgTotal=0;updateTestDmg();
+  mode='test';showGameUI();buildTestRoom();
+  toast('武器測試：點右上「選武器」換武器，木樁打不死');
+  openTestPicker();
+}
+function renderTestPicker(){
+  const ids=Object.keys(WEAPONS).sort((a,b)=>(WEAPONS[a].rarity||0)-(WEAPONS[b].rarity||0));
+  $('testGrid').innerHTML=ids.map(id=>{const w=WEAPONS[id],rc=rarityColor(id);
+    const kind=w.chargeTime?'蓄力':w.melee?'近戰':(w.tags||[]).includes('thrown')?'投擲':'射擊';
+    return '<button class="testWep'+(player&&player.weapon===id?' on':'')+'" data-wid="'+id
+      +'" style="box-shadow:inset 0 0 0 1.5px '+rc+'66"><canvas width="156" height="102"></canvas>'
+      +'<b style="color:'+rc+'">'+w.name+'</b><span>'+rarityOf(id).name+'・'+kind+'</span></button>'}).join('');
+  document.querySelectorAll('#testGrid .testWep').forEach(b=>{
+    drawWeaponIcon(b.querySelector('canvas'),b.dataset.wid);
+    b.addEventListener('click',()=>{audio();equipTestWeapon(b.dataset.wid)})});
+  updateTestDmg();
+}
+function equipTestWeapon(id){
+  if(!WEAPONS[id])return;
+  cancelCharge();player.weapons=[id,null];player.wi=0;player.weapon=id;player.fireCd=0;
+  player.energy=player.maxEnergy;testDmgTotal=0;updateTestDmg();
+  bullets=[];updateHUD();updateAtkBtn._k=null;updateAtkBtn();SFX.pickup();
+  toast('換上【'+rarityOf(id).name+'】'+WEAPONS[id].name+'：'+weaponInfo(WEAPONS[id]));
+  closeTestPicker();
+}
+function openTestPicker(){renderTestPicker();$('scrTest').classList.add('on');state='pause';joyRelease();atkHeld=false}
+function closeTestPicker(){audio();interactCdUntil=0;$('scrTest').classList.remove('on');state='play';updateAtkBtn._k=null;updateAtkBtn()}
 function enterLobby(){
   player=newPlayer();timeNow=0;shake=0;kills=0;runTime=0;
   showGameUI();setupLobby();
@@ -1889,17 +1981,28 @@ function renderRecords(){
     }
     h+='</div><div class="recNote">普通通關鑲銀框、挑戰通關鑲金框（照元氣騎士地窖）</div>';
   }else if(recTab==='weapons'){
-    /* 武器圖鑑牆（照元氣騎士地窖武器陳列）：39 把掉落池，撿過亮稀有色、沒撿灰階問號 */
+    /* 武器圖鑑牆：依稀有度顏色分組排序（白→綠→藍→紫→橙→紅，照元氣騎士稀有度由低到高；
+       未撿到的問號留在自己顏色區，橙武紅武不再混在白武中間） */
     const seenCount=WEAPON_POOL.filter(id=>r.weaponsSeen[id]).length;
-    h+='<div class="recGrid" id="recWepGrid">';
-    for(const id of WEAPON_POOL){
-      const w=WEAPONS[id],seen=!!r.weaponsSeen[id],rc=rarityColor(id);
-      h+='<div class="recWep'+(seen?'':' locked')+'" data-wid="'+id+'"'+(seen?' style="box-shadow:inset 0 0 0 1.5px '+rc+'66,0 0 12px '+rc+'33"':'')+'>'
-        +(seen?'<canvas width="156" height="102"></canvas>':'<div class="ri" style="font-size:24px;line-height:34px;filter:grayscale(1)">❓</div>')
-        +'<b'+(seen?' style="color:'+rc+'"':'')+'>'+(seen?w.name:'???')+'</b>'
-        +'<span'+(seen?' style="color:'+rc+'"':'')+'>'+(seen?rarityOf(id).name+'武器':'尚未撿到')+'</span></div>';
-    }
-    h+='</div><div class="recNote">武器圖鑑 '+seenCount+' / '+WEAPON_POOL.length+'，撿到過的武器會亮起來</div>';
+    h+='<div class="recWepGroups" id="recWepGrid">';
+    RARITIES.forEach((rar,ri)=>{
+      const ids=WEAPON_POOL.filter(id=>(WEAPONS[id].rarity||0)===ri);
+      if(!ids.length)return;
+      const got=ids.filter(id=>r.weaponsSeen[id]).length;
+      h+='<section class="recWepGroup" data-rarity="'+ri+'">'
+        +'<div class="recWepHead" style="color:'+rar.color+'"><i style="background:'+rar.color+'"></i>'+rar.name+'武器<small>'+got+' / '+ids.length+'</small></div>'
+        +'<div class="recGrid">';
+      for(const id of ids){
+        const w=WEAPONS[id],seen=!!r.weaponsSeen[id],rc=rarityColor(id);
+        h+='<div class="recWep'+(seen?'':' locked')+'" data-wid="'+id+'" data-rarity="'+ri+'" style="--rc:'+rc
+          +';box-shadow:inset 0 0 0 1.5px '+rc+(seen?'66,0 0 12px '+rc+'33':'33')+'">'
+          +(seen?'<canvas width="156" height="102"></canvas>':'<div class="ri" style="font-size:24px;line-height:34px;filter:grayscale(1)">❓</div>')
+          +'<b'+(seen?' style="color:'+rc+'"':'')+'>'+(seen?w.name:'???')+'</b>'
+          +'<span'+(seen?' style="color:'+rc+'"':'')+'>'+(seen?rarityOf(id).name+'武器':'尚未撿到')+'</span></div>';
+      }
+      h+='</div></section>';
+    });
+    h+='</div><div class="recNote">武器圖鑑 '+seenCount+' / '+WEAPON_POOL.length+'，依顏色分組，撿到過的武器會亮起來</div>';
   }else{
     const db=dailyBadge();let rush=null;
     try{rush=JSON.parse(localStorage.getItem('mistRushBadge')||'null')}catch(e){}
@@ -2310,6 +2413,7 @@ function damageFoe(e,dmg,ang,opts){
   if(critBoost&&!(opts&&opts.noCrit))player.critBoostT=0; /* 翻滾暴擊只作用下一擊；燃燒/中毒/連鎖等不暴擊傷害不可吃掉暴擊窗 */
   if(crit)total*=((opts&&opts.wid&&weaponHasTag(opts.wid,'magic')&&player.magicCritDmg)?player.magicCritDmg:(player.critDmg||2)); /* 法師被動：元素暴擊更痛 */
   const _wasAbove=e.hp>=e.maxHp/2;e.hp-=total;e.flash=.12;SFX.hit();
+  if(e.dummy){e.hp=e.maxHp;testDmgTotal+=total;updateTestDmg()} /* 木樁打不死，累計傷害顯示 */
   if(e.type.startsWith('boss')&&_wasAbove&&e.hp<e.maxHp/2&&e.hp>0)
     for(let i=0;i<5;i++){const a=i/5*TAU;drops.push({x:clamp(e.x+Math.cos(a)*90,90,RW-90),y:clamp(e.y+Math.sin(a)*80,90,RH-90),kind:'crystal',bob:0,vx:0,vy:0})} /* Boss半血掉能量球（照元氣騎士） */if(crit)SFX.crit();
   hitstopT=Math.max(hitstopT,crit?.04:(e.type.startsWith('boss')?.015:0));
@@ -2324,7 +2428,7 @@ function damageFoe(e,dmg,ang,opts){
       color:crit?'#ffd23c':'#ffe9a8',t:.75,big:crit,pop:1};
     floats.push(e._dmgFloat);
   }
-  if(!e.type.startsWith('boss')){const kb=e.elite?4:(crit?15:8);e.x+=Math.cos(ang)*kb;e.y+=Math.sin(ang)*kb}
+  if(!e.type.startsWith('boss')&&!e.dummy){const kb=e.elite?4:(crit?15:8);e.x+=Math.cos(ang)*kb;e.y+=Math.sin(ang)*kb}
   burst(e.x,e.y,'#c9b3ff',crit?8:4,crit?190:120);
   if(e.hp<=0&&!e.dead){e.dead=true;killFoe(e,{wid:opts&&opts.wid,crit:crit,melee:!!(opts&&opts.melee)})}
   return crit;
@@ -2333,6 +2437,7 @@ function updateFoes(dt){
   for(const e of enemies){e._px=e.x;e._py=e.y;if(e.slowT>0)e.slowT-=dt} /* 記錄位移供炮台預判速度 */
   for(const e of enemies){
     e.t+=dt;e.flash=Math.max(0,e.flash-dt);e.harmless=Math.max(0,e.harmless-dt);e.touchCd=Math.max(0,(e.touchCd||0)-dt);
+    if(e.dummy)continue; /* 測試木樁：不移動、不攻擊、不接觸傷害 */
     if(e.stunT>0){e.stunT-=dt;clampFoe(e);continue} /* 連鎖閃電暈眩：不移動不攻擊 */
     if(e.eliteTrait&&e.harmless<=0){ /* 精英詞綴攻擊模式 */
       e.eliteCd-=dt;
@@ -2381,7 +2486,7 @@ function updateFoes(dt){
   }
   // 敵人彼此推開，不擠成一團
   for(let i=0;i<enemies.length;i++)for(let j=i+1;j<enemies.length;j++){
-    const a=enemies[i],b=enemies[j];
+    const a=enemies[i],b=enemies[j];if(a.dummy||b.dummy)continue;
     let dx=b.x-a.x,dy=b.y-a.y;const d=Math.hypot(dx,dy),min=(a.r+b.r)*.92;
     if(d>0&&d<min){dx/=d;dy/=d;const push=(min-d)/2;
       a.x-=dx*push;a.y-=dy*push;b.x+=dx*push;b.y+=dy*push;}
@@ -2711,7 +2816,7 @@ function tryShoot(dt){
   // 射程內沒敵人也照射（照元氣騎士）：朝移動／面對方向開槍，耗能照常扣，
   // 玩家自己決定浪不浪費；有敵人進射程 updateAim 會自動切回鎖定
   const dual=player.dualT>0;
-  const wcost=(hasFactor('weaponCostHalf')?Math.ceil(w.cost/2):w.cost)*(dual?2:1); /* 雙持兩把槍耗能照扣雙倍 */
+  const wcost=mode==='test'?0:(hasFactor('weaponCostHalf')?Math.ceil(w.cost/2):w.cost)*(dual?2:1); /* 測試房能量無限不扣 */ /* 雙持兩把槍耗能照扣雙倍 */
   if(player.energy<wcost){
     const pi=player.weapons.findIndex(id=>id&&WEAPONS[id].cost===0);
     if(pi>=0&&pi!==player.wi){
@@ -3536,6 +3641,7 @@ function updateBullets(dt){
 }
 function update(dt){
   timeNow+=dt;runTime+=dt;
+  if(mode==='test'){player.energy=player.maxEnergy;player.hp=player.maxHp;player.shield=player.maxShield} /* 測試：能量/生命無限 */
   // 生成預警
   for(const wn of warnings){
     wn.t-=dt;
@@ -3659,7 +3765,7 @@ function updateHUD(){
   updateStatueTag();
   const cw=WEAPONS[player.weapon];
   $('weaponName').textContent=cw.name;$('weaponName').style.color=rarityColor(cw.id);
-  const other=(()=>{for(let k=1;k<=player.weapons.length;k++){const j=(player.wi+k)%player.weapons.length;if(player.weapons[j])return player.weapons[j]}return null})();
+  const other=(()=>{for(let j=0;j<player.weapons.length;j++){if(j!==player.wi&&player.weapons[j])return player.weapons[j]}return null})();
   $('swapTag').classList.toggle('on',!!other&&roomType!=='lobby');
   if(other){$('swapName').textContent=WEAPONS[other].name;$('swapName').style.color=rarityColor(other)}
   const bs=$('btnSwap');
@@ -3668,6 +3774,8 @@ function updateHUD(){
   let prog;
   if(roomType==='lobby'){
     prog='<span>🏮 提燈小屋</span><span>✨ 星屑 '+metaStardust()+'</span><span class="diffTag'+(selectedDiff==='hard'?' hard':'')+'">'+diffName(selectedDiff)+'</span>';
+  }else if(mode==='test'){
+    prog='<span>🧪 武器測試房</span><span>累計傷害 '+Math.round(testDmgTotal)+'</span>';
   }else if(mode==='endless'){
     prog='<span>♾️ 無盡模式 第 '+endlessWave+' 波</span>';
   }else if(mode==='bossrush'){
@@ -4752,6 +4860,8 @@ function drawFoe(e){
   if(player.x<e.x){ctx.translate(e.x*2,0);ctx.scale(-1,1)}
   ctx.drawImage(spr,e.x-dw/2,e.y-dh/2+bob,dw,dh);
   ctx.restore();
+  if(e.dummy){ctx.font='900 16px sans-serif';ctx.textAlign='center';ctx.fillStyle='#ffe9a8';
+    ctx.fillText('木樁',e.x,e.y-dh/2-14)}
   if(e.type==='shield'){
     ctx.save();ctx.translate(e.x,e.y+bob*.5);ctx.rotate(e.faceAng);
     const sk=vis.k;ctx.fillStyle='#8a93b8';ctx.beginPath();ctx.roundRect(e.r-6*sk,-34*sk,17*sk,68*sk,8*sk);ctx.fill();
@@ -5443,14 +5553,17 @@ bindBackdrop('scrSettings',closeSettings);
 bindBackdrop('scrConfirm',()=>{audio();hideConfirm()}); /* 等同取消：confirmCb 清掉不執行，不扣款 */
 bindBackdrop('scrRestore',()=>{audio();closeBackupDialog()}); /* 等同取消：不覆蓋存檔，回到設定 */
 bindBackdrop('scrPause',()=>setPause(false));
+bindBackdrop('scrTest',closeTestPicker);
 /* 右上 X 與點背景同一套關閉邏輯（確認/還原 X＝取消不扣款不覆蓋） */
 /* 照元氣騎士查證：設定/信箱等視窗型彈窗右上紅 X 關閉；暫停是回家/繼續/設定三鈕、無 X；
    確認類用確定/取消鈕、無 X；地窖原作是走動房間，本作紀錄是視窗面板故比照視窗 X。 */
 const CLOSE_FNS={scrHelp:closeHelp,scrRecords:closeRecords,scrSkill:closeSkillPick,scrGacha:closeGacha,
-  scrSkillUp:closeSkillUp,scrSettings:closeSettings};
+  scrSkillUp:closeSkillUp,scrSettings:closeSettings,scrTest:closeTestPicker};
 document.querySelectorAll('.closeX').forEach(b=>b.addEventListener('click',()=>{const f=CLOSE_FNS[b.dataset.close];if(f)f()}));
 $('btnResume').addEventListener('click',()=>setPause(false));
-$('btnRestart').addEventListener('click',()=>{audio();goFullscreen();if(roomType==='lobby')enterLobby();else if(isDailyRun)startDaily();else if(mode==='endless')startEndless();else if(isDailyRun)startDaily();else if(mode==='endless')startEndless();else if(mode==='bossrush')startBossRush(difficulty);else startGame(difficulty)});
+$('btnTestWeapons').addEventListener('click',()=>{audio();openTestPicker()});
+$('btnTestReset').addEventListener('click',()=>{audio();testDmgTotal=0;updateTestDmg()});
+$('btnRestart').addEventListener('click',()=>{audio();goFullscreen();if(roomType==='lobby')enterLobby();else if(isDailyRun)startDaily();else if(mode==='endless')startEndless();else if(isDailyRun)startDaily();else if(mode==='endless')startEndless();else if(mode==='bossrush')startBossRush(difficulty);else if(mode==='test')startTest();else startGame(difficulty)});
 $('btnHome').addEventListener('click',goHome);
 $('btnAgain').addEventListener('click',()=>{audio();goFullscreen();if(mode==='bossrush')startBossRush(difficulty);else startGame(difficulty)});
 $('btnEndHome').addEventListener('click',goHome);
@@ -5526,7 +5639,7 @@ function loop(now){
   if(room&&!(state==='pause'&&_pauseDrawn)){draw();_pauseDrawn=(state==='pause')}
 }
 layoutReady=true;fit();
-showTitle();
+if(testMode)startTest();else showTitle(); /* 隱藏測試入口，正常連結照舊進主畫面 */
 requestAnimationFrame(loop);
 /* 測試掛鉤（玩家看不到） */
 window.__game={get settings(){return SETTINGS},get state(){return state},get player(){return player},
@@ -5539,7 +5652,7 @@ window.__game={get settings(){return SETTINGS},get state(){return state},get pla
   get talentChoices(){return talentChoices},CHARACTERS,normalizeChar,
   goto:(a,st,seq)=>{act=a;stage=st;seqIdx=seq||0;buildRoom()},
   gotoFloor:(f,idx)=>{act=f;stage=(idx||0)+1;seqIdx=0;buildRoom()},
-  start:startGame,continueGame,enterLobby,metaStardust,addStardust,loadMeta,safeInfo,upgradeSafe,rollGacha,openGacha,skillUpOwned,skillUpCount,buySkillUp,charUnlocked,charUnlockCost,buyCharUnlock,unlockedCharCount,grantCharUnlock,openSkillUp,skillUpOn,SKILL_UP_COST,showConfirm,hideConfirm,renderSkillUp,get skillUpSel(){return skillUpSel},settleStardust,claimMilestones,pendingText:()=>pendingText(weaponNames()),get runBossKills(){return runBossKills},get runTrack(){return ensureRunTrack()},setRunTrack:v=>runTrack=Object.assign(freshRunTrack(),v||{}),startBossRush,startDaily,startEndless,showBuff,MODE_RULES,modeRules,drawShop,drawExitGuide,endlessZones,get rushOrder(){return rushOrder},rushGrade,dailyFactorsFor,dailyDateStr,hasFactor,FACTORS,BOSS_MOVES,get isDailyRun(){return isDailyRun},get dailyFactors(){return dailyFactors},get endlessWave(){return endlessWave},buildSupply,buildRushBoss,get mode(){return mode},get rushIdx(){return rushIdx},lobbySpots,rollRun,sceneOf,bossOf,SKILLS,showSkillPick,get sceneIdx(){return sceneIdx},get mapRooms(){return mapRooms},get curRoom(){return curRoom},setCurRoom:v=>curRoom=v,genMap,neighborsOf,exitDir,drawMinimap,doorsUnlocked,buildRoom,get bossPick(){return bossPick},setScene:(a,i)=>{sceneIdx[a-1]=i},setBossPick:(a,i)=>{bossPick[a-1]=i},enterSeq,enterStage,enterPortal,chooseTalent,showTalent,TALENTS,drawTalents,talentPool,migrateTalents,applyTalentFlags,buyItem,endGame,dropCoins,
+  start:startGame,continueGame,enterLobby,metaStardust,addStardust,loadMeta,safeInfo,upgradeSafe,rollGacha,openGacha,skillUpOwned,skillUpCount,buySkillUp,charUnlocked,charUnlockCost,buyCharUnlock,unlockedCharCount,grantCharUnlock,openSkillUp,skillUpOn,SKILL_UP_COST,showConfirm,hideConfirm,renderSkillUp,get skillUpSel(){return skillUpSel},settleStardust,claimMilestones,pendingText:()=>pendingText(weaponNames()),get runBossKills(){return runBossKills},get runTrack(){return ensureRunTrack()},setRunTrack:v=>runTrack=Object.assign(freshRunTrack(),v||{}),startBossRush,startDaily,startEndless,showBuff,MODE_RULES,modeRules,drawShop,drawExitGuide,endlessZones,get rushOrder(){return rushOrder},rushGrade,dailyFactorsFor,dailyDateStr,hasFactor,FACTORS,BOSS_MOVES,get isDailyRun(){return isDailyRun},get dailyFactors(){return dailyFactors},get endlessWave(){return endlessWave},buildSupply,buildRushBoss,get mode(){return mode},get testMode(){return testMode},startTest,equipTestWeapon,openTestPicker,get testDmgTotal(){return testDmgTotal},get rushIdx(){return rushIdx},lobbySpots,rollRun,sceneOf,bossOf,SKILLS,showSkillPick,get sceneIdx(){return sceneIdx},get mapRooms(){return mapRooms},get curRoom(){return curRoom},setCurRoom:v=>curRoom=v,genMap,neighborsOf,exitDir,drawMinimap,doorsUnlocked,buildRoom,get bossPick(){return bossPick},setScene:(a,i)=>{sceneIdx[a-1]=i},setBossPick:(a,i)=>{bossPick[a-1]=i},enterSeq,enterStage,enterPortal,chooseTalent,showTalent,TALENTS,drawTalents,talentPool,migrateTalents,applyTalentFlags,buyItem,endGame,dropCoins,
   damageFoe,trySkill,tryShoot,cancelCharge,chargeRatio,doPickup,scaledDamage,weaponDmg,weaponInfo,weaponElem,elemDmgMul,weaponHasTag,explodeBullet,normalizeSkill,loadRecords,renderRecords,get chainFx(){return chainFx},setPause,swapWeapon,hurtPlayer,spawnFoe,saveGame,loadSave,
   setJoy:v=>joyVec=v,setAtk:v=>atkHeld=v,get joyVec(){return joyVec},get joyPointer(){return joyPointer},
   makeBackupCode,parseBackupCode,applyBackupCode,get bgmTrack(){return bgmTrack},desiredBgm,get camX(){return camX},get camY(){return camY},get lobbyWorld(){return lobbyWorld},LOBBY_W,LOBBY_H,get W(){return W},get H(){return H},get RW(){return RW},get RH(){return RH},get roomTiles(){return roomTiles},TILE,snapCam,updateCam,shoot:()=>{atkHeld=true;atkPrev=false;player.fireCd=0;tryShoot(.016);atkHeld=false;tryShoot(0)} /* 蓄力武器輕點放開弱射 */,WALL,get roomObs(){return roomObs},setObs:v=>roomObs=v};
