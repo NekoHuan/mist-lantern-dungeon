@@ -41,21 +41,21 @@ const WEAPONS={ /* 平衡原則（照元氣騎士）：初始手銃傷害最低�
   frisbee:{id:'frisbee',rarity:2,tags:['melee','thrown'],name:'飛盤刃',rate:.58,dmg:8,cost:2,speed:760,range:700,spread:0,pellets:1,pierce:99,color:'#5ee0c8',sfx:'thrown',kick:2,ret:true,bulletR:13},
   dragonlamp:{id:'dragonlamp',elem:'fire',rarity:3,tags:['gun','scatter','explosive'],name:'龍息提燈',rate:.9,dmg:6,cost:5,speed:560,range:620,spread:.24,pellets:3,pierce:0,color:'#ff7a2a',sfx:'flame',kick:7,boom:66,burn:.7},
   clockstaff:{id:'clockstaff',rarity:3,tags:['magic'],name:'時鐘法杖',rate:.66,dmg:9,cost:4,speed:700,range:940,spread:.01,pellets:1,pierce:99,color:'#ffd97a',sfx:'staff',kick:3,slow:1.8,bulletR:11},
-  meteorhammer:{id:'meteorhammer',rarity:3,tags:['melee'],name:'流星錘',melee:true,rate:.58,dmg:12,cost:0,speed:0,range:225,spread:0,pellets:0,pierce:0,color:'#c9a8ff',sfx:'melee',kick:0,meleeReach:176,meleeKnock:96,wave:true},
+  meteorhammer:{id:'meteorhammer',rarity:3,tags:['melee'],name:'流星錘',melee:true,rate:.58,dmg:12,cost:0,speed:0,range:225,spread:0,pellets:0,pierce:0,color:'#c9a8ff',sfx:'melee',kick:0,meleeReach:176,meleeKnock:96},
   comet:{id:'comet',rarity:4,tags:['gun','explosive'],name:'彗星狙擊炮',rate:1.05,dmg:20,cost:5,speed:1250,range:1120,spread:0,pellets:1,pierce:99,color:'#8fe3ff',sfx:'cannon',kick:9,boom:64,bulletR:9},
   rainbowlaser:{id:'rainbowlaser',rarity:4,tags:['gun','laser','scatter'],name:'彩虹激光炮',rate:.2,dmg:2,cost:3,speed:1500,range:940,spread:.14,pellets:3,pierce:99,color:'#ff8ad8',sfx:'laser',kick:3,bulletR:5},
   starcannon:{id:'starcannon',rarity:5,tags:['gun'],name:'星核機關炮',rate:.3,dmg:5,cost:5,speed:900,range:980,spread:.1,pellets:3,pierce:1,color:'#ff4d5e',sfx:'smg',kick:6,homing:1.8,chain:1},
 };
 const WEAPON_POOL=Object.keys(WEAPONS).filter(id=>!WEAPONS[id].starter);
 
-/* 稀有度照元氣騎士：白<綠<藍<紫<橙<紅，名稱顏色/光暈/掉落權重/商店價格隨稀有度 */
+/* 稀有度照元氣騎士：只分白<綠<藍<紫<橙<紅六色（白武/綠武/藍武/紫武/橙武/紅武），不用普通/精良/稀有/史詩/傳說/神話名稱；名稱顏色/光暈/掉落權重/商店價格隨稀有度 */
 const RARITIES=[
-  {name:'普通',color:'#e8ecf4',weight:30,price:40},
-  {name:'精良',color:'#5ee08a',weight:24,price:55},
-  {name:'稀有',color:'#4db8ff',weight:15,price:80},
-  {name:'史詩',color:'#c07aff',weight:8,price:120},
-  {name:'傳說',color:'#ff9a3c',weight:3.2,price:180},
-  {name:'神話',color:'#ff4d5e',weight:1.1,price:280}];
+  {name:'白色',color:'#e8ecf4',weight:30,price:40},
+  {name:'綠色',color:'#5ee08a',weight:24,price:55},
+  {name:'藍色',color:'#4db8ff',weight:15,price:80},
+  {name:'紫色',color:'#c07aff',weight:8,price:120},
+  {name:'橙色',color:'#ff9a3c',weight:3.2,price:180},
+  {name:'紅色',color:'#ff4d5e',weight:1.1,price:280}];
 function rarityOf(id){const w=WEAPONS[id];return RARITIES[w&&w.rarity!=null?w.rarity:0]}
 function rarityColor(id){return rarityOf(id).color}
 function weaponPrice(id){return rarityOf(id).price}

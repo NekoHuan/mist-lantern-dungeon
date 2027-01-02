@@ -2621,7 +2621,10 @@ function swapWeapon(){
 }
 function meleeSwing(ang,opt){
   const dmg=opt?opt.dmg:3,reach=(opt?opt.reach:108)*(player.meleeReachMul||1),knock=opt?opt.knock:34;
-  player.fireCd=(opt?opt.cd:.25)/(player.fireRateMul||1);player.meleeT=.22; /* 射速天賦含近戰揮速（照元氣騎士 Rapid Fire） */player.meleeAng=ang;
+  player.fireCd=(opt?opt.cd:.25)/(player.fireRateMul||1);
+  player.meleeWid=opt?opt.wid:null;
+  player.meleeDur=player.meleeWid==='meteorhammer'?.42:.22; /* 流星錘甩鏈球繞身一圈，時間較長 */
+  player.meleeT=player.meleeDur; /* 射速天賦含近戰揮速（照元氣騎士 Rapid Fire） */player.meleeAng=ang;
   player.meleeReach=reach;player.meleeColor=opt?opt.color:'#ffd97a';
   player.face=Math.cos(ang)>=0?1:-1;
   if(opt&&opt.sfx&&SFX[opt.sfx])SFX[opt.sfx]();else beep(700,180,.16,'sine',.09); /* 揮擊不震屏 */
@@ -2630,10 +2633,10 @@ function meleeSwing(ang,opt){
     const d=dist(player,e);
     let da=Math.atan2(e.y-player.y,e.x-player.x)-ang;
     while(da>Math.PI)da-=TAU;while(da<-Math.PI)da+=TAU;
-    if(d<e.r+reach&&Math.abs(da)<1.25){
+    if(d<e.r+reach&&(player.meleeWid==='meteorhammer'||Math.abs(da)<1.25)){ /* 流星錘鏈球繞身：全圓判定，不是刀的扇形 */
       hitAny=true;
       damageFoe(e,dmg,ang,{melee:true,wid:opt&&opt.wid});
-      if(!e.type.startsWith('boss')){e.x+=Math.cos(ang)*knock;e.y+=Math.sin(ang)*knock}
+      if(!e.type.startsWith('boss')){const ka=player.meleeWid==='meteorhammer'?Math.atan2(e.y-player.y,e.x-player.x):ang;e.x+=Math.cos(ka)*knock;e.y+=Math.sin(ka)*knock}
     }
   }
   for(const o of roomObs){
@@ -2641,7 +2644,7 @@ function meleeSwing(ang,opt){
     const cx=o.x+o.w/2,cy=o.y+o.h/2,d=Math.hypot(cx-player.x,cy-player.y);
     let da=Math.atan2(cy-player.y,cx-player.x)-ang;
     while(da>Math.PI)da-=TAU;while(da<-Math.PI)da+=TAU;
-    if(d<reach+37&&Math.abs(da)<1.25)damageObs(o,dmg,cx,cy,opt&&opt.wid);
+    if(d<reach+37&&(player.meleeWid==='meteorhammer'||Math.abs(da)<1.25))damageObs(o,dmg,cx,cy,opt&&opt.wid);
   }
   // 揮擊打掉弧形內的敵彈（照元氣騎士近戰掃彈）
   let deflected=0;
@@ -2649,7 +2652,7 @@ function meleeSwing(ang,opt){
     const d=Math.hypot(b.x-player.x,b.y-player.y);
     let da=Math.atan2(b.y-player.y,b.x-player.x)-ang;
     while(da>Math.PI)da-=TAU;while(da<-Math.PI)da+=TAU;
-    if(d<reach&&Math.abs(da)<1.3){b.t=0;deflected++;
+    if(d<reach&&(player.meleeWid==='meteorhammer'||Math.abs(da)<1.3)){b.t=0;deflected++;
       if(player.meleeReflect){const ra=Math.atan2(b.y-player.y,b.x-player.x);
         bullets.push({x:b.x,y:b.y,vx:Math.cos(ra)*820,vy:Math.sin(ra)*820,r:6*(player.bulletSizeMul||1),sizeMul:player.bulletSizeMul||1,dmg:3,
           pierce:0,bounce:0,t:.8,life:.8,age:0,boom:0,slow:0,ret:false,returned:false,
@@ -2659,7 +2662,7 @@ function meleeSwing(ang,opt){
   if(deflected)floatText(player.x,player.y-52,player.meleeReflect?'反彈子彈！':'打掉子彈！','#fff3c4');
   burst(player.x+Math.cos(ang)*56,player.y+Math.sin(ang)*56,player.meleeColor,hitAny?12:6,170);
 }
-function cancelCharge(){if(typeof player!=='undefined'&&player){player.charging=false;player.chargeT=0}}
+function cancelCharge(){if(typeof player!=='undefined'&&player){player.charging=false;player.chargeT=0;player.pendingChargeK=null}}
 function chargeRatio(){const w=WEAPONS[player.weapon];return w&&w.chargeTime?clamp((player.chargeT||0)/w.chargeTime,0,1):0}
 function tryShoot(dt){
   const firing=atkHeld||mouse.down;
@@ -2671,13 +2674,22 @@ function tryShoot(dt){
      滿蓄可按住等時機；空房也可蓄力射；互動在按鈕層優先、切換武器取消 */
   let chargeK=null;
   if(w.chargeTime&&!w.melee){
-    if(player.charging){
-      if(firing){player.chargeT=Math.min(w.chargeTime,(player.chargeT||0)+dt*(player.chargeMul||1));return}
-      chargeK=chargeRatio();cancelCharge();
-    }else{
-      if(!freshPress||player.fireCd>0)return;
-      if(player.target&&dist(player,player.target)<player.target.r+player.r+40){meleeSwing(ang);return} /* 貼身新按揮擊優先 */
-      player.charging=true;player.chargeT=0;return;
+    if(player.pendingChargeK!=null&&!player.charging){
+      if(player.fireCd>0){ /* 緩衝的放開射擊等冷卻結束；期間再按住就接著蓄，不吃輸入 */
+        if(freshPress){player.charging=true;player.chargeT=player.pendingChargeK*w.chargeTime;player.pendingChargeK=null}
+        else return;
+      }else{chargeK=player.pendingChargeK;player.pendingChargeK=null}
+    }
+    if(chargeK===null){
+      if(player.charging){
+        if(firing){player.chargeT=Math.min(w.chargeTime,(player.chargeT||0)+dt*(player.chargeMul||1));return}
+        if(player.fireCd>0){player.pendingChargeK=chargeRatio();player.charging=false;player.chargeT=0;return} /* 冷卻中放開：緩衝，冷卻到自動射出 */
+        chargeK=chargeRatio();cancelCharge();
+      }else{
+        if(!freshPress)return; /* 冷卻中也能立刻開始蓄力（滿蓄放開瞬間再按不被吃掉） */
+        if(player.fireCd<=0&&player.target&&dist(player,player.target)<player.target.r+player.r+40){meleeSwing(ang);return} /* 貼身新按揮擊優先 */
+        player.charging=true;player.chargeT=0;return;
+      }
     }
   }else if(!firing||player.fireCd>0)return;
   /* 月紋長劍：近戰武器，按住連揮弧形劍氣，不耗能、打掉敵彈 */
@@ -3083,7 +3095,7 @@ function trimGroundWeapons(){const g=pickups.filter(q=>!q.chest);while(g.length>
 function grantWeapon(got,swapInPlace){
   cancelCharge(); /* 互動撿換優先，取消蓄力 */
   recordWeapon(got,WEAPONS[got]?WEAPONS[got].rarity:0);
-  if(WEAPONS[got]&&(WEAPONS[got].rarity||0)>=3)SFX.rareDrop(); /* 史詩以上掉落強調音 */
+  if(WEAPONS[got]&&(WEAPONS[got].rarity||0)>=3)SFX.rareDrop(); /* 紫色以上掉落強調音 */
   if(player.weapons.includes(got)){
     const i=player.weapons.indexOf(got);
     if(i!==player.wi){player.wi=i;player.weapon=got;updateHUD()}
@@ -4822,18 +4834,58 @@ function drawPlayer(){
   ctx.fillStyle='#8a5a1d';ctx.fillRect(lx-8,ly+9,16,5);
   // 近戰揮擊弧形特效
   if(p.meleeT>0){
-    const k=1-p.meleeT/.22;
-    ctx.save();ctx.globalAlpha=.85*(1-k*.5);
-    const arcR=(p.meleeReach||108)*.78;
-    ctx.strokeStyle=p.meleeColor||'#ffd97a';ctx.lineWidth=13;ctx.lineCap='round';
-    ctx.beginPath();ctx.arc(p.x,p.y,arcR,p.meleeAng-1.1+k*1.5,p.meleeAng-.1+k*1.5);ctx.stroke();
-    ctx.strokeStyle='#fff3c4';ctx.lineWidth=5;
-    ctx.beginPath();ctx.arc(p.x,p.y,arcR,p.meleeAng-1.0+k*1.5,p.meleeAng-.2+k*1.5);ctx.stroke();
+    const k=1-p.meleeT/(p.meleeDur||.22),arcR=(p.meleeReach||108)*.78;
+    ctx.save();
+    if(p.meleeWid==='meteorhammer'){ /* 流星錘：鏈條＋尖刺球繞身甩一圈＋殘影軌跡 */
+      const ba=p.meleeAng-Math.PI+k*TAU*1.12,bx=p.x+Math.cos(ba)*arcR,by=p.y+Math.sin(ba)*arcR;
+      ctx.globalAlpha=.5;ctx.strokeStyle='#c9a8ff';ctx.lineWidth=10;ctx.lineCap='round';
+      ctx.beginPath();ctx.arc(p.x,p.y,arcR,ba-1.5,ba);ctx.stroke();
+      ctx.globalAlpha=1;ctx.strokeStyle='#9aa3c0';ctx.lineWidth=4;ctx.setLineDash([7,6]);
+      ctx.beginPath();ctx.moveTo(p.x,p.y+6);ctx.lineTo(bx,by);ctx.stroke();ctx.setLineDash([]);
+      softGlow(ctx,bx,by,42,'160,120,255',.5);
+      ctx.fillStyle='#6a4a9a';ctx.beginPath();ctx.arc(bx,by,21,0,TAU);ctx.fill();
+      ctx.fillStyle='#8a6ac0';
+      for(let i=0;i<8;i++){const a=i*TAU/8+k*9;
+        ctx.beginPath();ctx.moveTo(bx+Math.cos(a)*17,by+Math.sin(a)*17);
+        ctx.lineTo(bx+Math.cos(a+.3)*29,by+Math.sin(a+.3)*29);
+        ctx.lineTo(bx+Math.cos(a+.6)*17,by+Math.sin(a+.6)*17);ctx.closePath();ctx.fill()}
+      ctx.fillStyle='#e6dcff';ctx.beginPath();ctx.arc(bx-6,by-7,6,0,TAU);ctx.fill();
+      ctx.fillStyle='#fff';ctx.font='900 17px sans-serif';ctx.textAlign='center';ctx.fillText('★',bx,by+6);
+    }else if(p.meleeWid==='hammer'){ /* 星核重錘：前方砸地衝擊圈 */
+      const hx=p.x+Math.cos(p.meleeAng)*arcR,hy=p.y+Math.sin(p.meleeAng)*arcR;
+      ctx.globalAlpha=.8*(1-k*.6);ctx.strokeStyle='#ffd23c';ctx.lineWidth=9;
+      ctx.beginPath();ctx.ellipse(hx,hy,26+k*64,15+k*38,0,0,TAU);ctx.stroke();
+      ctx.strokeStyle='rgba(255,243,196,.8)';ctx.lineWidth=4;
+      ctx.beginPath();ctx.ellipse(hx,hy,14+k*40,8+k*24,0,0,TAU);ctx.stroke();
+      softGlow(ctx,hx,hy,52,'255,210,60',.4*(1-k));
+    }else if(p.meleeWid==='springfist'){ /* 彈簧拳套：拳頭直線彈出回收 */
+      const ext=Math.sin(Math.min(1,k*1.15)*Math.PI)*arcR;
+      const fx=p.x+Math.cos(p.meleeAng)*ext,fy=p.y+Math.sin(p.meleeAng)*ext;
+      ctx.strokeStyle='#8a93b8';ctx.lineWidth=5;ctx.beginPath();
+      for(let i=0;i<=6;i++){const t=i/6,px=p.x+Math.cos(p.meleeAng)*ext*t-Math.sin(p.meleeAng)*(i%2?9:-9),
+        py=p.y+Math.sin(p.meleeAng)*ext*t+Math.cos(p.meleeAng)*(i%2?9:-9);i?ctx.lineTo(px,py):ctx.moveTo(px,py)}
+      ctx.stroke();
+      ctx.fillStyle='#ff7a9a';ctx.beginPath();ctx.arc(fx,fy,21,0,TAU);ctx.fill();
+      ctx.fillStyle='#ffd8e2';for(let i=-1;i<=1;i++){ctx.beginPath();
+        ctx.arc(fx+Math.cos(p.meleeAng)*12-Math.sin(p.meleeAng)*i*11,fy+Math.sin(p.meleeAng)*12+Math.cos(p.meleeAng)*i*11,6.5,0,TAU);ctx.fill()}
+    }else if(p.meleeWid==='radish'||p.meleeWid==='woodfish'){ /* 蘿蔔/木魚槌：鈍擊擴散圈，不畫刀弧 */
+      const hx=p.x+Math.cos(p.meleeAng)*arcR*.85,hy=p.y+Math.sin(p.meleeAng)*arcR*.85;
+      ctx.globalAlpha=.85*(1-k*.55);
+      for(let i=0;i<3;i++){ctx.strokeStyle=i?p.meleeColor:'#fff3c4';ctx.lineWidth=6-i*1.6;
+        ctx.beginPath();ctx.arc(hx,hy,12+k*46+i*15,0,TAU);ctx.stroke()}
+    }else{ /* 劍類（月紋長劍/蒼穹裂空劍/提燈揮擊）：弧形劍光 */
+      ctx.globalAlpha=.85*(1-k*.5);
+      ctx.strokeStyle=p.meleeColor||'#ffd97a';ctx.lineWidth=13;ctx.lineCap='round';
+      ctx.beginPath();ctx.arc(p.x,p.y,arcR,p.meleeAng-1.1+k*1.5,p.meleeAng-.1+k*1.5);ctx.stroke();
+      ctx.strokeStyle='#fff3c4';ctx.lineWidth=5;
+      ctx.beginPath();ctx.arc(p.x,p.y,arcR,p.meleeAng-1.0+k*1.5,p.meleeAng-.2+k*1.5);ctx.stroke();
+    }
     ctx.restore();
   }
   // 武器（朝瞄準方向，含後座）
   const wx=p.x+Math.cos(p.aim)*(26-p.recoil),wy=p.y+8+Math.sin(p.aim)*(26-p.recoil)-bob*.5;
   const gunOffs=p.dualT>0?[-16,16]:[0]; /* 雙持左右手各一把，與子彈生成點一致 */
+  if(!(p.meleeT>0&&p.meleeWid==='meteorhammer')) /* 流星錘甩出時球在鏈端，手上不重複畫一顆 */
   for(const go of gunOffs)
     drawWeaponShape(p.weapon,wx-Math.sin(p.aim)*go,wy+Math.cos(p.aim)*go,p.aim,1.3);
   if(p.dualT>0)softGlow(ctx,p.x,p.y,66,'255,217,122',.16);
@@ -5029,11 +5081,20 @@ function draw(){
       ctx.strokeStyle='#ffe97a';ctx.lineWidth=3;ctx.lineJoin='round';ctx.beginPath();
       ctx.moveTo(-16,0);ctx.lineTo(-8,-6);ctx.lineTo(-2,4);ctx.lineTo(6,-4);ctx.lineTo(14,0);ctx.stroke();
       ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(14,0,3.4,0,TAU);ctx.fill();
-    }else if(b.wid==='pumpkin'||b.wid==='poisonflask'){ /* 爆彈/毒瓶 */
-      softGlow(ctx,0,0,26,b.wid==='pumpkin'?'255,150,60':'120,255,160',.5);
-      ctx.fillStyle=b.wid==='pumpkin'?'#e87a1e':'rgba(90,220,140,.9)';
-      ctx.beginPath();ctx.arc(0,0,11,0,TAU);ctx.fill();
-      ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(-3,-3,3.6,0,TAU);ctx.fill();
+    }else if(b.wid==='pumpkin'){ /* 南瓜爆彈：橘南瓜＋瓜蒂＋稜線 */
+      softGlow(ctx,0,0,26,'255,150,60',.5);
+      ctx.fillStyle='#e87a1e';ctx.beginPath();ctx.ellipse(0,0,12,10,0,0,TAU);ctx.fill();
+      ctx.strokeStyle='rgba(150,70,10,.65)';ctx.lineWidth=1.8;
+      for(const px of[-6,0,6]){ctx.beginPath();ctx.ellipse(px*.6,0,5.5,9.5,0,0,TAU);ctx.stroke()}
+      ctx.fillStyle='#4d8a3a';ctx.fillRect(-2,-14,4.5,6);
+      ctx.fillStyle='rgba(255,255,255,.85)';ctx.beginPath();ctx.arc(-4,-4,2.6,0,TAU);ctx.fill();
+    }else if(b.wid==='poisonflask'){ /* 毒霧投瓶：旋轉藥瓶＋綠毒液＋軟木塞 */
+      softGlow(ctx,0,0,26,'120,255,160',.5);ctx.rotate(timeNow*7);
+      ctx.fillStyle='rgba(190,255,215,.85)';ctx.beginPath();ctx.arc(0,3,10,0,TAU);ctx.fill();
+      ctx.fillStyle='rgba(60,200,110,.95)';ctx.beginPath();ctx.arc(0,5.5,8,0,Math.PI);ctx.fill();
+      ctx.fillStyle='rgba(190,255,215,.9)';ctx.fillRect(-3.4,-11,6.8,8);
+      ctx.fillStyle='#c98a4b';ctx.fillRect(-4,-15,8,5);
+      ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(-3.5,0,2.4,0,TAU);ctx.fill();
     }else if(b.wid==='boomerang'||b.wid==='skyblade'){ /* 回力刃/劍氣 */
       ctx.rotate(timeNow*18);
       ctx.fillStyle=b.color;ctx.beginPath();
@@ -5045,6 +5106,77 @@ function draw(){
       softGlow(ctx,0,0,22,'255,140,50',.55);
       ctx.fillStyle='#ff7a2a';ctx.beginPath();ctx.moveTo(-12,-6);ctx.quadraticCurveTo(8,0,-12,6);ctx.quadraticCurveTo(-4,0,-12,-6);ctx.fill();
       ctx.fillStyle='#ffd23c';ctx.beginPath();ctx.arc(-2,0,4,0,TAU);ctx.fill();
+    }else if(b.wid==='frisbee'){ /* 飛盤刃：旋轉圓盤＋鋸齒刃緣，不是子彈 */
+      softGlow(ctx,0,0,24,'94,224,200',.45);ctx.rotate(timeNow*26);
+      ctx.fillStyle='#2aa88f';ctx.beginPath();ctx.arc(0,0,14,0,TAU);ctx.fill();
+      ctx.fillStyle='#5ee0c8';ctx.beginPath();ctx.arc(0,0,11.5,0,TAU);ctx.fill();
+      ctx.fillStyle='#e8fffa';ctx.beginPath();ctx.arc(0,0,5.5,0,TAU);ctx.fill();
+      ctx.strokeStyle='#fff';ctx.lineWidth=2.6;ctx.lineCap='round';
+      for(let i=0;i<3;i++){const a=i*TAU/3;ctx.beginPath();ctx.arc(0,0,8.6,a,a+1.1);ctx.stroke()}
+      ctx.fillStyle='#dffcf4';for(let i=0;i<8;i++){const a=i*TAU/8;
+        ctx.beginPath();ctx.moveTo(Math.cos(a)*13,Math.sin(a)*13);
+        ctx.lineTo(Math.cos(a+.22)*16.5,Math.sin(a+.22)*16.5);
+        ctx.lineTo(Math.cos(a+.44)*13,Math.sin(a+.44)*13);ctx.closePath();ctx.fill()}
+    }else if(b.wid==='paperplane'){ /* 紙飛機：白紙飛機＋摺線，飛行微微搖晃 */
+      ctx.rotate(Math.sin(timeNow*9+b.x*.02)*.14);
+      ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(17,0);ctx.lineTo(-13,-11);ctx.lineTo(-6,0);ctx.lineTo(-13,11);ctx.closePath();ctx.fill();
+      ctx.fillStyle='#dbe6f4';ctx.beginPath();ctx.moveTo(17,0);ctx.lineTo(-6,0);ctx.lineTo(-13,11);ctx.closePath();ctx.fill();
+      ctx.strokeStyle='rgba(120,140,170,.8)';ctx.lineWidth=1.4;
+      ctx.beginPath();ctx.moveTo(17,0);ctx.lineTo(-6,0);ctx.moveTo(-6,0);ctx.lineTo(-13,-11);ctx.stroke();
+    }else if(b.wid==='snowcannon'){ /* 雪球：白雪球＋冰晶光點 */
+      softGlow(ctx,0,0,24,'190,235,255',.5);
+      ctx.fillStyle='#f4fcff';ctx.beginPath();ctx.arc(0,0,12,0,TAU);ctx.fill();
+      ctx.fillStyle='#cfeeff';ctx.beginPath();ctx.arc(3,4,7,0,TAU);ctx.fill();
+      ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(-4,-4,3.4,0,TAU);ctx.fill();
+      ctx.strokeStyle='#a8dcff';ctx.lineWidth=1.6;
+      for(const[px,py]of[[5,-6],[-7,3],[1,7]]){ctx.beginPath();ctx.moveTo(px-3,py);ctx.lineTo(px+3,py);ctx.moveTo(px,py-3);ctx.lineTo(px,py+3);ctx.stroke()}
+    }else if(b.wid==='bobatea'){ /* 珍珠：深棕珍珠＋高光 */
+      ctx.fillStyle='#5a3a22';ctx.beginPath();ctx.arc(0,0,9.5,0,TAU);ctx.fill();
+      ctx.fillStyle='#8a5a34';ctx.beginPath();ctx.arc(-2,-2,6,0,TAU);ctx.fill();
+      ctx.fillStyle='rgba(255,240,220,.95)';ctx.beginPath();ctx.arc(-3.5,-3.5,2.4,0,TAU);ctx.fill();
+    }else if(b.wid==='honey'){ /* 蜂蜜：琥珀色蜜滴 */
+      softGlow(ctx,0,0,18,'255,182,46',.45);
+      ctx.fillStyle='#ffb62e';ctx.beginPath();ctx.moveTo(13,0);
+      ctx.quadraticCurveTo(2,-9,-8,-5);ctx.quadraticCurveTo(-13,0,-8,5);ctx.quadraticCurveTo(2,9,13,0);ctx.fill();
+      ctx.fillStyle='#ffe1a0';ctx.beginPath();ctx.arc(-3,-2.5,3,0,TAU);ctx.fill();
+    }else if(b.wid==='candycannon'){ /* 彩虹糖：旋轉糖果＋白紋 */
+      ctx.rotate(timeNow*10);
+      ctx.fillStyle=b.color;ctx.beginPath();ctx.arc(0,0,9,0,TAU);ctx.fill();
+      ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,5.2,.4,2.6);ctx.stroke();
+      ctx.beginPath();ctx.arc(0,0,5.2,3.5,5.7);ctx.stroke();
+      ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(0,0,2.2,0,TAU);ctx.fill();
+    }else if(b.wid==='dragonlamp'){ /* 龍息：火焰彈＋尾焰 */
+      softGlow(ctx,0,0,26,'255,122,42',.55);
+      ctx.fillStyle='#ff7a2a';ctx.beginPath();ctx.moveTo(14,0);
+      ctx.quadraticCurveTo(0,-11,-16,-4);ctx.quadraticCurveTo(-8,0,-16,4);ctx.quadraticCurveTo(0,11,14,0);ctx.fill();
+      ctx.fillStyle='#ffd23c';ctx.beginPath();ctx.arc(1,0,5.5,0,TAU);ctx.fill();
+      ctx.fillStyle='#fff3c4';ctx.beginPath();ctx.arc(4,0,2.6,0,TAU);ctx.fill();
+    }else if(b.wid==='rainbowlaser'){ /* 彩虹激光：多色光束 */
+      softGlow(ctx,-8,0,26,'255,138,216',.5);ctx.lineCap='round';
+      const cols=['#ff5e6e','#ffb84d','#ffe97a','#5ee08a','#4db8ff'];
+      cols.forEach((c,i)=>{ctx.strokeStyle=c;ctx.lineWidth=2.2;
+        ctx.beginPath();ctx.moveTo(-34,(i-2)*2.4);ctx.lineTo(15,(i-2)*1.1);ctx.stroke()});
+      ctx.strokeStyle='#fff';ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(-34,0);ctx.lineTo(17,0);ctx.stroke();
+    }else if(b.wid==='comet'){ /* 彗星：冰藍彗核＋長尾 */
+      softGlow(ctx,0,0,28,'143,227,255',.55);ctx.lineCap='round';
+      for(let i=0;i<3;i++){ctx.strokeStyle='rgba(143,227,255,'+(.65-i*.18)+')';ctx.lineWidth=6-i*1.6;
+        ctx.beginPath();ctx.moveTo(-52+i*8,(i-1)*5);ctx.lineTo(2,(i-1)*2);ctx.stroke()}
+      ctx.fillStyle='#dff6ff';ctx.beginPath();ctx.arc(4,0,9,0,TAU);ctx.fill();
+      ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(7,-2,3.6,0,TAU);ctx.fill();
+    }else if(b.wid==='clockstaff'){ /* 時鐘法杖：金色時鐘＋指針 */
+      softGlow(ctx,0,0,24,'255,217,122',.5);
+      ctx.fillStyle='#fff6dd';ctx.beginPath();ctx.arc(0,0,11,0,TAU);ctx.fill();
+      ctx.strokeStyle='#c9962e';ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,11,0,TAU);ctx.stroke();
+      ctx.strokeStyle='#5a4632';ctx.lineWidth=2.2;ctx.lineCap='round';
+      ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(Math.cos(timeNow*6)*7,Math.sin(timeNow*6)*7);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(Math.cos(timeNow*1.2)*5,Math.sin(timeNow*1.2)*5);ctx.stroke();
+      ctx.fillStyle='#c9962e';ctx.beginPath();ctx.arc(0,0,2,0,TAU);ctx.fill();
+    }else if(b.wid==='magnetgun'){ /* 吸鐵石：紅白 U 型磁鐵 */
+      softGlow(ctx,0,0,22,'255,107,107',.45);ctx.rotate(Math.sin(timeNow*8)*.25);
+      ctx.lineWidth=7;ctx.lineCap='butt';
+      ctx.strokeStyle='#e84a4a';ctx.beginPath();ctx.arc(-2,0,8,Math.PI*.5,Math.PI*1.5);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(-2,-8);ctx.lineTo(9,-8);ctx.moveTo(-2,8);ctx.lineTo(9,8);ctx.stroke();
+      ctx.strokeStyle='#f2f5fa';ctx.beginPath();ctx.moveTo(5,-8);ctx.lineTo(11,-8);ctx.moveTo(5,8);ctx.lineTo(11,8);ctx.stroke();
     }else if(b.wid==='sniper'){ /* 狙擊蓄力分級：輕點細短曳光；滿蓄長亮曳光＋光暈＋菱形彈頭 */
       const ck=clamp(b.chargeK||0,0,1),full=ck>=.99;
       if(ck>.05)softGlow(ctx,0,0,18+32*ck,'170,195,255',.3+.45*ck);
