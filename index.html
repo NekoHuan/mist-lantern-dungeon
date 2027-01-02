@@ -515,7 +515,7 @@ body.rotated h2.screenTitle{font-size:28px}
 <script>
 /* 自動更新：比對 version.txt（不吃快取），有新版就帶版號參數重新載入；
    已帶該版號參數就不再跳，避免無限重整。之後每批版號三處同步：此處 CUR、開始畫面小字、version.txt */
-(function(){var CUR='v2026.12.31z80';try{
+(function(){var CUR='v2026.12.31z81';try{
   fetch('version.txt?t='+Date.now(),{cache:'no-store'})
     .then(function(r){return r.ok?r.text():null})
     .then(function(t){if(!t)return;var v=t.trim();if(!v||v===CUR)return;
@@ -564,7 +564,7 @@ body.rotated h2.screenTitle{font-size:28px}
       <button class="bigBtn" id="btnEnter">🏮 進入提燈小屋</button>
     </div>
     <p class="iosHint" id="iosHint" hidden>📱 iPhone：點分享 → 加入主畫面，可全螢幕橫式玩</p>
-    <div class="ver">v2026.12.31z80</div>
+    <div class="ver">v2026.12.31z81</div>
   </div>
 
 
@@ -735,17 +735,17 @@ body.rotated h2.screenTitle{font-size:28px}
   </div>
 </div></div>
 <!-- 模組（角色/武器/技能/天賦/敵人定義）：主程式前載入，版號與遊戲同步，改版必同步 ?v= -->
-<script src="js/effects.js?v=v2026.12.31z80"></script>
-<script src="js/characters.js?v=v2026.12.31z80"></script>
-<script src="js/records.js?v=v2026.12.31z80"></script>
-<script src="js/meta.js?v=v2026.12.31z80"></script>
-<script src="js/weapons.js?v=v2026.12.31z80"></script>
-<script src="js/melee.js?v=v2026.12.31z80"></script>
-<script src="js/skills.js?v=v2026.12.31z80"></script>
-<script src="js/talents.js?v=v2026.12.31z80"></script>
-<script src="js/enemies.js?v=v2026.12.31z80"></script>
-<script src="js/statues.js?v=v2026.12.31z80"></script>
-<script src="js/shrine.js?v=v2026.12.31z80"></script>
+<script src="js/effects.js?v=v2026.12.31z81"></script>
+<script src="js/characters.js?v=v2026.12.31z81"></script>
+<script src="js/records.js?v=v2026.12.31z81"></script>
+<script src="js/meta.js?v=v2026.12.31z81"></script>
+<script src="js/weapons.js?v=v2026.12.31z81"></script>
+<script src="js/melee.js?v=v2026.12.31z81"></script>
+<script src="js/skills.js?v=v2026.12.31z81"></script>
+<script src="js/talents.js?v=v2026.12.31z81"></script>
+<script src="js/enemies.js?v=v2026.12.31z81"></script>
+<script src="js/statues.js?v=v2026.12.31z81"></script>
+<script src="js/shrine.js?v=v2026.12.31z81"></script>
 <script>
 "use strict";
 /* ================= 基本 ================= */
