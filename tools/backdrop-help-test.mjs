@@ -18,11 +18,12 @@ const clickX=id=>page.click('#'+id+' .closeX');
 await page.click('#btnSettings');await page.waitForTimeout(250);
 ok('設定開啟',await isOn('scrSettings'));
 const geo=await page.evaluate(()=>{
-  const b=document.getElementById('btnSettingsClose').getBoundingClientRect();
   const x=document.querySelector('#scrSettings .closeX').getBoundingClientRect();
-  return {btnGapBottom:innerHeight-b.bottom,xRightGap:innerWidth-x.right,xTop:x.top,xSize:x.width}});
+  const panel=document.querySelector('.settingsPanel').getBoundingClientRect();
+  return {noBottomBtn:!document.getElementById('btnSettingsClose'),panelBottomGap:innerHeight-panel.bottom,
+    xRightGap:innerWidth-x.right,xTop:x.top,xSize:x.width}});
 console.log('geo',JSON.stringify(geo));
-ok('底部按鈕離畫面底 >=30px（避 home 條）',geo.btnGapBottom>=30);
+ok('X 彈窗無底部回小屋鈕、內容區加高貼近底部',geo.noBottomBtn&&geo.panelBottomGap<60);
 ok('右上 X 在畫面內且觸控夠大',geo.xRightGap>=10&&geo.xTop>=8&&geo.xSize>=44);
 await page.screenshot({path:'/home/hatch/workspace/mist-lantern-screenshots/230-settings-x-phone.png'});
 await backdrop('scrSettings');await page.waitForTimeout(150);
@@ -44,9 +45,13 @@ await page.evaluate(()=>{document.getElementById('helpBody').scrollTop=9999});
 await page.waitForTimeout(150);
 await page.screenshot({path:'/home/hatch/workspace/mist-lantern-screenshots/231-help-modes-phone.png'});
 await backdrop('scrHelp');await page.waitForTimeout(150);
-ok('說明點背景關閉',!(await isOn('scrHelp')));
+ok('說明點背景關閉、回到設定面板（設定不消失）',!(await isOn('scrHelp'))&&(await isOn('scrSettings')));
+await clickX('scrSettings');await page.waitForTimeout(150);
+ok('回設定後點 X 關閉設定',!(await isOn('scrSettings')));
 
 /* 紀錄/技能選擇/扭蛋/技能升級：點背景關 */
+ok('全部 X 彈窗都沒有底部回小屋鈕',await page.evaluate(()=>
+  !document.querySelector('#scrHelp #btnHelpClose,#scrRecords #btnRecordsClose,#scrSkill #btnSkillCancel,#scrGacha #btnGachaClose,#scrSkillUp #btnSkillUpClose,#scrSettings #btnSettingsClose')));
 for(const [id,open] of [['scrRecords',()=>page.evaluate(()=>{__game.renderRecords();document.getElementById('scrRecords').classList.add('on')})],
     ['scrSkill',()=>page.evaluate(()=>__game.showSkillPick())],
     ['scrGacha',()=>page.evaluate(()=>__game.openGacha())],

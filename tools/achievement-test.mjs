@@ -49,7 +49,7 @@ for(const tab of ['ach','chars','stats']){
     const r=sel=>{const b=document.querySelector(sel).getBoundingClientRect();
       return [b.x,b.y,b.width,b.height].map(v=>Math.round(v*10)/10)};
     return {title:r('#scrRecords .screenTitle'),tabs:r('#recTabs'),panel:r('#recordsBody'),
-      head:r('.recHead'),btn:r('#btnRecordsClose'),
+      head:r('.recHead'),
       cards:document.querySelectorAll('#recordsBody .recCard').length,
       secretCards:document.querySelectorAll('#recordsBody .recCard.secret').length,
       secretText:[...document.querySelectorAll('#recordsBody .recCard.secret')].map(c=>c.textContent).join('|'),
@@ -58,7 +58,7 @@ for(const tab of ['ach','chars','stats']){
   if(tab==='ach')await page.screenshot({path:'/home/hatch/workspace/mist-lantern-screenshots/201-achievements-81.png'});
 }
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
-const panelFixed=['title','tabs','panel','head','btn'].every(k=>same(panel.ach[k],panel.chars[k])&&same(panel.ach[k],panel.stats[k]));
+const panelFixed=['title','tabs','panel','head'].every(k=>same(panel.ach[k],panel.chars[k])&&same(panel.ach[k],panel.stats[k]));
 console.log(JSON.stringify({out,panel,panelFixed,errs},null,1));
 await browser.close();
 const secretOk=panel.ach.secretCards===10&&panel.ach.secretText.includes('???')&&!panel.ach.secretText.includes('挑戰無傷');

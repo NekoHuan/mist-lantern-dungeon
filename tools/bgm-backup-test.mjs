@@ -24,10 +24,10 @@ const backup=await page.evaluate(()=>{
   return {code:code.slice(0,5),ok,bad,meta:localStorage.getItem('mistLanternMetaV1'),
     kills:__game.loadRecords().kills};
 });
-/* 備份 UI 照元氣騎士：主畫面/小屋左下齒輪→設定，紀錄地窖不放備份 */
+/* 備份 UI 照元氣騎士：主畫面左下齒輪→設定；小屋可走動齒輪改右上不跟搖桿打架，紀錄地窖不放備份 */
 await page.evaluate(()=>__game.enterLobby());await page.waitForTimeout(400);
 const gear=await page.evaluate(()=>{const b=document.getElementById('btnSettings');
-  const r=b.getBoundingClientRect();return {vis:b.style.display!=='none',left:r.left<80,bottom:innerHeight-r.bottom<80}});
+  const r=b.getBoundingClientRect();return {vis:b.style.display!=='none',topRight:r.top<80&&innerWidth-r.right<110,noMute:!document.getElementById('btnMute')}});
 await page.click('#btnSettings');await page.waitForTimeout(300);
 const ui=await page.evaluate(()=>({settings:document.getElementById('scrSettings').classList.contains('on'),
   copy:!!document.getElementById('btnBackupCopy'),restore:!!document.getElementById('btnBackupRestore'),
@@ -48,7 +48,7 @@ await page.click('#btnBackupRestore');await page.waitForTimeout(200);
 await page.fill('#backupCode',code2);
 await page.click('#btnRestoreOk');await page.waitForTimeout(300);
 const afterRestore=await page.evaluate(()=>localStorage.getItem('mistLanternMetaV1'));
-await page.click('#btnSettingsClose');await page.waitForTimeout(300);
+await page.click('#scrSettings .closeX');await page.waitForTimeout(300);
 /* 紀錄地窖總覽不再有備份輸入框 */
 await page.evaluate(()=>{const s=__game.lobbySpots().find(s=>s.kind==='lobbyRecords');
   __game.player.x=s.x;__game.player.y=s.y+60;__game.snapCam();});
@@ -62,7 +62,7 @@ const checks={lobby:lobby.track==='lobby',dungeon:dungeon.want==='dungeon'&&dung
   boss:boss.want==='boss'&&boss.track==='boss',
   backupPrefix:backup.code==='MLD1.',backupOk:backup.ok===true,backupBad:backup.bad===false,
   backupMeta:backup.meta.includes('777'),backupKills:backup.kills===1234,
-  gear:gear.vis&&gear.left&&gear.bottom,
+  gear:gear.vis&&gear.topRight&&gear.noMute,
   ui:ui.settings&&ui.copy&&ui.restore&&!ui.taVisible,pasteShown,recClean,
   afterCancel:afterCancel.includes('"stardust":5'),afterRestore:afterRestore.includes('999')};
 console.log(JSON.stringify({checks,lobby,dungeon,boss,backup,errs},null,1));

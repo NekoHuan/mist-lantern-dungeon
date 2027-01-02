@@ -39,7 +39,7 @@ async function run(viewport,label,shots){
         .filter(e=>e.scrollWidth>e.clientWidth+1||e.scrollHeight>e.clientHeight+1)
         .map(e=>e.className+':'+e.textContent+' '+e.scrollWidth+'x'+e.scrollHeight+'/'+e.clientWidth+'x'+e.clientHeight);
       return {clipped,title:r('#scrRecords .screenTitle'),tabs:r('#recTabs'),panel:r('#recordsBody'),
-        head:r('.recHead'),btn:r('#btnRecordsClose'),cards,visible,inFirstRow,
+        head:r('.recHead'),cards,visible,inFirstRow,
         on:document.getElementById('scrRecords').classList.contains('on')};
     });
     if(shots)await page.screenshot({path:`/home/hatch/workspace/mist-lantern-screenshots/${label==='phone'?'195':'198'}-records-${tab}-${label}.png`});
@@ -52,7 +52,7 @@ const desk=await run({width:1280,height:720},'desk',true);
 function same(a,b){return JSON.stringify(a)===JSON.stringify(b)}
 const checks={};
 for(const [name,res] of [['phone',phone],['desk',desk]]){
-  for(const k of ['title','tabs','panel','head','btn'])
+  for(const k of ['title','tabs','panel','head'])
     checks[name+'_'+k]=same(res.ach[k],res.chars[k])&&same(res.ach[k],res.weapons[k])&&same(res.ach[k],res.stats[k]);
   checks[name+'_on']=res.ach.on&&res.chars.on&&res.weapons.on&&res.stats.on;
   checks[name+'_cardH']=Object.values(res).every(t=>new Set(t.cards.map(c=>c[1])).size===1);

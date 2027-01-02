@@ -34,7 +34,7 @@ out.buyAll=await page.evaluate(()=>{
     text:document.getElementById('skillUpText').textContent};
 });
 await page.screenshot({path:'/home/hatch/workspace/mist-lantern-screenshots/176-skill-up-lobby.png'});
-await page.click('#btnSkillUpClose');await page.waitForTimeout(200);
+await page.click('#scrSkillUp .closeX');await page.waitForTimeout(200);
 /* 永久保存：重整後仍擁有 */
 await page.reload();await page.waitForTimeout(500);
 out.persist=await page.evaluate(()=>({count:__game.skillUpCount(),knight:__game.skillUpOwned('knight')}));

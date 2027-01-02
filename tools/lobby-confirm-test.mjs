@@ -46,7 +46,7 @@ out.gachaCancel={stardust:await stardust()};
 await page.click('#btnGachaRoll');await page.waitForTimeout(150);
 await page.click('#btnConfirmOk');await page.waitForTimeout(1200);
 out.gachaOk={spent:gachaBefore-(await stardust())};
-await page.click('#btnGachaClose');await page.waitForTimeout(200);
+await page.click('#scrGacha .closeX');await page.waitForTimeout(200);
 
 /* 技能升級頁：選中只看詳情不扣錢；按升級先確認；取消不扣；確定扣 300 */
 await page.evaluate(()=>{__game.buyCharUnlock('mage',__game.CHARACTERS.mage.name);__game.openSkillUp()});
@@ -63,7 +63,7 @@ await page.click('#btnSkillUpBuy');await page.waitForTimeout(150);
 await page.click('#btnConfirmOk');await page.waitForTimeout(250);
 out.skillUpOk={spent:suBefore-(await stardust()),owned:await page.evaluate(()=>__game.skillUpOwned('mage'))};
 await page.screenshot({path:'/home/hatch/workspace/mist-lantern-screenshots/204-skill-up-detail.png'});
-await page.click('#btnSkillUpClose');await page.waitForTimeout(200);
+await page.click('#scrSkillUp .closeX');await page.waitForTimeout(200);
 
 /* 主線大門：有進行中存檔先確認，取消保留存檔、確定才開始新冒險 */
 await page.evaluate(()=>{__game.start('normal');__game.saveGame();__game.enterLobby();
