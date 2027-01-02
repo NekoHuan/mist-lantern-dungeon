@@ -136,6 +136,31 @@ assert('placingDeployedAtChosenSpot',!R.carryPlaced.placing
 await page.evaluate(()=>{__game.enemies.length=0;__game.warnings.length=0;__game.shrine.queue=[]});
 await page.waitForTimeout(900);
 
+/* 老奶奶召喚雕像：拜過留到本波結束、結束消失、不擋路（照原作召喚物下一波結束消失） */
+await page.waitForTimeout(900);
+R.summonStatue=await page.evaluate(()=>{const p=__game.player,s=__game.shrine,N=__game.SHRINE.npcs;
+  const orig=Math.random;Math.random=()=>0;p.coins=500;p.statue=null;
+  p.x=N.summoner.x;p.y=N.summoner.y+70;__game.doPickup();Math.random=orig;
+  const st=__game.statueObj;const prayed=st?__game.buyStatue():false;
+  if(st){p.x=st.x;p.y=st.y;__game.snapCam()}
+  return{exists:!!st,used:st&&st.used,prayed,effect:p.statue,summonWave:st&&st.summonWave,wave:s.wave}});
+await page.waitForTimeout(500);await shot('293-shrine-summon-statue-phone.png');
+R.summonStatueWave=await page.evaluate(()=>{const p=__game.player,st=__game.statueObj;
+  const before={x:p.x,y:p.y};__game.startShrineWave();
+  return{stillThere:!!__game.statueObj,phase:__game.shrine.phase,
+    overlap:st?Math.hypot(p.x-st.x,p.y-st.y):-1,before}});
+assert('summonStatueStaysThroughWave',R.summonStatue.exists&&R.summonStatue.used
+  &&R.summonStatueWave.stillThere&&R.summonStatueWave.phase==='wave'
+  &&R.summonStatueWave.overlap<1,{...R.summonStatue,...R.summonStatueWave});
+await page.evaluate(()=>{__game.enemies.length=0;__game.warnings.length=0;__game.shrine.queue=[]});
+await page.waitForTimeout(1100);
+R.summonStatueGone=await page.evaluate(()=>({statue:!!__game.statueObj,
+  phase:__game.shrine.phase,wave:__game.shrine.wave,effect:__game.player.statue}));
+assert('summonStatueDespawnsAtWaveEnd',!R.summonStatueGone.statue
+  &&R.summonStatueGone.phase==='prep'&&!!R.summonStatueGone.effect,R.summonStatueGone);
+await page.evaluate(()=>{const N=__game.SHRINE.npcs,p=__game.player;p.x=N.summoner.x+170;p.y=N.summoner.y;__game.snapCam()});
+await page.waitForTimeout(450);await shot('294-shrine-summon-statue-gone-phone.png');
+
 R.settle=await page.evaluate(()=>__game.settleStardust({mode:'endless',wave:16,coins:137,kills:205,bossKills:2}));
 assert('settleFormula',R.settle.gain===48+13+41+16,R.settle);
 

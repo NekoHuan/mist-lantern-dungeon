@@ -515,7 +515,7 @@ body.rotated h2.screenTitle{font-size:28px}
 <script>
 /* 自動更新：比對 version.txt（不吃快取），有新版就帶版號參數重新載入；
    已帶該版號參數就不再跳，避免無限重整。之後每批版號三處同步：此處 CUR、開始畫面小字、version.txt */
-(function(){var CUR='v2026.12.31z74';try{
+(function(){var CUR='v2026.12.31z75';try{
   fetch('version.txt?t='+Date.now(),{cache:'no-store'})
     .then(function(r){return r.ok?r.text():null})
     .then(function(t){if(!t)return;var v=t.trim();if(!v||v===CUR)return;
@@ -564,7 +564,7 @@ body.rotated h2.screenTitle{font-size:28px}
       <button class="bigBtn" id="btnEnter">🏮 進入提燈小屋</button>
     </div>
     <p class="iosHint" id="iosHint" hidden>📱 iPhone：點分享 → 加入主畫面，可全螢幕橫式玩</p>
-    <div class="ver">v2026.12.31z74</div>
+    <div class="ver">v2026.12.31z75</div>
   </div>
 
 
@@ -735,17 +735,17 @@ body.rotated h2.screenTitle{font-size:28px}
   </div>
 </div></div>
 <!-- 模組（角色/武器/技能/天賦/敵人定義）：主程式前載入，版號與遊戲同步，改版必同步 ?v= -->
-<script src="js/effects.js?v=v2026.12.31z74"></script>
-<script src="js/characters.js?v=v2026.12.31z74"></script>
-<script src="js/records.js?v=v2026.12.31z74"></script>
-<script src="js/meta.js?v=v2026.12.31z74"></script>
-<script src="js/weapons.js?v=v2026.12.31z74"></script>
-<script src="js/melee.js?v=v2026.12.31z74"></script>
-<script src="js/skills.js?v=v2026.12.31z74"></script>
-<script src="js/talents.js?v=v2026.12.31z74"></script>
-<script src="js/enemies.js?v=v2026.12.31z74"></script>
-<script src="js/statues.js?v=v2026.12.31z74"></script>
-<script src="js/shrine.js?v=v2026.12.31z74"></script>
+<script src="js/effects.js?v=v2026.12.31z75"></script>
+<script src="js/characters.js?v=v2026.12.31z75"></script>
+<script src="js/records.js?v=v2026.12.31z75"></script>
+<script src="js/meta.js?v=v2026.12.31z75"></script>
+<script src="js/weapons.js?v=v2026.12.31z75"></script>
+<script src="js/melee.js?v=v2026.12.31z75"></script>
+<script src="js/skills.js?v=v2026.12.31z75"></script>
+<script src="js/talents.js?v=v2026.12.31z75"></script>
+<script src="js/enemies.js?v=v2026.12.31z75"></script>
+<script src="js/statues.js?v=v2026.12.31z75"></script>
+<script src="js/shrine.js?v=v2026.12.31z75"></script>
 <script>
 "use strict";
 /* ================= 基本 ================= */
@@ -2138,6 +2138,10 @@ function shrineWeaponRoll(table){
   return pool.length?rollWeapon(pool,table||'shop'):null;
 }
 function refreshShrinePrep(first){
+  if(!first){ /* 老奶奶召喚物照原作：下一波結束消失，拜過沒拜都一樣，不永久占位 */
+    if(statueObj&&statueObj.shrineSummon)statueObj=null;
+    pickups=pickups.filter(pk=>!(pk.shrineSummon&&pk.chest&&!pk.opened));
+  }
   const plan=shrineWavePlan(shrine.wave);shrine.plan=plan;shrine.phase='prep';shrine.timer=plan.prep;
   shrine.queue=[];shrine.spawnT=0;shrine.summonUsed=false;shrine.coverBoughtWave=0;shrine.startArmedUntil=0;
   act=plan.stageTier;stage=5;seqIdx=3;endlessWave=shrine.wave;
@@ -2172,7 +2176,7 @@ function startShrineWave(){
   /* 波次開始不強制原地建造：建築保留在手上，玩家走到指定位置再點「！」部署，
      或按換武器取消退款（照原作買後自行擺放，擺放位置由玩家決定） */
   shrine.phase='wave';shrine.timer=0;shrine.annexSide=shrineInAnnex(player.x,player.y);
-  if(statueObj&&!statueObj.used)statueObj=null; /* 準備時間沒拜的召喚雕像消失 */
+  /* 召喚雕像波次中仍留在場上（不擋路），本波結束才消失，照原作 */
   const plan=shrine.plan,pool=foePool().filter(t=>!['moss','iceturret','tentacle'].includes(t));
   const gates=SHRINE.gates.filter(g=>shrine.activeGateIds.includes(g.id));
   shrine.queue=[];
@@ -2280,10 +2284,10 @@ function shrineNpcAction(id){
     if(!shrineSpend(price,'召喚'))return;
     shrine.summonUsed=true;const n=SHRINE.npcs.summoner,roll=Math.random();
     burst(n.x,n.y-30,'#c9a8ff',34,260);SFX.pickup();
-    if(roll<.22){statueObj={x:n.x+170,y:n.y,id:rollStatue(),used:false,bob:0,free:true};
+    if(roll<.22){statueObj={x:n.x+170,y:n.y,id:rollStatue(),used:false,bob:0,free:true,shrineSummon:true,summonWave:shrine.wave};
       toast('雕像')}
     else if(roll<.42){const wpn=shrineWeaponRoll('supply');
-      if(wpn)pickups.push({x:n.x+170,y:n.y,weapon:wpn,chest:true,bob:0,opened:false});
+      if(wpn)pickups.push({x:n.x+170,y:n.y,weapon:wpn,chest:true,bob:0,opened:false,shrineSummon:true,summonWave:shrine.wave});
       toast('武器寶箱')}
     else if(roll<.62){allies.push({x:n.x+150,y:n.y,hp:10,maxHp:10,t:45,cd:0,walkT:0,face:1});
       toast('僱傭兵')}
@@ -5037,7 +5041,7 @@ function drawStatue(){
   ctx.font='900 21px sans-serif';ctx.fillStyle='#fff';
   ctx.fillText(st.name,x,y+102);
   ctx.font='700 16px sans-serif';ctx.fillStyle='rgba(255,255,255,.85)';
-  ctx.fillText(statueObj.used?'已獲得效果，施放技能觸發':st.desc+(statueObj.free?'（召喚免費）':'（金幣 '+statuePrice(act,stage,player.discount)+'）'),x,y+126);
+  ctx.fillText(statueObj.used?(statueObj.shrineSummon?'已獲得效果・本波結束後消失':'已獲得效果，施放技能觸發'):st.desc+(statueObj.free?'（召喚免費）':'（金幣 '+statuePrice(act,stage,player.discount)+'）'),x,y+126);
 }
 function drawStatueFx(){
   for(const z of statueZones){softGlow(ctx,z.x,z.y,z.r,'143,227,255',.32);
