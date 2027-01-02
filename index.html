@@ -515,7 +515,7 @@ body.rotated h2.screenTitle{font-size:28px}
 <script>
 /* 自動更新：比對 version.txt（不吃快取），有新版就帶版號參數重新載入；
    已帶該版號參數就不再跳，避免無限重整。之後每批版號三處同步：此處 CUR、開始畫面小字、version.txt */
-(function(){var CUR='v2026.12.31z79';try{
+(function(){var CUR='v2026.12.31z80';try{
   fetch('version.txt?t='+Date.now(),{cache:'no-store'})
     .then(function(r){return r.ok?r.text():null})
     .then(function(t){if(!t)return;var v=t.trim();if(!v||v===CUR)return;
@@ -564,7 +564,7 @@ body.rotated h2.screenTitle{font-size:28px}
       <button class="bigBtn" id="btnEnter">🏮 進入提燈小屋</button>
     </div>
     <p class="iosHint" id="iosHint" hidden>📱 iPhone：點分享 → 加入主畫面，可全螢幕橫式玩</p>
-    <div class="ver">v2026.12.31z79</div>
+    <div class="ver">v2026.12.31z80</div>
   </div>
 
 
@@ -735,17 +735,17 @@ body.rotated h2.screenTitle{font-size:28px}
   </div>
 </div></div>
 <!-- 模組（角色/武器/技能/天賦/敵人定義）：主程式前載入，版號與遊戲同步，改版必同步 ?v= -->
-<script src="js/effects.js?v=v2026.12.31z79"></script>
-<script src="js/characters.js?v=v2026.12.31z79"></script>
-<script src="js/records.js?v=v2026.12.31z79"></script>
-<script src="js/meta.js?v=v2026.12.31z79"></script>
-<script src="js/weapons.js?v=v2026.12.31z79"></script>
-<script src="js/melee.js?v=v2026.12.31z79"></script>
-<script src="js/skills.js?v=v2026.12.31z79"></script>
-<script src="js/talents.js?v=v2026.12.31z79"></script>
-<script src="js/enemies.js?v=v2026.12.31z79"></script>
-<script src="js/statues.js?v=v2026.12.31z79"></script>
-<script src="js/shrine.js?v=v2026.12.31z79"></script>
+<script src="js/effects.js?v=v2026.12.31z80"></script>
+<script src="js/characters.js?v=v2026.12.31z80"></script>
+<script src="js/records.js?v=v2026.12.31z80"></script>
+<script src="js/meta.js?v=v2026.12.31z80"></script>
+<script src="js/weapons.js?v=v2026.12.31z80"></script>
+<script src="js/melee.js?v=v2026.12.31z80"></script>
+<script src="js/skills.js?v=v2026.12.31z80"></script>
+<script src="js/talents.js?v=v2026.12.31z80"></script>
+<script src="js/enemies.js?v=v2026.12.31z80"></script>
+<script src="js/statues.js?v=v2026.12.31z80"></script>
+<script src="js/shrine.js?v=v2026.12.31z80"></script>
 <script>
 "use strict";
 /* ================= 基本 ================= */
@@ -1515,7 +1515,7 @@ function newPlayer(charId){
   return {x:170,y:RH/2,r:21,char:cid,hp:c.hp,maxHp:c.hp,shield:c.shield,maxShield:c.shield,
     energy:c.energy,maxEnergy:c.energy,
     weapons:[c.weapon,null],weaponCraft:[0,0],wi:0,weapon:c.weapon,face:1,aim:0,fireCd:0,skillCd:0,
-    dashT:0,dashDx:1,dashDy:0,invuln:0,dualT:0,critBoostT:0,rollCritPending:false,walkT:0,moving:false,recoil:0,muzzle:0,
+    dashT:0,dashDx:1,dashDy:0,invuln:0,dualT:0,dualAge:0,dualCap:0,critBoostT:0,rollCritPending:false,walkT:0,moving:false,recoil:0,muzzle:0,
     target:null,charging:false,chargeT:0,moveDx:1,moveDy:0,lastHurtT:-99,shieldRegenT:0,meleeT:0,meleeAng:0,
     coins:0,speedMul:c.speedMul,crit:c.crit,meleeDmg:c.meleeDmg||4,dmgBonus:0,skillCdMul:1,skillCdMax:10,talents:[],
     bulletSpdMul:1,killEnergy:0,shieldDelay:c.shieldDelay||5,shieldRate:c.shieldRate||1,discount:0,critDmg:2,
@@ -1684,7 +1684,7 @@ function continueGame(){
   mode='main';
   difficulty=sv.difficulty==='hard'?'hard':'normal';setSelectedDiff(difficulty,true);
   player=newPlayer();Object.assign(player,sv.player);
-  player.target=null;player.charging=false;player.chargeT=0;player.invuln=.6;player.fireCd=0;player.dashT=0;player.dualT=0;player.critBoostT=0;player.rollCritPending=false;
+  player.target=null;player.charging=false;player.chargeT=0;player.invuln=.6;player.fireCd=0;player.dashT=0;player.dualT=0;player.dualAge=0;player.dualCap=0;player.critBoostT=0;player.rollCritPending=false;
   player.char=normalizeChar(player.char);grantCharUnlock(player.char);player.skill=sv.player.char?normalizeSkill(player.skill):CHARACTERS[player.char].skill;player.skillUp=skillUpOwned(player.char);player.shadowCombo=0;player.statue=STATUES[player.statue]?player.statue:null;player.statueCd=0;player.statueShieldT=0;player.weaponBoostT=0;
   {const c=CHARACTERS[player.char];player.killEnergy=player.killEnergy||0;player.potionMul=player.potionMul||1;player.healthOrb=player.healthOrb||0;player.energyOrb=player.energyOrb||0;player.slowBullet=player.slowBullet||1;player.stardustMul=player.stardustMul||1;player.chargeMul=player.chargeMul||1;player.critDmg=2;player.critPierce=!!c.critPierce||!!player.critPierce||(player.pierceBonus>0);player.magicCritDmg=c.magicCritDmg||0;player.poisonMul=c.poisonMul||1;player.slowImmune=!!c.slowImmune;player.turretBonus=c.turretBonus||0;player.armorBlock=!!c.armorBlock;player.fireImmune=!!c.fireImmune;player.talents=migrateTalents(player.talents);applyTalentFlags()} /* 舊存檔被動遷移：以角色模組為準 */player.maxHp=clamp(Math.round(player.maxHp)||6,1,15);player.hp=clamp(Math.round(player.hp)||player.maxHp,0,player.maxHp);
   player.skillCd=0;player.skillCdMax=skillBaseCd()*(player.skillCdMul||1);
@@ -2913,7 +2913,9 @@ function killFoe(e,opts){
    if(wid&&wid!=='pistol')ensureRunTrack().nonPistolKill=true;
    if(!tags.includes('melee')&&!(opts&&opts.melee))ensureRunTrack().nonMeleeKill=true;}
   if(player.dualT>0){const DU=skillUpOn()?SKILLS.dual.up:SKILLS.dual;
-    player.dualT=Math.min(DU.maxDuration,player.dualT+DU.killExtend)} /* 雙持擊殺延長（升級延長更多） */
+    /* maxDuration 是本次施放的總時長上限，不是剩餘時間上限；無盡連續擊殺也不可無限續（2027-01-02 使用者實機抓到超過9秒） */
+    const cap=player.dualCap||DU.maxDuration,left=Math.max(0,cap-(player.dualAge||0)-player.dualT);
+    player.dualT+=Math.min(DU.killExtend,left)}
   if(player.killEnergy)player.energy=Math.min(player.maxEnergy,player.energy+player.killEnergy);
   if(player.lifesteal&&Math.random()<player.lifesteal&&player.hp<player.maxHp){
     player.hp++;floatText(player.x,player.y-40,'+1 生命','#ff8fa0');updateHUD()}
@@ -3309,7 +3311,7 @@ function swapWeapon(){
     if(player.weapons[j]){ni=j;break}}
   if(ni<0||ni===player.wi)return false;
   cancelCharge(); /* 切換武器取消蓄力，不偷射 */
-  if(player.dualT>0){player.dualT=0;player.dualPend=[]} /* 照元氣騎士：雙持期間切換武器立即結束雙持，不能雙持刀劍再切槍沿用 */
+  if(player.dualT>0){player.dualT=0;player.dualAge=0;player.dualCap=0;player.dualPend=[]} /* 照元氣騎士：雙持期間切換武器立即結束雙持，不能雙持刀劍再切槍沿用 */
   player.wi=ni;player.weapon=player.weapons[player.wi];
   player.fireCd=Math.max(player.fireCd,.12);
   SFX.pickup();toast(craftNameAt(player.wi));
@@ -3532,7 +3534,7 @@ function showSkillPick(){
       player.skill=c.dataset.skill;
       try{localStorage.setItem('mistSkill',player.skill)}catch(e){}
       player.skillCd=0;player.skillCdMax=skillBaseCd()*player.skillCdMul;
-      player.dualT=0;player.critBoostT=0;
+      player.dualT=0;player.dualAge=0;player.dualCap=0;player.critBoostT=0;
       updateSkillIcon();SFX.pickup();
       $('scrSkill').classList.remove('on');state='play';
       toast(SKILLS[player.skill].name);
@@ -3647,7 +3649,9 @@ function trySkill(fromBuffer){
   if(player.skillCd>0||player.dashT>0){skillBufferUntil=timeNow+.3;return false} /* 緩衝：能放時自動施放，不吃掉這一按 */
   player.skill=normalizeSkill(player.skill);
   if(player.skill==='dual'){
-    startSkillCd();player.dualT=SKILLS.dual.duration;SFX.pickup();
+    if(player.dualT>0){skillBufferUntil=timeNow+.3;return false} /* 冷卻縮短時不可在雙持中重放刷新總時長/雕像 */
+    startSkillCd();player.dualT=SKILLS.dual.duration;player.dualAge=0;
+    player.dualCap=(skillUpOn()?SKILLS.dual.up:SKILLS.dual).maxDuration;SFX.pickup();
     burst(player.x,player.y,'#ffd97a',26,240);
     
     return true;
@@ -4148,7 +4152,9 @@ function updatePlayer(dt){
       updateHUD();}
   }
   player.invuln=Math.max(0,player.invuln-dt);
-  player.skillCd=Math.max(0,player.skillCd-dt);player.dualT=Math.max(0,(player.dualT||0)-dt);
+  player.skillCd=Math.max(0,player.skillCd-dt);
+  if(player.dualT>0){player.dualAge=(player.dualAge||0)+dt;player.dualT=Math.max(0,player.dualT-dt);
+    if(player.dualCap&&player.dualAge>=player.dualCap){player.dualT=0;player.dualPend=[]}}
   if(skillBufferUntil&&timeNow<=skillBufferUntil&&player.skillCd<=0&&player.dashT<=0&&state==='play'){
     skillBufferUntil=0;trySkill(true); /* 緩衝的技能按壓：能放的那一幀施放，雕像在成功入口觸發 */
   }else if(skillBufferUntil&&timeNow>skillBufferUntil)skillBufferUntil=0;
