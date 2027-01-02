@@ -515,7 +515,7 @@ body.rotated h2.screenTitle{font-size:28px}
 <script>
 /* 自動更新：比對 version.txt（不吃快取），有新版就帶版號參數重新載入；
    已帶該版號參數就不再跳，避免無限重整。之後每批版號三處同步：此處 CUR、開始畫面小字、version.txt */
-(function(){var CUR='v2026.12.31z87';try{
+(function(){var CUR='v2026.12.31z88';try{
   fetch('version.txt?t='+Date.now(),{cache:'no-store'})
     .then(function(r){return r.ok?r.text():null})
     .then(function(t){if(!t)return;var v=t.trim();if(!v||v===CUR)return;
@@ -564,7 +564,7 @@ body.rotated h2.screenTitle{font-size:28px}
       <button class="bigBtn" id="btnEnter">🏮 進入提燈小屋</button>
     </div>
     <p class="iosHint" id="iosHint" hidden>📱 iPhone：點分享 → 加入主畫面，可全螢幕橫式玩</p>
-    <div class="ver">v2026.12.31z87</div>
+    <div class="ver">v2026.12.31z88</div>
   </div>
 
 
@@ -737,17 +737,17 @@ body.rotated h2.screenTitle{font-size:28px}
   </div>
 </div></div>
 <!-- 模組（角色/武器/技能/天賦/敵人定義）：主程式前載入，版號與遊戲同步，改版必同步 ?v= -->
-<script src="js/effects.js?v=v2026.12.31z87"></script>
-<script src="js/characters.js?v=v2026.12.31z87"></script>
-<script src="js/records.js?v=v2026.12.31z87"></script>
-<script src="js/meta.js?v=v2026.12.31z87"></script>
-<script src="js/weapons.js?v=v2026.12.31z87"></script>
-<script src="js/melee.js?v=v2026.12.31z87"></script>
-<script src="js/skills.js?v=v2026.12.31z87"></script>
-<script src="js/talents.js?v=v2026.12.31z87"></script>
-<script src="js/enemies.js?v=v2026.12.31z87"></script>
-<script src="js/statues.js?v=v2026.12.31z87"></script>
-<script src="js/shrine.js?v=v2026.12.31z87"></script>
+<script src="js/effects.js?v=v2026.12.31z88"></script>
+<script src="js/characters.js?v=v2026.12.31z88"></script>
+<script src="js/records.js?v=v2026.12.31z88"></script>
+<script src="js/meta.js?v=v2026.12.31z88"></script>
+<script src="js/weapons.js?v=v2026.12.31z88"></script>
+<script src="js/melee.js?v=v2026.12.31z88"></script>
+<script src="js/skills.js?v=v2026.12.31z88"></script>
+<script src="js/talents.js?v=v2026.12.31z88"></script>
+<script src="js/enemies.js?v=v2026.12.31z88"></script>
+<script src="js/statues.js?v=v2026.12.31z88"></script>
+<script src="js/shrine.js?v=v2026.12.31z88"></script>
 <script>
 "use strict";
 /* ================= 基本 ================= */
@@ -1582,8 +1582,7 @@ function buildRoom(entryDir){
     /* 起點房照原作：可能出現販賣機或 NPC（x-5 保證其一迎戰 Boss），擺房間北側不擋門道 */
     const startKind=mr?(mr.startKind===undefined?mr.startKind=(stage===5?(Math.random()<.5?'vending':'npc'):(Math.random()<.35?'vending':Math.random()<.55?'npc':'none')):mr.startKind)
       :(stage===5?(Math.random()<.5?'vending':'npc'):'npc');
-    if(startKind==='vending'){makeShopItems(RW/2,RH*.3);
-      if(mr&&mr.shopSold)for(const it of shopItems)if(mr.shopSold.includes(it.kind))it.sold=true;}
+    if(startKind==='vending'){makeShopItems(RW/2,RH*.3,mr&&mr.shopWeapon);applyShopState(mr);}
     else if(startKind==='npc')
       npc={x:RW/2,y:RH*.3,used:mr?!!mr.npcUsed:false,bob:0};
   }else if((roomType==='combat'||roomType==='elite')&&!alreadyCleared){
@@ -1606,15 +1605,17 @@ function buildRoom(entryDir){
       warnings.push({x,y,type,t:.95+i*.28,elite:i===eliteGuarantee||(roomType==='elite'&&i<2)||Math.random()<eliteChance});
     }
   }else if(roomType==='shop'){
-    makeShopItems();
+    makeShopItems(undefined,undefined,mr&&mr.shopWeapon);applyShopState(mr);
     npc={x:RW/2,y:RH/2-150,used:true,merchant:true,bob:0}; /* 神秘商人站在商品後方（照原作） */
-    if(mr&&mr.shopSold)for(const it of shopItems)if(mr.shopSold.includes(it.kind))it.sold=true;
   }else if(roomType==='chest'||roomType==='special'){
-    if(!(mr&&mr.chestOpened)){
-      const pool=WEAPON_POOL.filter(w=>!player.weapons.includes(w));
-      if(pool.length)pickups.push({x:RW/2,y:RH/2,weapon:rollWeapon(pool,'chest'),chest:true,bob:0,opened:false}); /* 寶箱稀有度權重 */
-      else{drops.push({x:RW/2,y:RH/2,kind:'potion',bob:0,vx:0,vy:0});
-        for(let i=0;i<3;i++)drops.push({x:RW/2-50+i*50,y:RH/2+60,kind:'coin',val:8,bob:0,vx:0,vy:0});}
+    if(!(mr&&mr.chestOpened)&&!(mr&&Array.isArray(mr.pickupState))){
+      if(mr&&WEAPONS[mr.chestWeapon])pickups.push({x:RW/2,y:RH/2,weapon:mr.chestWeapon,chest:true,bob:0,opened:false});
+      else{const pool=WEAPON_POOL.filter(w=>!player.weapons.includes(w));
+        if(pool.length){const w=rollWeapon(pool,'chest');if(mr)mr.chestWeapon=w;
+          pickups.push({x:RW/2,y:RH/2,weapon:w,chest:true,bob:0,opened:false});} /* 寶箱武器第一次抽定，離開回來不刷新 */
+        else if(!(mr&&mr.chestFallback)){if(mr)mr.chestFallback=true;
+          drops.push({x:RW/2,y:RH/2,kind:'potion',bob:0,vx:0,vy:0});
+          for(let i=0;i<3;i++)drops.push({x:RW/2-50+i*50,y:RH/2+60,kind:'coin',val:8,bob:0,vx:0,vy:0});}}
     }
   }else if(roomType==='statue'){
     if(mr&&!mr.statueId)mr.statueId=rollStatue();
@@ -1630,12 +1631,16 @@ function buildRoom(entryDir){
   }
   if(mr&&Array.isArray(mr.groundWeapons)) /* 主線/連戰地上武器不計時：離開房間存回該房、回來還在原地 */
     for(const g of mr.groundWeapons)if(WEAPONS[g.weapon])pickups.push({x:g.x,y:g.y,weapon:g.weapon,craftLv:g.craftLv||0,bob:0});
+  if(mr&&Array.isArray(mr.pickupState)) /* 未開/已開寶箱原樣還原：精英雙箱、清房白箱、Boss金箱離開回來不消失不複製 */
+    for(const g of mr.pickupState)pickups.push({x:g.x,y:g.y,weapon:g.weapon,craftLv:g.craftLv||0,chest:true,whiteChest:!!g.whiteChest,big:!!g.big,opened:!!g.opened,bob:0});
   updateHUD();updateAtkBtn._k=null;updateAtkBtn();
 }
 function stashGroundWeapons(){ /* 換房前把地上武器存回目前房間（主線/連戰），進下一小關整層換掉自然消失 */
   if((mode==='main'||mode==='bossrush')&&mapRooms.length&&mapRooms[curRoom])
     mapRooms[curRoom].groundWeapons=pickups.filter(q=>!q.chest&&WEAPONS[q.weapon])
       .map(q=>({x:q.x,y:q.y,weapon:q.weapon,craftLv:q.craftLv||0}));
+    mapRooms[curRoom].pickupState=pickups.filter(q=>q.chest)
+      .map(q=>({x:q.x,y:q.y,weapon:q.weapon,craftLv:q.craftLv||0,whiteChest:!!q.whiteChest,big:!!q.big,opened:!!q.opened}));
 }
 function enterSeq(idx){seqIdx=idx;
   if(mode==='main'){if(!mapRooms.length)genMap();
@@ -1756,9 +1761,9 @@ function loadSave(){
 function clearSave(){try{localStorage.removeItem(SAVE_KEY);localStorage.removeItem(SAVE_BACKUP_KEY)}catch(e){}refreshContinueBtn()}
 function refreshContinueBtn(){ /* 繼續冒險改小屋門，靠 loadSave 亮暗，不再有按鈕 */ }
 /* ===== 商店：販賣機三件商品（只在商店房），靠近後攻擊鈕變「！」購買 ===== */
-function makeShopItems(cx0,cy0){
+function makeShopItems(cx0,cy0,fixedWeapon){
   const pool=WEAPON_POOL.filter(w=>!player.weapons.includes(w));
-  const wpn=pool.length?rollWeapon(pool,'shop'):'staff'; /* 商店稀有度權重，價格隨稀有度 */
+  const wpn=WEAPONS[fixedWeapon]?fixedWeapon:(pool.length?rollWeapon(pool,'shop'):'staff'); /* 商店武器第一次抽定，離開回來不刷新 */ /* 商店稀有度權重，價格隨稀有度 */
   const disc=1-(player.discount||0);
   /* 商店置中比例排版：三件商品以畫面中央等距排列，右件不進右下按鈕區 */
   const cx=cx0!==undefined?cx0:RW/2,cy=cy0!==undefined?cy0:RH/2-6,sp=150;
@@ -1767,6 +1772,13 @@ function makeShopItems(cx0,cy0){
     {kind:'energy',name:'能量藥水',desc:'回 60 能量',price:Math.round(20*disc),x:cx,y:cy,sold:false},
     {kind:'weapon',name:WEAPONS[wpn].name,desc:costText(WEAPONS[wpn]),price:Math.round(weaponPrice(wpn)*disc),weapon:wpn,x:cx+sp,y:cy,sold:false},
   ];
+}
+function applyShopState(mr){ /* 商店狀態存回房間：武器種類、價格、已售，離開回來原樣不刷新不複製 */
+  if(!mr)return;
+  const w=shopItems.find(it=>it.kind==='weapon');if(w)mr.shopWeapon=w.weapon;
+  if(Array.isArray(mr.shopPrices))shopItems.forEach((it,i)=>{if(mr.shopPrices[i]>0)it.price=mr.shopPrices[i]});
+  else mr.shopPrices=shopItems.map(it=>it.price);
+  if(mr.shopSold)for(const it of shopItems)if(mr.shopSold.includes(it.kind))it.sold=true;
 }
 function buyItem(it){
   if(!it||it.sold)return false;
@@ -5273,7 +5285,8 @@ function drawShop(){
     ctx.globalAlpha=it.sold?.35:1;
     ctx.fillStyle='rgba(255,217,122,.15)';
     ctx.beginPath();ctx.ellipse(it.x,it.y+30,42,11,0,0,TAU);ctx.fill();
-    if(it.kind==='weapon'){softGlow(ctx,it.x,it.y+bobY,44,hexRgb(rarityColor(it.weapon)),.35+.2*(WEAPONS[it.weapon].rarity||0)/5);drawWeaponDisplay(it.weapon,it.x,it.y+bobY,76,50)}
+    if(it.sold){/* 已售出只留標籤，武器本體消失不像多一把 */}
+    else if(it.kind==='weapon'){softGlow(ctx,it.x,it.y+bobY,44,hexRgb(rarityColor(it.weapon)),.35+.2*(WEAPONS[it.weapon].rarity||0)/5);drawWeaponDisplay(it.weapon,it.x,it.y+bobY,76,50)}
     else{
       ctx.fillStyle=it.kind==='heal'?'#d84a5e':'#2b6fd8';
       ctx.beginPath();ctx.roundRect(it.x-11,it.y-14+bobY,22,30,7);ctx.fill();
