@@ -4,9 +4,9 @@ import {readFileSync} from 'fs';
 const src=readFileSync(new URL('../index.html',import.meta.url),'utf8');
 const meleeSrc=readFileSync(new URL('../js/melee.js',import.meta.url),'utf8');
 const fails=[];
-for(const m of ['飛盤刃：旋轉圓盤','紙飛機：白紙飛機','雪球：白雪球','珍珠：深棕珍珠','蜂蜜：琥珀色蜜滴',
+for(const m of ['飛盤刃飛行：圓盤直徑約74','紙飛機：白紙飛機','雪球：白雪球','珍珠：深棕珍珠','蜂蜜：琥珀色蜜滴',
   '彩虹糖：旋轉糖果','龍息：火焰彈','彩虹激光：多色光束','彗星：冰藍彗核','時鐘法杖：金色時鐘',
-  '吸鐵石：紅白 U 型磁鐵','南瓜爆彈：橘南瓜','毒霧投瓶：旋轉藥瓶','蒼穹裂空劍劍氣：朝飛行方向的月牙光波，不是丟出實體劍','月牙回力刃：實體投擲刃'])
+  '吸鐵石：紅白 U 型磁鐵','南瓜爆彈：橘南瓜','毒霧投瓶：旋轉藥瓶','蒼穹裂空劍劍氣：朝飛行方向的月牙光波，不是丟出實體劍','月牙回力刃飛行：與手持同形狀同縮放'])
   if(!src.includes(m))fails.push('缺少 '+m);
 if(src.includes("b.wid==='boomerang'||b.wid==='skyblade'"))fails.push('劍氣不可與回力刃共用旋轉實體刃外觀');
 for(const m of ['近戰攻擊時武器本身跟著揮動/砸下，不靜止','揮動殘影','投擲武器在空中：手上不重複畫同一把',
@@ -14,8 +14,10 @@ for(const m of ['近戰攻擊時武器本身跟著揮動/砸下，不靜止','�
   if(!src.includes(m))fails.push('缺少近戰模組入口 '+m);
 for(const m of ['刀劍類統一揮砍＋刀光','劍氣是蒼穹裂空劍的特殊效果、獨立生成',
   '錘鈍器類照元氣騎士錘類','拳套直線彈出','鏈球繞身全圓','投擲類實體飛出回收',
-  '刀劍統一：弧形刀光','砸地特效在地板層','連續揮舞相位連貫不停頓'])
+  '刀光只畫刀身已經掃過的軌跡','第一瞬間不先出現完整弧','砸地特效在地板層','連續揮舞相位連貫不停頓'])
   if(!meleeSrc.includes(m))fails.push('缺少近戰類型模組 '+m);
+if(!meleeSrc.includes('const trail=Math.min(1.04,swept),from=bladeAng-trail')||!meleeSrc.includes('if(swept<.03)return'))
+  fails.push('刀光起手不可先畫完整弧，須只畫已掃過軌跡');
 if(/meleeWid==='(sword|skyblade|radish|hammer|woodfish|springfist|meteorhammer)'|weapon==='(hammer|radish|woodfish|sword|skyblade)'/.test(src))fails.push('主程式不可散寫近戰武器 id 判斷');
 const exe=process.argv[2]||'/home/hatch/.cache/ms-playwright/chromium-1260/chrome-linux64/chrome';
 const browser=await chromium.launch({executablePath:exe,args:['--no-sandbox']});

@@ -1,0 +1,16 @@
+import {chromium} from 'playwright-core';
+const br=await chromium.launch({executablePath:'/home/hatch/.cache/ms-playwright/chromium-1260/chrome-linux64/chrome',args:['--no-sandbox']});
+const pg=await br.newPage({viewport:{width:844,height:390},hasTouch:true,isMobile:true});
+const errs=[];pg.on('pageerror',e=>errs.push(String(e)));
+await pg.goto('file:///home/hatch/workspace/mist-lantern-dungeon/index.html');
+await pg.waitForTimeout(600);await pg.waitForTimeout(300);
+await pg.click('#btnEnter');await pg.waitForTimeout(300);await pg.evaluate(()=>__game.start('normal'));await pg.waitForTimeout(500);
+await pg.evaluate(()=>{const G=__game,P=G.player;G.enemies.length=0;G.setObs([]);
+ P.x=G.W/2-260;P.y=G.H/2+180;P.weapons=['skyblade',null];P.wi=0;P.weapon='skyblade';
+ P.dualT=99;P.energy=999;P.aim=0;P.moveDx=1;P.moveDy=0;
+ const f=G.spawnFoe('chaser',P.x+520,P.y);f.hp=9999;f.maxHp=9999;f.speed=0;G.snapCam&&G.snapCam();});
+await pg.evaluate(()=>__game.shoot());
+await pg.waitForTimeout(260);
+await pg.screenshot({path:'/home/hatch/workspace/mist-lantern-screenshots/286-dual-swordwave-follow-phone.png'});
+console.log('waves',await pg.evaluate(()=>__game.bullets.filter(b=>b.wid==='skyblade').map(b=>[Math.round(b.x),Math.round(b.y)])),'errs',errs);
+await br.close();
