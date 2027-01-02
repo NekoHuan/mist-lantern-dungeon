@@ -251,7 +251,7 @@ R.buildingUpgradeInherit=await page.evaluate(()=>{const p=__game.player,s=__game
     cover:{level:cover.level,hp:cover.hp,maxHp:cover.maxHp},
     levelAfterSecond:s.buildingLevel,
     serviceLabels:__game.SHRINE.builderServices.map(x=>__game.shrineServiceLabel(x))}});
-await page.waitForTimeout(500);await shot('298-shrine-building-upgrade-phone.png');
+await page.waitForTimeout(1900);await shot('298-shrine-building-upgrade-phone.png');
 assert('buildingUpgradeInheritedByNewBuildings',
   R.buildingUpgradeInherit.afterUpgrade.level===2&&R.buildingUpgradeInherit.afterUpgrade.bonus===20
   &&R.buildingUpgradeInherit.afterUpgrade.buildings===0
