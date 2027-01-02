@@ -60,7 +60,7 @@ R.summon=await page.evaluate(()=>{const p=__game.player,s=__game.shrine,N=__game
 assert('npcActions',R.npcs.craft===1.1&&R.mentor.energyGain===20&&R.summon.summonUsed
   &&R.npcs.merchantY<760&&R.npcs.builderY>1500,{...R.npcs,...R.mentor,...R.summon});
 /* 工匠強化綁單把實例：換另一把不帶走、換回還在、新同名從0、丟地重撿保留 */
-R.craftInstance=await page.evaluate(()=>{const p=__game.player;
+R.craftInstance=await page.evaluate(()=>{const p=__game.player;__game.shrine.placing=null; /* 召喚隨機建築預覽不干擾換武器驗證 */
   const cur=p.weapon,curLv=p.weaponCraft[p.wi];
   const other=p.weapons.findIndex((w,i)=>w&&i!==p.wi);
   let swapped=null,back=null;

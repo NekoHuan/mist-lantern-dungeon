@@ -515,7 +515,7 @@ body.rotated h2.screenTitle{font-size:28px}
 <script>
 /* 自動更新：比對 version.txt（不吃快取），有新版就帶版號參數重新載入；
    已帶該版號參數就不再跳，避免無限重整。之後每批版號三處同步：此處 CUR、開始畫面小字、version.txt */
-(function(){var CUR='v2026.12.31z83';try{
+(function(){var CUR='v2026.12.31z84';try{
   fetch('version.txt?t='+Date.now(),{cache:'no-store'})
     .then(function(r){return r.ok?r.text():null})
     .then(function(t){if(!t)return;var v=t.trim();if(!v||v===CUR)return;
@@ -564,7 +564,7 @@ body.rotated h2.screenTitle{font-size:28px}
       <button class="bigBtn" id="btnEnter">🏮 進入提燈小屋</button>
     </div>
     <p class="iosHint" id="iosHint" hidden>📱 iPhone：點分享 → 加入主畫面，可全螢幕橫式玩</p>
-    <div class="ver">v2026.12.31z83</div>
+    <div class="ver">v2026.12.31z84</div>
   </div>
 
 
@@ -735,17 +735,17 @@ body.rotated h2.screenTitle{font-size:28px}
   </div>
 </div></div>
 <!-- 模組（角色/武器/技能/天賦/敵人定義）：主程式前載入，版號與遊戲同步，改版必同步 ?v= -->
-<script src="js/effects.js?v=v2026.12.31z83"></script>
-<script src="js/characters.js?v=v2026.12.31z83"></script>
-<script src="js/records.js?v=v2026.12.31z83"></script>
-<script src="js/meta.js?v=v2026.12.31z83"></script>
-<script src="js/weapons.js?v=v2026.12.31z83"></script>
-<script src="js/melee.js?v=v2026.12.31z83"></script>
-<script src="js/skills.js?v=v2026.12.31z83"></script>
-<script src="js/talents.js?v=v2026.12.31z83"></script>
-<script src="js/enemies.js?v=v2026.12.31z83"></script>
-<script src="js/statues.js?v=v2026.12.31z83"></script>
-<script src="js/shrine.js?v=v2026.12.31z83"></script>
+<script src="js/effects.js?v=v2026.12.31z84"></script>
+<script src="js/characters.js?v=v2026.12.31z84"></script>
+<script src="js/records.js?v=v2026.12.31z84"></script>
+<script src="js/meta.js?v=v2026.12.31z84"></script>
+<script src="js/weapons.js?v=v2026.12.31z84"></script>
+<script src="js/melee.js?v=v2026.12.31z84"></script>
+<script src="js/skills.js?v=v2026.12.31z84"></script>
+<script src="js/talents.js?v=v2026.12.31z84"></script>
+<script src="js/enemies.js?v=v2026.12.31z84"></script>
+<script src="js/statues.js?v=v2026.12.31z84"></script>
+<script src="js/shrine.js?v=v2026.12.31z84"></script>
 <script>
 "use strict";
 /* ================= 基本 ================= */
@@ -1956,6 +1956,28 @@ function drawWeaponIcon(cv,id){
   g.drawImage(tmp,x0,y0,bw,bh,(cv.width-dw)/2,(cv.height-dh)/2,dw,dh);
   cv.dataset.iconBox=[Math.round((cv.width-dw)/2),Math.round((cv.height-dh)/2),Math.round(dw),Math.round(dh)].join(',');
 }
+/* 陳列武器（台座/商店/地上/炮台）統一框內縮放：先量造型實際範圍再等比縮進固定框，
+   長劍/重錘/彩虹炮不再用固定倍率放大到蓋住標籤（2027-01-02 實機截圖）。 */
+const _weaponDisplayCache={};
+function weaponDisplaySprite(id){
+  if(_weaponDisplayCache[id])return _weaponDisplayCache[id];
+  const S=360,tmp=document.createElement('canvas');tmp.width=tmp.height=S;
+  const keep=ctx;ctx=tmp.getContext('2d');
+  try{drawWeaponShape(id,S/2,S/2,-.5,3)}catch(e){}
+  ctx=keep;
+  const img=tmp.getContext('2d').getImageData(0,0,S,S).data;
+  let x0=S,y0=S,x1=-1,y1=-1;
+  for(let y=0;y<S;y++)for(let x=0;x<S;x++)
+    if(img[(y*S+x)*4+3]>8){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+  if(x1<0)return _weaponDisplayCache[id]={cv:tmp,x:0,y:0,w:S,h:S};
+  return _weaponDisplayCache[id]={cv:tmp,x:x0,y:y0,w:x1-x0+1,h:y1-y0+1};
+}
+function drawWeaponDisplay(id,x,y,maxW,maxH){
+  const sp=weaponDisplaySprite(id),k=Math.min(maxW/sp.w,maxH/sp.h);
+  const dw=sp.w*k,dh=sp.h*k;
+  ctx.drawImage(sp.cv,sp.x,sp.y,sp.w,sp.h,x-dw/2,y-dh/2,dw,dh);
+  return{w:dw,h:dh};
+}
 function renderRecords(){
   const r=loadRecords();
   document.querySelectorAll('#recTabs .recTab').forEach(b=>b.classList.toggle('on',b.dataset.tab===recTab));
@@ -2193,7 +2215,7 @@ function startShrineWave(){
   if(!shrineActive()||shrine.phase!=='prep')return;
   /* 波次開始不強制原地建造：建築保留在手上，玩家走到指定位置再點「！」部署，
      或按換武器取消退款（照原作買後自行擺放，擺放位置由玩家決定） */
-  shrine.phase='wave';shrine.timer=0;shrine.annexSide=shrineInAnnex(player.x,player.y);
+  shrine.phase='wave';shrine.timer=0;if(shrine.placing){const gt=shrineGhostTarget();shrine.placing.gx=gt.x;shrine.placing.gy=gt.y}shrine.annexSide=shrineInAnnex(player.x,player.y);
   /* 召喚雕像波次中仍留在場上（不擋路），本波結束才消失，照原作 */
   const plan=shrine.plan,pool=foePool().filter(t=>!['moss','iceturret','tentacle'].includes(t));
   const gates=SHRINE.gates.filter(g=>shrine.activeGateIds.includes(g.id));
@@ -2243,11 +2265,28 @@ function shrineServiceLabel(sv){
     +'）・新建築同加・'+price+' 金';
   return sv.name+'・'+price+' 金';
 }
-function shrineGhostPos(){
+function shrineGhostTarget(){
   const ang=player.moving?Math.atan2(player.moveDy,player.moveDx):player.aim;
   const gx=player.x+Math.cos(ang)*104,gy=player.y+Math.sin(ang)*104,cell=SHRINE.cell;
   return{x:Math.round(gx/cell)*cell,y:Math.round(gy/cell)*cell};
 }
+function shrineGhostPos(){return shrineGhostTarget()} /* 部署判定用目標格，視覺預覽平滑不影響落點 */
+function shrineGhostDrawPos(){
+  const t=shrineGhostTarget(),pl=shrine.placing;
+  if(!pl)return t;
+  if(pl.gx===undefined){pl.gx=t.x;pl.gy=t.y}
+  return{x:pl.gx,y:pl.gy};
+}
+function updateShrineGhost(dt){
+  const pl=shrine&&shrine.placing;if(!pl)return;
+  const t=shrineGhostTarget();
+  if(pl.gx===undefined){pl.gx=t.x;pl.gy=t.y;return}
+  if(Math.hypot(t.x-pl.gx,t.y-pl.gy)>220){pl.gx=t.x;pl.gy=t.y;return} /* 瞬移/波次切換直接貼齊，不拖影 */
+  const k=1-Math.exp(-dt*14); /* 預覽平滑跟隨，不跳格留移動軌跡 */
+  pl.gx+=(t.x-pl.gx)*k;pl.gy+=(t.y-pl.gy)*k;
+  if(Math.hypot(t.x-pl.gx,t.y-pl.gy)<1.5){pl.gx=t.x;pl.gy=t.y}
+}
+function clearShrinePlacing(){if(shrine)shrine.placing=null}
 function shrinePlaceValid(x,y){
   if(!shrineInWalk(x,y,38)||shrineInAnnex(x,y))return false;
   if(Math.hypot(x-SHRINE.stone.x,y-SHRINE.stone.y)<128)return false;
@@ -2258,7 +2297,7 @@ function shrinePlaceValid(x,y){
   return true;
 }
 function placeShrineBuilding(x,y){
-  const kind=shrine.placing.kind;shrine.placing=null;
+  const kind=shrine.placing.kind;clearShrinePlacing(); /* 部署後立刻清預覽，不留半透明影子 */
   const b={kind,x,y,hp:shrineBuildingMaxHp(kind),maxHp:shrineBuildingMaxHp(kind),
     level:shrine.buildingLevel,cd:0,burstLeft:0,burstT:0,ang:0,flash:0,weapon:null,installArmedUntil:0};
   shrine.buildings.push(b);SFX.pickup();burst(x,y,'#ffd97a',22,200);
@@ -2496,6 +2535,7 @@ function fireShrineTurret(b,target){
 }
 function updateShrine(dt){
   if(!shrineActive()||state!=='play')return;
+  updateShrineGhost(dt);
   updateShrineBuildings(dt);
   if(shrine.phase==='prep'){
     shrine.timer-=dt;
@@ -2597,12 +2637,13 @@ function drawShrineRoom(){
   ctx.font='900 15px sans-serif';ctx.fillStyle='#fff';
   ctx.fillText(Math.ceil(shrine.stoneHp)+' / '+shrine.stoneMax,st.x,st.y+96);
   /* 台座三選一 */
+  const nearPed=shrine.pedestals.reduce((a,p)=>!a||Math.hypot(player.x-p.x,player.y-p.y)<Math.hypot(player.x-a.x,player.y-a.y)?p:a,null);
   for(const p of shrine.pedestals){
     const by=Math.sin(p.bob+timeNow*3)*4;
     softGlow(ctx,p.x,p.y,92,'255,217,122',.34);
     ctx.fillStyle='#5a6478';ctx.beginPath();ctx.roundRect(p.x-48,p.y+28,96,30,9);ctx.fill();
     ctx.fillStyle='#7c879e';ctx.beginPath();ctx.roundRect(p.x-36,p.y+8,72,28,8);ctx.fill();
-    if(p.kind==='weapon'&&p.weapon)drawWeaponShape(p.weapon,p.x,p.y-22+by,-.5,1.55);
+    if(p.kind==='weapon'&&p.weapon)drawWeaponDisplay(p.weapon,p.x,p.y-22+by,92,58);
     else if(p.kind==='talent'){softGlow(ctx,p.x,p.y-24+by,58,'192,122,255',.55);
       ctx.font='44px sans-serif';ctx.fillText('🔮',p.x,p.y-8+by)}
     else{ctx.font='42px sans-serif';ctx.fillText('❤️',p.x,p.y-8+by);
@@ -2611,7 +2652,7 @@ function drawShrineRoom(){
     const label=p.kind==='talent'?'天賦球':p.kind==='potion'?'回復':WEAPONS[p.weapon].name;
     const tw=ctx.measureText(label).width+24;softCapsule(ctx,p.x,p.y+76,tw,27);
     ctx.fillStyle=p.kind==='weapon'?rarityColor(p.weapon):'#fff';ctx.fillText(label,p.x,p.y+82);
-    if(p.kind==='weapon'&&p.weapon&&Math.hypot(player.x-p.x,player.y-p.y)<150){
+    if(!shrine.placing&&p===nearPed&&p.kind==='weapon'&&p.weapon&&Math.hypot(player.x-p.x,player.y-p.y)<170){
       ctx.font='700 13px sans-serif';ctx.fillStyle='#cfe0ff';
       ctx.fillText(weaponInfo(WEAPONS[p.weapon]),p.x,p.y+106);}
   }
@@ -2630,17 +2671,18 @@ function drawShrineRoom(){
       ctx.fillText(n.desc,n.x,n.y+66)}
   }
   /* 神秘商人攤位 */
+  const nearMerch=shrine.merchant.reduce((a,it)=>!a||Math.hypot(player.x-it.x,player.y-it.y)<Math.hypot(player.x-a.x,player.y-a.y)?it:a,null);
   for(const it of shrine.merchant){
     ctx.globalAlpha=it.sold?.35:1;
     ctx.fillStyle='#4a3468';ctx.beginPath();ctx.roundRect(it.x-52,it.y+24,104,26,8);ctx.fill();
     if(it.kind==='weapon'&&it.weapon){softGlow(ctx,it.x,it.y,54,hexRgb(rarityColor(it.weapon)),.35);
-      drawWeaponShape(it.weapon,it.x,it.y,-.5,1.25)}
+      drawWeaponDisplay(it.weapon,it.x,it.y,80,52)}
     else{ctx.font='38px sans-serif';ctx.fillText('🧪',it.x,it.y+12)}
     ctx.font='800 15px sans-serif';const label=it.sold?'已售出':it.name+'・'+it.price+' 金';
     const tw=ctx.measureText(label).width+22;softCapsule(ctx,it.x,it.y+68,tw,25);
     ctx.fillStyle=it.kind==='weapon'&&it.weapon?rarityColor(it.weapon):'#fff';
     ctx.fillText(label,it.x,it.y+73);
-    if(it.kind==='weapon'&&it.weapon&&!it.sold&&Math.hypot(player.x-it.x,player.y-it.y)<150){
+    if(!shrine.placing&&it===nearMerch&&it.kind==='weapon'&&it.weapon&&!it.sold&&Math.hypot(player.x-it.x,player.y-it.y)<170){
       ctx.font='700 13px sans-serif';ctx.fillStyle='#cfe0ff';
       ctx.fillText(weaponInfo(WEAPONS[it.weapon]),it.x,it.y+96);}
     ctx.globalAlpha=1;
@@ -2665,18 +2707,18 @@ function drawShrineRoom(){
   }
   /* 已部署建築 */
   for(const b of shrine.buildings)drawShrineBuilding(b,false);
-  if(shrine.placing){const g=shrineGhostPos(),ok=shrinePlaceValid(g.x,g.y);
+  if(shrine.placing){const gt=shrineGhostPos(),g=shrineGhostDrawPos(),ok=shrinePlaceValid(gt.x,gt.y);
     ctx.save();ctx.globalAlpha=.62;
     drawShrineBuilding({kind:shrine.placing.kind,x:g.x,y:g.y,hp:1,maxHp:1,ang:player.aim,weapon:null},true);
     ctx.strokeStyle=ok?'rgba(94,224,138,.9)':'rgba(255,90,110,.95)';ctx.lineWidth=3;
     ctx.beginPath();ctx.roundRect(g.x-34,g.y-34,68,68,10);ctx.stroke();ctx.restore();
     ctx.font='900 17px sans-serif';ctx.fillStyle=ok?'#b8ffc9':'#ffb3c0';
-    ctx.fillText((ok?'點「！」部署 ':'這裡不能部署・')+shrineBuildingLabel(shrine.placing.kind),g.x,g.y-52)}
+    ctx.fillText(ok?'點「！」部署':'這裡不能部署',g.x,g.y-52)}
 }
 function drawShrineBuilding(b,ghost){
   const d=SHRINE.buildings[b.kind];
   ctx.save();ctx.translate(b.x,b.y);
-  ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(0,30,38,11,0,0,TAU);ctx.fill();
+  if(!ghost){ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(0,30,38,11,0,0,TAU);ctx.fill()}
   if(b.kind==='cover'){
     const raised=shrine.phase==='wave'||ghost;
     ctx.globalAlpha=raised?1:.5;
@@ -2691,7 +2733,7 @@ function drawShrineBuilding(b,ghost){
     ctx.fillStyle='#e8862a';ctx.beginPath();ctx.arc(0,-12,17,0,TAU);ctx.fill();
     ctx.save();ctx.rotate(b.ang||0);ctx.fillStyle='#2c3248';ctx.fillRect(8,-5,36,10);
     ctx.fillStyle='#ffb84d';ctx.fillRect(40,-6,7,12);ctx.restore();
-    if(b.weapon)drawWeaponShape(b.weapon,0,-38,-.4,.72);
+    if(b.weapon)drawWeaponDisplay(b.weapon,0,-38,54,36);
   }else if(b.kind==='emp'){
     ctx.strokeStyle='#8fe3ff';ctx.lineWidth=5;ctx.lineCap='round';
     ctx.beginPath();ctx.moveTo(0,28);ctx.lineTo(0,-24);ctx.stroke();
@@ -2715,8 +2757,10 @@ function drawShrineBuilding(b,ghost){
     ctx.fillStyle='#fff';ctx.beginPath();ctx.roundRect(-34,-42,68,76,10);ctx.fill();ctx.globalAlpha=1}
   ctx.restore();
   if(!ghost){
-    ctx.font='800 13px sans-serif';ctx.textAlign='center';ctx.fillStyle='rgba(255,255,255,.9)';
-    ctx.fillText(d.icon+d.name+' Lv.'+(b.level||shrine.buildingLevel)+'・'+Math.ceil(b.hp)+'/'+b.maxHp,b.x,b.y+52);
+    const nearB=shrine.buildings.reduce((a,q)=>!a||Math.hypot(player.x-q.x,player.y-q.y)<Math.hypot(player.x-a.x,player.y-a.y)?q:a,null);
+    if(!shrine.placing&&b===nearB&&Math.hypot(player.x-b.x,player.y-b.y)<190){ /* 建築多時只標最近一座，不整排標籤重疊 */
+      ctx.font='800 13px sans-serif';ctx.textAlign='center';ctx.fillStyle='rgba(255,255,255,.9)';
+      ctx.fillText(d.icon+d.name+' Lv.'+(b.level||shrine.buildingLevel)+'・'+Math.ceil(b.hp)+'/'+b.maxHp,b.x,b.y+52);}
     const bw=62;ctx.fillStyle='rgba(6,13,42,.72)';ctx.fillRect(b.x-bw/2,b.y-52,bw,7);
     ctx.fillStyle='#7ae88a';ctx.fillRect(b.x-bw/2+1,b.y-51,(bw-2)*clamp(b.hp/b.maxHp,0,1),5);
   }
@@ -3319,7 +3363,7 @@ function swapWeapon(){
   if(state!=='play'||roomType==='lobby')return false; /* 小屋不換武器 */
   if(shrineActive()&&shrine.placing){player.coins+=shrine.placing.price;
     toast('取消部署，退回金幣');
-    shrine.placing=null;updateHUD();updateAtkBtn._k=null;updateAtkBtn();return true}
+    clearShrinePlacing();updateHUD();updateAtkBtn._k=null;updateAtkBtn();return true}
   let ni=-1;for(let k=1;k<=player.weapons.length;k++){const j=(player.wi+k)%player.weapons.length;
     if(player.weapons[j]){ni=j;break}}
   if(ni<0||ni===player.wi)return false;
@@ -3873,7 +3917,11 @@ function grantWeapon(got,swapInPlace,craftLv){
   }else{
     const old=player.weapon,oldLv=craftLvAt(player.wi);
     player.weapons[player.wi]=got;ensureWeaponCraft()[player.wi]=craftLv||0;player.weapon=got;
-    if(!swapInPlace)pickups.push(stampGroundWeapon({x:player.x,y:player.y+56,weapon:old,craftLv:oldLv,bob:0,lockUntil:timeNow+1.2})); /* 放下的那把帶著它的強化留在地上，神殿12秒起算 */
+    if(!swapInPlace){ /* 放下的武器避開地上已有的，不整團疊在同一點 */
+      let dx=player.x,dy=player.y+56;
+      for(let i=0;i<8&&pickups.some(q=>Math.hypot(q.x-dx,q.y-dy)<72);i++){
+        const a=i*2.4;dx=player.x+Math.cos(a)*(64+i*14);dy=player.y+56+Math.sin(a)*(40+i*9)}
+      pickups.push(stampGroundWeapon({x:dx,y:dy,weapon:old,craftLv:oldLv,bob:0,lockUntil:timeNow+1.2}));} /* 放下的那把帶著它的強化留在地上，神殿12秒起算 */
     toast(craftNameAt(player.wi));
   }
   updateHUD();
@@ -5172,7 +5220,7 @@ function drawShop(){
     ctx.globalAlpha=it.sold?.35:1;
     ctx.fillStyle='rgba(255,217,122,.15)';
     ctx.beginPath();ctx.ellipse(it.x,it.y+30,42,11,0,0,TAU);ctx.fill();
-    if(it.kind==='weapon'){softGlow(ctx,it.x,it.y+bobY,44,hexRgb(rarityColor(it.weapon)),.35+.2*(WEAPONS[it.weapon].rarity||0)/5);drawWeaponShape(it.weapon,it.x,it.y+bobY,-.5,1.15)}
+    if(it.kind==='weapon'){softGlow(ctx,it.x,it.y+bobY,44,hexRgb(rarityColor(it.weapon)),.35+.2*(WEAPONS[it.weapon].rarity||0)/5);drawWeaponDisplay(it.weapon,it.x,it.y+bobY,76,50)}
     else{
       ctx.fillStyle=it.kind==='heal'?'#d84a5e':'#2b6fd8';
       ctx.beginPath();ctx.roundRect(it.x-11,it.y-14+bobY,22,30,7);ctx.fill();
@@ -5421,14 +5469,16 @@ function drawPickup(p){
     ctx.globalAlpha=.55;ctx.drawImage(SPR.chest,p.x-36,p.y-24,72,36);ctx.globalAlpha=1;
     return;
   }else{
-    drawWeaponShape(p.weapon,p.x,p.y+bobY,-.5,1.6);
+    drawWeaponDisplay(p.weapon,p.x,p.y+bobY,84,54);
   }
   const near=nearPickup()===p;
-  ctx.font='800 16px sans-serif';ctx.textAlign='center';
-  const label=p.whiteChest?'寶箱':WEAPONS[p.weapon].name+craftTag(p.craftLv||0);
-  const tw=ctx.measureText(label).width+20;
-  softCapsule(ctx,p.x,p.y-54+bobY,tw,25);
-  ctx.fillStyle=rc;ctx.fillText(label,p.x,p.y-49+bobY); /* 名稱顏色=稀有度 */
+  const nearestLabel=pickups.reduce((a,q)=>!a||dist(player,q)<dist(player,a)?q:a,null);
+  if(!(shrineActive()&&shrine.placing)&&p===nearestLabel&&dist(player,p)<300){ /* 地上多把只標最近一把，避免標籤整團重疊 */
+    ctx.font='800 16px sans-serif';ctx.textAlign='center';
+    const label=p.whiteChest?'寶箱':WEAPONS[p.weapon].name+craftTag(p.craftLv||0);
+    const tw=ctx.measureText(label).width+20;
+    softCapsule(ctx,p.x,p.y-50+bobY,tw,25);
+    ctx.fillStyle=rc;ctx.fillText(label,p.x,p.y-45+bobY);} /* 名稱顏色=稀有度 */
   if(near&&!p.whiteChest){ /* 數值只在靠近時小字一行，不常駐 */
     ctx.font='600 12px sans-serif';ctx.fillStyle='rgba(205,220,255,.85)';
     ctx.fillText(weaponInfo(WEAPONS[p.weapon])+(isFinite(ttlLeft)?'・'+Math.max(1,Math.ceil(ttlLeft))+'秒後消失':''),p.x,p.y+52);
@@ -6297,7 +6347,7 @@ window.__game={get settings(){return SETTINGS},get state(){return state},get pla
   get kills(){return kills},get difficulty(){return difficulty},get selectedDiff(){return selectedDiff},setSelectedDiff,hardUnlocked,get portal(){return portal},get emberCircles(){return emberCircles},
   get slowZones(){return slowZones},get shopItems(){return shopItems},get npc(){return npc},
   get warnings(){return warnings},get pickups(){return pickups},get eBullets(){return eBullets},get poisonZones(){return poisonZones},get turrets(){return turrets},
-  get drops(){return drops},get bullets(){return bullets},get groundFx(){return groundFx},spawnGroundSmash,updateAim,STATUES,statuePrice,triggerStatue,buyStatue,get statueObj(){return statueObj},get allies(){return allies},get statueBombs(){return statueBombs},WEAPONS,WEAPON_POOL,MELEE_TYPES,meleeTypeIdOf,meleeTypeOf,meleePoseOf,RARITIES,RARITY_TABLES,DROP_RATES,rollWeapon,rarityOf,weaponPrice,drawWeaponShape,killFoe,FOE,TALENTS,
+  get drops(){return drops},get bullets(){return bullets},get groundFx(){return groundFx},spawnGroundSmash,updateAim,STATUES,statuePrice,triggerStatue,buyStatue,get statueObj(){return statueObj},get allies(){return allies},get statueBombs(){return statueBombs},WEAPONS,WEAPON_POOL,MELEE_TYPES,meleeTypeIdOf,meleeTypeOf,meleePoseOf,RARITIES,RARITY_TABLES,DROP_RATES,rollWeapon,rarityOf,weaponPrice,drawWeaponShape,drawWeaponDisplay,weaponDisplaySprite,shrineGhostPos,clearShrinePlacing,killFoe,FOE,TALENTS,
   get talentChoices(){return talentChoices},CHARACTERS,normalizeChar,
   goto:(a,st,seq)=>{act=a;stage=st;seqIdx=seq||0;buildRoom()},
   gotoFloor:(f,idx)=>{act=f;stage=(idx||0)+1;seqIdx=0;buildRoom()},
