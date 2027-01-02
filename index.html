@@ -514,7 +514,7 @@ body.rotated h2.screenTitle{font-size:28px}
 <script>
 /* 自動更新：比對 version.txt（不吃快取），有新版就帶版號參數重新載入；
    已帶該版號參數就不再跳，避免無限重整。之後每批版號三處同步：此處 CUR、開始畫面小字、version.txt */
-(function(){var CUR='v2026.12.31z66';try{
+(function(){var CUR='v2026.12.31z67';try{
   fetch('version.txt?t='+Date.now(),{cache:'no-store'})
     .then(function(r){return r.ok?r.text():null})
     .then(function(t){if(!t)return;var v=t.trim();if(!v||v===CUR)return;
@@ -563,7 +563,7 @@ body.rotated h2.screenTitle{font-size:28px}
       <button class="bigBtn" id="btnEnter">🏮 進入提燈小屋</button>
     </div>
     <p class="iosHint" id="iosHint" hidden>📱 iPhone：點分享 → 加入主畫面，可全螢幕橫式玩</p>
-    <div class="ver">v2026.12.31z66</div>
+    <div class="ver">v2026.12.31z67</div>
   </div>
 
 
@@ -734,17 +734,17 @@ body.rotated h2.screenTitle{font-size:28px}
   </div>
 </div></div>
 <!-- 模組（角色/武器/技能/天賦/敵人定義）：主程式前載入，版號與遊戲同步，改版必同步 ?v= -->
-<script src="js/effects.js?v=v2026.12.31z66"></script>
-<script src="js/characters.js?v=v2026.12.31z66"></script>
-<script src="js/records.js?v=v2026.12.31z66"></script>
-<script src="js/meta.js?v=v2026.12.31z66"></script>
-<script src="js/weapons.js?v=v2026.12.31z66"></script>
-<script src="js/melee.js?v=v2026.12.31z66"></script>
-<script src="js/skills.js?v=v2026.12.31z66"></script>
-<script src="js/talents.js?v=v2026.12.31z66"></script>
-<script src="js/enemies.js?v=v2026.12.31z66"></script>
-<script src="js/statues.js?v=v2026.12.31z66"></script>
-<script src="js/shrine.js?v=v2026.12.31z66"></script>
+<script src="js/effects.js?v=v2026.12.31z67"></script>
+<script src="js/characters.js?v=v2026.12.31z67"></script>
+<script src="js/records.js?v=v2026.12.31z67"></script>
+<script src="js/meta.js?v=v2026.12.31z67"></script>
+<script src="js/weapons.js?v=v2026.12.31z67"></script>
+<script src="js/melee.js?v=v2026.12.31z67"></script>
+<script src="js/skills.js?v=v2026.12.31z67"></script>
+<script src="js/talents.js?v=v2026.12.31z67"></script>
+<script src="js/enemies.js?v=v2026.12.31z67"></script>
+<script src="js/statues.js?v=v2026.12.31z67"></script>
+<script src="js/shrine.js?v=v2026.12.31z67"></script>
 <script>
 "use strict";
 /* ================= 基本 ================= */
@@ -5632,10 +5632,9 @@ function draw(){
   for(const b of bullets){ /* 彈道依武器區分；巨星彈頭 sizeMul 統一縮放視覺，與判定半徑同步 */
     const ba=Math.atan2(b.vy,b.vx);ctx.save();ctx.translate(b.x,b.y);ctx.rotate(ba);ctx.scale(b.sizeMul||1,b.sizeMul||1);
     if(b.rangeLife&&b.age>b.rangeLife)ctx.globalAlpha=clamp(1-(b.age-b.rangeLife)/Math.max(.01,b.life-b.rangeLife),0,1); /* 射程末端淡出 */
-    if(b.wid==='blade'){ctx.rotate(timeNow*22);
-      for(let i=0;i<3;i++){ctx.save();ctx.rotate(i*TAU/3);ctx.fillStyle='#f2c14e';
-        ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(13,-9,22,-2);ctx.quadraticCurveTo(11,3,0,3);ctx.closePath();ctx.fill();ctx.restore()}
-      ctx.fillStyle='#fff3c4';ctx.beginPath();ctx.arc(0,0,3.5,0,TAU);ctx.fill();
+    if(b.wid==='blade'){ /* 回旋飛刃飛行：與手持同形狀同縮放(1.3)，丟出去不縮水 */
+      softGlow(ctx,0,0,52,'242,193,78',.35);
+      drawWeaponShape('blade',0,0,timeNow*22,1.3);
     }else if(b.wid==='turret'){ /* 追蹤飛彈：橘色彈體＋尾焰 */
       softGlow(ctx,0,0,22,'255,140,50',.45);
       ctx.fillStyle='#ff7a2a';ctx.beginPath();ctx.moveTo(-14,0);ctx.lineTo(-22,-5);ctx.lineTo(-19,0);ctx.lineTo(-22,5);ctx.closePath();ctx.fill();
@@ -5730,28 +5729,24 @@ function draw(){
         ctx.restore();
       }
       ctx.restore();
-    }else if(b.wid==='boomerang'){ /* 月牙回力刃：實體投擲刃，旋轉飛出再回來 */
-      ctx.rotate(timeNow*18);
-      ctx.fillStyle=b.color;ctx.beginPath();
-      ctx.moveTo(0,0);ctx.quadraticCurveTo(18,-15,30,-4);ctx.quadraticCurveTo(15,2,0,5);ctx.closePath();ctx.fill();
-      ctx.save();ctx.rotate(Math.PI);ctx.beginPath();
-      ctx.moveTo(0,0);ctx.quadraticCurveTo(18,-15,30,-4);ctx.quadraticCurveTo(15,2,0,5);ctx.closePath();ctx.fill();ctx.restore();
-      ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(0,0,3.4,0,TAU);ctx.fill();
+    }else if(b.wid==='boomerang'){ /* 月牙回力刃飛行：與手持同形狀同縮放(1.3) */
+      softGlow(ctx,0,0,58,'160,216,255',.35);
+      drawWeaponShape('boomerang',0,0,timeNow*18,1.3);
     }else if(b.wid==='flamethrower'){ /* 火焰 */
       softGlow(ctx,0,0,22,'255,140,50',.55);
       ctx.fillStyle='#ff7a2a';ctx.beginPath();ctx.moveTo(-12,-6);ctx.quadraticCurveTo(8,0,-12,6);ctx.quadraticCurveTo(-4,0,-12,-6);ctx.fill();
       ctx.fillStyle='#ffd23c';ctx.beginPath();ctx.arc(-2,0,4,0,TAU);ctx.fill();
-    }else if(b.wid==='frisbee'){ /* 飛盤刃：旋轉圓盤＋鋸齒刃緣，不是子彈 */
-      softGlow(ctx,0,0,24,'94,224,200',.45);ctx.rotate(timeNow*26);
-      ctx.fillStyle='#2aa88f';ctx.beginPath();ctx.arc(0,0,14,0,TAU);ctx.fill();
-      ctx.fillStyle='#5ee0c8';ctx.beginPath();ctx.arc(0,0,11.5,0,TAU);ctx.fill();
-      ctx.fillStyle='#e8fffa';ctx.beginPath();ctx.arc(0,0,5.5,0,TAU);ctx.fill();
-      ctx.strokeStyle='#fff';ctx.lineWidth=2.6;ctx.lineCap='round';
-      for(let i=0;i<3;i++){const a=i*TAU/3;ctx.beginPath();ctx.arc(0,0,8.6,a,a+1.1);ctx.stroke()}
-      ctx.fillStyle='#dffcf4';for(let i=0;i<8;i++){const a=i*TAU/8;
-        ctx.beginPath();ctx.moveTo(Math.cos(a)*13,Math.sin(a)*13);
-        ctx.lineTo(Math.cos(a+.22)*16.5,Math.sin(a+.22)*16.5);
-        ctx.lineTo(Math.cos(a+.44)*13,Math.sin(a+.44)*13);ctx.closePath();ctx.fill()}
+    }else if(b.wid==='frisbee'){ /* 飛盤刃飛行：圓盤直徑約74，與手持寬78一致，不變小綠點 */
+      softGlow(ctx,0,0,52,'94,224,200',.45);ctx.rotate(timeNow*26);
+      ctx.fillStyle='#dffcf4';for(let i=0;i<12;i++){const a=i*TAU/12;
+        ctx.beginPath();ctx.moveTo(Math.cos(a)*30,Math.sin(a)*30);
+        ctx.lineTo(Math.cos(a+.14)*37,Math.sin(a+.14)*37);
+        ctx.lineTo(Math.cos(a+.28)*30,Math.sin(a+.28)*30);ctx.closePath();ctx.fill()}
+      ctx.fillStyle='#2aa88f';ctx.beginPath();ctx.arc(0,0,33,0,TAU);ctx.fill();
+      ctx.fillStyle='#5ee0c8';ctx.beginPath();ctx.arc(0,0,27,0,TAU);ctx.fill();
+      ctx.strokeStyle='#e8fff8';ctx.lineWidth=4;ctx.lineCap='round';
+      for(let i=0;i<3;i++){const a=i*TAU/3;ctx.beginPath();ctx.arc(0,0,19,a,a+1.15);ctx.stroke()}
+      ctx.fillStyle='#fff';ctx.font='900 26px sans-serif';ctx.textAlign='center';ctx.fillText('★',0,9);
     }else if(b.wid==='paperplane'){ /* 紙飛機：白紙飛機＋摺線，飛行微微搖晃 */
       ctx.rotate(Math.sin(timeNow*9+b.x*.02)*.14);
       ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(17,0);ctx.lineTo(-13,-11);ctx.lineTo(-6,0);ctx.lineTo(-13,11);ctx.closePath();ctx.fill();

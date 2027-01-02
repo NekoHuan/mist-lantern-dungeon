@@ -52,4 +52,9 @@ await page.waitForTimeout(450);
 await page.screenshot({path:'/home/hatch/workspace/mist-lantern-screenshots/254-thrown-away-phone.png'});
 await page.waitForTimeout(1500);
 await page.screenshot({path:'/home/hatch/workspace/mist-lantern-screenshots/255-thrown-caught-phone.png'});
+/* 飛行大小與手持一致：飛刃/回力刃同形狀同縮放1.3，飛盤圓盤直徑約74 */
+{const fs=await import('node:fs');const src=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
+ if(!src.includes("drawWeaponShape('blade',0,0,timeNow*22,1.3)"))errs.push('回旋飛刃飛行縮放非手持1.3');
+ if(!src.includes("drawWeaponShape('boomerang',0,0,timeNow*18,1.3)"))errs.push('月牙回力刃飛行縮放非手持1.3');
+ if(!src.includes("ctx.arc(0,0,33,0,TAU)"))errs.push('飛盤刃飛行圓盤太小');}
 console.log('errs',errs);await browser.close();if(errs.length)process.exit(1);
