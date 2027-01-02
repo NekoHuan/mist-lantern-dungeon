@@ -1,4 +1,5 @@
 import {chromium} from 'playwright-core';
+import {readFileSync} from 'fs';
 const exe='/home/hatch/.cache/ms-playwright/chromium-1260/chrome-linux64/chrome';
 const browser=await chromium.launch({executablePath:exe,args:['--no-sandbox','--autoplay-policy=no-user-gesture-required']});
 const errs=[];
@@ -8,11 +9,15 @@ const base=new URL('../index.html',import.meta.url).href;
  const page=await browser.newPage({viewport:{width:852,height:393},hasTouch:true,isMobile:true});
  page.on('pageerror',e=>errs.push('normal:'+e));
  await page.goto(base);await page.waitForTimeout(600);
- const r=await page.evaluate(()=>({testMode:__game.testMode,
+ const r=await page.evaluate(()=>({testMode:__game.testMode,title:document.title,
+   appleTitle:document.getElementById('appleTitle').content,
+   favicon:document.getElementById('favicon').getAttribute('href'),
+   appleIcon:document.getElementById('appleIcon').getAttribute('href').slice(0,30),
+   manifest:document.getElementById('manifestLink').getAttribute('href'),
    btn:getComputedStyle(document.getElementById('btnTestWeapons')).display,
    picker:document.getElementById('scrTest').classList.contains('on')}));
  console.log('normal',JSON.stringify(r));
- if(r.testMode||r.btn!=='none'||r.picker)errs.push('normal link exposes test');
+ if(r.testMode||r.btn!=='none'||r.picker||r.title!=='霧燈地牢'||r.appleTitle!=='霧燈地牢'||r.favicon!=='icon.svg'||!r.appleIcon.startsWith('data:image/png')||r.manifest!=='manifest.json')errs.push('normal link branding changed');
  await page.close();
 }
 /* 隱藏連結：選武器面板 40 把、木樁、能量無限、不寫存檔 */
@@ -20,14 +25,22 @@ const base=new URL('../index.html',import.meta.url).href;
  const page=await browser.newPage({viewport:{width:852,height:393},hasTouch:true,isMobile:true});
  page.on('pageerror',e=>errs.push('lab:'+e));
  await page.goto(base+'?lab=i3067cc5apd9bx');await page.waitForTimeout(800);
- const r=await page.evaluate(()=>({testMode:__game.testMode,mode:__game.mode,roomType:__game.roomType,
+ const r=await page.evaluate(()=>({testMode:__game.testMode,mode:__game.mode,roomType:__game.roomType,title:document.title,
+   appleTitle:document.getElementById('appleTitle').content,
+   favicon:document.getElementById('favicon').getAttribute('href'),
+   appleIcon:document.getElementById('appleIcon').getAttribute('href').slice(0,30),
+   manifest:document.getElementById('manifestLink').getAttribute('href'),
    picker:document.getElementById('scrTest').classList.contains('on'),
    count:document.querySelectorAll('#testGrid .testWep').length,
    dummies:__game.enemies.filter(e=>e.dummy).length,
    save:localStorage.getItem('mistLanternSaveV1')}));
  console.log('lab',JSON.stringify(r));
  if(!r.testMode||r.mode!=='test'||!r.picker||r.count!==40||r.dummies!==4||r.save)errs.push('lab entry');
- await page.screenshot({path:'/home/hatch/workspace/mist-lantern-screenshots/242-test-picker-phone.png'});
+ if(r.title!=='霧燈地牢・武器測試'||r.appleTitle!=='霧燈地牢・武器測試'||r.favicon!=='icon-test.svg'||!r.appleIcon.startsWith('data:image/png')||r.manifest!=='manifest-test.json')errs.push('lab branding');
+ const mf=JSON.parse(readFileSync(new URL('../manifest-test.json',import.meta.url),'utf8'));
+ console.log('manifest-test',JSON.stringify({name:mf.name,short_name:mf.short_name,start_url:mf.start_url,icons:mf.icons.map(i=>i.src.slice(0,22))}));
+ if(mf.name!=='霧燈地牢・武器測試'||!mf.start_url.includes('lab=i3067cc5apd9bx')||!mf.icons.some(i=>i.src.startsWith('data:image/png')))errs.push('manifest-test content');
+ await page.screenshot({path:'/home/hatch/workspace/mist-lantern-screenshots/246-test-picker-branding-phone.png'});
  /* 換冰晶短弓（蓄力）與飛盤刃，射木樁看累計傷害與能量 */
  await page.click('#testGrid .testWep[data-wid="frisbee"]');await page.waitForTimeout(300);
  const shot=await page.evaluate(async()=>{

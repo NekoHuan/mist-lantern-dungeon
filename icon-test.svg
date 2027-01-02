@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0.7" y2="1">
+      <stop offset="0" stop-color="#123a4a"/>
+      <stop offset="0.55" stop-color="#0b2a3d"/>
+      <stop offset="1" stop-color="#071522"/>
+    </linearGradient>
+    <linearGradient id="liquid" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5ff2d0"/>
+      <stop offset="1" stop-color="#12b5a5"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="96" fill="url(#bg)"/>
+  <rect x="26" y="26" width="460" height="460" rx="78" fill="none" stroke="#5ff2d0" stroke-width="10" stroke-dasharray="28 18" opacity="0.75"/>
+  <!-- 木樁靶心（右上） -->
+  <g>
+    <rect x="356" y="238" width="26" height="118" rx="10" fill="#8a5a34"/>
+    <path d="M369 356l-44 62M369 356l44 62" stroke="#8a5a34" stroke-width="22" stroke-linecap="round"/>
+    <circle cx="369" cy="178" r="92" fill="#f4e3c2"/>
+    <circle cx="369" cy="178" r="92" fill="none" stroke="#8a5a34" stroke-width="12"/>
+    <circle cx="369" cy="178" r="62" fill="#e4572e"/>
+    <circle cx="369" cy="178" r="36" fill="#f4e3c2"/>
+    <circle cx="369" cy="178" r="16" fill="#e4572e"/>
+    <path d="M369 178l78-78" stroke="#dbe7ff" stroke-width="13" stroke-linecap="round"/>
+    <path d="M447 100l-34 2 16 30z" fill="#ffd97a"/>
+  </g>
+  <!-- 燒瓶（左下） -->
+  <g>
+    <rect x="128" y="118" width="92" height="30" rx="12" fill="#dbe7ff"/>
+    <path d="M146 148h56v78l78 128a42 42 0 0 1-36 64H104a42 42 0 0 1-36-64l78-128z" fill="#dff6ff" opacity="0.28"/>
+    <path d="M146 148h56v78l78 128a42 42 0 0 1-36 64H104a42 42 0 0 1-36-64l78-128z" fill="none" stroke="#dbe7ff" stroke-width="16" stroke-linejoin="round"/>
+    <path d="M112 302h124l44 72a30 30 0 0 1-26 46H94a30 30 0 0 1-26-46z" fill="url(#liquid)"/>
+    <circle cx="140" cy="356" r="15" fill="#d8fff4" opacity="0.9"/>
+    <circle cx="196" cy="332" r="11" fill="#d8fff4" opacity="0.85"/>
+    <circle cx="222" cy="382" r="9" fill="#d8fff4" opacity="0.8"/>
+    <circle cx="174" cy="262" r="10" fill="#5ff2d0"/>
+    <circle cx="196" cy="218" r="7" fill="#5ff2d0"/>
+  </g>
+</svg>
