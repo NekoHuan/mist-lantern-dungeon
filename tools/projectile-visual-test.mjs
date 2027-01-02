@@ -61,10 +61,11 @@ const R=await page.evaluate(async()=>{
   });
   /* 錘子照元氣騎士：砸地地面衝擊波全圓傷敵（背後也打得到）、生成地面震波 */
   setup('hammer');
-  const hb=G.spawnFoe('chaser',P.x-130,P.y);hb.hp=9999;hb.maxHp=9999;hb.speed=0;
+  const hb=G.spawnFoe('chaser',P.x-70,P.y); /* 貼身背後仍被落點震波掃到 */hb.hp=9999;hb.maxHp=9999;hb.speed=0;
   const hf=G.spawnFoe('chaser',P.x+130,P.y);hf.hp=9999;hf.maxHp=9999;hf.speed=0;
   G.groundFx.length=0;G.shoot();
   out.hammer={behindHp:hb.hp,frontHp:hf.hp,groundFx:G.groundFx.length,
+    impactDx:P.meleeImpactX-P.x,fxDx:G.groundFx[0]&&G.groundFx[0].x-P.x,frontDx:130,
     fxDelay:G.groundFx[0]&&G.groundFx[0].delay,fullCircle:G.MELEE_TYPES.smash.fullCircle,
     critStun:G.MELEE_TYPES.smash.critStun,poseScaleMax:Math.max(...[0,.25,.5,.75,1].map(k=>G.meleePoseOf('hammer',k,0).scale))};
   /* 流星錘連續兩圈：動畫時間=攻擊間隔、第二圈起始相位接第一圈結束 */
@@ -103,7 +104,8 @@ for(const a of R.meleeAudit){
 if(errs.length)fails.push('pageerror '+errs.join(';'));
 await browser.close();
 if(fails.length){console.error('FAIL',fails);process.exit(1)}
-ok('錘子震波打背後',R.hammer.behindHp<9999,R.hammer);
+ok('錘子震波打貼身背後',R.hammer.behindHp<9999,R.hammer);
+ok('錘子落點在敵人附近不在腳下',R.hammer.impactDx>50&&Math.abs(R.hammer.fxDx-R.hammer.impactDx)<2&&R.hammer.frontDx-R.hammer.impactDx<60,R.hammer);
 ok('錘子震波打前方',R.hammer.frontHp<9999,R.hammer);
 ok('錘子生成地面震波',R.hammer.groundFx===1&&R.hammer.fxDelay>0,R.hammer);
 ok('錘子全圓+暴擊暈眩',R.hammer.fullCircle&&R.hammer.critStun,R.hammer);
