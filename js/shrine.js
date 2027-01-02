@@ -74,7 +74,7 @@ function shrineWavePlan(wave){
   const armCount=wave<4?1:(wave<9?2:3);
   const startArm=(wave-1)%3;
   const activeArms=[];for(let i=0;i<armCount;i++)activeArms.push(arms[(startArm+i)%3]);
-  const count=type==='boss'?Math.min(2+Math.floor(wave/15),4)
+  const count=type==='boss'?Math.min(14,2+Math.floor(Math.max(0,wave-15)/30)) /* 照原作前期2隻、後期3-4隻同時進攻，極後期至14隻 */
     :type==='elite'?Math.min(6+Math.floor(wave/2),14)
     :type==='swarm'?Math.min(18+wave,34)
     :Math.min(8+wave,24);

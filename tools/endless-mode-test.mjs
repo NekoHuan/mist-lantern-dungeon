@@ -28,12 +28,13 @@ assert('shrinePrepLayout',R.prep.mode==='endless'&&R.prep.room==='shrine'&&R.pre
   &&R.prep.npcs.length===5&&R.prep.merchant===3&&R.prep.stalls.length===3
   &&!R.prep.portal&&R.prep.shop===0&&R.prep.rules.minimap&&!R.prep.rules.doors
   &&!R.prep.rules.exitGuide,R.prep);
-R.plans=await page.evaluate(()=>[1,3,5,15,16,45,46].map(w=>{const p=__game.shrineWavePlan(w);
-  return[w,p.type,p.prep,p.activeArms.length,Math.round(p.hpMul*100)/100,p.dmgBonus]}));
+R.plans=await page.evaluate(()=>[1,3,5,15,16,30,45,75,375,46].map(w=>{const p=__game.shrineWavePlan(w);
+  return[w,p.type,p.prep,p.activeArms.length,Math.round(p.hpMul*100)/100,p.dmgBonus,p.count]}));
 assert('wavePlanOriginal',JSON.stringify(R.plans)===JSON.stringify([
-  [1,'normal',15,1,1,0],[3,'swarm',35,1,1.02,0],[5,'elite',35,2,1.04,0],
-  [15,'boss',35,3,1.14,0],[16,'normal',15,3,2,0],[45,'boss',35,3,3.42,0],
-  [46,'normal',15,3,4,1]]),R.plans);
+  [1,'normal',15,1,1,0,9],[3,'swarm',35,1,1.02,0,21],[5,'elite',35,2,1.04,0,8],
+  [15,'boss',35,3,1.14,0,2],[16,'normal',15,3,2,0,24],[30,'boss',35,3,2.28,0,2],
+  [45,'boss',35,3,3.42,0,3],[75,'boss',35,3,5.7,1,4],[375,'boss',35,3,28.5,8,14],
+  [46,'normal',15,3,4,1,24]]),R.plans);
 await page.evaluate(()=>{const p=__game.player;p.x=760;p.y=1120;__game.snapCam()});
 await page.waitForTimeout(450);await shot('257-shrine-prep-phone.png');
 
