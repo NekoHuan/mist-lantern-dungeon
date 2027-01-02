@@ -65,7 +65,7 @@ const R=await page.evaluate(async()=>{
   const hf=G.spawnFoe('chaser',P.x+130,P.y);hf.hp=9999;hf.maxHp=9999;hf.speed=0;
   G.groundFx.length=0;G.shoot();
   out.hammer={behindHp:hb.hp,frontHp:hf.hp,groundFx:G.groundFx.length,
-    impactDx:P.meleeImpactX-P.x,fxDx:G.groundFx[0]&&G.groundFx[0].x-P.x,frontDx:130,
+    impactDx:P.meleeImpactX-P.x,frontXAfter:hf.x-P.x,kbVx:hf.kbVx||0,fxDx:G.groundFx[0]&&G.groundFx[0].x-P.x,frontDx:130,
     fxDelay:G.groundFx[0]&&G.groundFx[0].delay,fullCircle:G.MELEE_TYPES.smash.fullCircle,
     critStun:G.MELEE_TYPES.smash.critStun,poseScaleMax:Math.max(...[0,.25,.5,.75,1].map(k=>G.meleePoseOf('hammer',k,0).scale))};
   /* 劍氣自動瞄準：敵人在320外斜向，揮砍自動轉向、劍氣朝敵人直線飛（不追蹤） */
@@ -93,7 +93,7 @@ ok('裂空劍近戰揮砍',R.skyblade.meleeWid==='skyblade');
 ok('裂空劍一道朝前劍氣',R.skyblade.bullets.length===1&&R.skyblade.bullets[0].wid==='skyblade'&&R.skyblade.bullets[0].vx>0&&Math.abs(R.skyblade.bullets[0].vy)<1);
 ok('裂空劍氣不回旋',R.skyblade.bullets[0]&&!R.skyblade.bullets[0].ret&&R.skyblade.bullets[0].pierce===99);
 ok('回力刃實體回旋',R.boomerang&&R.boomerang.wid==='boomerang'&&R.boomerang.ret);
-const expectedMelee={sword:'blade',skyblade:'blade',radish:'smash',hammer:'smash',woodfish:'smash',
+const expectedMelee={sword:'blade',skyblade:'blade',radish:'blade',hammer:'smash',woodfish:'smash',
   springfist:'fist',meteorhammer:'chain',blade:'thrown',boomerang:'thrown',frisbee:'thrown'};
 ok('近戰十把齊全',R.meleeAudit.length===10);
 for(const a of R.meleeAudit){
@@ -110,6 +110,7 @@ if(errs.length)fails.push('pageerror '+errs.join(';'));
 await browser.close();
 if(fails.length){console.error('FAIL',fails);process.exit(1)}
 ok('錘子震波打貼身背後',R.hammer.behindHp<9999,R.hammer);
+ok('錘子擊退滑行不瞬移',Math.abs(R.hammer.frontXAfter-130)<3&&R.hammer.kbVx>200,R.hammer);
 ok('刀劍劍氣自動瞄準敵人方向',Math.abs(R.swordAim.aimBefore+Math.PI/4)<.05&&Math.abs(R.swordAim.waveAng+Math.PI/4)<.05&&Math.abs(R.swordAim.meleeAng+Math.PI/4)<.05,R.swordAim);
 ok('錘子落點在敵人附近不在腳下',R.hammer.impactDx>50&&Math.abs(R.hammer.fxDx-R.hammer.impactDx)<2&&R.hammer.frontDx-R.hammer.impactDx<60,R.hammer);
 ok('錘子震波打前方',R.hammer.frontHp<9999,R.hammer);

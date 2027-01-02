@@ -88,9 +88,9 @@ await page.evaluate(()=>__game.enterLobby());
 await page.evaluate(()=>{__game.renderRecords();document.querySelector('#scrRecords').classList.add('on')});
 await shot('274-audit-records-phone.png');
 await page.evaluate(()=>{document.querySelector('#scrRecords').classList.remove('on')});
-// 守護神殿 / 連戰補給 / 每日
+// 守護神殿 / 連戰十字五房 / 每日
 await page.evaluate(()=>__game.startEndless());await shot('275-audit-shrine-phone.png');
-await page.evaluate(()=>{__game.startBossRush('normal');__game.buildSupply()});await shot('276-audit-supply-phone.png');
+await page.evaluate(()=>{__game.startBossRush('normal');void 0});await shot('276-audit-supply-phone.png');
 await page.evaluate(()=>__game.startDaily());await page.waitForTimeout(600);await shot('277-audit-daily-phone.png');
 
 console.log(JSON.stringify({R,errs},null,1));

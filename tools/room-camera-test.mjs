@@ -63,11 +63,11 @@ assert('spawnAtWestDoorCenter',R.enter.x<650&&Math.abs(R.enter.y-R.enter.RH/2)<6
 
 // Boss 房 21x21 + 連戰/無盡/補給尺寸
 await page.evaluate(()=>__game.startBossRush('normal'));await page.waitForTimeout(300);
-R.rush=await page.evaluate(()=>({tiles:__game.roomTiles,type:__game.roomType}));
-assert('rushBoss21',R.rush.tiles.w===21&&R.rush.tiles.h===21,R.rush);
-await page.evaluate(()=>__game.buildSupply());await page.waitForTimeout(200);
+R.rush=await page.evaluate(()=>({tiles:__game.roomTiles,type:__game.roomType,rooms:__game.mapRooms.length}));
+assert('rushCrossStart11',R.rush.tiles.w===11&&R.rush.type==='start'&&R.rush.rooms===5,R.rush);
+await page.evaluate(()=>{__game.setCurRoom(1);__game.buildRoom('s')});await page.waitForTimeout(200);
 R.supply=await page.evaluate(()=>({tiles:__game.roomTiles,type:__game.roomType}));
-assert('supply11',R.supply.tiles.w===11,R.supply);
+assert('rushBoss21',R.supply.tiles.w===21&&R.supply.type==='boss',R.supply);
 await page.evaluate(()=>__game.startEndless());await page.waitForTimeout(200);
 R.endless=await page.evaluate(()=>({tiles:__game.roomTiles,type:__game.roomType}));
 assert('endlessShrineTiles',R.endless.tiles.w===50&&R.endless.tiles.h===35&&R.endless.type==='shrine',R.endless);

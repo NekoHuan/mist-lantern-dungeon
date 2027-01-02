@@ -41,7 +41,7 @@ await page.evaluate(()=>__game.doPickup());await page.waitForTimeout(250);
 const help=await page.evaluate(()=>({secs:document.querySelectorAll('#helpBody .helpSec').length,
   text:document.getElementById('helpBody').textContent}));
 ok('說明六分區（操作＋四模式＋星屑）',help.secs===6);
-for(const k of ['基本操作','主線冒險','打完 3 大關','無盡模式','撐越久越好','Boss 連戰','連打三隻 Boss','每日挑戰','挑戰因子'])
+for(const k of ['基本操作','主線冒險','打完 3 大關','無盡模式','撐越久越好','Boss 連戰','連打 12 隻精英 Boss','每日挑戰','挑戰因子'])
   ok('說明含「'+k+'」',help.text.includes(k));
 await page.screenshot({path:'/home/hatch/workspace/mist-lantern-screenshots/230-help-phone.png'});
 await page.evaluate(()=>{document.getElementById('helpBody').scrollTop=9999});

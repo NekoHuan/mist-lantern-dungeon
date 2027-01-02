@@ -514,7 +514,7 @@ body.rotated h2.screenTitle{font-size:28px}
 <script>
 /* 自動更新：比對 version.txt（不吃快取），有新版就帶版號參數重新載入；
    已帶該版號參數就不再跳，避免無限重整。之後每批版號三處同步：此處 CUR、開始畫面小字、version.txt */
-(function(){var CUR='v2026.12.31z60';try{
+(function(){var CUR='v2026.12.31z61';try{
   fetch('version.txt?t='+Date.now(),{cache:'no-store'})
     .then(function(r){return r.ok?r.text():null})
     .then(function(t){if(!t)return;var v=t.trim();if(!v||v===CUR)return;
@@ -565,7 +565,7 @@ body.rotated h2.screenTitle{font-size:28px}
     </div>
     <p class="ctrlNote">左下拖動移動、右下攻擊，靠近門點「！」互動</p>
     <p class="iosHint" id="iosHint" hidden>📱 iPhone：點分享 → 加入主畫面，可全螢幕橫式玩</p>
-    <div class="ver">v2026.12.31z60</div>
+    <div class="ver">v2026.12.31z61</div>
   </div>
 
 
@@ -736,17 +736,17 @@ body.rotated h2.screenTitle{font-size:28px}
   </div>
 </div></div>
 <!-- 模組（角色/武器/技能/天賦/敵人定義）：主程式前載入，版號與遊戲同步，改版必同步 ?v= -->
-<script src="js/effects.js?v=v2026.12.31z60"></script>
-<script src="js/characters.js?v=v2026.12.31z60"></script>
-<script src="js/records.js?v=v2026.12.31z60"></script>
-<script src="js/meta.js?v=v2026.12.31z60"></script>
-<script src="js/weapons.js?v=v2026.12.31z60"></script>
-<script src="js/melee.js?v=v2026.12.31z60"></script>
-<script src="js/skills.js?v=v2026.12.31z60"></script>
-<script src="js/talents.js?v=v2026.12.31z60"></script>
-<script src="js/enemies.js?v=v2026.12.31z60"></script>
-<script src="js/statues.js?v=v2026.12.31z60"></script>
-<script src="js/shrine.js?v=v2026.12.31z60"></script>
+<script src="js/effects.js?v=v2026.12.31z61"></script>
+<script src="js/characters.js?v=v2026.12.31z61"></script>
+<script src="js/records.js?v=v2026.12.31z61"></script>
+<script src="js/meta.js?v=v2026.12.31z61"></script>
+<script src="js/weapons.js?v=v2026.12.31z61"></script>
+<script src="js/melee.js?v=v2026.12.31z61"></script>
+<script src="js/skills.js?v=v2026.12.31z61"></script>
+<script src="js/talents.js?v=v2026.12.31z61"></script>
+<script src="js/enemies.js?v=v2026.12.31z61"></script>
+<script src="js/statues.js?v=v2026.12.31z61"></script>
+<script src="js/shrine.js?v=v2026.12.31z61"></script>
 <script>
 "use strict";
 /* ================= 基本 ================= */
@@ -2737,7 +2737,7 @@ function genRushMap(){
   /* 每小關十字五房（照原作 plus shape）：中央起點、上 Boss、左右下寶箱/商店/雕像隨機分配 */
   const arms=['chest','shop','statue'].sort(()=>Math.random()-.5);
   mapRooms=[
-    {gx:0,gy:0,type:'start',cleared:true,visited:true,seed:Math.random()*9999},
+    {gx:0,gy:0,type:'start',cleared:true,visited:true,seed:Math.random()*9999,startKind:'none'},
     {gx:0,gy:-1,type:'boss',cleared:false,visited:false,seed:Math.random()*9999},
     {gx:-1,gy:0,type:arms[0],cleared:true,visited:false,seed:Math.random()*9999},
     {gx:1,gy:0,type:arms[1],cleared:true,visited:false,seed:Math.random()*9999},
@@ -2761,7 +2761,7 @@ function buildRushLevel(i){
   act=Math.floor(i/4)+1;stage=i%4+1;seqIdx=3;
   bossPick[act-1]=rushPicks[i]||0;
   genRushMap();
-  buildRoom('s'); /* 中央起點房出生，十字五房自己選先拿補給或直上 Boss */
+  buildRoom('s');player.y=RH-230;snapCam(); /* 中央起點房出生，十字五房自己選先拿補給或直上 Boss */
   toast('試煉 '+rushLevelLabel()+'・'+sceneOf(act).name+'：精英 '+bossOf(act).name+' 在上方 Boss 房');
 }
 function buildRushBoss(i){buildRushLevel(i)} /* 舊入口相容 */
@@ -2928,6 +2928,14 @@ function killFoe(e,opts){
   if(mode==='main'&&doorOpenSoon()){SFX.door();toast('門打開了，跟著金色箭頭走 ➜')} /* 無盡/連戰沒有門，不跳門提示 */
 }
 function doorOpenSoon(){return enemies.filter(e=>e.hp>0).length<=1&&warnings.length===0}
+/* 擊退平滑滑行（2027-01-02 使用者實機：錘子擊退像瞬移）：全部擊退改給速度、
+   每幀滑行並指數減速停下，總距離約等於原本瞬間位移量，不再一幀跳過去。
+   盤點來源：一般命中、近戰（錘110最大）、風語/影手雕像、暗影突進，全部走這裡 */
+function knockFoe(e,ang,dist){
+  if(!e||e.dummy||e.type.startsWith('boss')||!(dist>0))return;
+  const v=dist*7; /* 減速係數7/秒：滑行總距離≈v/7=dist，約0.35秒滑完 */
+  e.kbVx=(e.kbVx||0)+Math.cos(ang)*v;e.kbVy=(e.kbVy||0)+Math.sin(ang)*v;
+}
 function damageFoe(e,dmg,ang,opts){
   /* 盾面石傀：正面擋子彈（火花提示），繞背、近戰、穿透法杖可破 */
   if(e.type==='shield'&&!(opts&&opts.melee)&&!(opts&&opts.pierce)){
@@ -2962,7 +2970,7 @@ function damageFoe(e,dmg,ang,opts){
       color:crit?'#ffd23c':'#ffe9a8',t:.75,big:crit,pop:1};
     floats.push(e._dmgFloat);
   }
-  if(!e.type.startsWith('boss')&&!e.dummy){const kb=e.elite?4:(crit?15:8);e.x+=Math.cos(ang)*kb;e.y+=Math.sin(ang)*kb}
+  knockFoe(e,ang,e.elite?4:(crit?15:8)); /* 命中擊退滑行不瞬移 */
   burst(e.x,e.y,'#c9b3ff',crit?8:4,crit?190:120);
   if(e.hp<=0&&!e.dead){e.dead=true;killFoe(e,{wid:opts&&opts.wid,crit:crit,melee:!!(opts&&opts.melee)})}
   return crit;
@@ -2971,6 +2979,10 @@ function updateFoes(dt){
   for(const e of enemies){e._px=e.x;e._py=e.y;if(e.slowT>0)e.slowT-=dt} /* 記錄位移供炮台預判速度 */
   for(const e of enemies){
     e.t+=dt;e.flash=Math.max(0,e.flash-dt);e.harmless=Math.max(0,e.harmless-dt);e.touchCd=Math.max(0,(e.touchCd||0)-dt);
+    if(e.kbVx||e.kbVy){ /* 擊退滑行：移動後指數減速，撞牆夾限不穿牆 */
+      e.x+=e.kbVx*dt;e.y+=e.kbVy*dt;const kd=Math.exp(-7*dt);e.kbVx*=kd;e.kbVy*=kd;
+      if(Math.hypot(e.kbVx,e.kbVy)<6){e.kbVx=0;e.kbVy=0}
+      clampFoe(e);resolveObs(e,e.r*.8);clampFoe(e);}
     if(e.dummy)continue; /* 測試木樁：不移動、不攻擊、不接觸傷害 */
     if(e.stunT>0){e.stunT-=dt;clampFoe(e);continue} /* 連鎖閃電暈眩：不移動不攻擊 */
     if(e.eliteTrait&&e.harmless<=0){ /* 精英詞綴攻擊模式 */
@@ -3313,7 +3325,7 @@ function meleeSwing(ang,opt){
     if(d<e.r+hitR&&(meleeTypeOf(player.meleeWid).fullCircle||Math.abs(da)<meleeTypeOf(player.meleeWid).arc)){ /* 流星錘鏈球繞身：全圓判定，不是刀的扇形 */
       hitAny=true;
       damageFoe(e,dmg,Math.atan2(e.y-hitCy,e.x-hitCx),{melee:true,wid:opt&&opt.wid,critStun:!!_mt.critStun}); /* 震波/鏈球擊退方向由落點中心往外 */
-      if(!e.type.startsWith('boss')){const ka=_mt.fullCircle?Math.atan2(e.y-hitCy,e.x-hitCx):ang;e.x+=Math.cos(ka)*knock;e.y+=Math.sin(ka)*knock}
+      knockFoe(e,_mt.fullCircle?Math.atan2(e.y-hitCy,e.x-hitCx):ang,knock); /* 近戰擊退滑行（錘子不再像瞬移） */
     }
   }
   for(const o of roomObs){
@@ -3506,14 +3518,14 @@ function triggerStatue(){
   if(id==='thief'){
     for(const e of[...enemies])if(!e.dead&&Math.hypot(e.x-player.x,e.y-player.y)<300+e.r){
       const a=Math.atan2(player.y-e.y,player.x-e.x);
-      if(!e.type.startsWith('boss')){e.x+=Math.cos(a)*90;e.y+=Math.sin(a)*90}
+      knockFoe(e,a,90); /* 影手雕像吸近滑行 */
       damageFoe(e,4,a,{pierce:true,noCrit:true});}
     rings.push({x:player.x,y:player.y,r:40,t:.35,max:.35,color:'201,168,255',w:6});
   }else if(id==='elf'){
     for(const b of eBullets)if(Math.hypot(b.x-player.x,b.y-player.y)<300)b.t=0;
     for(const e of[...enemies])if(!e.dead&&Math.hypot(e.x-player.x,e.y-player.y)<280+e.r){
       const a=Math.atan2(e.y-player.y,e.x-player.x);
-      if(!e.type.startsWith('boss')){e.x+=Math.cos(a)*130;e.y+=Math.sin(a)*130}
+      knockFoe(e,a,130); /* 風語雕像擊退滑行 */
       damageFoe(e,5,a,{pierce:true,noCrit:true});}
     rings.push({x:player.x,y:player.y,r:40,t:.4,max:.4,color:'159,232,112',w:7});
   }else if(id==='sorcerer'){
@@ -3649,7 +3661,7 @@ function trySkill(fromBuffer){
     for(const o of targets){
       damageFoe(o.e,S.dmgBase+act*S.dmgPerAct+upDmg,ang,{melee:true,wid:'sword',shadow:true});
       if(o.e.dead)killedAny=true;
-      else if(!o.e.type.startsWith('boss')){o.e.x+=Math.cos(ang)*26;o.e.y+=Math.sin(ang)*26}
+      else knockFoe(o.e,ang,26); /* 暗影突進擊退滑行 */
     }
     if(killedAny&&(player.shadowRefreshes||0)<S.refreshMax){
       player.shadowRefreshes=(player.shadowRefreshes||0)+1;
@@ -5591,7 +5603,7 @@ function draw(){
   if(shake>0&&roomType!=='lobby'&&SETTINGS.shakeLv>0){const sk=shake*SETTINGS.shakeLv;ctx.translate(rand(-sk,sk),rand(-sk,sk))}
   drawRoom();
   if(roomType==='tomb'){ /* 大墓碑＋守護者＋刻通關時間（照原作 3-5） */
-    const tx=RW/2,ty=RH/2-90;
+    const tx=RW/2,ty=RH/2-30;
     softGlow(ctx,tx,ty,190,'201,184,255',.4);
     ctx.fillStyle='#4a4664';ctx.beginPath();ctx.roundRect(tx-95,ty-110,190,230,42);ctx.fill();
     ctx.fillStyle='#5d5780';ctx.beginPath();ctx.roundRect(tx-78,ty-94,156,198,34);ctx.fill();

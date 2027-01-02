@@ -15,7 +15,7 @@ const WEAPONS={ /* 平衡原則（照元氣騎士）：初始手銃傷害最低�
   blade:{id:'blade',meleeType:'thrown',rarity:3,tags:['melee','thrown'],name:'回旋飛刃',rate:.5,dmg:9,cost:3,speed:1120,range:620,spread:0,pellets:1,pierce:99,color:'#ffe9a8',sfx:'thrown',kick:2,ret:true,retMul:1.75,critBonus:.15,bulletR:10} /* 紫武：回程最快+暴擊加成（照元氣騎士回力鏢暴擊15），丟出到接住約0.9秒 */,
   smg:{id:'smg',rarity:1,tags:['gun'],name:'星屑衝鋒槍',rate:.09,dmg:1,cost:1,speed:920,range:760,spread:.09,pellets:1,pierce:0,color:'#ffe9a8',sfx:'smg',kick:1},
   orb:{id:'orb',rarity:2,tags:['magic'],name:'迴聲法球',rate:.5,dmg:5,cost:3,speed:620,range:900,spread:.02,pellets:1,pierce:0,bounce:2,color:'#c9a8ff',sfx:'staff',kick:2},
-  radish:{id:'radish',meleeType:'smash',rarity:1,tags:['melee'],name:'霧芽蘿蔔',melee:true,rate:.34,dmg:6,cost:0,speed:0,range:185,spread:0,pellets:0,pierce:0,color:'#ffb8d9',sfx:'melee',kick:0,meleeReach:132,meleeKnock:58},
+  radish:{id:'radish',meleeType:'blade' /* 原作蘿蔔屬雜物揮砍類、非錘類震波，與星核重錘區分 */,rarity:1,tags:['melee'],name:'霧芽蘿蔔',melee:true,rate:.34,dmg:6,cost:0,speed:0,range:185,spread:0,pellets:0,pierce:0,color:'#ffb8d9',sfx:'melee',kick:0,meleeReach:132,meleeKnock:44},
   twin:{id:'twin',rarity:1,tags:['gun'],name:'雙星手槍',rate:.24,dmg:2,cost:2,speed:920,range:800,spread:.05,pellets:2,pierce:0,color:'#ffe9a8',sfx:'pistol',kick:3},
   bubble:{id:'bubble',rarity:2,tags:['magic'],name:'泡泡法槍',rate:.34,dmg:4,cost:2,speed:440,range:680,spread:.06,pellets:1,pierce:99,color:'#a8e8ff',sfx:'funny',kick:1,bulletR:13},
   frostshot:{id:'frostshot',elem:'ice',rarity:2,tags:['gun','scatter'],name:'霜花霰彈',rate:.8,dmg:2,cost:4,speed:760,range:540,spread:.36,pellets:7,pierce:0,color:'#bffcff',sfx:'shotgun',kick:6,slow:1.1},
