@@ -1,0 +1,15 @@
+import {chromium} from 'playwright-core';
+const br=await chromium.launch({executablePath:'/home/hatch/.cache/ms-playwright/chromium-1260/chrome-linux64/chrome',args:['--no-sandbox']});
+const pg=await br.newPage({viewport:{width:844,height:390},hasTouch:true,isMobile:true});
+const errs=[];pg.on('pageerror',e=>errs.push(String(e)));
+await pg.goto('file:///home/hatch/workspace/mist-lantern-dungeon/index.html');
+await pg.waitForTimeout(700);await pg.click('#btnEnter');await pg.waitForTimeout(300);
+await pg.evaluate(()=>__game.startTest());await pg.waitForTimeout(500);
+await pg.evaluate(()=>{const G=__game,P=G.player;G.setObs([]);P.x=G.RW/2;P.y=G.RH/2;
+ G.equipTestWeapon('meteorhammer');
+ P.dualT=99;P.energy=999;P.aim=0;P.moveDx=1;P.moveDy=0;P.chainAng=null;G.snapCam&&G.snapCam();});
+await pg.evaluate(()=>__game.shoot());
+await pg.waitForTimeout(180);
+await pg.screenshot({path:'/home/hatch/workspace/mist-lantern-screenshots/292-dual-chain-phone.png'});
+console.log(await pg.evaluate(()=>({start:__game.player.meleeStartAng,t:__game.player.meleeT,dur:__game.player.meleeDur})),'errs',errs);
+await br.close();

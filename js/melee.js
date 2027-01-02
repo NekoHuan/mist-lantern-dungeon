@@ -50,24 +50,33 @@ const MELEE_TYPES={
     }},
   chain:{label:'鏈球',dur:.58,arc:Math.PI,fullCircle:true,held:false,syncRate:true,
     pose(){return null},
-    drawFx(ctx,p,k,arcR){ /* 鏈球：鏈條＋尖刺球等速繞身一整圈，全圓判定。動畫時間＝攻擊間隔、
+    drawFx(ctx,p,k,arcR,angOff){ /* 鏈球：鏈條＋尖刺球等速繞身一整圈，全圓判定。動畫時間＝攻擊間隔、
        起始相位接上一圈結束角度（主程式 meleeStartAng），按住連揮一圈接一圈不停頓、不跳角度。
+       雙持第二顆只加半圈 angOff、共用同一相位 k 正對繞身，不另起一圈、不重置動畫時間
+       （舊版第二下重置 meleeT 又疊延遲相位，兩顆每圈跳角度，看起來卡又怪）。
        原作無同款流星錘，最接近的是斧類迴旋斬連續旋轉多周、神聖連枷蓄力震波 */
-      const ba=(p.meleeStartAng!=null?p.meleeStartAng:p.meleeAng-Math.PI)+k*MELEE_PI2,
+      const ba=(p.meleeStartAng!=null?p.meleeStartAng:p.meleeAng-Math.PI)+k*MELEE_PI2+(angOff||0),
         bx=p.x+Math.cos(ba)*arcR,by=p.y+Math.sin(ba)*arcR*.92;
-      ctx.globalAlpha=.5;ctx.strokeStyle='#c9a8ff';ctx.lineWidth=10;ctx.lineCap='round';
-      ctx.beginPath();ctx.ellipse(p.x,p.y,arcR,arcR*.92,0,ba-1.5,ba);ctx.stroke();
-      ctx.globalAlpha=1;ctx.strokeStyle='#9aa3c0';ctx.lineWidth=4;ctx.setLineDash([7,6]);
-      ctx.beginPath();ctx.moveTo(p.x,p.y+6);ctx.lineTo(bx,by);ctx.stroke();ctx.setLineDash([]);
-      softGlow(ctx,bx,by,42,'160,120,255',.5);
-      ctx.fillStyle='#6a4a9a';ctx.beginPath();ctx.arc(bx,by,21,0,MELEE_PI2);ctx.fill();
-      ctx.fillStyle='#8a6ac0';
-      for(let i=0;i<8;i++){const a=i*MELEE_PI2/8+k*9;
-        ctx.beginPath();ctx.moveTo(bx+Math.cos(a)*17,by+Math.sin(a)*17);
-        ctx.lineTo(bx+Math.cos(a+.3)*29,by+Math.sin(a+.3)*29);
-        ctx.lineTo(bx+Math.cos(a+.6)*17,by+Math.sin(a+.6)*17);ctx.closePath();ctx.fill()}
+      /* 輕量拖尾：短弧淡線，不畫滿圈亮環（雙顆時不糊成一圈）；不用每幀建 radial gradient 光暈 */
+      ctx.globalAlpha=.30;ctx.strokeStyle='#c9a8ff';ctx.lineWidth=7;ctx.lineCap='round';
+      ctx.beginPath();ctx.ellipse(p.x,p.y,arcR,arcR*.92,0,ba-.85,ba);ctx.stroke();
+      ctx.globalAlpha=.85;ctx.strokeStyle='#9aa3c0';ctx.lineWidth=3;
+      ctx.beginPath();ctx.moveTo(p.x,p.y+6);ctx.lineTo(bx,by);ctx.stroke();
+      ctx.fillStyle='#c7cede';
+      for(let i=1;i<=4;i++){const t=i/5;
+        ctx.beginPath();ctx.arc(p.x+(bx-p.x)*t,p.y+6+(by-p.y-6)*t,2.6,0,MELEE_PI2);ctx.fill()}
+      ctx.globalAlpha=.20;ctx.fillStyle='#a078ff';
+      ctx.beginPath();ctx.arc(bx,by,34,0,MELEE_PI2);ctx.fill();
+      ctx.globalAlpha=.22;ctx.beginPath();ctx.arc(bx,by,26,0,MELEE_PI2);ctx.fill();
+      ctx.globalAlpha=1;ctx.fillStyle='#6a4a9a';
+      ctx.beginPath();ctx.arc(bx,by,21,0,MELEE_PI2);ctx.fill();
+      ctx.fillStyle='#8a6ac0';ctx.beginPath();
+      for(let i=0;i<6;i++){const a=i*MELEE_PI2/6+k*9;
+        ctx.moveTo(bx+Math.cos(a)*16,by+Math.sin(a)*16);
+        ctx.lineTo(bx+Math.cos(a+.34)*28,by+Math.sin(a+.34)*28);
+        ctx.lineTo(bx+Math.cos(a+.68)*16,by+Math.sin(a+.68)*16);ctx.closePath()}
+      ctx.fill();
       ctx.fillStyle='#e6dcff';ctx.beginPath();ctx.arc(bx-6,by-7,6,0,MELEE_PI2);ctx.fill();
-      ctx.fillStyle='#fff';ctx.font='900 17px sans-serif';ctx.textAlign='center';ctx.fillText('★',bx,by+6);
     }},
   thrown:{label:'投擲',dur:0,arc:0,held:false,pose(){return null},drawFx(){}}
 };
@@ -86,16 +95,22 @@ function drawMeleeFx(ctx,p){
   const arcR=(p.meleeReach||108)*.78;
   ctx.save();meleeTypeOf(p.meleeWid).drawFx(ctx,p,k,arcR);ctx.restore();
   if(p.dualT>0&&p.meleeWid){ /* 雙持第二把特效：同角度、相位落後微小時間差跟上（照原作兩手各一把）；
-       鏈球第二顆錯開半圈繞身，刀光/拳套第二道跟在第一道後面 */
-    const k2=Math.max(0,Math.min(1,k-.1/dur));
-    const p2=Object.assign({},p,{meleeStartAng:(p.meleeStartAng||0)+Math.PI,
-      meleeColor:'#ffe9a8'});
-    ctx.save();ctx.globalAlpha=.85;meleeTypeOf(p.meleeWid).drawFx(ctx,p2,k2,arcR);ctx.restore();
+       鏈球例外：第二顆共用同一相位、正對半圈繞身（延遲相位會讓兩顆不對稱又跳角度） */
+    if(meleeTypeIdOf(p.meleeWid)==='chain'){
+      ctx.save();meleeTypeOf(p.meleeWid).drawFx(ctx,p,k,arcR,Math.PI);ctx.restore();
+    }else{
+      const k2=Math.max(0,Math.min(1,k-.1/dur));
+      const p2=Object.assign({},p,{meleeStartAng:(p.meleeStartAng||0)+Math.PI,
+        meleeColor:'#ffe9a8'});
+      ctx.save();ctx.globalAlpha=.85;meleeTypeOf(p.meleeWid).drawFx(ctx,p2,k2,arcR);ctx.restore();
+    }
   }
 }
 /* 特殊效果獨立：蒼穹裂空劍劍氣（月牙光波投射物），不屬於刀劍基本揮砍 */
 function spawnSwordWave(player,bullets,ang,w){
-  bullets.push({x:player.x+Math.cos(ang)*40,y:player.y+8+Math.sin(ang)*40,
+  /* 起點必須落在瞄準線上（舊版 y+8 讓劍氣軌跡偏離敵人中心）；
+     速度760×壽命.55=固定飛行418，判定在主程式用整段路徑算，幀率不同結果相同 */
+  bullets.push({x:player.x+Math.cos(ang)*40,y:player.y+Math.sin(ang)*40,
     vx:Math.cos(ang)*760,vy:Math.sin(ang)*760,
     r:14*(player.bulletSizeMul||1),sizeMul:player.bulletSizeMul||1,
     dmg:Math.round(w.dmg*.7),pierce:99,bounce:0,t:.55,life:.55,age:0,boom:0,slow:0,
