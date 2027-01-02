@@ -6,8 +6,14 @@ const fails=[];
 for(const m of ['飛盤刃：旋轉圓盤','紙飛機：白紙飛機','雪球：白雪球','珍珠：深棕珍珠','蜂蜜：琥珀色蜜滴',
   '彩虹糖：旋轉糖果','龍息：火焰彈','彩虹激光：多色光束','彗星：冰藍彗核','時鐘法杖：金色時鐘',
   '吸鐵石：紅白 U 型磁鐵','南瓜爆彈：橘南瓜','毒霧投瓶：旋轉藥瓶','流星錘：鏈條＋尖刺球繞身',
-  '星核重錘：前方砸地','彈簧拳套：拳頭直線彈出','蘿蔔/木魚槌：鈍擊擴散圈'])
+  '星核重錘：前方砸地','彈簧拳套：拳頭直線彈出','蘿蔔/木魚槌：鈍擊擴散圈',
+  '蒼穹裂空劍劍氣：朝飛行方向的月牙光波，不是丟出實體劍','月牙回力刃：實體投擲刃'])
   if(!src.includes(m))fails.push('缺少 '+m);
+if(src.includes("b.wid==='boomerang'||b.wid==='skyblade'"))fails.push('劍氣不可與回力刃共用旋轉實體刃外觀');
+for(const m of ['近戰攻擊時武器本身跟著揮動/砸下，不靜止','星核重錘：舉到後上方再向前砸下',
+  '蘿蔔/木魚槌：短促下劈','月紋長劍/蒼穹裂空劍：大弧度橫揮','揮動殘影',
+  "p.meleeWid==='meteorhammer'||p.meleeWid==='springfist'",'投擲武器在空中：手上不重複畫同一把'])
+  if(!src.includes(m))fails.push('缺少近戰手持動畫 '+m);
 const exe=process.argv[2]||'/home/hatch/.cache/ms-playwright/chromium-1260/chrome-linux64/chrome';
 const browser=await chromium.launch({executablePath:exe,args:['--no-sandbox']});
 const page=await browser.newPage({viewport:{width:1280,height:720}});
@@ -35,6 +41,12 @@ const R=await page.evaluate(async()=>{
   /* 飛盤：回旋投射物 wid 正確 */
   setup('frisbee');G.shoot();
   out.frisbee=G.bullets[0]&&{wid:G.bullets[0].wid,ret:G.bullets[0].ret};
+  /* 蒼穹裂空劍：近戰揮砍＋一道朝前劍氣，不回旋、不丟劍 */
+  setup('skyblade');G.shoot();
+  out.skyblade={meleeWid:P.meleeWid,bullets:G.bullets.map(b=>({wid:b.wid,ret:b.ret,vx:b.vx,vy:b.vy,pierce:b.pierce}))};
+  /* 月牙回力刃仍是實體投擲並回旋 */
+  setup('boomerang');G.shoot();
+  out.boomerang=G.bullets[0]&&{wid:G.bullets[0].wid,ret:G.bullets[0].ret};
   return out;
 });
 console.log(JSON.stringify(R));
@@ -45,6 +57,10 @@ ok('流星錘不射劍氣',R.meteor.bullets===0);
 ok('流星錘繞身時間',R.meteor.dur>.3);
 ok('劍扇形不打背後',R.swordBehindHp===9999);
 ok('飛盤回旋',R.frisbee&&R.frisbee.wid==='frisbee'&&R.frisbee.ret);
+ok('裂空劍近戰揮砍',R.skyblade.meleeWid==='skyblade');
+ok('裂空劍一道朝前劍氣',R.skyblade.bullets.length===1&&R.skyblade.bullets[0].wid==='skyblade'&&R.skyblade.bullets[0].vx>0&&Math.abs(R.skyblade.bullets[0].vy)<1);
+ok('裂空劍氣不回旋',R.skyblade.bullets[0]&&!R.skyblade.bullets[0].ret&&R.skyblade.bullets[0].pierce===99);
+ok('回力刃實體回旋',R.boomerang&&R.boomerang.wid==='boomerang'&&R.boomerang.ret);
 if(errs.length)fails.push('pageerror '+errs.join(';'));
 await browser.close();
 if(fails.length){console.error('FAIL',fails);process.exit(1)}

@@ -208,3 +208,6 @@
 
 ## v2026.12.31z49 武器測試頁專用標題與 icon
 - 帶隱藏代碼的測試連結在 head 最早期換成「霧燈地牢・武器測試」標題、主畫面名稱與燒瓶＋木樁靶心 icon（`icon-test.svg`＋內嵌 PNG、`manifest-test.json`，start_url 帶測試代碼），加入主畫面可與正式版分辨；正常連結標題、名稱、icon、manifest 完全不變。
+
+## v2026.12.31z50 武器測試獨立入口 test.html
+- iPhone 加入主畫面不保留 ?lab 參數，舊測試連結加主畫面點開變一般版。改獨立 `test.html` 入口：自帶測試標題/icon/`manifest-test.json`（start_url 與 id 皆 `./test.html`），載入最新 index.html 在本頁執行、網址維持 test.html，index.html 依 pathname 判定測試模式。加入主畫面點開直接進測試房；舊 ?lab 連結仍可用；正常版不受影響。使用者需刪掉舊主畫面圖示、從新 test.html 連結重新加入。

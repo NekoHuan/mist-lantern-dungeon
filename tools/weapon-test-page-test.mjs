@@ -39,7 +39,7 @@ const base=new URL('../index.html',import.meta.url).href;
  if(r.title!=='霧燈地牢・武器測試'||r.appleTitle!=='霧燈地牢・武器測試'||r.favicon!=='icon-test.svg'||!r.appleIcon.startsWith('data:image/png')||r.manifest!=='manifest-test.json')errs.push('lab branding');
  const mf=JSON.parse(readFileSync(new URL('../manifest-test.json',import.meta.url),'utf8'));
  console.log('manifest-test',JSON.stringify({name:mf.name,short_name:mf.short_name,start_url:mf.start_url,icons:mf.icons.map(i=>i.src.slice(0,22))}));
- if(mf.name!=='霧燈地牢・武器測試'||!mf.start_url.includes('lab=i3067cc5apd9bx')||!mf.icons.some(i=>i.src.startsWith('data:image/png')))errs.push('manifest-test content');
+ if(mf.name!=='霧燈地牢・武器測試'||mf.start_url!=='./test.html'||mf.id!=='./test.html'||!mf.icons.some(i=>i.src.startsWith('data:image/png')))errs.push('manifest-test content');
  await page.screenshot({path:'/home/hatch/workspace/mist-lantern-screenshots/246-test-picker-branding-phone.png'});
  /* 換冰晶短弓（蓄力）與飛盤刃，射木樁看累計傷害與能量 */
  await page.click('#testGrid .testWep[data-wid="frisbee"]');await page.waitForTimeout(300);
@@ -73,5 +73,42 @@ const base=new URL('../index.html',import.meta.url).href;
  console.log('reopen/close',reopen,JSON.stringify(closed));
  if(!reopen||closed.on||closed.state!=='play')errs.push('picker reopen/close');
  await page.close();
+}
+
+/* 獨立 test.html 入口（主畫面情境：網址沒有任何參數）直接進測試房 */
+{
+ const {createServer}=await import('http');
+ const {readFile}=await import('fs/promises');
+ const {extname,join}=await import('path');
+ const root=new URL('..',import.meta.url).pathname;
+ const types={'.html':'text/html','.js':'text/javascript','.json':'application/json','.svg':'image/svg+xml','.txt':'text/plain'};
+ const srv=createServer(async(req,res)=>{try{
+   let p=decodeURIComponent(new URL(req.url,'http://x').pathname);if(p==='/')p='/index.html';
+   const data=await readFile(join(root,p));
+   res.writeHead(200,{'Content-Type':types[extname(p)]||'application/octet-stream','Cache-Control':'no-store'});res.end(data);
+ }catch(e){res.writeHead(404);res.end()}});
+ await new Promise(r=>srv.listen(0,'127.0.0.1',r));
+ const port=srv.address().port;
+ const page=await browser.newPage({viewport:{width:852,height:393},hasTouch:true,isMobile:true});
+ page.on('pageerror',e=>errs.push('test.html:'+e));
+ await page.goto('http://127.0.0.1:'+port+'/test.html');await page.waitForTimeout(1200);
+ const r=await page.evaluate(()=>({url:location.pathname+location.search,testMode:__game.testMode,mode:__game.mode,
+   title:document.title,appleTitle:document.getElementById('appleTitle').content,
+   favicon:document.getElementById('favicon').getAttribute('href'),
+   manifest:document.getElementById('manifestLink').getAttribute('href'),
+   picker:document.getElementById('scrTest').classList.contains('on'),
+   count:document.querySelectorAll('#testGrid .testWep').length,
+   dummies:__game.enemies.filter(e=>e.dummy).length}));
+ console.log('test.html',JSON.stringify(r));
+ if(r.url!=='/test.html'||!r.testMode||r.mode!=='test'||!r.picker||r.count!==40||r.dummies!==4)errs.push('test.html entry');
+ if(r.title!=='霧燈地牢・武器測試'||r.appleTitle!=='霧燈地牢・武器測試'||r.favicon!=='icon-test.svg'||r.manifest!=='manifest-test.json')errs.push('test.html branding');
+ await page.screenshot({path:'/home/hatch/workspace/mist-lantern-screenshots/249-test-html-picker-phone.png'});
+ /* 同伺服器正常版不受影響 */
+ await page.goto('http://127.0.0.1:'+port+'/');await page.waitForTimeout(800);
+ const n=await page.evaluate(()=>({testMode:__game.testMode,title:document.title,
+   picker:document.getElementById('scrTest').classList.contains('on')}));
+ console.log('http normal',JSON.stringify(n));
+ if(n.testMode||n.picker||n.title!=='霧燈地牢')errs.push('http normal affected');
+ await page.close();srv.close();
 }
 console.log('errs',errs);await browser.close();if(errs.length)process.exit(1);

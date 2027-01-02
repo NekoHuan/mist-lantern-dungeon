@@ -33,8 +33,11 @@ await clickX('scrSettings');await page.waitForTimeout(150);
 ok('設定點 X 關閉',!(await isOn('scrSettings')));
 
 /* 說明：分區四模式目標、點背景關 */
-await page.click('#btnSettings');await page.waitForTimeout(200);
-await page.click('#btnSettingsHelp');await page.waitForTimeout(250);
+ok('設定內無玩法說明入口（只留小屋書櫃）',await page.evaluate(()=>!document.getElementById('btnSettingsHelp')));
+await page.evaluate(()=>{const s=__game.lobbySpots().find(s=>s.kind==='lobbyHelp');
+  __game.player.x=s.x;__game.player.y=s.y+60;__game.snapCam()});
+await page.waitForTimeout(300);
+await page.evaluate(()=>__game.doPickup());await page.waitForTimeout(250);
 const help=await page.evaluate(()=>({secs:document.querySelectorAll('#helpBody .helpSec').length,
   text:document.getElementById('helpBody').textContent}));
 ok('說明六分區（操作＋四模式＋星屑）',help.secs===6);
@@ -45,9 +48,7 @@ await page.evaluate(()=>{document.getElementById('helpBody').scrollTop=9999});
 await page.waitForTimeout(150);
 await page.screenshot({path:'/home/hatch/workspace/mist-lantern-screenshots/231-help-modes-phone.png'});
 await backdrop('scrHelp');await page.waitForTimeout(150);
-ok('說明點背景關閉、回到設定面板（設定不消失）',!(await isOn('scrHelp'))&&(await isOn('scrSettings')));
-await clickX('scrSettings');await page.waitForTimeout(150);
-ok('回設定後點 X 關閉設定',!(await isOn('scrSettings')));
+ok('說明點背景關閉、回小屋',!(await isOn('scrHelp'))&&!(await isOn('scrSettings')));
 
 /* 紀錄/技能選擇/扭蛋/技能升級：點背景關 */
 ok('全部 X 彈窗都沒有底部回小屋鈕',await page.evaluate(()=>
