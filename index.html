@@ -361,6 +361,10 @@ h1.title{margin:0;font-size:clamp(34px,9vmin,64px);font-weight:900;letter-spacin
 .recWep b{display:block;font-size:11.5px;line-height:1.3;white-space:normal;overflow-wrap:anywhere;text-wrap:balance;max-width:100%}
 .recWep span{display:block;font-size:10px;line-height:1.3;white-space:normal;overflow-wrap:anywhere;text-wrap:balance;font-weight:800}
 .recWep.locked{opacity:.55}.recWep.locked b{color:#8fb0e8}.recWep.locked span{color:#728fc4}
+.backupBox{flex:none;display:flex;gap:8px;align-items:center;justify-content:center;margin-top:8px;flex-wrap:wrap}
+.backupBox textarea{flex:1 1 260px;max-width:520px;height:38px;resize:none;border:none;border-radius:10px;padding:8px 10px;font-size:12px;color:#dbe7ff;background:rgba(8,16,46,.65);box-shadow:inset 0 0 0 1.5px rgba(140,175,255,.22);font-family:inherit}
+.backupBtn{border:none;cursor:pointer;font-family:inherit;border-radius:99px;font-weight:900;padding:9px 18px;font-size:14px;color:#5a3a08;background:linear-gradient(180deg,#ffe9a8,#f2b63d)}
+.backupBtn.ghost{color:#bcd2ff;background:rgba(20,38,96,.65);box-shadow:inset 0 0 0 1.5px rgba(140,175,255,.25)}
 .recNote{text-align:center;color:#9fb6e8;font-size:12px;margin-top:9px;font-weight:600;flex:none;min-height:18px;line-height:18px}
 @media (max-height:430px){
   .recWall{padding:8px 12px}
@@ -418,7 +422,7 @@ body.rotated h2.screenTitle{font-size:28px}
 <script>
 /* 自動更新：比對 version.txt（不吃快取），有新版就帶版號參數重新載入；
    已帶該版號參數就不再跳，避免無限重整。之後每批版號三處同步：此處 CUR、開始畫面小字、version.txt */
-(function(){var CUR='v2026.12.31z39';try{
+(function(){var CUR='v2026.12.31z40';try{
   fetch('version.txt?t='+Date.now(),{cache:'no-store'})
     .then(function(r){return r.ok?r.text():null})
     .then(function(t){if(!t)return;var v=t.trim();if(!v||v===CUR)return;
@@ -469,7 +473,7 @@ body.rotated h2.screenTitle{font-size:28px}
     </div>
     <p class="ctrlNote">左下拖動移動、右下攻擊，靠近門點「！」互動</p>
     <p class="iosHint" id="iosHint" hidden>📱 iPhone：點分享 → 加入主畫面，可全螢幕橫式玩</p>
-    <div class="ver">v2026.12.31z39</div>
+    <div class="ver">v2026.12.31z40</div>
   </div>
 
 
@@ -568,15 +572,15 @@ body.rotated h2.screenTitle{font-size:28px}
   </div>
 </div></div>
 <!-- 模組（角色/武器/技能/天賦/敵人定義）：主程式前載入，版號與遊戲同步，改版必同步 ?v= -->
-<script src="js/effects.js?v=v2026.12.31z39"></script>
-<script src="js/characters.js?v=v2026.12.31z39"></script>
-<script src="js/records.js?v=v2026.12.31z39"></script>
-<script src="js/meta.js?v=v2026.12.31z39"></script>
-<script src="js/weapons.js?v=v2026.12.31z39"></script>
-<script src="js/skills.js?v=v2026.12.31z39"></script>
-<script src="js/talents.js?v=v2026.12.31z39"></script>
-<script src="js/enemies.js?v=v2026.12.31z39"></script>
-<script src="js/statues.js?v=v2026.12.31z39"></script>
+<script src="js/effects.js?v=v2026.12.31z40"></script>
+<script src="js/characters.js?v=v2026.12.31z40"></script>
+<script src="js/records.js?v=v2026.12.31z40"></script>
+<script src="js/meta.js?v=v2026.12.31z40"></script>
+<script src="js/weapons.js?v=v2026.12.31z40"></script>
+<script src="js/skills.js?v=v2026.12.31z40"></script>
+<script src="js/talents.js?v=v2026.12.31z40"></script>
+<script src="js/enemies.js?v=v2026.12.31z40"></script>
+<script src="js/statues.js?v=v2026.12.31z40"></script>
 <script>
 "use strict";
 /* ================= 基本 ================= */
@@ -668,7 +672,7 @@ if('ontouchstart' in window||navigator.maxTouchPoints>0)document.body.classList.
 /* ================= 音效 ================= */
 let AC=null,muted=false;
 function audio(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}
-  if(AC&&AC.state==='suspended')AC.resume();return AC}
+  if(AC&&AC.state==='suspended')AC.resume();if(AC&&typeof startBgm==='function')startBgm();return AC}
 function beep(f0,f1,dur,type,vol){
   if(muted)return;const ac=audio();if(!ac)return;
   const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;
@@ -717,6 +721,58 @@ const SFX={
   win:()=>[523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,f,.28,'triangle',.1),i*150)),
   lose:()=>[392,330,262,196].forEach((f,i)=>setTimeout(()=>beep(f,f*.94,.32,'triangle',.1),i*180)),
 };
+
+/* 背景音樂：三段原創合成循環（小屋輕鬆／地牢緊湊／Boss 緊張），靜音鍵一起控制。
+   用 lookahead 排程逐音符合成，不載入外部音檔；首次互動建立 AudioContext 後開始。 */
+const BGM_TRACKS={
+  lobby:{step:.42,wave:'triangle',vol:.045,bassVol:.035,
+    mel:[72,0,76,79,0,76,74,0,72,0,69,72,74,0,0,0,72,0,76,79,81,0,79,76,74,72,74,0,0,0,0,0],
+    bass:[48,0,0,0,55,0,0,0,53,0,0,0,55,0,0,0,48,0,0,0,55,0,0,0,50,0,0,0,55,0,0,0]},
+  dungeon:{step:.24,wave:'square',vol:.022,bassVol:.04,
+    mel:[69,0,72,0,76,0,72,74,69,0,67,0,64,0,67,0,69,0,72,0,76,79,76,74,72,74,71,0,69,0,0,0],
+    bass:[45,0,45,0,48,0,45,0,41,0,41,0,43,0,45,0,45,0,45,0,48,0,50,0,52,0,50,0,45,0,43,0]},
+  boss:{step:.17,wave:'sawtooth',vol:.02,bassVol:.05,
+    mel:[74,74,0,74,77,0,74,72,74,74,0,74,79,77,74,72,74,74,0,74,77,0,81,79,77,74,76,72,74,0,0,0],
+    bass:[38,38,0,38,38,0,41,38,36,36,0,36,36,0,43,41,38,38,0,38,38,0,41,38,46,44,43,41,38,0,37,0]},
+};
+let bgmGain=null,bgmTrack=null,bgmStep=0,bgmNextT=0,bgmTimer=null;
+function bgmNote(midi,t,dur,wave,vol){
+  const ac=AC;if(!ac||!bgmGain)return;
+  const o=ac.createOscillator(),g=ac.createGain();
+  o.type=wave;o.frequency.value=440*Math.pow(2,(midi-69)/12);
+  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  o.connect(g).connect(bgmGain);o.start(t);o.stop(t+dur+.02);
+}
+function bgmSchedule(){
+  if(!AC||!bgmTrack)return;
+  const tr=BGM_TRACKS[bgmTrack];
+  while(bgmNextT<AC.currentTime+.35){
+    const i=bgmStep%tr.mel.length,t=Math.max(bgmNextT,AC.currentTime+.02);
+    if(tr.mel[i])bgmNote(tr.mel[i],t,tr.step*1.7,tr.wave,tr.vol);
+    if(tr.bass[i])bgmNote(tr.bass[i],t,tr.step*1.9,'triangle',tr.bassVol);
+    bgmStep++;bgmNextT+=tr.step;
+  }
+}
+function startBgm(){
+  if(!AC||bgmTimer)return;
+  bgmGain=AC.createGain();bgmGain.gain.value=muted?0:1;bgmGain.connect(AC.destination);
+  bgmTrack=desiredBgm();bgmStep=0;bgmNextT=AC.currentTime+.05;
+  bgmTimer=setInterval(bgmSchedule,90);bgmSchedule();
+}
+function desiredBgm(){
+  try{
+    if(state==='start'||state==='end')return 'lobby';
+    if(roomType==='lobby'||roomType==='heart')return 'lobby';
+    if(enemies&&enemies.some(e=>e.type&&e.type.startsWith('boss')&&e.hp>0))return 'boss';
+  }catch(e){return 'lobby'}
+  return 'dungeon';
+}
+function updateBgm(){
+  if(!AC)return;
+  if(!bgmTimer){startBgm();return}
+  const want=desiredBgm();
+  if(want!==bgmTrack){bgmTrack=want;bgmStep=0;bgmNextT=Math.min(bgmNextT,AC.currentTime+.08)}
+}
 /* ================= 像素圖 ================= */
 function sprite(map,pal,px){
   const h=map.length,w=map[0].length,c=document.createElement('canvas');
@@ -1722,12 +1778,63 @@ function renderRecords(){
       ['👑',rush?rush.grade+'・'+Math.floor(rush.time/60)+':'+String(rush.time%60).padStart(2,'0'):'—','Boss 連戰最佳'],
       ['🔥',r.hardClears+' 次','挑戰通關'],
     ];
-    h+='<div class="recStats">'+tiles.map(t=>'<div class="recStat"><div class="ri">'+t[0]+'</div><b>'+t[1]+'</b><span>'+t[2]+'</span></div>').join('')+'</div><div class="recNote">紀錄保存在這台裝置，通關與成就會自動更新</div>';
+    h+='<div class="recStats">'+tiles.map(t=>'<div class="recStat"><div class="ri">'+t[0]+'</div><b>'+t[1]+'</b><span>'+t[2]+'</span></div>').join('')+'</div>'
+      +'<div class="backupBox"><textarea id="backupCode" placeholder="存檔備份碼：複製保存，換手機貼上還原" aria-label="存檔備份碼"></textarea>'
+      +'<button class="backupBtn" id="btnBackupCopy">複製備份碼</button><button class="backupBtn ghost" id="btnBackupRestore">貼上還原</button></div>'
+      +'<div class="recNote">紀錄保存在這台裝置；備份碼含星屑、成就、解鎖與進行中存檔</div>';
   }
   $('recordsBody').innerHTML=h;
   if(recTab==='weapons')document.querySelectorAll('#recWepGrid .recWep canvas').forEach(cv=>{
     drawWeaponIcon(cv,cv.parentElement.dataset.wid);
   });
+  if(recTab==='stats')bindBackupUI();
+}
+
+/* 存檔備份碼：全部本機進度（星屑/成就/解鎖/徽記/進行中存檔）打包成一串碼，
+   複製保存、貼上還原；還原先跳確認才覆蓋，取消不動。只接受白名單 key。 */
+const BACKUP_KEYS=['mistLanternSaveV1','mistLanternSaveBackupV1','mistLanternMetaV1','mistLanternRecordsV1','mistChar','mistSkill','mistRushBadge','mistDailyBadge'];
+function makeBackupCode(){
+  const data={};
+  for(const k of BACKUP_KEYS){const v=localStorage.getItem(k);if(v!=null)data[k]=v}
+  return 'MLD1.'+btoa(unescape(encodeURIComponent(JSON.stringify({app:'mist-lantern-dungeon',ver:1,data}))));
+}
+function parseBackupCode(code){
+  try{
+    code=String(code||'').trim();if(!code.startsWith('MLD1.'))return null;
+    const obj=JSON.parse(decodeURIComponent(escape(atob(code.slice(5)))));
+    if(!obj||obj.app!=='mist-lantern-dungeon'||!obj.data||typeof obj.data!=='object')return null;
+    const data={};
+    for(const k of BACKUP_KEYS)if(typeof obj.data[k]==='string')data[k]=obj.data[k];
+    return Object.keys(data).length?data:null;
+  }catch(e){return null}
+}
+function applyBackupCode(code){
+  const data=parseBackupCode(code);if(!data)return false;
+  for(const k of BACKUP_KEYS){
+    if(k in data)localStorage.setItem(k,data[k]);else localStorage.removeItem(k);
+  }
+  _records=null;_meta=null; /* 讓成就與星屑重新讀取還原後的值 */
+  renderRecords();refreshContinueBtn();
+  return true;
+}
+function bindBackupUI(){
+  const ta=$('backupCode'),copy=$('btnBackupCopy'),restore=$('btnBackupRestore');
+  if(!ta||!copy||!restore)return;
+  copy.onclick=async()=>{
+    ta.value=makeBackupCode();ta.focus();ta.select();
+    let ok=false;
+    try{await navigator.clipboard.writeText(ta.value);ok=true}catch(e){
+      try{ok=document.execCommand('copy')}catch(e2){}
+    }
+    toast(ok?'備份碼已複製，貼到備忘錄保存':'備份碼在框裡，長按全選複製');
+  };
+  restore.onclick=()=>{
+    const code=ta.value;
+    if(!parseBackupCode(code)){toast('這串不是有效的備份碼');return}
+    showConfirm('還原存檔？','會用備份碼覆蓋目前的星屑、成就、解鎖與進行中存檔，確定嗎？','確定還原',()=>{
+      if(applyBackupCode(code))toast('存檔已還原');
+    });
+  };
 }
 /* ===== 每日挑戰因子（照元氣騎士挑戰因子骨架：日期種子、每天固定 2-3 個正負組合）===== */
 const FACTORS=[
@@ -4920,7 +5027,7 @@ bindHold('btnAtk',()=>{ /* 靠近互動物新按：互動，不攻擊；按住�
 bindHold('btnSkill',()=>trySkill());
 bindHold('btnSwap',()=>swapWeapon());
 function toggleMute(){
-  muted=!muted;$('btnMute').textContent=muted?'🔇':'🔊';
+  muted=!muted;$('btnMute').textContent=muted?'🔇':'🔊';if(bgmGain)bgmGain.gain.value=muted?0:1;
 }
 $('btnMute').addEventListener('click',()=>{audio();toggleMute()});
 $('btnPause').addEventListener('click',()=>setPause(true));
@@ -4999,11 +5106,15 @@ function updateTimers(dt){
 
 /* Boss 血條統一入口：主線與連戰、6 隻 Boss 一致（勿在各 Boss update 內各自更新） */
 const BOSS_NAMES={};for(const a of ACTS)for(const b of a.bosses)BOSS_NAMES[b.type]=b.name;
+let _bossBarKey='';
 function updateBossBar(){
   const bar=$('bossBar');if(!bar)return;
   const boss=(state==='play'&&enemies)?enemies.find(e=>e.type&&e.type.startsWith('boss')&&e.hp>0):null;
-  if(!boss){bar.classList.remove('on','enraged');return}
+  if(!boss){if(_bossBarKey){_bossBarKey='';bar.classList.remove('on','enraged')}return}
   const frac=clamp(boss.hp/boss.maxHp,0,1);
+  const key=boss.type+'|'+Math.round(frac*1000)+'|'+(frac<.5?1:0);
+  if(key===_bossBarKey)return; /* 血量沒變就不重寫 DOM，省電 */
+  _bossBarKey=key;
   $('bossName').textContent=(BOSS_NAMES[boss.type]||'Boss').split('').join(' ');
   $('bossFill').style.width=(frac*100)+'%';
   bar.classList.toggle('enraged',frac<.5);
@@ -5011,7 +5122,7 @@ function updateBossBar(){
 }
 
 /* ================= 主迴圈 ================= */
-let lastT=performance.now();
+let lastT=performance.now(),_pauseDrawn=false;
 function loop(now){
   requestAnimationFrame(loop);
   let dt=(now-lastT)/1000;lastT=now;
@@ -5021,10 +5132,12 @@ function loop(now){
   if(state==='play'){update(dt);updateCam(dt)}
   else if(state==='start'||state==='end')timeNow+=dt;
   updateBossBar();
+  updateBgm();
   /* 工具列收合後可視區變高但沒發 resize 時，下一幀就把舞台補滿 */
   const vv2=window.visualViewport;
-  if(vv2&&(Math.round(vv2.width)!==lastFitVW||Math.round(vv2.height)!==lastFitVH))fit();
-  if(room)draw();
+  if(vv2&&(Math.round(vv2.width)!==lastFitVW||Math.round(vv2.height)!==lastFitVH)){fit();_pauseDrawn=false}
+  /* 暫停畫面只畫一次：暫停中畫布靜止，省手機電量（尺寸變了上面會重置） */
+  if(room&&!(state==='pause'&&_pauseDrawn)){draw();_pauseDrawn=(state==='pause')}
 }
 layoutReady=true;fit();
 showTitle();
@@ -5043,7 +5156,7 @@ window.__game={get state(){return state},get player(){return player},
   start:startGame,continueGame,enterLobby,metaStardust,addStardust,loadMeta,safeInfo,upgradeSafe,rollGacha,openGacha,skillUpOwned,skillUpCount,buySkillUp,charUnlocked,charUnlockCost,buyCharUnlock,unlockedCharCount,grantCharUnlock,openSkillUp,skillUpOn,SKILL_UP_COST,showConfirm,hideConfirm,renderSkillUp,get skillUpSel(){return skillUpSel},settleStardust,claimMilestones,pendingText:()=>pendingText(weaponNames()),get runBossKills(){return runBossKills},get runTrack(){return ensureRunTrack()},setRunTrack:v=>runTrack=Object.assign(freshRunTrack(),v||{}),startBossRush,startDaily,startEndless,showBuff,MODE_RULES,modeRules,drawShop,drawExitGuide,endlessZones,get rushOrder(){return rushOrder},rushGrade,dailyFactorsFor,dailyDateStr,hasFactor,FACTORS,BOSS_MOVES,get isDailyRun(){return isDailyRun},get dailyFactors(){return dailyFactors},get endlessWave(){return endlessWave},buildSupply,buildRushBoss,get mode(){return mode},get rushIdx(){return rushIdx},lobbySpots,rollRun,sceneOf,bossOf,SKILLS,showSkillPick,get sceneIdx(){return sceneIdx},get mapRooms(){return mapRooms},get curRoom(){return curRoom},setCurRoom:v=>curRoom=v,genMap,neighborsOf,exitDir,drawMinimap,doorsUnlocked,buildRoom,get bossPick(){return bossPick},setScene:(a,i)=>{sceneIdx[a-1]=i},setBossPick:(a,i)=>{bossPick[a-1]=i},enterSeq,enterStage,enterPortal,chooseTalent,showTalent,TALENTS,drawTalents,talentPool,migrateTalents,applyTalentFlags,buyItem,endGame,dropCoins,
   damageFoe,trySkill,tryShoot,cancelCharge,chargeRatio,doPickup,scaledDamage,weaponDmg,weaponInfo,weaponElem,elemDmgMul,weaponHasTag,explodeBullet,normalizeSkill,loadRecords,renderRecords,get chainFx(){return chainFx},setPause,swapWeapon,hurtPlayer,spawnFoe,saveGame,loadSave,
   setJoy:v=>joyVec=v,setAtk:v=>atkHeld=v,get joyVec(){return joyVec},get joyPointer(){return joyPointer},
-  get camX(){return camX},get camY(){return camY},get lobbyWorld(){return lobbyWorld},LOBBY_W,LOBBY_H,get W(){return W},get H(){return H},get RW(){return RW},get RH(){return RH},get roomTiles(){return roomTiles},TILE,snapCam,updateCam,shoot:()=>{atkHeld=true;atkPrev=false;player.fireCd=0;tryShoot(.016);atkHeld=false;tryShoot(0)} /* 蓄力武器輕點放開弱射 */,WALL,get roomObs(){return roomObs},setObs:v=>roomObs=v};
+  makeBackupCode,parseBackupCode,applyBackupCode,get bgmTrack(){return bgmTrack},desiredBgm,get camX(){return camX},get camY(){return camY},get lobbyWorld(){return lobbyWorld},LOBBY_W,LOBBY_H,get W(){return W},get H(){return H},get RW(){return RW},get RH(){return RH},get roomTiles(){return roomTiles},TILE,snapCam,updateCam,shoot:()=>{atkHeld=true;atkPrev=false;player.fireCd=0;tryShoot(.016);atkHeld=false;tryShoot(0)} /* 蓄力武器輕點放開弱射 */,WALL,get roomObs(){return roomObs},setObs:v=>roomObs=v};
 </script>
 </body>
 </html>
