@@ -3,8 +3,9 @@ import {chromium} from 'playwright-core';
 import {readFileSync} from 'fs';
 const src=readFileSync(new URL('../index.html',import.meta.url),'utf8');
 const fails=[];
-for(const m of ['蓄力箭視覺分級','狙擊蓄力分級','滿蓄拖尾粒子','滿蓄命中爆發'])
+for(const m of ['蓄力箭視覺分級','狙擊蓄力分級','滿蓄拖尾粒子','滿蓄命中爆發','單一箭身羽化拖尾'])
   if(!src.includes(m))fails.push('缺少 '+m);
+if(src.includes('(ti-1)*(4+5*ck)'))fails.push('冰弓拖尾仍三條分叉');
 const exe=process.argv[2]||'/home/hatch/.cache/ms-playwright/chromium-1260/chrome-linux64/chrome';
 const browser=await chromium.launch({executablePath:exe,args:['--no-sandbox']});
 const page=await browser.newPage({viewport:{width:1280,height:720}});

@@ -515,7 +515,7 @@ body.rotated h2.screenTitle{font-size:28px}
 <script>
 /* 自動更新：比對 version.txt（不吃快取），有新版就帶版號參數重新載入；
    已帶該版號參數就不再跳，避免無限重整。之後每批版號三處同步：此處 CUR、開始畫面小字、version.txt */
-(function(){var CUR='v2026.12.31z70';try{
+(function(){var CUR='v2026.12.31z71';try{
   fetch('version.txt?t='+Date.now(),{cache:'no-store'})
     .then(function(r){return r.ok?r.text():null})
     .then(function(t){if(!t)return;var v=t.trim();if(!v||v===CUR)return;
@@ -564,7 +564,7 @@ body.rotated h2.screenTitle{font-size:28px}
       <button class="bigBtn" id="btnEnter">🏮 進入提燈小屋</button>
     </div>
     <p class="iosHint" id="iosHint" hidden>📱 iPhone：點分享 → 加入主畫面，可全螢幕橫式玩</p>
-    <div class="ver">v2026.12.31z70</div>
+    <div class="ver">v2026.12.31z71</div>
   </div>
 
 
@@ -735,17 +735,17 @@ body.rotated h2.screenTitle{font-size:28px}
   </div>
 </div></div>
 <!-- 模組（角色/武器/技能/天賦/敵人定義）：主程式前載入，版號與遊戲同步，改版必同步 ?v= -->
-<script src="js/effects.js?v=v2026.12.31z70"></script>
-<script src="js/characters.js?v=v2026.12.31z70"></script>
-<script src="js/records.js?v=v2026.12.31z70"></script>
-<script src="js/meta.js?v=v2026.12.31z70"></script>
-<script src="js/weapons.js?v=v2026.12.31z70"></script>
-<script src="js/melee.js?v=v2026.12.31z70"></script>
-<script src="js/skills.js?v=v2026.12.31z70"></script>
-<script src="js/talents.js?v=v2026.12.31z70"></script>
-<script src="js/enemies.js?v=v2026.12.31z70"></script>
-<script src="js/statues.js?v=v2026.12.31z70"></script>
-<script src="js/shrine.js?v=v2026.12.31z70"></script>
+<script src="js/effects.js?v=v2026.12.31z71"></script>
+<script src="js/characters.js?v=v2026.12.31z71"></script>
+<script src="js/records.js?v=v2026.12.31z71"></script>
+<script src="js/meta.js?v=v2026.12.31z71"></script>
+<script src="js/weapons.js?v=v2026.12.31z71"></script>
+<script src="js/melee.js?v=v2026.12.31z71"></script>
+<script src="js/skills.js?v=v2026.12.31z71"></script>
+<script src="js/talents.js?v=v2026.12.31z71"></script>
+<script src="js/enemies.js?v=v2026.12.31z71"></script>
+<script src="js/statues.js?v=v2026.12.31z71"></script>
+<script src="js/shrine.js?v=v2026.12.31z71"></script>
 <script>
 "use strict";
 /* ================= 基本 ================= */
@@ -5664,9 +5664,15 @@ function draw(){
     }else if(b.wid==='bow'||b.wid==='crossbow'){ /* 蓄力箭視覺分級：輕點普通小箭；蓄越滿箭越長、冰晶箭頭越大、光暈拖尾越明顯（滿蓄一眼認得出） */
       const ck=b.wid==='bow'?clamp(b.chargeK||0,0,1):0,full=ck>=.99;
       if(ck>.05){softGlow(ctx,2,0,20+34*ck,'140,225,255',.28+.42*ck);
-        ctx.lineCap='round';
-        for(let ti=0;ti<3;ti++){ctx.strokeStyle='rgba(168,236,255,'+(.5*ck-ti*.13*ck)+')';ctx.lineWidth=5-ti*1.4+3*ck;
-          ctx.beginPath();ctx.moveTo(-16-64*ck-ti*10,(ti-1)*(4+5*ck));ctx.lineTo(-8,(ti-1)*2);ctx.stroke()}}
+        /* 單一箭身羽化拖尾：置中漸層錐形，不分叉成三條 */
+        const tailX=-18-72*ck,half=2+5*ck,tg=ctx.createLinearGradient(tailX,0,-6,0);
+        tg.addColorStop(0,'rgba(168,236,255,0)');
+        tg.addColorStop(.55,'rgba(168,236,255,'+(.22*ck)+')');
+        tg.addColorStop(1,'rgba(220,248,255,'+(.55*ck)+')');
+        ctx.fillStyle=tg;ctx.beginPath();
+        ctx.moveTo(tailX,0);ctx.quadraticCurveTo(-34*ck,-half,-6,-half*.55);
+        ctx.lineTo(-6,half*.55);ctx.quadraticCurveTo(-34*ck,half,tailX,0);
+        ctx.closePath();ctx.fill()}
       ctx.strokeStyle=b.color;ctx.lineWidth=3+3.2*ck;ctx.lineCap='round';
       ctx.beginPath();ctx.moveTo(-13-15*ck,0);ctx.lineTo(10+7*ck,0);ctx.stroke();
       if(ck>.05){ctx.strokeStyle='#fff';ctx.lineWidth=1.4+1.6*ck;
