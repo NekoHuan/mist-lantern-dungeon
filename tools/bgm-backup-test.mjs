@@ -24,30 +24,47 @@ const backup=await page.evaluate(()=>{
   return {code:code.slice(0,5),ok,bad,meta:localStorage.getItem('mistLanternMetaV1'),
     kills:__game.loadRecords().kills};
 });
-/* 備份 UI 在總覽頁籤 */
+/* 備份 UI 照元氣騎士：主畫面/小屋左下齒輪→設定，紀錄地窖不放備份 */
 await page.evaluate(()=>__game.enterLobby());await page.waitForTimeout(400);
+const gear=await page.evaluate(()=>{const b=document.getElementById('btnSettings');
+  const r=b.getBoundingClientRect();return {vis:b.style.display!=='none',left:r.left<80,bottom:innerHeight-r.bottom<80}});
+await page.click('#btnSettings');await page.waitForTimeout(300);
+const ui=await page.evaluate(()=>({settings:document.getElementById('scrSettings').classList.contains('on'),
+  copy:!!document.getElementById('btnBackupCopy'),restore:!!document.getElementById('btnBackupRestore'),
+  taVisible:document.getElementById('scrRestore').classList.contains('on')}));
+await page.screenshot({path:'/home/hatch/workspace/mist-lantern-screenshots/226-settings-backup-phone.png'});
+/* 點還原才跳貼上框；取消不覆蓋 */
+await page.evaluate(()=>localStorage.setItem('mistLanternMetaV1',JSON.stringify({stardust:5})));
+await page.click('#btnBackupRestore');await page.waitForTimeout(300);
+const pasteShown=await page.evaluate(()=>document.getElementById('scrRestore').classList.contains('on'));
+await page.screenshot({path:'/home/hatch/workspace/mist-lantern-screenshots/227-restore-paste-phone.png'});
+await page.click('#btnRestoreCancel');await page.waitForTimeout(200);
+const afterCancel=await page.evaluate(()=>localStorage.getItem('mistLanternMetaV1'));
+/* 貼上有效備份碼確定還原 */
+const code2=await page.evaluate(()=>{localStorage.setItem('mistLanternMetaV1',JSON.stringify({stardust:999}));
+  const c=__game.makeBackupCode();
+  localStorage.setItem('mistLanternMetaV1',JSON.stringify({stardust:5}));return c});
+await page.click('#btnBackupRestore');await page.waitForTimeout(200);
+await page.fill('#backupCode',code2);
+await page.click('#btnRestoreOk');await page.waitForTimeout(300);
+const afterRestore=await page.evaluate(()=>localStorage.getItem('mistLanternMetaV1'));
+await page.click('#btnSettingsClose');await page.waitForTimeout(300);
+/* 紀錄地窖總覽不再有備份輸入框 */
 await page.evaluate(()=>{const s=__game.lobbySpots().find(s=>s.kind==='lobbyRecords');
   __game.player.x=s.x;__game.player.y=s.y+60;__game.snapCam();});
 await page.waitForTimeout(300);
 await page.evaluate(()=>__game.doPickup());await page.waitForTimeout(400);
 await page.click('#recTabs .recTab[data-tab="stats"]');await page.waitForTimeout(300);
-const ui=await page.evaluate(()=>({ta:!!document.getElementById('backupCode'),
-  copy:!!document.getElementById('btnBackupCopy'),restore:!!document.getElementById('btnBackupRestore')}));
-await page.click('#btnBackupCopy');await page.waitForTimeout(300);
-const copied=await page.evaluate(()=>document.getElementById('backupCode').value.slice(0,5));
-await page.screenshot({path:'/home/hatch/workspace/mist-lantern-screenshots/225-backup-stats-phone.png'});
-/* 還原先確認：點還原跳確認框，取消不覆蓋 */
-await page.evaluate(()=>localStorage.setItem('mistLanternMetaV1',JSON.stringify({stardust:5})));
-await page.click('#btnBackupRestore');await page.waitForTimeout(300);
-const confirmShown=await page.evaluate(()=>document.getElementById('scrConfirm').classList.contains('on'));
-await page.click('#btnConfirmCancel');await page.waitForTimeout(200);
-const afterCancel=await page.evaluate(()=>localStorage.getItem('mistLanternMetaV1'));
+const recClean=await page.evaluate(()=>!document.querySelector('#recordsBody textarea')
+  &&!document.querySelector('#recordsBody #btnBackupCopy'));
+await page.screenshot({path:'/home/hatch/workspace/mist-lantern-screenshots/228-records-stats-clean-phone.png'});
 const checks={lobby:lobby.track==='lobby',dungeon:dungeon.want==='dungeon'&&dungeon.track==='dungeon',
   boss:boss.want==='boss'&&boss.track==='boss',
   backupPrefix:backup.code==='MLD1.',backupOk:backup.ok===true,backupBad:backup.bad===false,
   backupMeta:backup.meta.includes('777'),backupKills:backup.kills===1234,
-  ui:ui.ta&&ui.copy&&ui.restore,copied:copied==='MLD1.',
-  confirmShown,afterCancel:afterCancel.includes('"stardust":5')};
+  gear:gear.vis&&gear.left&&gear.bottom,
+  ui:ui.settings&&ui.copy&&ui.restore&&!ui.taVisible,pasteShown,recClean,
+  afterCancel:afterCancel.includes('"stardust":5'),afterRestore:afterRestore.includes('999')};
 console.log(JSON.stringify({checks,lobby,dungeon,boss,backup,errs},null,1));
 await browser.close();
 if(errs.length||Object.values(checks).some(v=>!v))process.exit(1);

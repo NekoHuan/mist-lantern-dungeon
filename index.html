@@ -361,10 +361,27 @@ h1.title{margin:0;font-size:clamp(34px,9vmin,64px);font-weight:900;letter-spacin
 .recWep b{display:block;font-size:11.5px;line-height:1.3;white-space:normal;overflow-wrap:anywhere;text-wrap:balance;max-width:100%}
 .recWep span{display:block;font-size:10px;line-height:1.3;white-space:normal;overflow-wrap:anywhere;text-wrap:balance;font-weight:800}
 .recWep.locked{opacity:.55}.recWep.locked b{color:#8fb0e8}.recWep.locked span{color:#728fc4}
-.backupBox{flex:none;display:flex;gap:8px;align-items:center;justify-content:center;margin-top:8px;flex-wrap:wrap}
-.backupBox textarea{flex:1 1 260px;max-width:520px;height:38px;resize:none;border:none;border-radius:10px;padding:8px 10px;font-size:12px;color:#dbe7ff;background:rgba(8,16,46,.65);box-shadow:inset 0 0 0 1.5px rgba(140,175,255,.22);font-family:inherit}
-.backupBtn{border:none;cursor:pointer;font-family:inherit;border-radius:99px;font-weight:900;padding:9px 18px;font-size:14px;color:#5a3a08;background:linear-gradient(180deg,#ffe9a8,#f2b63d)}
-.backupBtn.ghost{color:#bcd2ff;background:rgba(20,38,96,.65);box-shadow:inset 0 0 0 1.5px rgba(140,175,255,.25)}
+/* 設定（照元氣騎士主畫面左下齒輪→設定→雲存檔）：備份只兩個按鈕，不常駐輸入框 */
+#btnSettings{position:absolute;z-index:4;left:max(14px,calc(var(--sa-left) + 10px));
+  bottom:max(14px,calc(var(--sa-bottom) + 10px))}
+#scrSettings{gap:10px;background:linear-gradient(180deg,rgba(5,10,34,.95),rgba(5,10,34,.98))}
+#scrSettings .screenTitle{font-size:clamp(22px,5vmin,32px);letter-spacing:4px;line-height:1.2}
+.settingsPanel{width:min(520px,92%);border-radius:18px;padding:16px 20px;text-align:center;
+  background:linear-gradient(180deg,rgba(24,44,110,.42),rgba(13,26,69,.48));
+  box-shadow:inset 0 0 0 1px rgba(140,175,255,.14),0 10px 30px rgba(0,0,0,.3)}
+.settingsPanel h3{margin:0 0 4px;font-size:clamp(16px,3.4vmin,20px);color:#ffe9a8;letter-spacing:2px}
+.settingsPanel p{margin:0 0 12px;font-size:clamp(12.5px,2.7vmin,15px);line-height:1.6;color:#bcd2ff}
+.settingsRow{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.backupBtn{border:none;cursor:pointer;font-family:inherit;border-radius:99px;font-weight:900;
+  padding:12px 30px;font-size:clamp(15px,3.2vmin,18px);color:#5a3a08;
+  background:linear-gradient(180deg,#ffe9a8,#f2b63d);box-shadow:0 6px 20px rgba(242,182,61,.3)}
+.backupBtn:active{transform:scale(.96)}
+.backupBtn.ghost{color:#eef2ff;background:rgba(20,38,96,.7);
+  box-shadow:inset 0 0 0 1.5px rgba(160,190,255,.2),0 6px 20px rgba(0,0,0,.3)}
+#scrRestore{z-index:7}
+#scrRestore textarea{width:100%;height:76px;resize:none;border:none;border-radius:12px;
+  padding:10px 12px;font-size:12px;line-height:1.5;color:#dbe7ff;font-family:inherit;
+  background:rgba(8,16,46,.6);box-shadow:inset 0 0 0 1.5px rgba(140,175,255,.22)}
 .recNote{text-align:center;color:#9fb6e8;font-size:12px;margin-top:9px;font-weight:600;flex:none;min-height:18px;line-height:18px}
 @media (max-height:430px){
   .recWall{padding:8px 12px}
@@ -422,7 +439,7 @@ body.rotated h2.screenTitle{font-size:28px}
 <script>
 /* 自動更新：比對 version.txt（不吃快取），有新版就帶版號參數重新載入；
    已帶該版號參數就不再跳，避免無限重整。之後每批版號三處同步：此處 CUR、開始畫面小字、version.txt */
-(function(){var CUR='v2026.12.31z40';try{
+(function(){var CUR='v2026.12.31z41';try{
   fetch('version.txt?t='+Date.now(),{cache:'no-store'})
     .then(function(r){return r.ok?r.text():null})
     .then(function(t){if(!t)return;var v=t.trim();if(!v||v===CUR)return;
@@ -473,7 +490,7 @@ body.rotated h2.screenTitle{font-size:28px}
     </div>
     <p class="ctrlNote">左下拖動移動、右下攻擊，靠近門點「！」互動</p>
     <p class="iosHint" id="iosHint" hidden>📱 iPhone：點分享 → 加入主畫面，可全螢幕橫式玩</p>
-    <div class="ver">v2026.12.31z40</div>
+    <div class="ver">v2026.12.31z41</div>
   </div>
 
 
@@ -556,6 +573,37 @@ body.rotated h2.screenTitle{font-size:28px}
     </div>
   </div>
 
+  <div class="screen" id="scrSettings">
+    <h2 class="screenTitle">⚙️ 設定</h2>
+    <div class="settingsPanel">
+      <h3>☁️ 存檔備份</h3>
+      <p>進度存在這台裝置。複製備份保存，換手機或清資料後貼上還原。</p>
+      <div class="settingsRow">
+        <button class="backupBtn" id="btnBackupCopy">複製備份</button>
+        <button class="backupBtn ghost" id="btnBackupRestore">還原備份</button>
+      </div>
+    </div>
+    <div class="settingsPanel">
+      <h3>🔊 聲音</h3>
+      <div class="settingsRow"><button class="backupBtn ghost" id="btnSoundToggle">聲音：開</button></div>
+    </div>
+    <div class="btnRow"><button class="bigBtn" id="btnSettingsClose">返回</button></div>
+  </div>
+
+  <div class="screen" id="scrRestore">
+    <div class="confirmBox">
+      <h3 id="restoreTitle">還原備份</h3>
+      <p id="restoreBody">貼上備份碼，會覆蓋目前的星屑、成就、解鎖與進行中存檔。</p>
+      <textarea id="backupCode" placeholder="在這裡貼上備份碼" aria-label="備份碼"></textarea>
+      <div class="btnRow">
+        <button class="bigBtn" id="btnRestoreOk">確定還原</button>
+        <button class="ghostBtn" id="btnRestoreCancel">取消</button>
+      </div>
+    </div>
+  </div>
+
+  <button class="roundBtn" id="btnSettings" aria-label="設定">⚙️</button>
+
   <div class="screen" id="scrEnd">
     <div class="endPanel">
       <div id="endEmoji">🏮</div>
@@ -572,15 +620,15 @@ body.rotated h2.screenTitle{font-size:28px}
   </div>
 </div></div>
 <!-- 模組（角色/武器/技能/天賦/敵人定義）：主程式前載入，版號與遊戲同步，改版必同步 ?v= -->
-<script src="js/effects.js?v=v2026.12.31z40"></script>
-<script src="js/characters.js?v=v2026.12.31z40"></script>
-<script src="js/records.js?v=v2026.12.31z40"></script>
-<script src="js/meta.js?v=v2026.12.31z40"></script>
-<script src="js/weapons.js?v=v2026.12.31z40"></script>
-<script src="js/skills.js?v=v2026.12.31z40"></script>
-<script src="js/talents.js?v=v2026.12.31z40"></script>
-<script src="js/enemies.js?v=v2026.12.31z40"></script>
-<script src="js/statues.js?v=v2026.12.31z40"></script>
+<script src="js/effects.js?v=v2026.12.31z41"></script>
+<script src="js/characters.js?v=v2026.12.31z41"></script>
+<script src="js/records.js?v=v2026.12.31z41"></script>
+<script src="js/meta.js?v=v2026.12.31z41"></script>
+<script src="js/weapons.js?v=v2026.12.31z41"></script>
+<script src="js/skills.js?v=v2026.12.31z41"></script>
+<script src="js/talents.js?v=v2026.12.31z41"></script>
+<script src="js/enemies.js?v=v2026.12.31z41"></script>
+<script src="js/statues.js?v=v2026.12.31z41"></script>
 <script>
 "use strict";
 /* ================= 基本 ================= */
@@ -1779,15 +1827,12 @@ function renderRecords(){
       ['🔥',r.hardClears+' 次','挑戰通關'],
     ];
     h+='<div class="recStats">'+tiles.map(t=>'<div class="recStat"><div class="ri">'+t[0]+'</div><b>'+t[1]+'</b><span>'+t[2]+'</span></div>').join('')+'</div>'
-      +'<div class="backupBox"><textarea id="backupCode" placeholder="存檔備份碼：複製保存，換手機貼上還原" aria-label="存檔備份碼"></textarea>'
-      +'<button class="backupBtn" id="btnBackupCopy">複製備份碼</button><button class="backupBtn ghost" id="btnBackupRestore">貼上還原</button></div>'
-      +'<div class="recNote">紀錄保存在這台裝置；備份碼含星屑、成就、解鎖與進行中存檔</div>';
+      +'<div class="recNote">紀錄保存在這台裝置</div>';
   }
   $('recordsBody').innerHTML=h;
   if(recTab==='weapons')document.querySelectorAll('#recWepGrid .recWep canvas').forEach(cv=>{
     drawWeaponIcon(cv,cv.parentElement.dataset.wid);
   });
-  if(recTab==='stats')bindBackupUI();
 }
 
 /* 存檔備份碼：全部本機進度（星屑/成就/解鎖/徽記/進行中存檔）打包成一串碼，
@@ -1814,26 +1859,37 @@ function applyBackupCode(code){
     if(k in data)localStorage.setItem(k,data[k]);else localStorage.removeItem(k);
   }
   _records=null;_meta=null; /* 讓成就與星屑重新讀取還原後的值 */
-  renderRecords();refreshContinueBtn();
+  if($('scrRecords').classList.contains('on'))renderRecords();refreshContinueBtn();
   return true;
 }
+let restoreMode='restore';
+function openBackupDialog(mode,code){
+  restoreMode=mode;
+  $('restoreTitle').textContent=mode==='copy'?'複製備份':'還原備份';
+  $('restoreBody').textContent=mode==='copy'
+    ?'長按全選複製這串備份碼，貼到備忘錄保存。'
+    :'貼上備份碼，會覆蓋目前的星屑、成就、解鎖與進行中存檔。';
+  $('btnRestoreOk').textContent=mode==='copy'?'完成':'確定還原';
+  const ta=$('backupCode');ta.value=code||'';ta.readOnly=(mode==='copy');
+  $('scrRestore').classList.add('on');
+  if(mode==='copy'){ta.focus();ta.select()}
+}
+function closeBackupDialog(){$('scrRestore').classList.remove('on');interactCdUntil=0}
 function bindBackupUI(){
-  const ta=$('backupCode'),copy=$('btnBackupCopy'),restore=$('btnBackupRestore');
-  if(!ta||!copy||!restore)return;
-  copy.onclick=async()=>{
-    ta.value=makeBackupCode();ta.focus();ta.select();
-    let ok=false;
-    try{await navigator.clipboard.writeText(ta.value);ok=true}catch(e){
-      try{ok=document.execCommand('copy')}catch(e2){}
-    }
-    toast(ok?'備份碼已複製，貼到備忘錄保存':'備份碼在框裡，長按全選複製');
+  $('btnBackupCopy').onclick=async()=>{
+    const code=makeBackupCode();let ok=false;
+    try{await navigator.clipboard.writeText(code);ok=true}catch(e){}
+    if(ok)toast('備份已複製，貼到備忘錄保存');
+    else openBackupDialog('copy',code); /* 複製不到才跳框手動複製，平常不顯示輸入框 */
   };
-  restore.onclick=()=>{
-    const code=ta.value;
+  $('btnBackupRestore').onclick=()=>openBackupDialog('restore','');
+  $('btnRestoreCancel').onclick=()=>{audio();closeBackupDialog()};
+  $('btnRestoreOk').onclick=()=>{
+    audio();
+    if(restoreMode==='copy'){closeBackupDialog();return}
+    const code=$('backupCode').value;
     if(!parseBackupCode(code)){toast('這串不是有效的備份碼');return}
-    showConfirm('還原存檔？','會用備份碼覆蓋目前的星屑、成就、解鎖與進行中存檔，確定嗎？','確定還原',()=>{
-      if(applyBackupCode(code))toast('存檔已還原');
-    });
+    if(applyBackupCode(code)){closeBackupDialog();toast('存檔已還原')}
   };
 }
 /* ===== 每日挑戰因子（照元氣騎士挑戰因子骨架：日期種子、每天固定 2-3 個正負組合）===== */
@@ -3474,6 +3530,8 @@ function update(dt){
 function updateHUD(){
   if(!player)return;
   $('btnPause').style.display=roomType==='lobby'?'none':''; /* 小屋不顯示暫停鈕 */
+  /* 設定齒輪照元氣騎士主畫面左下：只在開始畫面與小屋顯示，進關卡收起 */
+  $('btnSettings').style.display=($('scrStart').classList.contains('on')||roomType==='lobby')?'':'none';
   const inLobby=roomType==='lobby';
   $('topLeft').style.display=inLobby?'none':''; /* 小屋不顯示血量護盾能量，左上不壓懸賞榜/繼續冒險招牌 */
   $('weaponTag').style.display=inLobby?'none':''; /* 小屋精簡HUD：武器/金幣/換武器不疊設施標籤 */
@@ -5050,6 +5108,19 @@ function goFullscreen(){
 if(/iPhone|iPad|iPod/.test(navigator.userAgent)&&!navigator.standalone)
   $('iosHint').hidden=false;
 $('btnEnter').addEventListener('click',()=>{audio();goFullscreen();enterLobby()});
+let settingsFromStart=false;
+function openSettings(){
+  audio();settingsFromStart=$('scrStart').classList.contains('on');
+  $('btnSoundToggle').textContent='聲音：'+(muted?'關':'開');
+  $('scrSettings').classList.add('on');if(!settingsFromStart)state='pause';
+}
+$('btnSettings').addEventListener('click',openSettings);
+$('btnSettingsClose').addEventListener('click',()=>{audio();interactCdUntil=0;
+  $('scrSettings').classList.remove('on');if(!settingsFromStart)state='play';
+  updateAtkBtn._k=null;updateAtkBtn()});
+$('btnSoundToggle').addEventListener('click',()=>{audio();toggleMute();
+  $('btnSoundToggle').textContent='聲音：'+(muted?'關':'開')});
+bindBackupUI();
 $('btnHelpClose').addEventListener('click',()=>{audio();interactCdUntil=0;$('scrHelp').classList.remove('on');state='play'});
 $('recTabs').addEventListener('click',e=>{const b=e.target.closest('.recTab');if(!b)return;audio();recTab=b.dataset.tab;renderRecords()});
 $('btnRecordsClose').addEventListener('click',()=>{audio();interactCdUntil=0;$('scrRecords').classList.remove('on');state='play'});
