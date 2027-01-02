@@ -3261,7 +3261,7 @@ function updateAim(){
   /* 自動瞄準照元氣騎士：槍械依射程鎖最近敵人；刀劍近戰也自動轉向最近敵人揮砍，
      劍氣（蒼穹裂空劍）發射方向同樣瞄準敵人像槍一樣打過去（直線飛行、不追蹤轉彎），
      鎖敵距離涵蓋劍氣飛行距離（約418），刀劍本體仍需貼近才砍得到 */
-  player.target=nearestFoe(Math.min(_aw.melee?Math.max(_aw.range,460):_aw.range,860));
+  player.target=nearestFoe(_aw.melee?860:Math.min(_aw.range,860)); /* 近戰/劍氣鎖畫面內最近敵人（含測試房木樁），方向像槍一樣瞄準 */
   if(player.target){
     player.aim=Math.atan2(player.target.y-player.y,player.target.x-player.x);
   }else if(player.moving||document.body.classList.contains('touch')){
@@ -3382,11 +3382,11 @@ function tryShoot(dt){
     }
   }else if(!firing||player.fireCd>0)return;
   /* 月紋長劍：近戰武器，按住連揮弧形劍氣，不耗能、打掉敵彈 */
-  if(w.melee){const mo={dmg:w.dmg,wid:w.id,sfx:w.sfx,reach:w.meleeReach||142,cd:w.rate,color:w.color,knock:w.meleeKnock||46};
-    meleeSwing(ang,mo);
-    if(w.meleeSpecial==='swordWave')spawnSwordWave(player,bullets,ang,w); /* 特殊效果獨立：劍氣月牙光波 */
-    if(player.dualT>0){meleeSwing(ang+.35,Object.assign({},mo,{color:'#ffe9a8',dualOff:true}));
-      if(w.meleeSpecial==='swordWave')spawnSwordWave(player,bullets,ang+.35,w)} /* 雙持第二把同時揮，劍氣也兩道 */
+  if(w.melee){updateAim();const ang2=player.aim;const mo={dmg:w.dmg,wid:w.id,sfx:w.sfx,reach:w.meleeReach||142,cd:w.rate,color:w.color,knock:w.meleeKnock||46};
+    meleeSwing(ang2,mo);
+    if(w.meleeSpecial==='swordWave')spawnSwordWave(player,bullets,ang2,w); /* 特殊效果獨立：劍氣月牙光波 */
+    if(player.dualT>0){meleeSwing(ang2+.35,Object.assign({},mo,{color:'#ffe9a8',dualOff:true}));
+      if(w.meleeSpecial==='swordWave')spawnSwordWave(player,bullets,ang2+.35,w)} /* 雙持第二把同時揮，劍氣也兩道 */
     return}
   // 貼身新按攻擊（約1.2個身位內）：提燈揮擊取代武器，不耗能（有能量也一樣）
   // 從遠處按住連射、敵人貼上來：繼續射子彈不切近戰（照元氣騎士）

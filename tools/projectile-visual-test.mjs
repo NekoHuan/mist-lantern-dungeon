@@ -69,7 +69,7 @@ const R=await page.evaluate(async()=>{
     fxDelay:G.groundFx[0]&&G.groundFx[0].delay,fullCircle:G.MELEE_TYPES.smash.fullCircle,
     critStun:G.MELEE_TYPES.smash.critStun,poseScaleMax:Math.max(...[0,.25,.5,.75,1].map(k=>G.meleePoseOf('hammer',k,0).scale))};
   /* 劍氣自動瞄準：敵人在320外斜向，揮砍自動轉向、劍氣朝敵人直線飛（不追蹤） */
-  setup('skyblade');const sf=G.spawnFoe('chaser',P.x+226,P.y-226);sf.hp=9999;sf.maxHp=9999;sf.speed=0;
+  setup('skyblade');const sf=G.spawnFoe('chaser',P.x+495,P.y-495);sf.hp=9999;sf.maxHp=9999;sf.speed=0;
   P.aim=0;P.moveDx=1;P.moveDy=0;G.updateAim();const aimBefore=P.aim;G.shoot();
   const wave=G.bullets.find(b=>b.wid==='skyblade');
   out.swordAim={aimBefore,waveAng:wave?Math.atan2(wave.vy,wave.vx):null,meleeAng:P.meleeAng};
