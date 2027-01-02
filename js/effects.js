@@ -47,6 +47,115 @@ function softGlow(c,x,y,r,col,a){
   c.fillStyle=g;c.beginPath();c.arc(x,y,r,0,TAU);c.fill();
 }
 
+/* 地面震波（錘鈍器照元氣騎士：不直接揮砍傷人，砸地打出地面衝擊波）
+   畫在地板層、角色與敵人之下：落點先出現壓暗陰影，砸下後三圈橢圓波紋
+   一波波往外擴（透視壓扁貼地）、地面裂紋、塵土與碎石，羽化淡出不留硬線。
+   計時只在 updateTimers 遞減（updateGroundFx 由它呼叫），上限 10 個防累積。 */
+let groundFx=[];
+function clearGroundFx(){groundFx.length=0}
+function spawnGroundSmash(x,y,color,power,delay,reach){
+  if(groundFx.length>10)groundFx.splice(0,groundFx.length-10);
+  const cracks=[],pebbles=[],dust=[];
+  for(let i=0;i<9;i++){const a=i/9*TAU+Math.random()*.5,len=(52+Math.random()*58)*(power||1);
+    cracks.push({a,len,j1:(Math.random()-.5)*.55,j2:(Math.random()-.5)*.55})}
+  for(let i=0;i<16;i++){const a=Math.random()*TAU,sp=90+Math.random()*210;
+    pebbles.push({a,sp,up:120+Math.random()*190,size:2.5+Math.random()*4.5,spin:Math.random()*TAU})}
+  for(let i=0;i<14;i++)dust.push({a:i/14*TAU+Math.random()*.35,r:.55+Math.random()*.5,size:16+Math.random()*26});
+  groundFx.push({x,y,color:color||'#ffd23c',power:power||1,reach:reach||150,
+    delay:delay||0,t:-(delay||0),life:.78,cracks,pebbles,dust,
+    shook:false,shook2:false,seed:Math.random()*100});
+}
+function updateGroundFx(dt){
+  if(!groundFx.length)return;
+  for(const f of groundFx){
+    const prev=f.t;f.t+=dt;
+    /* 砸下瞬間震屏＋低沉悶響，第二圈波紋到時再小震一下，一波波的節奏 */
+    if(prev<0&&f.t>=0&&!f.shook){f.shook=true;
+      if(typeof shake!=='undefined'&&typeof roomType!=='undefined'&&roomType!=='lobby')
+        shake=Math.max(shake,4.6*f.power);
+      if(typeof beep==='function'){beep(120,42,.22,'sine',.14);beep(64,34,.3,'triangle',.12)}
+      if(typeof noiseBurst==='function')noiseBurst(.16,.07,520);
+    }
+    if(prev<.13&&f.t>=.13&&!f.shook2){f.shook2=true;
+      if(typeof shake!=='undefined'&&typeof roomType!=='undefined'&&roomType!=='lobby')
+        shake=Math.max(shake,2.1*f.power);}
+  }
+  groundFx=groundFx.filter(f=>f.t<f.life);
+}
+function drawGroundFx(c){
+  for(const f of groundFx){
+    const R=f.reach*f.power;
+    if(f.t<0){ /* 砸下前：落點陰影逐漸壓暗收緊，看得出錘子要砸在地面哪裡 */
+      const k=1-Math.min(1,-f.t/.16),rx=(64-k*22)*f.power;
+      c.save();c.translate(f.x,f.y);c.scale(1,.66);
+      const g=c.createRadialGradient(0,0,2,0,0,rx);
+      g.addColorStop(0,'rgba(0,0,0,'+(.16+.3*k)+')');g.addColorStop(1,'rgba(0,0,0,0)');
+      c.fillStyle=g;c.beginPath();c.arc(0,0,rx,0,TAU);c.fill();c.restore();continue;
+    }
+    const k=Math.min(1,f.t/f.life),fade=1-k;
+    c.save();c.translate(f.x,f.y);
+    /* 落點凹陷：中心壓暗的橢圓漸層，貼在地板上 */
+    c.save();c.scale(1,.66);
+    const dg=c.createRadialGradient(0,0,2,0,0,R*.62);
+    dg.addColorStop(0,'rgba(12,8,4,'+(.42*fade)+')');
+    dg.addColorStop(.65,'rgba(20,14,8,'+(.22*fade)+')');dg.addColorStop(1,'rgba(0,0,0,0)');
+    c.fillStyle=dg;c.beginPath();c.arc(0,0,R*.62,0,TAU);c.fill();c.restore();
+    /* 地面裂紋：由落點往外鋸齒延伸（y 壓扁 .5 貼地透視），先深色溝、再淡色邊 */
+    const crackK=Math.min(1,f.t/.14),crackA=.55*Math.min(1,fade*1.8);
+    if(crackA>0)for(const cr of f.cracks){
+      const pts=[[0,0]];
+      for(let s=1;s<=3;s++){const d=cr.len*crackK*s/3,a=cr.a+(s===1?cr.j1:s===2?cr.j2:cr.j1*.4);
+        pts.push([Math.cos(a)*d,Math.sin(a)*d*.66])}
+      for(const pass of[[3.4,'rgba(16,10,6,'+crackA+')',0],[1.4,'rgba(235,220,190,'+(crackA*.4)+')',1.6]]){
+        c.strokeStyle=pass[1];c.lineWidth=pass[0];c.lineCap='round';c.lineJoin='round';
+        c.beginPath();pts.forEach((p,i)=>i?c.lineTo(p[0],p[1]+pass[2]):c.moveTo(p[0],p[1]+pass[2]));c.stroke();
+      }
+    }
+    /* 三圈震波：一波波往外擴，橢圓壓扁 .44 貼地；多層羽化描邊，不用亮色硬圈 */
+    const waves=[{delay:0,max:R*.58,w:14,a:.8},{delay:.11,max:R*.84,w:11,a:.62},{delay:.23,max:R*1.08,w:9,a:.46}];
+    for(const wv of waves){
+      const q=(f.t-wv.delay)/.42;if(q<=0||q>=1)continue;
+      const ease=1-Math.pow(1-q,2.4),rx=16+ease*wv.max,alpha=wv.a*(1-q)*(1-q*.35);
+      /* 分段羽化弧而非完整細圈：像地面被震起的塵土前緣，不像浮空軌道環 */
+      for(let layer=0;layer<3;layer++){
+        c.strokeStyle=layer===1?'rgba(245,232,205,'+(alpha*.8)+')':'rgba(190,165,125,'+(alpha*.48)+')';
+        c.lineWidth=Math.max(1.4,wv.w*(1-q*.6)-layer*3.2);c.lineCap='round';
+        for(let seg=0;seg<26;seg++){
+          if(((seg*7+Math.floor(f.seed)+layer*3)%5)===0)continue; /*  deterministic 缺口 */
+          const a0=seg/26*TAU,a1=a0+TAU/26*.82;
+          c.beginPath();c.ellipse(0,0,rx+layer*3.5,(rx+layer*3.5)*.66,0,a0,a1);c.stroke();
+        }
+      }
+      /* 武器色只淡淡染最內圈，不搶地面感 */
+      if(wv.delay===0){c.strokeStyle=rgba(f.color,alpha*.4);c.lineWidth=3.5;
+        c.beginPath();c.ellipse(0,0,rx*.92,rx*.92*.66,0,0,TAU);c.stroke()}
+    }
+    /* 塵土：沿震波前緣的貼地橢圓塵團，往外推開並淡出 */
+    const dustK=Math.min(1,f.t/.5);
+    for(const d of f.dust){
+      const rr=(26+dustK*R*1.05)*d.r,px=Math.cos(d.a)*rr,py=Math.sin(d.a)*rr*.66;
+      const sz=d.size*(0.7+dustK*.9)*f.power,a=.32*(1-dustK)*(1-dustK);
+      if(a<=0)continue;
+      c.save();c.translate(px,py);c.scale(1,.5);
+      const g=c.createRadialGradient(0,0,1,0,0,sz);
+      g.addColorStop(0,'rgba(205,185,150,'+a+')');g.addColorStop(1,'rgba(205,185,150,0)');
+      c.fillStyle=g;c.beginPath();c.arc(0,0,sz,0,TAU);c.fill();c.restore();
+    }
+    /* 碎石：拋起再落回地面，腳下有小影子，不像浮在螢幕上的粒子 */
+    for(const pb of f.pebbles){
+      const tt=f.t;if(tt>.62)continue;
+      const gx=Math.cos(pb.a)*pb.sp*tt,gy=Math.sin(pb.a)*pb.sp*tt*.66;
+      const h=Math.max(0,pb.up*tt-430*tt*tt);
+      c.fillStyle='rgba(0,0,0,'+(.3*(1-tt/.62))+')';
+      c.beginPath();c.ellipse(gx,gy,pb.size*1.15,pb.size*.45,0,0,TAU);c.fill();
+      c.save();c.translate(gx,gy-h);c.rotate(pb.spin+tt*9);
+      c.fillStyle='rgba(150,128,98,'+(.95*(1-tt/.7))+')';
+      c.beginPath();c.moveTo(-pb.size,0);c.lineTo(0,-pb.size*.8);c.lineTo(pb.size,0);c.lineTo(0,pb.size*.8);
+      c.closePath();c.fill();c.restore();
+    }
+    c.restore();
+  }
+}
 function burst(x,y,color,n,spd){
   if(parts.length>220)return; /* 粒子上限，防累積卡頓 */
   for(let i=0;i<n;i++){const a=rand(0,TAU),s=rand(spd*.3,spd);

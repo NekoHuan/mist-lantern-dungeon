@@ -20,7 +20,8 @@ await page.waitForTimeout(400);await page.evaluate(()=>__game.doPickup());await 
 const shots={};
 for(const tab of ['chars','ach','stats']){
   await page.click(`#recTabs .recTab[data-tab="${tab}"]`);await page.waitForTimeout(300);
-  shots[tab]=await page.evaluate(()=>document.querySelector('#recordsBody').innerText.slice(0,600));
+  shots[tab]=await page.evaluate(()=>document.querySelector('#recordsBody').innerText.slice(0,1000)
+    +(document.querySelector('.recChar.gold')?' 金框':''));
   if(tab==='chars')await page.screenshot({path:'/home/hatch/workspace/mist-lantern-screenshots/199-records-chars-difficulty.png'});
   if(tab==='ach')await page.screenshot({path:'/home/hatch/workspace/mist-lantern-screenshots/200-records-ach-difficulty.png'});
 }

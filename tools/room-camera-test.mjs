@@ -70,26 +70,24 @@ R.supply=await page.evaluate(()=>({tiles:__game.roomTiles,type:__game.roomType})
 assert('supply11',R.supply.tiles.w===11,R.supply);
 await page.evaluate(()=>__game.startEndless());await page.waitForTimeout(200);
 R.endless=await page.evaluate(()=>({tiles:__game.roomTiles,type:__game.roomType}));
-assert('endlessCombatTiles',[15,21,25].includes(R.endless.tiles.w),R.endless);
+assert('endlessShrineTiles',R.endless.tiles.w===50&&R.endless.tiles.h===35&&R.endless.type==='shrine',R.endless);
 
-// 無盡：清波不自動跳、傳送門出現、確認才進下一波
+// 無盡守護神殿：十字大地圖、準備台座、開波清波回準備（不混主線傳送門/商店房）
 await page.evaluate(()=>__game.startEndless());await page.waitForTimeout(200);
-const waveBefore=await page.evaluate(()=>__game.endlessWave);
-await page.evaluate(()=>{__game.enemies.length=0;__game.warnings.length=0});
-await page.waitForTimeout(1200);
-R.endlessClear=await page.evaluate(()=>({wave:__game.endlessWave,portal:!!__game.portal,
-  pedestals:__game.pickups.filter(p=>p.group==='endlessReward').length,
-  heal:__game.drops.some(d=>d.kind==='heart')}));
-assert('endlessNoAutoJump',R.endlessClear.wave===waveBefore&&R.endlessClear.portal,R.endlessClear);
-assert('endlessRewardPedestals',R.endlessClear.pedestals===2&&R.endlessClear.heal,R.endlessClear);
-await page.evaluate(()=>{const p=__game.player;p.x=__game.portal.x;p.y=__game.portal.y;__game.doPickup()});
-await page.waitForTimeout(1000);
-await page.evaluate(()=>__game.doPickup()); /* 有獎勵先警告、再按才走 */
-await page.waitForTimeout(1500);
-R.endlessNext=await page.evaluate(()=>({wave:__game.endlessWave}));
-assert('endlessConfirmNext',R.endlessNext.wave===waveBefore+1,R.endlessNext);
-R.endlessShop=await page.evaluate(()=>({shop:__game.shopItems.length}));
-assert('endlessShopOnlyOnClear',R.endlessShop.shop===0,R.endlessShop); /* 商店清波安全區才出現，戰鬥中不混 */
+R.endlessPrep=await page.evaluate(()=>({wave:__game.shrine.wave,phase:__game.shrine.phase,
+  portal:!!__game.portal,pedestals:__game.shrine.pedestals.length,shop:__game.shopItems.length}));
+assert('endlessShrinePrep',R.endlessPrep.phase==='prep'&&!R.endlessPrep.portal
+  &&R.endlessPrep.pedestals===3&&R.endlessPrep.shop===0,R.endlessPrep);
+await page.evaluate(()=>__game.startShrineWave());await page.waitForTimeout(1800);
+R.endlessWave=await page.evaluate(()=>({phase:__game.shrine.phase,
+  foes:__game.enemies.length+__game.warnings.length+__game.shrine.queue.length}));
+assert('endlessShrineWave',R.endlessWave.phase==='wave'&&R.endlessWave.foes>0,R.endlessWave);
+await page.evaluate(()=>{__game.enemies.length=0;__game.warnings.length=0;__game.shrine.queue=[]});
+await page.waitForTimeout(900);
+R.endlessNext=await page.evaluate(()=>({wave:__game.shrine.wave,phase:__game.shrine.phase,
+  pedestals:__game.shrine.pedestals.length,shop:__game.shopItems.length}));
+assert('endlessClearBackPrep',R.endlessNext.wave===2&&R.endlessNext.phase==='prep'
+  &&R.endlessNext.pedestals===3&&R.endlessNext.shop===0,R.endlessNext);
 
 // 舊存檔遷移：mapRooms 無 tiles，continue 不丟進度
 await page.evaluate(()=>{__game.start('normal');

@@ -1,5 +1,6 @@
-/* 無盡模式全面稽核（照原作古代傳送門）：模式不混主線
-   進場/每波怪/戰鬥中無商店無假門無出口引導/清波獎勵台+商店安全區/傳送門確認/下一波
+/* 無盡守護神殿稽核（照元氣騎士古代傳送門塔防）：
+   十字佈局/星核石左/台座三選一/五 NPC/建築部署/準備倒數/紫門出怪/
+   敵人進攻路徑與衝撞星核石/清波回準備/其他模式不混
    用法：node tools/endless-mode-test.mjs */
 import {chromium} from 'playwright-core';
 const exe=process.argv[2]||'/home/hatch/.cache/ms-playwright/chromium-1260/chrome-linux64/chrome';
@@ -10,52 +11,117 @@ page.on('pageerror',e=>errs.push(String(e)));
 await page.goto(new URL('../index.html',import.meta.url).href);
 await page.waitForTimeout(700);
 function assert(name,cond,info){R[name]=info;if(!cond){console.log('FAIL',name,JSON.stringify(info));process.exitCode=1}}
-await page.evaluate(()=>__game.startEndless());
-await page.waitForTimeout(1600); /* 等警告怪生成 */
-R.combat=await page.evaluate(()=>({mode:__game.mode,wave:__game.endlessWave,
-  rules:__game.modeRules(),shop:__game.shopItems.length,statue:!!__game.statueObj,
-  foes:__game.enemies.length+__game.warnings.length,portal:!!__game.portal,
-  exit:__game.exitDir()}));
-assert('endlessRulesNoMain',R.combat.rules.doors===false&&R.combat.rules.minimap===false
-  &&R.combat.rules.exitGuide===false&&R.combat.rules.shopOnClear===true,R.combat);
-assert('combatNoShopNoPortal',R.combat.shop===0&&!R.combat.portal&&R.combat.foes>0,R.combat);
-R.foeZone=await page.evaluate(()=>{const z=__game.endlessZones().combat;
-  return{allIn:[...__game.enemies,...__game.warnings].every(e=>e.x>=z.x0-60&&e.x<=z.x1+60&&e.y>=z.y0-60&&e.y<=z.y1+60),z}});
-assert('foesOnlyCombatZone',R.foeZone.allIn,R.foeZone);
-await page.screenshot({path:'/home/hatch/workspace/mist-lantern-screenshots/222-endless-combat-phone.png'});
-/* 清波：獎勵台+商店+傳送門出現，不自動跳 */
-await page.evaluate(()=>{__game.enemies.length=0;__game.warnings.length=0});
-await page.waitForTimeout(1200);
-R.clear=await page.evaluate(()=>({wave:__game.endlessWave,portal:__game.portal&&[Math.round(__game.portal.x),Math.round(__game.portal.y)],
-  shop:__game.shopItems.map(i=>[Math.round(i.x),Math.round(i.y)]),
-  pedestals:__game.pickups.filter(p=>p.group==='endlessReward').length,RW:__game.RW,RH:__game.RH}));
-assert('clearShopPortal',R.clear.wave===1&&!!R.clear.portal&&R.clear.shop.length===3&&R.clear.pedestals===2,R.clear);
-assert('shopAbovePortal',R.clear.shop.every(p=>p[1]<R.clear.portal[1]-150),R.clear);
-assert('zonesSeparated',R.clear.shop[1][1]<400&&R.clear.portal[1]>R.clear.RH-260,R.clear);
-await page.evaluate(()=>{const p=__game.player,z=__game.endlessZones();p.x=z.reward.x;p.y=z.reward.y+120;__game.snapCam()});
+const shot=n=>page.screenshot({path:'/home/hatch/workspace/mist-lantern-screenshots/'+n});
+
+await page.evaluate(()=>{localStorage.clear();__game.startEndless()});
 await page.waitForTimeout(500);
-await page.screenshot({path:'/home/hatch/workspace/mist-lantern-screenshots/223-endless-clear-shop-phone.png'});
-/* 傳送門確認才進下一波，下一波戰鬥中商店消失 */
-await page.evaluate(()=>{const p=__game.player;p.x=__game.portal.x;p.y=__game.portal.y;__game.doPickup()});
+R.prep=await page.evaluate(()=>({mode:__game.mode,room:__game.roomType,wave:__game.shrine.wave,
+  phase:__game.shrine.phase,timer:Math.round(__game.shrine.timer),rules:__game.modeRules(),
+  stone:__game.SHRINE.stone,pedestals:__game.shrine.pedestals.map(p=>[p.x,p.kind]),
+  gates:__game.SHRINE.gates.length,active:__game.shrine.activeGateIds,
+  npcs:Object.keys(__game.SHRINE.npcs),merchant:__game.shrine.merchant.length,
+  stalls:__game.shrine.stalls.map(s=>s.kind),portal:!!__game.portal,shop:__game.shopItems.length,
+  coins:__game.player.coins,RW:__game.RW,RH:__game.RH}));
+assert('shrinePrepLayout',R.prep.mode==='endless'&&R.prep.room==='shrine'&&R.prep.phase==='prep'
+  &&R.prep.timer>=14&&R.prep.stone.x<500&&R.prep.pedestals.length===3
+  &&R.prep.pedestals.every(p=>p[0]>R.prep.stone.x)&&R.prep.gates===6&&R.prep.active.length===2
+  &&R.prep.npcs.length===5&&R.prep.merchant===3&&R.prep.stalls.length===3
+  &&!R.prep.portal&&R.prep.shop===0&&R.prep.rules.minimap&&!R.prep.rules.doors
+  &&!R.prep.rules.exitGuide,R.prep);
+R.plans=await page.evaluate(()=>[1,3,5,15,16,45,46].map(w=>{const p=__game.shrineWavePlan(w);
+  return[w,p.type,p.prep,p.activeArms.length,Math.round(p.hpMul*100)/100,p.dmgBonus]}));
+assert('wavePlanOriginal',JSON.stringify(R.plans)===JSON.stringify([
+  [1,'normal',15,1,1,0],[3,'swarm',35,1,1.02,0],[5,'elite',35,2,1.04,0],
+  [15,'boss',35,3,1.14,0],[16,'normal',15,3,2,0],[45,'boss',35,3,3.42,0],
+  [46,'normal',15,3,4,1]]),R.plans);
+await page.evaluate(()=>{const p=__game.player;p.x=760;p.y=1120;__game.snapCam()});
+await page.waitForTimeout(450);await shot('257-shrine-prep-phone.png');
+
+R.pedestal=await page.evaluate(()=>{const p=__game.player,s=__game.shrine;
+  const t=s.pedestals.find(x=>x.kind==='weapon');p.x=t.x;p.y=t.y+70;
+  __game.doPickup();
+  return{after:p.weapons.slice(),left:s.pedestals.length}});
+assert('pedestalChooseOne',R.pedestal.left===0&&R.pedestal.after.some(Boolean),R.pedestal);
+
+await page.waitForTimeout(900);
+R.npcs=await page.evaluate(()=>{const p=__game.player,s=__game.shrine,N=__game.SHRINE.npcs;
+  p.coins=500;
+  p.x=N.craftsman.x;p.y=N.craftsman.y+70;__game.doPickup();
+  const craft=p.shrineWeaponMul[p.weapon];
+  return{craft,merchantY:N.merchant.y,builderY:N.builder.y}});
+await page.waitForTimeout(900);
+R.mentor=await page.evaluate(()=>{const p=__game.player,N=__game.SHRINE.npcs;
+  p.x=N.mentor.x;p.y=N.mentor.y+70;const e0=p.maxEnergy;__game.doPickup();
+  return{energyGain:p.maxEnergy-e0}});
+await page.waitForTimeout(900);
+R.summon=await page.evaluate(()=>{const p=__game.player,s=__game.shrine,N=__game.SHRINE.npcs;
+  p.x=N.summoner.x;p.y=N.summoner.y+70;__game.doPickup();
+  return{summonUsed:s.summonUsed,placing:!!s.placing}});
+assert('npcActions',R.npcs.craft===1.1&&R.mentor.energyGain===20&&R.summon.summonUsed
+  &&R.npcs.merchantY<760&&R.npcs.builderY>1500,{...R.npcs,...R.mentor,...R.summon});
+await page.evaluate(()=>{const p=__game.player;p.x=710;p.y=470;__game.snapCam()});
+await page.waitForTimeout(450);await shot('258-shrine-north-phone.png');
+await page.evaluate(()=>{const p=__game.player;p.x=710;p.y=1810;__game.snapCam()});
+await page.waitForTimeout(450);await shot('259-shrine-south-phone.png');
+
+await page.waitForTimeout(900);
+R.build=await page.evaluate(()=>{const p=__game.player,s=__game.shrine;
+  s.placing=null;p.coins=500;
+  const cover=s.stalls.find(x=>x.kind==='cover');p.x=cover.x;p.y=cover.y+70;__game.doPickup();
+  return{placing:s.placing&&s.placing.kind}});
+await page.waitForTimeout(900);
+await page.evaluate(()=>{const p=__game.player;p.x=1600;p.y=1120;p.aim=0;p.moveDx=1;p.moveDy=0;__game.doPickup()});
+await page.waitForTimeout(900);
+await page.evaluate(()=>{const p=__game.player,s=__game.shrine;
+  const turret=s.stalls.find(x=>x.kind==='turret');p.x=turret.x;p.y=turret.y+70;__game.doPickup()});
+await page.waitForTimeout(900);
+R.build2=await page.evaluate(()=>{const p=__game.player,s=__game.shrine;
+  p.x=1850;p.y=1120;p.aim=0;p.moveDx=1;p.moveDy=0;__game.doPickup();
+  return{buildings:s.buildings.map(b=>[b.kind,b.x,b.y,b.hp]),coins:p.coins}});
+assert('buildDeploy',R.build.placing==='cover'&&R.build2.buildings.length===2
+  &&R.build2.buildings[0][0]==='cover'&&R.build2.buildings[1][0]==='turret',R.build2);
+
+await page.evaluate(()=>{const p=__game.player;p.x=__game.SHRINE.stone.x+120;p.y=1120});
 await page.waitForTimeout(900);
 await page.evaluate(()=>__game.doPickup());
-await page.waitForTimeout(1600);
-R.next=await page.evaluate(()=>({wave:__game.endlessWave,shop:__game.shopItems.length,portal:!!__game.portal}));
-assert('nextWaveClean',R.next.wave===2&&R.next.shop===0&&!R.next.portal,R.next);
-/* 主線引導不受影響 */
+await page.waitForTimeout(900);
+await page.evaluate(()=>__game.doPickup());
+await page.waitForTimeout(2600);
+R.wave=await page.evaluate(()=>({phase:__game.shrine.phase,queue:__game.shrine.queue.length,
+  foes:__game.enemies.length,warnings:__game.warnings.length,
+  paths:__game.enemies.map(e=>e.shrinePath&&e.shrinePath.length)}));
+assert('waveSpawn',R.wave.phase==='wave'&&(R.wave.foes+R.wave.warnings)>0
+  &&R.wave.paths.every(n=>n>=1),R.wave);
+await page.evaluate(()=>{const p=__game.player;p.x=1290;p.y=620});
+await page.waitForTimeout(700);
+R.oneWay=await page.evaluate(()=>__game.player.x);
+assert('annexOneWay',R.oneWay>=1361,R.oneWay);
+await page.evaluate(()=>{const p=__game.player;p.x=1600;p.y=1120;__game.snapCam()});
+await page.waitForTimeout(500);await shot('260-shrine-wave-phone.png');
+
+R.crash=await page.evaluate(()=>{const s=__game.shrine,st=__game.SHRINE.stone;
+  const e=__game.spawnFoe('chaser',st.x+70,st.y);e.harmless=0;e.hp=e.maxHp;
+  return{before:s.stoneHp}});
+await page.waitForTimeout(900);
+R.crashAfter=await page.evaluate(()=>__game.shrine.stoneHp);
+assert('stoneCrash',R.crashAfter<R.crash.before,{before:R.crash.before,after:R.crashAfter});
+await page.evaluate(()=>{__game.enemies.length=0;__game.warnings.length=0;__game.shrine.queue=[]});
+await page.waitForTimeout(900);
+R.nextPrep=await page.evaluate(()=>({wave:__game.shrine.wave,completed:__game.shrine.completed,
+  phase:__game.shrine.phase,pedestals:__game.shrine.pedestals.length,
+  merchant:__game.shrine.merchant.length,stalls:__game.shrine.stalls.length,
+  buildings:__game.shrine.buildings.length}));
+assert('clearBackToPrep',R.nextPrep.wave===2&&R.nextPrep.completed===1&&R.nextPrep.phase==='prep'
+  &&R.nextPrep.pedestals===3&&R.nextPrep.merchant===3&&R.nextPrep.buildings===2,R.nextPrep);
+
+R.settle=await page.evaluate(()=>__game.settleStardust({mode:'endless',wave:16,coins:137,kills:205,bossKills:2}));
+assert('settleFormula',R.settle.gain===48+13+41+16,R.settle);
+
 await page.evaluate(()=>__game.start('normal'));
-await page.waitForTimeout(500);
-R.main=await page.evaluate(()=>({rules:__game.modeRules(),rooms:__game.mapRooms.length}));
-assert('mainRulesIntact',R.main.rules.doors&&R.main.rules.minimap&&R.main.rules.exitGuide&&R.main.rooms>=5,R.main);
-/* 主線商店房：地面小商品（無大面板，商品間距小範圍） */
-R.shopRoom=await page.evaluate(()=>{let i=__game.mapRooms.findIndex(r=>r.type==='shop');
-  if(i<0){i=1;__game.mapRooms[i].type='shop'}__game.setCurRoom(i);__game.buildRoom();
-  return{shop:__game.shopItems.map(x=>[Math.round(x.x),Math.round(x.y)]),RW:__game.RW}});
-if(!R.shopRoom.skip)assert('mainShopGround',R.shopRoom.shop.length===3
-  &&(R.shopRoom.shop[2][0]-R.shopRoom.shop[0][0])<=320,R.shopRoom);
-await page.evaluate(()=>{const p=__game.player;p.x=__game.RW/2;p.y=__game.RH/2+170;__game.snapCam()});
-await page.waitForTimeout(500);
-await page.screenshot({path:'/home/hatch/workspace/mist-lantern-screenshots/224-main-shop-phone.png'});
+await page.waitForTimeout(600);
+R.main=await page.evaluate(()=>({rules:__game.modeRules(),rooms:__game.mapRooms.length,room:__game.roomType}));
+assert('mainRulesIntact',R.main.rules.doors&&R.main.rules.minimap&&R.main.rules.exitGuide
+  &&R.main.rooms>=5&&R.main.room!=='shrine',R.main);
 console.log(JSON.stringify({R,errs},null,1));
 await browser.close();
 if(errs.length)process.exit(1);

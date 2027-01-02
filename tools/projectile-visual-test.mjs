@@ -13,8 +13,8 @@ for(const m of ['近戰攻擊時武器本身跟著揮動/砸下，不靜止','�
   'drawMeleeFx(ctx,p)','meleePoseOf(p.weapon,kk,baseAng)',"w.meleeSpecial==='swordWave'"])
   if(!src.includes(m))fails.push('缺少近戰模組入口 '+m);
 for(const m of ['刀劍類統一揮砍＋刀光','劍氣是蒼穹裂空劍的特殊效果、獨立生成',
-  '錘鈍器類統一舉起再砸向地面/敵人','拳套直線彈出','鏈球繞身全圓','投擲類實體飛出回收',
-  '刀劍統一：弧形刀光','錘鈍器統一：武器砸下後才在落點爆衝擊圈'])
+  '錘鈍器類照元氣騎士錘類','拳套直線彈出','鏈球繞身全圓','投擲類實體飛出回收',
+  '刀劍統一：弧形刀光','砸地特效在地板層','連續揮舞相位連貫不停頓'])
   if(!meleeSrc.includes(m))fails.push('缺少近戰類型模組 '+m);
 if(/meleeWid==='(sword|skyblade|radish|hammer|woodfish|springfist|meteorhammer)'|weapon==='(hammer|radish|woodfish|sword|skyblade)'/.test(src))fails.push('主程式不可散寫近戰武器 id 判斷');
 const exe=process.argv[2]||'/home/hatch/.cache/ms-playwright/chromium-1260/chrome-linux64/chrome';
@@ -59,6 +59,20 @@ const R=await page.evaluate(async()=>{
       poseSwing:p0&&p1?Math.abs(p1.ang-p0.ang):0,meleeWid:P.meleeWid,meleeType:P.meleeType,
       bullets:G.bullets.map(b=>({wid:b.wid,ret:!!b.ret}))};
   });
+  /* 錘子照元氣騎士：砸地地面衝擊波全圓傷敵（背後也打得到）、生成地面震波 */
+  setup('hammer');
+  const hb=G.spawnFoe('chaser',P.x-130,P.y);hb.hp=9999;hb.maxHp=9999;hb.speed=0;
+  const hf=G.spawnFoe('chaser',P.x+130,P.y);hf.hp=9999;hf.maxHp=9999;hf.speed=0;
+  G.groundFx.length=0;G.shoot();
+  out.hammer={behindHp:hb.hp,frontHp:hf.hp,groundFx:G.groundFx.length,
+    fxDelay:G.groundFx[0]&&G.groundFx[0].delay,fullCircle:G.MELEE_TYPES.smash.fullCircle,
+    critStun:G.MELEE_TYPES.smash.critStun,poseScaleMax:Math.max(...[0,.25,.5,.75,1].map(k=>G.meleePoseOf('hammer',k,0).scale))};
+  /* 流星錘連續兩圈：動畫時間=攻擊間隔、第二圈起始相位接第一圈結束 */
+  setup('meteorhammer');G.shoot();
+  const chain1={dur:P.meleeDur,cd:P.fireCd,start:P.meleeStartAng};
+  P.fireCd=0;G.shoot();
+  out.chain={dur:chain1.dur,cd:chain1.cd,start1:chain1.start,start2:P.meleeStartAng,
+    phaseGap:Math.abs((P.meleeStartAng-chain1.start)-Math.PI*2)};
   return out;
 });
 console.log(JSON.stringify(R));
@@ -89,4 +103,11 @@ for(const a of R.meleeAudit){
 if(errs.length)fails.push('pageerror '+errs.join(';'));
 await browser.close();
 if(fails.length){console.error('FAIL',fails);process.exit(1)}
+ok('錘子震波打背後',R.hammer.behindHp<9999,R.hammer);
+ok('錘子震波打前方',R.hammer.frontHp<9999,R.hammer);
+ok('錘子生成地面震波',R.hammer.groundFx===1&&R.hammer.fxDelay>0,R.hammer);
+ok('錘子全圓+暴擊暈眩',R.hammer.fullCircle&&R.hammer.critStun,R.hammer);
+ok('錘子殘影不突然放大',R.hammer.poseScaleMax<=1.32,R.hammer);
+ok('流星錘動畫=攻擊間隔',Math.abs(R.chain.dur-R.chain.cd)<.001,R.chain);
+ok('流星錘相位連貫',R.chain.phaseGap<.001,R.chain);
 console.log('projectile-visual OK');

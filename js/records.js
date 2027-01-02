@@ -59,9 +59,9 @@ const RECORD_MILESTONES=[
   {id:'rush5',cat:'模式',icon:'♾️',name:'連戰老手',desc:'Boss 連戰通關 5 次',goal:5,get:r=>r.rushClears},
   {id:'rushHardClear',cat:'模式',icon:'🔥',name:'烈焰連戰',desc:'挑戰難度 Boss 連戰通關',goal:1,get:r=>F(r,'rushHardClear')},
   {id:'rushS',cat:'模式',icon:'🏅',name:'連戰 S 評級',desc:'Boss 連戰拿到 S 評級',goal:1,get:r=>F(r,'rushS')},
-  {id:'endless10',cat:'模式',icon:'🌊',name:'霧潮初試',desc:'無盡模式撐到第 10 波',goal:10,get:r=>B(r,'endlessWave')},
-  {id:'endless20',cat:'模式',icon:'🌀',name:'霧潮深處',desc:'無盡模式撐到第 20 波',goal:20,get:r=>B(r,'endlessWave')},
-  {id:'endless30',cat:'模式',hidden:true,icon:'🌌',name:'霧海無邊',desc:'無盡模式撐到第 30 波',goal:30,get:r=>B(r,'endlessWave')},
+  {id:'endless10',cat:'模式',icon:'🌊',name:'霧潮初試',desc:'守護神殿抵擋 16 波',goal:16,get:r=>B(r,'endlessWave')},
+  {id:'endless20',cat:'模式',icon:'🌀',name:'霧潮深處',desc:'守護神殿抵擋 31 波',goal:31,get:r=>B(r,'endlessWave')},
+  {id:'endless30',cat:'模式',hidden:true,icon:'🌌',name:'霧海無邊',desc:'守護神殿抵擋 46 波',goal:46,get:r=>B(r,'endlessWave')},
   /* 技能 */
   {id:'skill100',cat:'技能',icon:'⚡',name:'技能熟手',desc:'累計施放技能 100 次',goal:100,get:r=>S(r,'skillUses')},
   {id:'skill500',cat:'技能',icon:'🌩️',name:'技能大師',desc:'累計施放技能 500 次',goal:500,get:r=>S(r,'skillUses')},

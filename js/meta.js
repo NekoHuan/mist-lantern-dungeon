@@ -52,9 +52,9 @@ const MILESTONE_REWARDS={
   rush5:400,
   rushHardClear:500,
   rushS:350,
-  endless10:100,
-  endless20:250,
-  endless30:500,
+  endless10:150,
+  endless20:350,
+  endless30:700,
   skill100:60,
   skill500:180,
   skill1000:350,
@@ -120,10 +120,12 @@ function spendStardust(n){
 function settleStardust(o){
   const parts=[];
   const add=(label,v)=>{if(v>0)parts.push({label,v})};
-  add('擊殺',Math.floor((o.kills||0)/4));
+  if(o.mode==='endless'){ /* 守護神殿照原作結算結構映射星屑：守住波次＋剩餘金幣10%＋擊殺20% */
+    add('守住波次',(o.wave||0)*3);add('剩餘金幣',Math.floor((o.coins||0)*.1));
+    add('擊殺',Math.floor((o.kills||0)*.2));add('擊敗 Boss',(o.bossKills||0)*8)}
+  else add('擊殺',Math.floor((o.kills||0)/4));
   if(o.mode==='bossrush'){add('擊敗 Boss',(o.bossKills||0)*15);if(o.win)add('連戰通關',30)}
-  else if(o.mode==='endless'){add('無盡波次',(o.wave||0)*3)}
-  else{
+  else if(o.mode!=='endless'){
     add('到達關卡',((o.act-1)*5+o.stage)*4);
     add('擊敗 Boss',(o.bossKills||0)*12);
     if(o.win)add('通關',40);

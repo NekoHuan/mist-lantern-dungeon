@@ -1,6 +1,7 @@
 /* 霧燈地牢模組：近戰類型（2027-01-02 使用者定案，模組化區分）
    刀劍類統一揮砍＋刀光；劍氣是蒼穹裂空劍的特殊效果、獨立生成，不混進刀劍基本揮砍。
-   錘鈍器類統一舉起再砸向地面/敵人、落點衝擊；拳套直線彈出；鏈球繞身全圓；投擲類實體飛出回收。
+   錘鈍器類照元氣騎士錘類：舉起再砸地，不直接揮砍傷人，靠地面衝擊波全圓傷敵消彈、暴擊暈眩；
+   拳套直線彈出；鏈球繞身全圓、連續揮舞相位連貫不停頓；投擲類實體飛出回收。
    新增近戰武器只在 js/weapons.js 標 meleeType（特殊效果另標 meleeSpecial），主流程不散寫武器 id 判斷。 */
 const MELEE_PI2=Math.PI*2;
 const MELEE_TYPES={
@@ -14,26 +15,15 @@ const MELEE_TYPES={
       ctx.strokeStyle='#fff3c4';ctx.lineWidth=5;
       ctx.beginPath();ctx.arc(p.x,p.y,arcR,p.meleeAng-1.02+k*1.55,p.meleeAng-.18+k*1.55);ctx.stroke();
     }},
-  smash:{label:'錘鈍器',dur:.24,arc:1.25,held:true,
-    pose(k,baseAng){ /* 錘鈍器統一：先舉到後上方短暫蓄勢，再加速向前砸下 */
-      const ease=k<.38?.16*(k/.38):.16+.84*Math.pow((k-.38)/.62,1.05);
-      return {ang:baseAng-1.5+ease*1.82,
-        orbitR:28+Math.sin(Math.min(1,k*1.05)*Math.PI)*18+ease*16,
-        scale:1.3+Math.sin(Math.min(1,k*1.08)*Math.PI)*.26}},
-    drawFx(ctx,p,k,arcR){ /* 錘鈍器統一：武器砸下後才在落點爆衝擊圈＋放射線，砸地面/敵人都有落點感 */
-      const hx=p.x+Math.cos(p.meleeAng)*arcR,hy=p.y+Math.sin(p.meleeAng)*arcR;
-      const hitK=Math.max(0,Math.min(1,(k-.58)/.42));
-      if(hitK<=0)return;
-      ctx.globalAlpha=.95*(1-hitK*.45);ctx.strokeStyle=p.meleeColor||'#ffd23c';ctx.lineWidth=11;
-      ctx.beginPath();ctx.ellipse(hx,hy,24+hitK*78,14+hitK*46,0,0,MELEE_PI2);ctx.stroke();
-      ctx.strokeStyle='rgba(255,243,196,.95)';ctx.lineWidth=5;
-      ctx.beginPath();ctx.ellipse(hx,hy,13+hitK*50,8+hitK*30,0,0,MELEE_PI2);ctx.stroke();
-      ctx.strokeStyle=p.meleeColor||'#ffd23c';ctx.lineWidth=5;ctx.lineCap='round';
-      for(let i=0;i<8;i++){const a=i*MELEE_PI2/8+.35;
-        ctx.beginPath();ctx.moveTo(hx+Math.cos(a)*(18+hitK*28),hy+Math.sin(a)*(11+hitK*17));
-        ctx.lineTo(hx+Math.cos(a)*(42+hitK*62),hy+Math.sin(a)*(25+hitK*38));ctx.stroke()}
-      softGlow(ctx,hx,hy,64,'255,210,60',.5*(1-hitK*.6));
-    }},
+  smash:{label:'錘鈍器',dur:.3,arc:Math.PI,fullCircle:true,critStun:true,held:true,impactK:.52,
+    pose(k,baseAng){ /* 錘鈍器統一：先舉到後上方短暫蓄勢，再加速向前砸下；縮放只小幅變化，
+       不中段突然放大（殘影跟著同軌跡淡出，玩家不會覺得武器忽然變大一號） */
+      const ease=k<.42?.14*(k/.42):.14+.86*Math.pow((k-.42)/.58,1.35);
+      return {ang:baseAng-1.42+ease*1.74,
+        orbitR:30+Math.sin(Math.min(1,k*1.02)*Math.PI)*10+ease*14,
+        scale:1.24+Math.sin(Math.min(1,k*1.05)*Math.PI)*.07}},
+    drawFx(){ /* 砸地特效在地板層（js/effects.js drawGroundFx）：落點陰影→三圈貼地
+       震波一波波擴散＋裂紋塵土碎石。不在角色層畫亮圈，避免像浮在螢幕上 */}},
   fist:{label:'拳套',dur:.22,arc:1.25,held:false,
     pose(){return null},
     drawFx(ctx,p,k,arcR){ /* 拳套：彈簧＋拳頭直線彈出回收，手上不重複畫 */
@@ -48,12 +38,15 @@ const MELEE_TYPES={
         ctx.arc(fx+Math.cos(p.meleeAng)*12-Math.sin(p.meleeAng)*i*11,
           fy+Math.sin(p.meleeAng)*12+Math.cos(p.meleeAng)*i*11,6.5,0,MELEE_PI2);ctx.fill()}
     }},
-  chain:{label:'鏈球',dur:.42,arc:Math.PI,fullCircle:true,held:false,
+  chain:{label:'鏈球',dur:.58,arc:Math.PI,fullCircle:true,held:false,syncRate:true,
     pose(){return null},
-    drawFx(ctx,p,k,arcR){ /* 鏈球：鏈條＋尖刺球繞身甩一圈＋殘影軌跡，全圓判定 */
-      const ba=p.meleeAng-Math.PI+k*MELEE_PI2*1.12,bx=p.x+Math.cos(ba)*arcR,by=p.y+Math.sin(ba)*arcR;
+    drawFx(ctx,p,k,arcR){ /* 鏈球：鏈條＋尖刺球等速繞身一整圈，全圓判定。動畫時間＝攻擊間隔、
+       起始相位接上一圈結束角度（主程式 meleeStartAng），按住連揮一圈接一圈不停頓、不跳角度。
+       原作無同款流星錘，最接近的是斧類迴旋斬連續旋轉多周、神聖連枷蓄力震波 */
+      const ba=(p.meleeStartAng!=null?p.meleeStartAng:p.meleeAng-Math.PI)+k*MELEE_PI2,
+        bx=p.x+Math.cos(ba)*arcR,by=p.y+Math.sin(ba)*arcR*.92;
       ctx.globalAlpha=.5;ctx.strokeStyle='#c9a8ff';ctx.lineWidth=10;ctx.lineCap='round';
-      ctx.beginPath();ctx.arc(p.x,p.y,arcR,ba-1.5,ba);ctx.stroke();
+      ctx.beginPath();ctx.ellipse(p.x,p.y,arcR,arcR*.92,0,ba-1.5,ba);ctx.stroke();
       ctx.globalAlpha=1;ctx.strokeStyle='#9aa3c0';ctx.lineWidth=4;ctx.setLineDash([7,6]);
       ctx.beginPath();ctx.moveTo(p.x,p.y+6);ctx.lineTo(bx,by);ctx.stroke();ctx.setLineDash([]);
       softGlow(ctx,bx,by,42,'160,120,255',.5);
