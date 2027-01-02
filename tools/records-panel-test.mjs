@@ -39,7 +39,7 @@ async function run(viewport,label,shots){
         .flatMap(c=>[c,...c.querySelectorAll('b,span,.recNum,.recReward')])
         .filter(e=>e.scrollWidth>e.clientWidth+1||e.scrollHeight>e.clientHeight+1)
         .map(e=>e.className+':'+e.textContent+' '+e.scrollWidth+'x'+e.scrollHeight+'/'+e.clientWidth+'x'+e.clientHeight);
-      return {clipped,title:r('#scrRecords .screenTitle'),tabs:r('#recTabs'),panel:r('#recordsBody'),
+      return {checks:document.querySelectorAll('.recCheck').length,frameTags:document.querySelectorAll('.frameTag').length,doneCards:document.querySelectorAll('.recCard.done').length,clipped,title:r('#scrRecords .screenTitle'),tabs:r('#recTabs'),panel:r('#recordsBody'),
         head:r('.recHead'),cards,visible,inFirstRow,
         on:document.getElementById('scrRecords').classList.contains('on')};
     });
@@ -61,6 +61,7 @@ for(const [name,res] of [['phone',phone],['desk',desk]]){
   checks[name+'_chars6row']=res.chars.inFirstRow===6&&res.chars.visible===6;
   checks[name+'_stats6row']=res.stats.inFirstRow===6;
   checks[name+'_weapons39']=res.weapons.cards.length===39&&res.weapons.visible>=6; /* 分組標題佔高，首屏至少一整排 */
+  checks[name+'_noRedundantMarks']=res.ach.checks===0&&res.ach.doneCards>0&&res.chars.frameTags===0; /* 金框表示達成，不再疊打勾/金框文字 */
   checks[name+'_noClippedText']=Object.values(res).every(t=>t.clipped.length===0);
 }
 console.log(JSON.stringify({checks,phone,desk,errs},null,1));

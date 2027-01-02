@@ -2,18 +2,21 @@
 import {chromium} from 'playwright-core';
 import {readFileSync} from 'fs';
 const src=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+const meleeSrc=readFileSync(new URL('../js/melee.js',import.meta.url),'utf8');
 const fails=[];
 for(const m of ['飛盤刃：旋轉圓盤','紙飛機：白紙飛機','雪球：白雪球','珍珠：深棕珍珠','蜂蜜：琥珀色蜜滴',
   '彩虹糖：旋轉糖果','龍息：火焰彈','彩虹激光：多色光束','彗星：冰藍彗核','時鐘法杖：金色時鐘',
-  '吸鐵石：紅白 U 型磁鐵','南瓜爆彈：橘南瓜','毒霧投瓶：旋轉藥瓶','流星錘：鏈條＋尖刺球繞身',
-  '星核重錘：前方砸地','彈簧拳套：拳頭直線彈出','蘿蔔/木魚槌：鈍擊擴散圈',
-  '蒼穹裂空劍劍氣：朝飛行方向的月牙光波，不是丟出實體劍','月牙回力刃：實體投擲刃'])
+  '吸鐵石：紅白 U 型磁鐵','南瓜爆彈：橘南瓜','毒霧投瓶：旋轉藥瓶','蒼穹裂空劍劍氣：朝飛行方向的月牙光波，不是丟出實體劍','月牙回力刃：實體投擲刃'])
   if(!src.includes(m))fails.push('缺少 '+m);
 if(src.includes("b.wid==='boomerang'||b.wid==='skyblade'"))fails.push('劍氣不可與回力刃共用旋轉實體刃外觀');
-for(const m of ['近戰攻擊時武器本身跟著揮動/砸下，不靜止','星核重錘：舉到後上方再向前砸下',
-  '蘿蔔/木魚槌：短促下劈','月紋長劍/蒼穹裂空劍：大弧度橫揮','揮動殘影',
-  "p.meleeWid==='meteorhammer'||p.meleeWid==='springfist'",'投擲武器在空中：手上不重複畫同一把'])
-  if(!src.includes(m))fails.push('缺少近戰手持動畫 '+m);
+for(const m of ['近戰攻擊時武器本身跟著揮動/砸下，不靜止','揮動殘影','投擲武器在空中：手上不重複畫同一把',
+  'drawMeleeFx(ctx,p)','meleePoseOf(p.weapon,kk,baseAng)',"w.meleeSpecial==='swordWave'"])
+  if(!src.includes(m))fails.push('缺少近戰模組入口 '+m);
+for(const m of ['刀劍類統一揮砍＋刀光','劍氣是蒼穹裂空劍的特殊效果、獨立生成',
+  '錘鈍器類統一舉起再砸向地面/敵人','拳套直線彈出','鏈球繞身全圓','投擲類實體飛出回收',
+  '刀劍統一：弧形刀光','錘鈍器統一：武器砸下後才在落點爆衝擊圈'])
+  if(!meleeSrc.includes(m))fails.push('缺少近戰類型模組 '+m);
+if(/meleeWid==='(sword|skyblade|radish|hammer|woodfish|springfist|meteorhammer)'|weapon==='(hammer|radish|woodfish|sword|skyblade)'/.test(src))fails.push('主程式不可散寫近戰武器 id 判斷');
 const exe=process.argv[2]||'/home/hatch/.cache/ms-playwright/chromium-1260/chrome-linux64/chrome';
 const browser=await chromium.launch({executablePath:exe,args:['--no-sandbox']});
 const page=await browser.newPage({viewport:{width:1280,height:720}});
@@ -47,6 +50,15 @@ const R=await page.evaluate(async()=>{
   /* 月牙回力刃仍是實體投擲並回旋 */
   setup('boomerang');G.shoot();
   out.boomerang=G.bullets[0]&&{wid:G.bullets[0].wid,ret:G.bullets[0].ret};
+  /* 近戰類型逐把套用：刀劍/錘鈍器/拳套/鏈球/投擲，特殊劍氣只有裂空劍 */
+  out.meleeAudit=Object.values(G.WEAPONS).filter(w=>w.tags&&w.tags.includes('melee')).map(w=>{
+    const type=G.meleeTypeIdOf(w.id),def=G.MELEE_TYPES[type];
+    const p0=G.meleePoseOf(w.id,0,0),p1=G.meleePoseOf(w.id,1,0);
+    setup(w.id);G.shoot();
+    return {id:w.id,type,special:w.meleeSpecial||null,held:def.held,fullCircle:!!def.fullCircle,
+      poseSwing:p0&&p1?Math.abs(p1.ang-p0.ang):0,meleeWid:P.meleeWid,meleeType:P.meleeType,
+      bullets:G.bullets.map(b=>({wid:b.wid,ret:!!b.ret}))};
+  });
   return out;
 });
 console.log(JSON.stringify(R));
@@ -61,6 +73,19 @@ ok('裂空劍近戰揮砍',R.skyblade.meleeWid==='skyblade');
 ok('裂空劍一道朝前劍氣',R.skyblade.bullets.length===1&&R.skyblade.bullets[0].wid==='skyblade'&&R.skyblade.bullets[0].vx>0&&Math.abs(R.skyblade.bullets[0].vy)<1);
 ok('裂空劍氣不回旋',R.skyblade.bullets[0]&&!R.skyblade.bullets[0].ret&&R.skyblade.bullets[0].pierce===99);
 ok('回力刃實體回旋',R.boomerang&&R.boomerang.wid==='boomerang'&&R.boomerang.ret);
+const expectedMelee={sword:'blade',skyblade:'blade',radish:'smash',hammer:'smash',woodfish:'smash',
+  springfist:'fist',meteorhammer:'chain',blade:'thrown',boomerang:'thrown',frisbee:'thrown'};
+ok('近戰十把齊全',R.meleeAudit.length===10);
+for(const a of R.meleeAudit){
+  ok(a.id+'類型',a.type===expectedMelee[a.id],a);
+  if(a.type==='blade'||a.type==='smash'){
+    ok(a.id+'手持揮動',a.held&&a.poseSwing>1.5&&a.meleeWid===a.id&&a.meleeType===a.type,a);
+  }
+  if(a.type==='fist')ok(a.id+'拳套彈出不重複手持',!a.held&&a.meleeWid===a.id&&a.bullets.length===0,a);
+  if(a.type==='chain')ok(a.id+'鏈球全圓',!a.held&&a.fullCircle&&a.meleeWid===a.id&&a.bullets.length===0,a);
+  if(a.type==='thrown')ok(a.id+'投擲回旋',!a.held&&a.bullets.length===1&&a.bullets[0].wid===a.id&&a.bullets[0].ret,a);
+  ok(a.id+'特殊劍氣獨立',a.id==='skyblade'?a.special==='swordWave'&&a.bullets.length===1:!a.special,a);
+}
 if(errs.length)fails.push('pageerror '+errs.join(';'));
 await browser.close();
 if(fails.length){console.error('FAIL',fails);process.exit(1)}

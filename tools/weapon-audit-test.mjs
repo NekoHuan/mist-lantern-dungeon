@@ -65,7 +65,7 @@ const R=await page.evaluate(async()=>{
     fired[id]={bullets:bs.length,cost:e0-P.energy,cd:+P.fireCd.toFixed(3)};
     ok(id+'耗能',e0-P.energy===w.cost,{got:e0-P.energy,want:w.cost});
     ok(id+'射速',Math.abs(P.fireCd-w.rate)<.02,{got:P.fireCd,want:w.rate});
-    if(w.melee){ok(id+'揮擊',P.meleeT>0);ok(id+'劍氣',bs.length===(w.wave?1:0),bs.length)}
+    if(w.melee){ok(id+'揮擊',P.meleeT>0);ok(id+'劍氣',bs.length===(w.meleeSpecial==='swordWave'?1:0),bs.length)}
     else{
       ok(id+'彈數',bs.length===w.pellets,{got:bs.length,want:w.pellets});
       const b=bs[0];

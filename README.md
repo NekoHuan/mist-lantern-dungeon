@@ -97,7 +97,8 @@
 定義層獨立成模組檔，index.html 在主程式前依序載入（`?v=` 版號與遊戲版號同步，改版必同步更新）：
 
 - `js/characters.js` — 六角色職業（數值/技能/初始武器/被動參數，照元氣騎士職業架構映射）
-- `js/weapons.js` — 40 把武器定義、稀有度表/加權抽取/價格、武器池、傷害/資訊文字
+- `js/weapons.js` — 40 把武器定義、稀有度表/加權抽取/價格、武器池、傷害/資訊文字；近戰武器在此標 `meleeType`，特殊效果另標 `meleeSpecial`
+- `js/melee.js` — 近戰類型模組（2027-01-02 使用者定案）：刀劍 `blade` 統一手持揮砍＋弧形刀光（月紋長劍、蒼穹裂空劍；劍氣是裂空劍 `meleeSpecial:'swordWave'` 的獨立月牙光波，不混進基本揮砍）；錘鈍器 `smash` 統一舉起蓄勢再砸向地面/敵人、落點衝擊圈＋放射線（霧芽蘿蔔、星核重錘、木魚槌）；拳套 `fist` 彈簧直線彈出（彈簧拳套）；鏈球 `chain` 繞身全圓判定（流星錘）；投擲 `thrown` 實體飛出回收（回旋飛刃、月牙回力刃、飛盤刃）。主程式只查 `MELEE_TYPES`/`meleePoseOf`/`drawMeleeFx`，不散寫近戰武器 id 判斷；新增近戰只標類型，逐把檢查 `tools/projectile-visual-test.mjs`
 - `js/skills.js` — 六技能定義（冷卻/傷害/範圍）與舊存檔遷移
 - `js/talents.js` — 天賦池（apply 於選天賦時呼叫主程式全域 player）
 - `js/enemies.js` — 敵人模組分層：敵人定義/數值/比例、精英形態表 ELITE_FORM、Boss 招式表、精英詞綴，以及小怪行為實作 `updateEnemyBehavior(e,dt,A)`（A 為 index 傳入的世界介面 player/eBullets/emberCircles/steerDir 等）；index 只呼叫共用入口，不散寫新怪邏輯進流程。大關成長倍率在 index 的 spawnFoe
@@ -105,7 +106,7 @@
 - `js/records.js` — 累計成就紀錄模組：里程碑表、擊殺/通關累計與本機保存
 - `js/meta.js` — 星屑局外資源模組：結算/扭蛋/保險箱/成就獎勵/開局套用與本機保存
 
-遊戲流程、戰鬥、繪圖、輸入仍在 index.html。推送 paths.bin 必須含 js/ 八檔與 version.txt。
+遊戲流程、戰鬥、繪圖、輸入仍在 index.html。推送 paths.bin 必須含 js/ 全部模組檔與 version.txt。
 
 ### 模式模組分開（2027-01-02 使用者定案）
 不同模式關卡模組不要混在一起：主線/每日共用地圖流程（分支房間、門、小地圖、出口引導、商店房），無盡只有中央傳送門進下一波（清波後獎勵台＋商店安全區才出現、每 5 波天賦雕像、每 10 波 Boss），Boss 連戰只有補給房與傳送門。各模式引導/獎勵/進下一層流程以 index.html `MODE_RULES` 表集中管理，繪圖與引導只查表；無盡/連戰不畫主線門、小地圖、出口膠囊。檢查 `tools/endless-mode-test.mjs`。
